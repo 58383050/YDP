@@ -1,0 +1,17 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "reusedExistingDirectory":  true,
+    "fullCopyPerformedThisRun":  false,
+    "isolationDataDir":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\node-data",
+    "isolationPort":  15358,
+    "isolatedBuildDir":  "D:\\tmp\\r275-l2-runner\\dist",
+    "nodeModulesTarget":  "D:\\program files\\tools\\codeg-YDP\\node_modules",
+    "rustTargetDir":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r3-r5-target",
+    "serialRecheckPorts":  [
+                               15410,
+                               15448,
+                               15312,
+                               15253,
+                               15449
+                           ]
+}

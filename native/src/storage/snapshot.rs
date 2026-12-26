@@ -1,0 +1,159 @@
+use crate::Result;
+use rusqlite::{
+    Connection, OpenFlags, TransactionBehavior,
+    backup::{Backup, StepResult},
+};
+use std::{
+    fs::{self, File},
+    path::{Path, PathBuf},
+    time::Duration,
+};
+
+const MIGRATION: &str = include_str!("../../../src/server/db/migrations/065_similarity_matrix.sql");
+
+fn sibling(path: &Path, suffix: &str) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(suffix);
+    name.into()
+}
+
+fn existing(path: &Path) -> Result<Connection> {
+    Ok(Connection::open_with_flags(
+        path,
+        OpenFlags::SQLITE_OPEN_READ_WRITE,
+    )?)
+}
+
+fn schema(db: &Connection, accepted: &[i32]) -> Result<i32> {
+    let version: i32 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    if !accepted.contains(&version) {
+        return Err(format!("expected schema {accepted:?}, found {version}").into());
+    }
+    db.prepare("SELECT artist_id, work_id, peer_work_id, pair_state FROM similarity_pair")?;
+    if version == 65 {
+        db.prepare("SELECT artist_id, ordinal, work_id, page_key FROM similarity_page")?;
+        db.prepare(
+            "SELECT artist_id, block, digest, bits, history, last_time, last_round
+                    FROM similarity_tile",
+        )?;
+        db.prepare("SELECT cursor, ceiling FROM similarity_conversion")?;
+    }
+    Ok(version)
+}
+
+pub(super) fn exclusive(path: &Path, version: i32) -> Result<(Connection, File)> {
+    let path = path.canonicalize()?;
+    // Lock a stable sidecar, never SQLite's own byte-range locking area.
+    let lease = File::options()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(sibling(&path, ".writer.lock"))?;
+    lease.try_lock()?;
+    let db = existing(&path)?;
+    schema(&db, &[version])?;
+    db.busy_timeout(Duration::from_secs(5))?;
+    let mode: String = db.query_row("PRAGMA journal_mode=WAL", [], |r| r.get(0))?;
+    if mode != "wal" {
+        return Err("WAL unavailable".into());
+    }
+    db.execute_batch(
+        "PRAGMA synchronous=NORMAL;
+         PRAGMA foreign_keys=ON;
+         PRAGMA journal_size_limit=67108864;
+         PRAGMA cache_size=-4096;",
+    )?;
+    Ok((db, lease))
+}
+
+fn verify(db: &Connection, version: i32) -> Result<()> {
+    schema(db, &[version])?;
+    let result: String = db.query_row("PRAGMA integrity_check", [], |r| r.get(0))?;
+    if result != "ok" {
+        return Err(format!("integrity check failed: {result}").into());
+    }
+    if db.prepare("PRAGMA foreign_key_check")?.exists([])? {
+        return Err("foreign key violation".into());
+    }
+    Ok(())
+}
+
+pub(super) fn check(path: &Path) -> Result<()> {
+    // A READ_ONLY connection can omit CHECK violations. Use a normal handle
+    // with SQL writes disabled, pinning the same view for both checks.
+    let db = existing(path)?;
+    db.execute_batch("PRAGMA query_only=ON; BEGIN")?;
+    verify(&db, 65)
+}
+
+fn copy_pages(source: Connection, path: &Path, version: i32) -> Result<()> {
+    let mut out = existing(path)?;
+    {
+        let copier = Backup::new(&source, &mut out)?;
+        loop {
+            match copier.step(128)? {
+                StepResult::Done => break,
+                StepResult::More => std::thread::yield_now(),
+                state => return Err(format!("snapshot interrupted: {state:?}").into()),
+            }
+        }
+    }
+    drop(source);
+    // Publish a self-contained file. No live -wal or -shm may be required.
+    out.execute_batch("PRAGMA journal_mode=DELETE; PRAGMA query_only=ON; BEGIN")?;
+    verify(&out, version)?;
+    out.close().map_err(|(_, e)| e)?;
+    Ok(())
+}
+
+fn snapshot(source: &Path, destination: &Path, accepted: &[i32]) -> Result<()> {
+    let input = Connection::open_with_flags(source, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    input.execute_batch("BEGIN")?;
+    let version = schema(&input, accepted)?;
+    let partial = sibling(destination, ".partial");
+    for file in [destination, &partial] {
+        for suffix in ["", "-wal", "-shm", "-journal"] {
+            if sibling(file, suffix).try_exists()? {
+                return Err("snapshot path already occupied".into());
+            }
+        }
+    }
+    File::create_new(&partial)?;
+    let result = copy_pages(input, &partial, version).and_then(|()| {
+        // Same directory, atomic publication without replacing existing data.
+        fs::hard_link(&partial, destination)?;
+        Ok(())
+    });
+    fs::remove_file(partial)?;
+    result
+}
+
+/// Online, caller-thread operation. Use a maintenance thread, never the GUI.
+/// The source read transaction fixes a committed WAL snapshot before copying.
+pub fn backup(source: &Path, destination: &Path) -> Result<()> {
+    snapshot(source, destination, &[65])
+}
+
+/// Restore only an explicitly selected snapshot into a fresh database. Keep
+/// the damaged database and sidecars intact for investigation or rollback.
+pub fn restore(selected: &Path, fresh: &Path) -> Result<()> {
+    snapshot(selected, fresh, &[64, 65])
+}
+
+/// Offline upgrade. The writer reservation protects the interval between
+/// the safety snapshot and commit, including against an ordinary SQL writer.
+pub(crate) fn upgrade(
+    path: &Path,
+    safety: &Path,
+    first_slice: fn(&Connection) -> Result<bool>,
+) -> Result<()> {
+    let (mut db, _lease) = exclusive(path, 64)?;
+    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    snapshot(path, safety, &[64])?;
+    tx.execute_batch(MIGRATION)?;
+    first_slice(&tx)?;
+    tx.pragma_update(None, "user_version", 65)?;
+    verify(&tx, 65)?;
+    tx.commit()?;
+    Ok(())
+}

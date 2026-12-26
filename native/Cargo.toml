@@ -8,9 +8,23 @@ default-run = "r275-lab"
 [dependencies]
 eframe = { version = "0.31.1", default-features = false, features = ["default_fonts", "wgpu"] }
 wgpu = { version = "24", default-features = false, features = ["dx12"] }
-rusqlite = { version = "0.37", features = ["bundled"] }
-image = { version = "0.25", default-features = false, features = ["webp"] }
-windows-sys = { version = "0.61", features = ["Win32_Security_Cryptography", "Win32_System_ProcessStatus", "Win32_Graphics_Gdi", "Win32_UI_WindowsAndMessaging"] }
+rusqlite = { version = "0.44", features = ["bundled", "backup"] }
+image = { version = "0.25", default-features = false, features = ["webp", "jpeg", "png"] }
+fast_image_resize = { version = "6.2", features = ["only_u8x4"] }
+egui-winit = { version = "0.31.1", default-features = false }
+winit = "0.30"
+memmap2 = "0.9"
+sha2 = "0.11"
+tokio = { version = "1", features = ["full"] }
+serde_json = "1"
+url = "2"
+qrcode = { version = "0.14.1", default-features = false }
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "json", "blocking", "stream"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Security_Cryptography", "Win32_System_ProcessStatus", "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging", "Win32_System_Memory", "Win32_Security",
+    "Win32_Storage_FileSystem", "Win32_Graphics_Dwm", "Win32_Networking_WinHttp"
+] }
 
 [dev-dependencies]
 tempfile = "3"

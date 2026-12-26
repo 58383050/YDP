@@ -1,0 +1,10 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "exists":  true,
+    "runnerNativeFileCount":  17,
+    "runnerTmpDirs":  [
+                          "pure-rust-r0-r2-target",
+                          "step22-group-target",
+                          "step24-group-target"
+                      ]
+}

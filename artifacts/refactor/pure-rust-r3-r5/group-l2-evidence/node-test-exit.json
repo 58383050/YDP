@@ -1,0 +1,73 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "tests/**/*.test.js",
+    "tests/**/*.test.mjs"
+  ],
+  "concurrencyOption": null,
+  "availableParallelism": 14,
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "isolationPort": 15358,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\node-data",
+  "startedAt": "2026-12-26T15:32:22.249Z",
+  "durationMs": 457796,
+  "status": 1,
+  "summary": {
+    "tests": 4313,
+    "suites": 0,
+    "pass": 4307,
+    "fail": 5,
+    "cancelled": 0,
+    "skipped": 1,
+    "todo": 0,
+    "duration_ms": 457680.2264
+  },
+  "failedFiles": [
+    "tests/integration/b03/perf-step25-red.test.js",
+    "tests/integration/b12/862-no-daily-global-round.test.mjs",
+    "tests/integration/image/80-static-jxl-chain.test.js",
+    "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+    "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+  ],
+  "stdoutBytes": 535956,
+  "stderrBytes": 0,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\node-test-full.log",
+  "failedTests": [
+    {
+      "file": "tests/integration/b03/perf-step25-red.test.js",
+      "line": 29,
+      "column": 1,
+      "name": "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+      "durationMs": 17366.5914
+    },
+    {
+      "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "line": 17,
+      "column": 1,
+      "name": "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "durationMs": 3821.6868
+    },
+    {
+      "file": "tests/integration/image/80-static-jxl-chain.test.js",
+      "line": 89,
+      "column": 1,
+      "name": "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+      "durationMs": 34949.9776
+    },
+    {
+      "file": "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+      "line": 99,
+      "column": 1,
+      "name": "239 隔离内核按 listeners 绑定的通用组名解析 provider（不限于 PX-*）",
+      "durationMs": 955.2787
+    },
+    {
+      "file": "tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+      "line": 93,
+      "column": 1,
+      "name": "guardrail: panel and notification polling stay fast across unchanged and unrelated-write polls while reflecting mutations immediately",
+      "durationMs": 1781.0154
+    }
+  ]
+}

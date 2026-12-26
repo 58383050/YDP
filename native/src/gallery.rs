@@ -6,6 +6,10 @@ use eframe::egui::{self, Color32, Key, Pos2, Rect, vec2};
 pub struct Gallery {
     data: Snapshot,
     pub cache: Cache,
+    actions: crate::interaction::Actions,
+    login: Option<std::thread::JoinHandle<Result<()>>>,
+    status: String,
+    runtime: crate::runtime::Runtime,
     page: usize,
     selected: bool,
     detail: Option<u32>,
@@ -15,17 +19,29 @@ pub struct Gallery {
 }
 
 impl Gallery {
-    pub fn new(ctx: &egui::Context, data: Snapshot) -> Self {
+    pub fn new(ctx: &egui::Context, (data, runtime): (Snapshot, crate::runtime::Runtime)) -> Self {
         Self {
+            selected: data.selected,
             data,
+            actions: crate::interaction::Actions::new(ctx.clone(), runtime.writer.clone()),
+            runtime,
+            login: None,
+            status: String::new(),
             cache: Cache::new(ctx.clone()),
             page: 0,
-            selected: true,
             detail: None,
             offset: 0.,
             visible: 0,
             painted: 0,
         }
+    }
+    pub fn finish(mut self) -> Result<()> {
+        let view = self.actions.finish();
+        let drained = self.runtime.finish();
+        if let Some(login) = self.login {
+            login.join().map_err(|_| "login worker failed")??
+        }
+        view.and(drained)
     }
     fn ids(&self) -> &[u32] {
         if self.selected {
@@ -35,16 +51,18 @@ impl Gallery {
         }
     }
     pub fn ready(&self) -> bool {
-        self.ids().iter().all(|&id| self.cache.get(id).is_some())
+        self.actions.ready() && self.ids().iter().all(|&id| self.cache.get(id).is_some())
     }
     fn peers(&self, id: u32) -> Vec<u32> {
-        self.data
-            .groups
-            .get(&id)
+        self.actions
+            .detail
+            .as_ref()
+            .filter(|data| data.id == id)
+            .map(|data| &data.peers)
             .into_iter()
             .flatten()
             .copied()
-            .filter(|&p| p != id)
+            .filter(|p| self.ids().contains(p))
             .collect()
     }
     pub fn description(&self) -> String {
@@ -70,17 +88,33 @@ impl Gallery {
                     .join(",")
             );
         }
+        if let Some(detail) = &self.actions.detail {
+            line += &format!(" {}", detail.sources)
+        }
+        line += &format!(" artist={}", self.data.name);
         line
     }
     pub fn paint(&mut self, ctx: &egui::Context, scroll: Option<f32>) -> Result<()> {
         let key = |k| ctx.input(|i| i.key_pressed(k));
         let last = self.data.pages.len().saturating_sub(1);
+        let before = self.selected;
+        if self.login.as_ref().is_some_and(|task| task.is_finished()) {
+            self.status = match self.login.take().unwrap().join() {
+                Ok(Ok(())) => "Bilibili verified".into(),
+                Ok(Err(e)) => {
+                    eprintln!("{e}");
+                    "Bilibili sign-in incomplete".into()
+                }
+                Err(_) => "Bilibili sign-in failed".into(),
+            };
+        }
+        self.actions.update(None, self.detail)?;
         egui::TopBottomPanel::top("navigation").show(ctx, |ui| {
             ui.add_space(6.);
             ui.horizontal(|ui| {
                 ui.heading("R275");
                 ui.separator();
-                let changed = ui.checkbox(&mut self.selected, "Studio 01").changed();
+                let changed = ui.checkbox(&mut self.selected, &self.data.name).changed();
                 if key(Key::Space) {
                     self.selected = !self.selected
                 }
@@ -135,6 +169,11 @@ impl Gallery {
                         self.detail = None
                     }
                     ui.label(format!("Work {id}   /   Similar"));
+                    if let Some(detail) = &self.actions.detail
+                        && detail.id == id
+                    {
+                        ui.label(&detail.sources);
+                    }
                     for peer in self.peers(id) {
                         if ui.button(peer.to_string()).clicked() {
                             self.detail = Some(peer)
@@ -142,6 +181,22 @@ impl Gallery {
                     }
                 } else {
                     ui.label(format!("{} works", self.ids().len()));
+                    if ui
+                        .add_enabled(
+                            self.login.is_none(),
+                            egui::Button::new("Sign in to Bilibili"),
+                        )
+                        .clicked()
+                    {
+                        self.status = "Waiting for mobile confirmation".into();
+                        self.login = Some(std::thread::spawn(|| {
+                            r275_lab::login::command(&["BILIBILI".into()])
+                        }));
+                    }
+                    if self.login.is_some() {
+                        ctx.request_repaint_after(std::time::Duration::from_millis(100))
+                    }
+                    ui.label(&self.status);
                 }
             });
             ui.add_space(6.);
@@ -222,12 +277,28 @@ impl Gallery {
                 }
             }
         });
+        self.actions.update(
+            (before != self.selected).then_some(self.selected),
+            self.detail,
+        )?;
+        let busy =
+            !self.ready() || scroll.is_some() || ctx.input(|i| i.smooth_scroll_delta.y.abs() > 0.);
+        self.runtime.busy.send_if_modified(|v| {
+            let changed = *v != busy;
+            *v = busy;
+            changed
+        });
         Ok(())
     }
 }
 
-pub fn replay(data: Snapshot, actions: &[String]) -> Result<()> {
+pub fn replay(
+    data: (Snapshot, crate::runtime::Runtime),
+    actions: &[String],
+    render: bool,
+) -> Result<()> {
     let ctx = egui::Context::default();
+    let mut surface = crate::raster::Raster::default();
     let mut gallery = Gallery::new(&ctx, data);
     for action in std::iter::once("start").chain(actions.iter().map(String::as_str)) {
         let mut input = egui::RawInput {
@@ -259,6 +330,9 @@ pub fn replay(data: Snapshot, actions: &[String]) -> Result<()> {
             let mut result = Ok(());
             let output = ctx.run(input.take(), |ctx| result = gallery.paint(ctx, None));
             result?;
+            if render {
+                surface.paint(&ctx, output.clone(), 1200, 800)?
+            }
             if gallery.ready() {
                 let meshes = ctx.tessellate(output.shapes, output.pixels_per_point);
                 let textured = meshes.iter().any(|p| match &p.primitive {
@@ -284,5 +358,20 @@ pub fn replay(data: Snapshot, actions: &[String]) -> Result<()> {
             std::thread::sleep(std::time::Duration::from_millis(1));
         }
     }
-    Ok(())
+    if render {
+        for pixel in surface.pixels.chunks_exact_mut(4) {
+            pixel.swap(0, 2);
+            pixel[3] = 255
+        }
+        let mut file = std::fs::File::create_new("view.png")?;
+        image::write_buffer_with_format(
+            &mut file,
+            &surface.pixels,
+            1200,
+            800,
+            image::ExtendedColorType::Rgba8,
+            image::ImageFormat::Png,
+        )?;
+    }
+    gallery.finish()
 }

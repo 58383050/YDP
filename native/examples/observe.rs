@@ -21,7 +21,7 @@ fn client(pid: u32) -> Option<windows_sys::Win32::Foundation::HWND> {
     }
 }
 
-fn visible(pid: u32) -> bool {
+fn visible(pid: u32, surface: bool) -> bool {
     let Some(hwnd) = client(pid) else {
         return false;
     };
@@ -31,7 +31,8 @@ fn visible(pid: u32) -> bool {
         if GetClientRect(hwnd, &mut area) == 0 {
             return false;
         }
-        let dc = GetDC(std::ptr::null_mut());
+        let target = if surface { hwnd } else { std::ptr::null_mut() };
+        let dc = GetDC(target);
         if dc.is_null() {
             return false;
         }
@@ -40,38 +41,40 @@ fn visible(pid: u32) -> bool {
                 x: area.right * col / 6 + 32,
                 y: area.bottom / 8,
             };
-            if ClientToScreen(hwnd, &mut point) == 0 || WindowFromPoint(point) != hwnd {
+            if !surface && (ClientToScreen(hwnd, &mut point) == 0 || WindowFromPoint(point) != hwnd)
+            {
                 return false;
             }
             let color = GetPixel(dc, point.x, point.y);
             color != u32::MAX && (color >> 16 & 255) > (color & 255) + 30
         });
-        ReleaseDC(std::ptr::null_mut(), dc);
+        ReleaseDC(target, dc);
         seen
     }
 }
 
-fn marker(pid: u32) -> Option<u32> {
+fn marker(pid: u32, surface: bool) -> Option<u32> {
     let hwnd = client(pid)?;
     let mut point = windows_sys::Win32::Foundation::POINT { x: 4, y: 4 };
     // Read one sequence pixel from the benchmark. Occlusion is a missing observation.
     unsafe {
-        if ClientToScreen(hwnd, &mut point) == 0 || WindowFromPoint(point) != hwnd {
+        if !surface && (ClientToScreen(hwnd, &mut point) == 0 || WindowFromPoint(point) != hwnd) {
             return None;
         }
-        let dc = GetDC(std::ptr::null_mut());
+        let target = if surface { hwnd } else { std::ptr::null_mut() };
+        let dc = GetDC(target);
         if dc.is_null() {
             return None;
         }
         let value = GetPixel(dc, point.x, point.y);
-        ReleaseDC(std::ptr::null_mut(), dc);
+        ReleaseDC(target, dc);
         ((value >> 16 & 255).abs_diff(187) <= 1).then_some(value & 65535)
     }
 }
 
 fn main() -> r275_lab::Result<()> {
     let mode = std::env::args().nth(1).ok_or("flash, bench or long")?;
-    if !matches!(mode.as_str(), "flash" | "bench" | "long") {
+    if !matches!(mode.as_str(), "flash" | "bench" | "long" | "quick") {
         return Err("unknown measurement".into());
     }
     let path = std::env::current_exe()?
@@ -87,19 +90,26 @@ fn main() -> r275_lab::Result<()> {
     let mut previous = None;
     let mut sample_start = None;
     let mut next = Duration::from_secs(1);
+    let surface = std::env::args().nth(2).as_deref() == Some("surface");
+    println!("source={}", if surface { "window_dc" } else { "screen" });
     loop {
         if let Some(status) = child.try_wait()? {
-            println!("exit={status} visible={seen}");
+            println!("exit={status} sampled={seen} visible={}", seen && !surface);
             if !status.success() || !seen {
                 return Err("missing visible client sample".into());
             }
             return Ok(());
         }
-        if !seen && visible(child.id()) {
+        if !seen && visible(child.id(), surface) {
             println!("client_us={}", start.elapsed().as_micros());
             seen = true;
-            if mode == "bench" {
-                sample_start = Some(Instant::now() + Duration::from_secs(83))
+            if mode != "flash" {
+                let delay = match mode.as_str() {
+                    "quick" => 4,
+                    "long" => 368,
+                    _ => 83,
+                };
+                sample_start = Some(Instant::now() + Duration::from_secs(delay))
             }
         }
         if start.elapsed() >= next {
@@ -126,7 +136,7 @@ fn main() -> r275_lab::Result<()> {
             next += Duration::from_secs(1)
         }
         if sample_start.is_some_and(|t| (t..t + Duration::from_secs(5)).contains(&Instant::now())) {
-            if let Some(color) = marker(child.id())
+            if let Some(color) = marker(child.id(), surface)
                 && previous != Some(color)
             {
                 println!("pixel {} {}", start.elapsed().as_micros(), color);

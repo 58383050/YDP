@@ -1,0 +1,227 @@
+{
+    "toolchain":  {
+                      "cargo":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                      "rustc":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\rustc.exe",
+                      "rustcVersion":  "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                      "cargoVersion":  "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+                      "cargoHome":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\cache",
+                      "targetDir":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r3-r5-target",
+                      "jobs":  4,
+                      "cc":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigcc.cmd",
+                      "encodedRustflags":  "-Cdlltool=D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\llvm-dlltool.cmd\u001f-Clinker=rust-lld\u001f-Clinker-flavor=ld.lld"
+                  },
+    "results":  [
+                    {
+                        "id":  "rust-fmt",
+                        "command":  [
+                                        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                        "fmt",
+                                        "--manifest-path",
+                                        "native/Cargo.toml",
+                                        "--",
+                                        "--check"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  0,
+                        "durationMs":  1178,
+                        "stdoutBytes":  0,
+                        "stderrBytes":  0,
+                        "tail":  [
+                                     ""
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\logs\\rust-fmt.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\logs\\rust-fmt.stderr.log"
+                    },
+                    {
+                        "id":  "rust-build",
+                        "command":  [
+                                        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                        "build",
+                                        "--release",
+                                        "--locked",
+                                        "--manifest-path",
+                                        "native/Cargo.toml",
+                                        "--bins",
+                                        "--example",
+                                        "observe"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  0,
+                        "durationMs":  220162,
+                        "stdoutBytes":  0,
+                        "stderrBytes":  7447,
+                        "tail":  [
+                                     "   Compiling reqwest v0.12.28",
+                                     "   Compiling rusqlite v0.44.0",
+                                     "   Compiling eframe v0.31.1",
+                                     "   Compiling sha2 v0.11.3",
+                                     "   Compiling fast_image_resize v6.2.0",
+                                     "   Compiling memmap2 v0.9.12",
+                                     "   Compiling getrandom v0.4.4",
+                                     "   Compiling qrcode v0.14.1",
+                                     "   Compiling r275-lab v0.1.0 (D:\\tmp\\r275-l2-runner\\native)",
+                                     "   Compiling fastrand v2.5.0",
+                                     "   Compiling tempfile v3.27.0",
+                                     "    Finished `release` profile [optimized] target(s) in 3m 39s"
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\logs\\rust-build.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\logs\\rust-build.stderr.log"
+                    },
+                    {
+                        "id":  "rust-test",
+                        "command":  [
+                                        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                        "test",
+                                        "--release",
+                                        "--locked",
+                                        "--manifest-path",
+                                        "native/Cargo.toml",
+                                        "--no-fail-fast",
+                                        "--",
+                                        "--nocapture"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  0,
+                        "durationMs":  48536,
+                        "stdoutBytes":  5886,
+                        "stderrBytes":  2086,
+                        "tail":  [
+                                     "     Running tests\\combined.rs (tmp\\pure-rust-r3-r5-target\\release\\build\\r275-lab/e1d7940d76972a0a\\out\\combined-e1d7940d76972a0a.exe)",
+                                     "     Running tests\\crawl.rs (tmp\\pure-rust-r3-r5-target\\release\\build\\r275-lab/f0000d4fda3b946e\\out\\crawl-f0000d4fda3b946e.exe)",
+                                     "     Running tests\\desktop.rs (tmp\\pure-rust-r3-r5-target\\release\\build\\r275-lab/a4443d13b2b183dd\\out\\desktop-a4443d13b2b183dd.exe)",
+                                     "     Running tests\\gate.rs (tmp\\pure-rust-r3-r5-target\\release\\build\\r275-lab/2b1a16b9bc1c1325\\out\\gate-2b1a16b9bc1c1325.exe)",
+                                     "     Running tests\\latency.rs (tmp\\pure-rust-r3-r5-target\\release\\build\\r275-lab/e2b970e1fb5bc7e2\\out\\latency-e2b970e1fb5bc7e2.exe)",
+                                     "     Running tests\\login.rs (tmp\\pure-rust-r3-r5-target\\release\\build\\r275-lab/68158ac78bbc08f2\\out\\login-68158ac78bbc08f2.exe)",
+                                     "     Running tests\\matrix.rs (tmp\\pure-rust-r3-r5-target\\release\\build\\r275-lab/e51ae0e090a2ec9e\\out\\matrix-e51ae0e090a2ec9e.exe)",
+                                     "     Running tests\\projection.rs (tmp\\pure-rust-r3-r5-target\\release\\build\\r275-lab/4365cd384891dff0\\out\\projection-4365cd384891dff0.exe)",
+                                     "     Running tests\\scale.rs (tmp\\pure-rust-r3-r5-target\\release\\build\\r275-lab/b5d58e7e4524c68b\\out\\scale-b5d58e7e4524c68b.exe)",
+                                     "     Running tests\\storage.rs (tmp\\pure-rust-r3-r5-target\\release\\build\\r275-lab/70217cc4d3d9d9cf\\out\\storage-70217cc4d3d9d9cf.exe)",
+                                     "SQLite 3.55.0, accepted 1023, max in-flight predecessors Some(31)",
+                                     "   Doc-tests r275_lab"
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\logs\\rust-test.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\logs\\rust-test.stderr.log"
+                    },
+                    {
+                        "id":  "rust-native-l0",
+                        "command":  [
+                                        "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r3-r5-target\\release\\native-l0.exe",
+                                        "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\scope.txt"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  1,
+                        "durationMs":  1084,
+                        "stdoutBytes":  0,
+                        "stderrBytes":  84,
+                        "tail":  [
+                                     "Error: Os { code: 2, kind: NotFound, message: \"系统找不到指定的文件。\" }"
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\logs\\rust-native-l0.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\logs\\rust-native-l0.stderr.log",
+                        "note":  "launcher quoting error: Start-Process ArgumentList split path with spaces; see rust-native-l0-rerun"
+                    },
+                    {
+                        "id":  "rust-native-l0-rerun",
+                        "command":  [
+                                        "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r3-r5-target\\release\\native-l0.exe",
+                                        "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\scope.txt"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  0,
+                        "durationMs":  138,
+                        "okLines":  47,
+                        "tail":  [
+                                     "native/tests/matrix.rs 12165 OK",
+                                     "native/tests/projection.rs 3304 OK",
+                                     "native/tests/scale.rs 3022 OK",
+                                     "native/tests/storage.rs 13142 OK"
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\logs\\rust-native-l0-rerun.log"
+                    }
+                ],
+    "testTotals":  {
+                       "targets":  11,
+                       "passed":  49,
+                       "failed":  0,
+                       "ignored":  0,
+                       "perTarget":  [
+                                         {
+                                             "target":  null,
+                                             "status":  "ok",
+                                             "passed":  3,
+                                             "failed":  0,
+                                             "ignored":  0
+                                         },
+                                         {
+                                             "target":  null,
+                                             "status":  "ok",
+                                             "passed":  2,
+                                             "failed":  0,
+                                             "ignored":  0
+                                         },
+                                         {
+                                             "target":  null,
+                                             "status":  "ok",
+                                             "passed":  10,
+                                             "failed":  0,
+                                             "ignored":  0
+                                         },
+                                         {
+                                             "target":  null,
+                                             "status":  "ok",
+                                             "passed":  6,
+                                             "failed":  0,
+                                             "ignored":  0
+                                         },
+                                         {
+                                             "target":  null,
+                                             "status":  "ok",
+                                             "passed":  1,
+                                             "failed":  0,
+                                             "ignored":  0
+                                         },
+                                         {
+                                             "target":  null,
+                                             "status":  "ok",
+                                             "passed":  1,
+                                             "failed":  0,
+                                             "ignored":  0
+                                         },
+                                         {
+                                             "target":  null,
+                                             "status":  "ok",
+                                             "passed":  3,
+                                             "failed":  0,
+                                             "ignored":  0
+                                         },
+                                         {
+                                             "target":  null,
+                                             "status":  "ok",
+                                             "passed":  9,
+                                             "failed":  0,
+                                             "ignored":  0
+                                         },
+                                         {
+                                             "target":  null,
+                                             "status":  "ok",
+                                             "passed":  3,
+                                             "failed":  0,
+                                             "ignored":  0
+                                         },
+                                         {
+                                             "target":  null,
+                                             "status":  "ok",
+                                             "passed":  1,
+                                             "failed":  0,
+                                             "ignored":  0
+                                         },
+                                         {
+                                             "target":  null,
+                                             "status":  "ok",
+                                             "passed":  10,
+                                             "failed":  0,
+                                             "ignored":  0
+                                         }
+                                     ]
+                   }
+}

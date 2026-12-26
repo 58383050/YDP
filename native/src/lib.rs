@@ -1,10 +1,18 @@
-//! Isolated contract lab. No production browser or credential input.
+//! Native services for the isolated schema 065 desktop.
+pub mod crawl;
+pub mod identities;
+pub mod login;
+pub mod matrix;
+pub mod storage;
 mod vault;
 use std::{
     collections::HashMap,
     time::{Duration, Instant},
 };
 pub use vault::Vault;
+pub fn migrate(path: &std::path::Path, safety: &std::path::Path) -> Result<()> {
+    storage::upgrade(path, safety, matrix::migrate_slice)
+}
 use windows_sys::Win32::Security::Cryptography::{
     BCRYPT_USE_SYSTEM_PREFERRED_RNG, BCryptGenRandom,
 };

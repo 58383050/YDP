@@ -1,0 +1,214 @@
+//! egui mesh painter for the gallery. BGRA surfaces go straight to a Win32 DIB.
+//! Scale each texture once per physical size, then copy only the clipped rows.
+use crate::Result;
+use eframe::egui::{
+    self, Color32, ImageData, TextureId,
+    epaint::{Mesh, Primitive, Vertex},
+};
+use fast_image_resize::{FilterType, PixelType, ResizeAlg, ResizeOptions, Resizer, images::Image};
+use std::{collections::HashMap, sync::Arc};
+
+struct Tile {
+    source: Arc<egui::ColorImage>,
+    size: [usize; 2],
+    pixels: Vec<u8>,
+}
+
+// @state-holder One backing store per gallery window. Only paint updates the
+// atlas and tiles. Texture frees from egui evict both source and scaled copies.
+#[derive(Default)]
+pub struct Raster {
+    pub pixels: Vec<u8>,
+    atlas: Vec<u8>,
+    stride: usize,
+    tiles: HashMap<TextureId, Tile>,
+}
+
+fn bounds(r: egui::Rect, scale: f32, w: usize, h: usize) -> [usize; 4] {
+    let x = |v: f32| ((v * scale).round() as usize).min(w);
+    let y = |v: f32| ((v * scale).round() as usize).min(h);
+    [x(r.left()), y(r.top()), x(r.right()), y(r.bottom())]
+}
+
+impl Raster {
+    pub fn paint(
+        &mut self,
+        ctx: &egui::Context,
+        out: egui::FullOutput,
+        w: usize,
+        h: usize,
+    ) -> Result<()> {
+        self.pixels.resize(w * h * 4, 0);
+        for (id, delta) in out.textures_delta.set {
+            match delta.image {
+                ImageData::Font(font) => {
+                    let [x, y] = delta.pos.unwrap_or([0, 0]);
+                    if delta.pos.is_none() {
+                        self.stride = font.width();
+                        self.atlas.resize(font.pixels.len(), 0);
+                    }
+                    let mut alphas = font.srgba_pixels(None);
+                    for row in y..y + font.height() {
+                        let i = row * self.stride + x;
+                        for p in &mut self.atlas[i..i + font.width()] {
+                            *p = alphas.next().unwrap().a();
+                        }
+                    }
+                }
+                ImageData::Color(source) => {
+                    self.tiles.insert(
+                        id,
+                        Tile {
+                            source,
+                            size: [0; 2],
+                            pixels: vec![],
+                        },
+                    );
+                }
+            }
+        }
+        let scale = out.pixels_per_point;
+        for draw in ctx.tessellate(out.shapes, scale) {
+            let Primitive::Mesh(mesh) = draw.primitive else {
+                return Err("unsupported callback".into());
+            };
+            let clip = bounds(draw.clip_rect, scale, w, h);
+            if mesh.texture_id == TextureId::default() {
+                self.controls(&mesh, clip, scale, w);
+            } else {
+                let tile = self.tiles.get_mut(&mesh.texture_id).ok_or("missing tile")?;
+                let rect = mesh.calc_bounds();
+                let x = (rect.left() * scale).round() as i32;
+                let y = (rect.top() * scale).round() as i32;
+                let width = (rect.width() * scale).round() as usize;
+                let height = (rect.height() * scale).round() as usize;
+                let left = clip[0].max(x.max(0) as usize);
+                let right = clip[2].min((x + width as i32).max(0) as usize);
+                let top = clip[1].max(y.max(0) as usize);
+                let bottom = clip[3].min((y + height as i32).max(0) as usize);
+                if right <= left || bottom <= top {
+                    continue;
+                }
+                if tile.size != [width, height] {
+                    let src = &tile.source;
+                    let raw =
+                        image::RgbaImage::from_fn(src.width() as _, src.height() as _, |i, j| {
+                            let c = src[(i as usize, j as usize)];
+                            let bg = ((255 - c.a()) as u16 * 27 / 255) as u8;
+                            image::Rgba([c.b() + bg, c.g() + bg, c.r() + bg, 255])
+                        });
+                    let format = PixelType::U8x4;
+                    let input =
+                        Image::from_vec_u8(raw.width(), raw.height(), raw.into_raw(), format)?;
+                    let mut output = Image::new(width as _, height as _, format);
+                    let options = ResizeOptions::new()
+                        .resize_alg(ResizeAlg::Convolution(FilterType::Bilinear))
+                        .use_alpha(false);
+                    Resizer::new().resize(&input, &mut output, &options)?;
+                    tile.pixels = output.into_vec();
+                    tile.size = [width, height];
+                }
+                for row in top..bottom {
+                    let from = ((row as i32 - y) as usize * width + (left as i32 - x) as usize) * 4;
+                    let to = (row * w + left) * 4;
+                    let n = (right - left) * 4;
+                    self.pixels[to..to + n].copy_from_slice(&tile.pixels[from..from + n]);
+                }
+            }
+        }
+        for id in out.textures_delta.free {
+            self.tiles.remove(&id);
+        }
+        Ok(())
+    }
+
+    fn controls(&mut self, mesh: &Mesh, clip: [usize; 4], scale: f32, w: usize) {
+        for tri in mesh.indices.chunks_exact(3) {
+            let v = |i: usize| mesh.vertices[tri[i] as usize];
+            let [a, b, c] = [v(0), v(1), v(2)];
+            let p = |v: Vertex| v.pos.to_vec2() * scale;
+            let origin = p(a);
+            let u = p(b) - origin;
+            let v = p(c) - origin;
+            let det = u.x * v.y - v.x * u.y;
+            if det.abs() < 0.0001 {
+                continue;
+            }
+            let min = origin.min(p(b)).min(p(c));
+            let max = origin.max(p(b)).max(p(c));
+            let left = clip[0].max(min.x as usize);
+            let right = clip[2].min(max.x.ceil() as usize);
+            let solid = a.color == b.color
+                && a.color == c.color
+                && a.color.a() == 255
+                && a.uv == egui::Pos2::ZERO
+                && b.uv == a.uv
+                && c.uv == a.uv;
+            let color = [a.color.b(), a.color.g(), a.color.r(), 255];
+            let uv = |v: Vertex| {
+                egui::vec2(
+                    v.uv.x * self.stride as f32,
+                    v.uv.y * (self.atlas.len() / self.stride) as f32,
+                )
+            };
+            let base = uv(a);
+            let du = uv(b) - base;
+            let dv = uv(c) - base;
+            let xstep = egui::vec2(v.y, -u.y) / det;
+            let ystep = egui::vec2(-v.x, u.x) / det;
+            for y in clip[1].max(min.y as usize)..clip[3].min(max.y.ceil() as usize) {
+                let start = ystep * (y as f32 + 0.5 - origin.y) + xstep * (0.5 - origin.x);
+                // Intersect the three linear half-planes with this scanline.
+                let mut lo = left;
+                let mut hi = right;
+                for (offset, slope) in [
+                    (start.x, xstep.x),
+                    (start.y, xstep.y),
+                    (1. - start.x - start.y, -xstep.x - xstep.y),
+                ] {
+                    if slope > 0. {
+                        lo = lo.max((-offset / slope).ceil() as usize)
+                    } else if slope < 0. {
+                        hi = hi.min((-offset / slope).ceil() as usize)
+                    } else if offset < 0. {
+                        hi = 0;
+                    }
+                }
+                if lo >= hi {
+                    continue;
+                }
+                let row = &mut self.pixels[(y * w + lo) * 4..(y * w + hi) * 4];
+                if solid {
+                    if color[0] == color[1] && color[1] == color[2] {
+                        row.fill(color[0])
+                    } else {
+                        for pixel in row.chunks_exact_mut(4) {
+                            pixel.copy_from_slice(&color)
+                        }
+                    }
+                    continue;
+                }
+                for (x, dst) in (lo..hi).zip(row.chunks_exact_mut(4)) {
+                    let t = start + xstep * x as f32;
+                    let q = base + du * t.x + dv * t.y;
+                    let alpha = self.atlas
+                        [(q.y as usize * self.stride + q.x as usize).min(self.atlas.len() - 1)]
+                        as f32
+                        / 255.;
+                    let mix = |f: fn(&Color32) -> u8| {
+                        let i = f(&a.color) as f32;
+                        (i + (f(&b.color) as f32 - i) * t.x + (f(&c.color) as f32 - i) * t.y)
+                            * alpha
+                    };
+                    let inv = 1. - mix(Color32::a) / 255.;
+                    for (byte, value) in
+                        dst.iter_mut()
+                            .zip([mix(Color32::b), mix(Color32::g), mix(Color32::r)])
+                    {
+                        *byte = (value + *byte as f32 * inv).round() as u8;
+                    }
+                }
+            }
+        }
+    }
+}

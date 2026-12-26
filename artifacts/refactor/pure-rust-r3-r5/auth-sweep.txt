@@ -1,0 +1,34 @@
+﻿Y simulated hwnd=2819910 verified committed_ms=369
+Y destroyed_us=8550
+P simulated hwnd=2885446 verified committed_ms=372
+P destroyed_us=17727
+D simulated hwnd=2950982 verified committed_ms=359
+D destroyed_us=30996
+G simulated hwnd=3016518 verified committed_ms=377
+G destroyed_us=17218
+R34 simulated hwnd=3082054 verified committed_ms=369
+R34 destroyed_us=29960
+TWITTER simulated hwnd=3147590 verified committed_ms=369
+TWITTER destroyed_us=28249
+ARTSTATION simulated hwnd=3213126 verified committed_ms=364
+ARTSTATION destroyed_us=30138
+DEVIANTART simulated hwnd=3278662 verified committed_ms=363
+DEVIANTART destroyed_us=30218
+NEWGROUNDS simulated hwnd=3344198 verified committed_ms=366
+NEWGROUNDS destroyed_us=28591
+BILIBILI simulated hwnd=3409734 verified committed_ms=374
+BILIBILI destroyed_us=20072
+WEIBO simulated hwnd=3475270 verified committed_ms=365
+WEIBO destroyed_us=30044
+LOFTER simulated hwnd=3540806 verified committed_ms=365
+LOFTER destroyed_us=27476
+TUMBLR simulated hwnd=3606342 verified committed_ms=365
+TUMBLR destroyed_us=29466
+MISSKEY simulated hwnd=3671878 verified committed_ms=374
+MISSKEY destroyed_us=21446
+PAWOO simulated hwnd=3737414 verified committed_ms=368
+PAWOO destroyed_us=23996
+SKEB simulated hwnd=3802950 verified committed_ms=358
+SKEB destroyed_us=17369
+BLUESKY simulated hwnd=3868486 verified committed_ms=359
+BLUESKY destroyed_us=31115

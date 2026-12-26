@@ -1,0 +1,9 @@
+﻿storage ok sqlite=3.55.0
+zune-jpeg v0.5.19
+├── zune-jpeg feature "default"
+│       │       │               └── r275-lab feature "default" (command-line)
+│   └── zune-jpeg feature "default" (*)
+│   └── zune-jpeg feature "default" (*)
+│   └── zune-jpeg feature "default" (*)
+└── zune-jpeg feature "x86"
+    └── zune-jpeg feature "default" (*)

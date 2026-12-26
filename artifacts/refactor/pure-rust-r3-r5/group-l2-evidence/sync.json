@@ -1,0 +1,342 @@
+{
+    "sourceRoot":  "D:\\program files\\tools\\codeg-YDP",
+    "runnerRoot":  "D:\\tmp\\r275-l2-runner",
+    "scopeFile":  "artifacts/refactor/pure-rust-r3-r5/scope.txt",
+    "checked":  47,
+    "copied":  41,
+    "unchanged":  6,
+    "allSourceSizesMatchScope":  true,
+    "allDestinationHashesMatchSource":  true,
+    "runnerNativeFiles":  47,
+    "files":  [
+                  {
+                      "path":  "native/Cargo.lock",
+                      "bytes":  98367,
+                      "sourceSha256":  "160433266fd7166cc9b43caa67183effecf96494c8e85a58a1d1c52c4218daf2",
+                      "destinationSha256":  "160433266fd7166cc9b43caa67183effecf96494c8e85a58a1d1c52c4218daf2",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/Cargo.toml",
+                      "bytes":  1196,
+                      "sourceSha256":  "70bc6640a836db99f6b898e5e8348caadef3fbaee016533417e4ed4ad4a02917",
+                      "destinationSha256":  "70bc6640a836db99f6b898e5e8348caadef3fbaee016533417e4ed4ad4a02917",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/examples/observe.rs",
+                      "bytes":  5437,
+                      "sourceSha256":  "1a2d1778c4eec5f7347c80742ae991d4fb5a427e8aedd775bc6171bcc1a1d24c",
+                      "destinationSha256":  "1a2d1778c4eec5f7347c80742ae991d4fb5a427e8aedd775bc6171bcc1a1d24c",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/sites.tsv",
+                      "bytes":  1428,
+                      "sourceSha256":  "d68f5eefbd0dcdb345e5b4a660d6e82942a4608663e36df8fa93ffdaa45c6ace",
+                      "destinationSha256":  "d68f5eefbd0dcdb345e5b4a660d6e82942a4608663e36df8fa93ffdaa45c6ace",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/bin/native-l0.rs",
+                      "bytes":  3738,
+                      "sourceSha256":  "cf8841e66ddbdba820b7cf6fded4ed2b22c18e7a07e0642e3db2101f7bf28b33",
+                      "destinationSha256":  "cf8841e66ddbdba820b7cf6fded4ed2b22c18e7a07e0642e3db2101f7bf28b33",
+                      "copied":  false
+                  },
+                  {
+                      "path":  "native/src/cache.rs",
+                      "bytes":  4235,
+                      "sourceSha256":  "1eee47ce1f7706ad5ca1d092a27ebce5f31b6f378c831145232955ef4d50b895",
+                      "destinationSha256":  "1eee47ce1f7706ad5ca1d092a27ebce5f31b6f378c831145232955ef4d50b895",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/catalog.rs",
+                      "bytes":  4784,
+                      "sourceSha256":  "40cbb56092fdc1deb5b5bce86f621cbeb8b33e129e41a20cde610a019d0c201d",
+                      "destinationSha256":  "40cbb56092fdc1deb5b5bce86f621cbeb8b33e129e41a20cde610a019d0c201d",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/crawl.rs",
+                      "bytes":  8955,
+                      "sourceSha256":  "69e882b78dfc0bc7c1384e64ec15cf9dd046504f5cba04daddc7aed2b917af8e",
+                      "destinationSha256":  "69e882b78dfc0bc7c1384e64ec15cf9dd046504f5cba04daddc7aed2b917af8e",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/crawl/clock.rs",
+                      "bytes":  4683,
+                      "sourceSha256":  "389507c336585ec91afa6641fed6005c45e6d794e5d6ed6750671fb2f3549180",
+                      "destinationSha256":  "389507c336585ec91afa6641fed6005c45e6d794e5d6ed6750671fb2f3549180",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/crawl/feeds.rs",
+                      "bytes":  9637,
+                      "sourceSha256":  "0e88011a64b6ea0932a57ae7e5888b365213bfc25a1ff581c24b221384fd657e",
+                      "destinationSha256":  "0e88011a64b6ea0932a57ae7e5888b365213bfc25a1ff581c24b221384fd657e",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/crawl/protocol.rs",
+                      "bytes":  9278,
+                      "sourceSha256":  "241a9020081a1cd00b5cd0fff299e8e8bcdc9b210ecc42b4e76910295b8e27ac",
+                      "destinationSha256":  "241a9020081a1cd00b5cd0fff299e8e8bcdc9b210ecc42b4e76910295b8e27ac",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/crawl/store.rs",
+                      "bytes":  10288,
+                      "sourceSha256":  "696802d1ac675800b6c83536f5bc19ebd93b31625155fefe0efe805877c6b2fb",
+                      "destinationSha256":  "696802d1ac675800b6c83536f5bc19ebd93b31625155fefe0efe805877c6b2fb",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/desktop.rs",
+                      "bytes":  5478,
+                      "sourceSha256":  "4680f0670316950968752d300126f9335c9b6ea06ec5dea450fab3f934386e28",
+                      "destinationSha256":  "4680f0670316950968752d300126f9335c9b6ea06ec5dea450fab3f934386e28",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/gallery.rs",
+                      "bytes":  13738,
+                      "sourceSha256":  "9e6eb45ec6a20617201836e47c61bb3c9b863b68375e2d6fe4a1c09b933a8533",
+                      "destinationSha256":  "9e6eb45ec6a20617201836e47c61bb3c9b863b68375e2d6fe4a1c09b933a8533",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/identities.rs",
+                      "bytes":  7932,
+                      "sourceSha256":  "f15faa511548ace16bbfcacdd7590d01f7da839f58035e51e1a0b0fac6e3e80d",
+                      "destinationSha256":  "f15faa511548ace16bbfcacdd7590d01f7da839f58035e51e1a0b0fac6e3e80d",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/interaction.rs",
+                      "bytes":  3907,
+                      "sourceSha256":  "2e0f224313b8f848241da91b0415cdf82c70728bfdba23f64a7cc75ed2856f50",
+                      "destinationSha256":  "2e0f224313b8f848241da91b0415cdf82c70728bfdba23f64a7cc75ed2856f50",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/lib.rs",
+                      "bytes":  4070,
+                      "sourceSha256":  "ae58c6c23bb138ffed036e4aee7993cac184f432c187c56842efd1aec768d952",
+                      "destinationSha256":  "ae58c6c23bb138ffed036e4aee7993cac184f432c187c56842efd1aec768d952",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/login.rs",
+                      "bytes":  5334,
+                      "sourceSha256":  "6d218ab2e5ea99a096c227f4cc0f68cd5d91aa7f1d8811c962abd343c3db1595",
+                      "destinationSha256":  "6d218ab2e5ea99a096c227f4cc0f68cd5d91aa7f1d8811c962abd343c3db1595",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/login/bilibili.rs",
+                      "bytes":  5930,
+                      "sourceSha256":  "5756dab632eacbf7ce448317df4a6142d24ce7e1b24de4c0eb404424711dd430",
+                      "destinationSha256":  "5756dab632eacbf7ce448317df4a6142d24ce7e1b24de4c0eb404424711dd430",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/login/window.rs",
+                      "bytes":  6295,
+                      "sourceSha256":  "308a9e741a1831f66da52e21e2078231edf373c1fbdf1ba1f7d743d8a771fdb3",
+                      "destinationSha256":  "308a9e741a1831f66da52e21e2078231edf373c1fbdf1ba1f7d743d8a771fdb3",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/main.rs",
+                      "bytes":  1996,
+                      "sourceSha256":  "db811192788189f5ad797365b41fa25cbf8a94f529c19c80b054f1386fcf3722",
+                      "destinationSha256":  "db811192788189f5ad797365b41fa25cbf8a94f529c19c80b054f1386fcf3722",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/matrix.rs",
+                      "bytes":  5457,
+                      "sourceSha256":  "1f1150f9ded72bcf8b38b7c44ecc74b85864a86111d98dd48ae69245991efdfd",
+                      "destinationSha256":  "1f1150f9ded72bcf8b38b7c44ecc74b85864a86111d98dd48ae69245991efdfd",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/matrix/tile.rs",
+                      "bytes":  4671,
+                      "sourceSha256":  "2a99f6f859c9ad9eb73cdde167810f03ada569bbd08c0431ee59270851801ed8",
+                      "destinationSha256":  "2a99f6f859c9ad9eb73cdde167810f03ada569bbd08c0431ee59270851801ed8",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/matrix/view.rs",
+                      "bytes":  8133,
+                      "sourceSha256":  "50400eec1ce4584b9f27e27580ceb3648a3a9e9898d01ba994a8b0a0097347fa",
+                      "destinationSha256":  "50400eec1ce4584b9f27e27580ceb3648a3a9e9898d01ba994a8b0a0097347fa",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/matrix/write.rs",
+                      "bytes":  9502,
+                      "sourceSha256":  "3e81beb9cf4c36ad4378784b8f4406dfc57a4344acf172f04049ba3b5d49543f",
+                      "destinationSha256":  "3e81beb9cf4c36ad4378784b8f4406dfc57a4344acf172f04049ba3b5d49543f",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/raster.rs",
+                      "bytes":  9093,
+                      "sourceSha256":  "5e7499439ea1666e532d1dc9e88089bfa4d0fa42fdb69442c387a90f11f7f2f5",
+                      "destinationSha256":  "5e7499439ea1666e532d1dc9e88089bfa4d0fa42fdb69442c387a90f11f7f2f5",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/runtime.rs",
+                      "bytes":  2149,
+                      "sourceSha256":  "d1e283fd144bcc9879dd788668dffec496ebb704ab3bb40dc09d0b80274aeecc",
+                      "destinationSha256":  "d1e283fd144bcc9879dd788668dffec496ebb704ab3bb40dc09d0b80274aeecc",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/sample.rs",
+                      "bytes":  5937,
+                      "sourceSha256":  "c759f2d8aa7a4861106adea13aa6bd3095af8b31826058e59767468d625898dc",
+                      "destinationSha256":  "c759f2d8aa7a4861106adea13aa6bd3095af8b31826058e59767468d625898dc",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/simulation.rs",
+                      "bytes":  2088,
+                      "sourceSha256":  "220eb5a468bc9e91029de68aad8315a4f1016003edb899b72aa567a76805c9b5",
+                      "destinationSha256":  "220eb5a468bc9e91029de68aad8315a4f1016003edb899b72aa567a76805c9b5",
+                      "copied":  false
+                  },
+                  {
+                      "path":  "native/src/storage.rs",
+                      "bytes":  6515,
+                      "sourceSha256":  "228344bc78c62c6666b1a713c6082cf5eb630e53fa1ef1239f69a4940507c345",
+                      "destinationSha256":  "228344bc78c62c6666b1a713c6082cf5eb630e53fa1ef1239f69a4940507c345",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/storage/snapshot.rs",
+                      "bytes":  5554,
+                      "sourceSha256":  "447048691a154e1a4094a0450d139c87cf5c1f8d8b1effce465939c0ccd236c9",
+                      "destinationSha256":  "447048691a154e1a4094a0450d139c87cf5c1f8d8b1effce465939c0ccd236c9",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/storage/worker.rs",
+                      "bytes":  3341,
+                      "sourceSha256":  "2c707b30f0a86d42268c36578ddbebf16a74d9469066f02d8ab6e9dacfac5877",
+                      "destinationSha256":  "2c707b30f0a86d42268c36578ddbebf16a74d9469066f02d8ab6e9dacfac5877",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/surface.rs",
+                      "bytes":  6531,
+                      "sourceSha256":  "be7fbc73c0594ae3326208150120f93e85399659e32e358003b15933e0c43f2b",
+                      "destinationSha256":  "be7fbc73c0594ae3326208150120f93e85399659e32e358003b15933e0c43f2b",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/vault.rs",
+                      "bytes":  3200,
+                      "sourceSha256":  "865c3dd8b3cfaaacfb9e97ae831a43900a783f6dba7d1134963e5b64877935cf",
+                      "destinationSha256":  "865c3dd8b3cfaaacfb9e97ae831a43900a783f6dba7d1134963e5b64877935cf",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/src/windows.rs",
+                      "bytes":  6277,
+                      "sourceSha256":  "4fbac460e2e97f915b4ab32f3bf78a164a6959a58748ae251873349e41ca3e7c",
+                      "destinationSha256":  "4fbac460e2e97f915b4ab32f3bf78a164a6959a58748ae251873349e41ca3e7c",
+                      "copied":  false
+                  },
+                  {
+                      "path":  "native/tests/authorization.rs",
+                      "bytes":  5295,
+                      "sourceSha256":  "d7f4572e0f6582048a12831f1d423ea79a11fa1f8599e85b8d5df08efa6cc9b5",
+                      "destinationSha256":  "d7f4572e0f6582048a12831f1d423ea79a11fa1f8599e85b8d5df08efa6cc9b5",
+                      "copied":  false
+                  },
+                  {
+                      "path":  "native/tests/combined.rs",
+                      "bytes":  5019,
+                      "sourceSha256":  "3fa342d5ae0b892c0040c05bbc6e8026c62e7382d0077680d8c311edca76a745",
+                      "destinationSha256":  "3fa342d5ae0b892c0040c05bbc6e8026c62e7382d0077680d8c311edca76a745",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/tests/crawl.rs",
+                      "bytes":  14844,
+                      "sourceSha256":  "0320925756c567f4e3124a74abd6b668d6505c3120300a9e0da8dfc619f5bf76",
+                      "destinationSha256":  "0320925756c567f4e3124a74abd6b668d6505c3120300a9e0da8dfc619f5bf76",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/tests/desktop.rs",
+                      "bytes":  6434,
+                      "sourceSha256":  "3a103f2cda3fc276e2140665584654674794c169daeadb96c8a04788a14e6484",
+                      "destinationSha256":  "3a103f2cda3fc276e2140665584654674794c169daeadb96c8a04788a14e6484",
+                      "copied":  false
+                  },
+                  {
+                      "path":  "native/tests/gate.rs",
+                      "bytes":  1226,
+                      "sourceSha256":  "98afb45e0d58873671b2aac1ff0541b35bd10f45c7e82bd2d97e417acacc3f5a",
+                      "destinationSha256":  "98afb45e0d58873671b2aac1ff0541b35bd10f45c7e82bd2d97e417acacc3f5a",
+                      "copied":  false
+                  },
+                  {
+                      "path":  "native/tests/latency.rs",
+                      "bytes":  6559,
+                      "sourceSha256":  "9d2879e15f65aa5c1926ebb175bc6a77574fa315f02348f82ceb400a5b790e0c",
+                      "destinationSha256":  "9d2879e15f65aa5c1926ebb175bc6a77574fa315f02348f82ceb400a5b790e0c",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/tests/login.rs",
+                      "bytes":  4686,
+                      "sourceSha256":  "aae3f2886d1a5a03c760a943a999d811cf4efcb7358039db6d6e97577a8bee59",
+                      "destinationSha256":  "aae3f2886d1a5a03c760a943a999d811cf4efcb7358039db6d6e97577a8bee59",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/tests/loopback/mod.rs",
+                      "bytes":  591,
+                      "sourceSha256":  "a0a2110f0847f31c9c0a07ae1697194ac37dd407181a308e2da8998f83ba0df7",
+                      "destinationSha256":  "a0a2110f0847f31c9c0a07ae1697194ac37dd407181a308e2da8998f83ba0df7",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/tests/matrix.rs",
+                      "bytes":  12165,
+                      "sourceSha256":  "9a58450bbdcc7a967a7f9ff4afeee960ada72af7747aca0093ff296c40152b0d",
+                      "destinationSha256":  "9a58450bbdcc7a967a7f9ff4afeee960ada72af7747aca0093ff296c40152b0d",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/tests/projection.rs",
+                      "bytes":  3304,
+                      "sourceSha256":  "ed0fe2f2ae6996e6686fd946b2d24be18ee8a7ed37b8329f51884bb8f7b8e9b9",
+                      "destinationSha256":  "ed0fe2f2ae6996e6686fd946b2d24be18ee8a7ed37b8329f51884bb8f7b8e9b9",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/tests/scale.rs",
+                      "bytes":  3022,
+                      "sourceSha256":  "332ec39dc15da11603bd31cca6ef37b32bea275346a01e57fe92d61a8fff72eb",
+                      "destinationSha256":  "332ec39dc15da11603bd31cca6ef37b32bea275346a01e57fe92d61a8fff72eb",
+                      "copied":  true
+                  },
+                  {
+                      "path":  "native/tests/storage.rs",
+                      "bytes":  13142,
+                      "sourceSha256":  "f59dde498957912b990773ba23cb457f5abc29e7ac9f93a6872df315b8b2be4b",
+                      "destinationSha256":  "f59dde498957912b990773ba23cb457f5abc29e7ac9f93a6872df315b8b2be4b",
+                      "copied":  true
+                  }
+              ]
+}

@@ -1,0 +1,15 @@
+﻿    Finished `release` profile [optimized] target(s) in 1.08s
+     Running tests\latency.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/2c6fc51f0d424b00\out\latency-2c6fc51f0d424b00.exe)
+
+running 1 test
+snapshots=131 completed_rescans=8
+action=uncheck idle_us=1950 busy_us=1924 change_pct=-1.33 n=200 max_busy_us=2458
+action=check idle_us=2219 busy_us=2156 change_pct=-2.84 n=200 max_busy_us=2802
+action=next idle_us=10561 busy_us=9766 change_pct=-7.53 n=200 max_busy_us=22182
+action=previous idle_us=9995 busy_us=7969 change_pct=-20.27 n=200 max_busy_us=9759
+action=detail_and_related idle_us=7324 busy_us=6692 change_pct=-8.63 n=200 max_busy_us=9080
+action=back idle_us=251 busy_us=182 change_pct=-27.49 n=200 max_busy_us=533
+test foreground_progress_during_online_backups_and_rescan ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.99s
+

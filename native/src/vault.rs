@@ -39,13 +39,18 @@ fn protect(input: &[u8], binding: &str, seal: bool) -> Result<Vec<u8>> {
             return Err(std::io::Error::last_os_error().into());
         }
         let result = std::slice::from_raw_parts(out.pbData, out.cbData as usize).to_vec();
+        if !seal {
+            for index in 0..out.cbData as usize {
+                out.pbData.add(index).write_volatile(0);
+            }
+        }
         LocalFree(out.pbData.cast());
         Ok(result)
     }
 }
 
-// @state-holder Dedicated simulation vault. Only commit() writes a binding.
-// Connections end at each operation, with no access to production credentials.
+// @state-holder One vault per file. The original table name preserves offline
+// databases. The login command and the simulator never share a database.
 pub struct Vault(pub std::path::PathBuf);
 
 impl Vault {
@@ -63,7 +68,7 @@ impl Vault {
         Ok(())
     }
 
-    pub fn matches(&self, binding: &str, expected: &[u8]) -> Result<bool> {
+    pub(crate) fn restore(&self, binding: &str) -> Result<Option<Vec<u8>>> {
         let db = Connection::open_with_flags(&self.0, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
         let row: Option<Vec<u8>> = db
             .query_row(
@@ -72,9 +77,15 @@ impl Vault {
                 |r| r.get(0),
             )
             .optional()?;
-        match row {
-            Some(bytes) => Ok(protect(&bytes, binding, false)? == expected),
-            None => Ok(false),
-        }
+        row.map(|bytes| protect(&bytes, binding, false)).transpose()
+    }
+
+    pub(crate) fn forget(&self, binding: &str) -> Result<bool> {
+        let db = Connection::open_with_flags(&self.0, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+        Ok(db.execute("DELETE FROM simulation WHERE binding=?1", [binding])? == 1)
+    }
+
+    pub fn matches(&self, binding: &str, expected: &[u8]) -> Result<bool> {
+        Ok(self.restore(binding)?.as_deref() == Some(expected))
     }
 }

@@ -1,0 +1,22 @@
+﻿    Finished `release` profile [optimized] target(s) in 0.96s
+     Running tests\latency.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/2c6fc51f0d424b00\out\latency-2c6fc51f0d424b00.exe)
+
+running 1 test
+Error: "invalid catalog arguments"
+System.Management.Automation.RemoteException
+thread 'foreground_progress_during_online_backups_and_rescan' (200736) panicked at tests\latency.rs:52:5:
+assertion failed: child.wait()?.success()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+System.Management.Automation.RemoteException
+thread 'foreground_progress_during_online_backups_and_rescan' (200736) panicked at tests\latency.rs:118:17:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+test foreground_progress_during_online_backups_and_rescan ... FAILED
+
+failures:
+
+failures:
+    foreground_progress_during_online_backups_and_rescan
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+error: test failed, to rerun pass `--test latency`

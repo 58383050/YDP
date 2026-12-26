@@ -8,11 +8,11 @@ TWITTER	Cookie	blocked	https://x.com/i/flow/login	no-session-handoff
 ARTSTATION	Cookie	blocked	https://www.artstation.com/users/sign_in	no-session-handoff
 DEVIANTART	Cookie	blocked	https://www.deviantart.com/users/login	no-session-handoff
 NEWGROUNDS	Cookie	blocked	https://www.newgrounds.com/passport	no-session-handoff
-BILIBILI	Cookie	blocked	https://passport.bilibili.com/login	no-session-handoff
+BILIBILI	Cookie	blocked	https://passport.bilibili.com/x/passport-login/web/qrcode/generate	native-qr-live-unverified
 WEIBO	Cookie	blocked	https://passport.weibo.com/sso/signin	no-session-handoff
 LOFTER	Cookie	blocked	https://www.lofter.com/login	no-session-handoff
 TUMBLR	OAuth1Pair	blocked	https://www.tumblr.com/oauth/authorize	request-token-required
 MISSKEY	ApiToken	blocked	https://misskey.io/miauth/	session-id-required
 PAWOO	AccessToken	blocked	https://pawoo.net/oauth/authorize	registered-client-required
 SKEB	Bearer	blocked	https://skeb.jp/login	no-bearer-grant
-BLUESKY	AppPassword	blocked	https://bsky.app/login	app-password-required
+BLUESKY	AppPassword	blocked	https://bsky.app/settings/app-passwords	app-password-required

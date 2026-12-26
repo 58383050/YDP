@@ -1,0 +1,86 @@
+﻿    Finished `release` profile [optimized] target(s) in 0.90s
+     Running unittests src\lib.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/a072de475aa5bf86\out\r275_lab-a072de475aa5bf86.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\native-l0.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/a013086c7d21dcee\out\native_l0-a013086c7d21dcee.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/a660c5f1d6e66065\out\r275_lab-a660c5f1d6e66065.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\authorization.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/4fa8c870e2ce1f58\out\authorization-4fa8c870e2ce1f58.exe)
+
+running 3 tests
+test cookies_cannot_substitute_for_a_key_or_delegated_grant ... ok
+test anonymous_or_wrong_identity_offline_and_commit_failure_preserve_old_binding ... ok
+test every_adapter_rejects_crossed_sessions_replays_and_late_results ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests\combined.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/f7574c14130ba45c\out\combined-f7574c14130ba45c.exe)
+
+running 2 tests
+test same_session_navigates_commits_selection_resumes_conversion_and_drains_crawl ... ok
+test cross_database_merge_remaps_names_societies_and_manual_accounts_atomically ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+
+     Running tests\crawl.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/3b985a54a004a3a7\out\crawl-3b985a54a004a3a7.exe)
+
+running 10 tests
+test all_registered_site_intervals_are_explicit ... ok
+test clock_scope_transport_threshold_and_server_date ... ok
+test secondary_directories_use_their_own_routes_and_clocks ... ok
+test cooling_survives_a_new_process_and_other_sites_progress ... ok
+test malformed_page_is_atomic_and_a_changed_binding_cannot_resume ... ok
+test rejects_unmanaged_unknown_and_unapproved_egress_without_tasks ... ok
+test forbidden_is_temporary_and_retries_obey_the_start_clock ... ok
+test pixiv_index_to_batch_and_danbooru_pagination ... ok
+test selected_artist_precedes_fifo_and_resume_is_page_atomic ... ok
+test public_artist_feeds_resolve_accounts_keep_post_keys_and_exclude_wrong_owners ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.65s
+
+     Running tests\desktop.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/67fcf456f2106d4b\out\desktop-67fcf456f2106d4b.exe)
+
+running 6 tests
+test site_contracts_are_explicit_and_fail_closed ... ok
+test missing_snapshot_is_never_created ... ok
+test all_supported_shapes_survive_a_process_restart ... ok
+test a_cluster_straddling_the_boundary_moves_as_one_unit ... ok
+test headless_navigation_paints_real_textures_and_keeps_clusters_together ... ok
+traversal idle=491.8514ms pressure=527.3141ms blocks=617
+test full_traversal_and_reverse_stay_bounded_during_background_io ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.60s
+
+     Running tests\gate.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/2db258a314f9540f\out\gate-2db258a314f9540f.exe)
+
+running 1 test
+test manifest_rejects_overflow_unknown_owner_and_escapes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests\latency.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/2c6fc51f0d424b00\out\latency-2c6fc51f0d424b00.exe)
+
+running 1 test
+Error: Os { code: 10035, kind: WouldBlock, message: "无法立即完成一个非阻止性套接字操作。" }
+test foreground_progress_during_online_backups_and_rescan ... FAILED
+
+failures:
+
+failures:
+    foreground_progress_during_online_backups_and_rescan
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.10s
+
+error: test failed, to rerun pass `--test latency`

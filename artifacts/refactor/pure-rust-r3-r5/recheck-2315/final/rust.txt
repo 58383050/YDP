@@ -1,0 +1,151 @@
+﻿   Compiling r275-lab v0.1.0 (D:\program files\tools\codeg-YDP\native)
+    Finished `release` profile [optimized] target(s) in 3.65s
+     Running unittests src\lib.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/a072de475aa5bf86\out\r275_lab-a072de475aa5bf86.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\bin\native-l0.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/a013086c7d21dcee\out\native_l0-a013086c7d21dcee.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/a660c5f1d6e66065\out\r275_lab-a660c5f1d6e66065.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\authorization.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/4fa8c870e2ce1f58\out\authorization-4fa8c870e2ce1f58.exe)
+
+running 3 tests
+test cookies_cannot_substitute_for_a_key_or_delegated_grant ... ok
+test anonymous_or_wrong_identity_offline_and_commit_failure_preserve_old_binding ... ok
+test every_adapter_rejects_crossed_sessions_replays_and_late_results ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests\combined.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/f7574c14130ba45c\out\combined-f7574c14130ba45c.exe)
+
+running 2 tests
+test same_session_navigates_commits_selection_resumes_conversion_and_drains_crawl ... ok
+test cross_database_merge_remaps_names_societies_and_manual_accounts_atomically ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+
+     Running tests\crawl.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/3b985a54a004a3a7\out\crawl-3b985a54a004a3a7.exe)
+
+running 10 tests
+test clock_scope_transport_threshold_and_server_date ... ok
+test all_registered_site_intervals_are_explicit ... ok
+test secondary_directories_use_their_own_routes_and_clocks ... ok
+test cooling_survives_a_new_process_and_other_sites_progress ... ok
+test malformed_page_is_atomic_and_a_changed_binding_cannot_resume ... ok
+test rejects_unmanaged_unknown_and_unapproved_egress_without_tasks ... ok
+test forbidden_is_temporary_and_retries_obey_the_start_clock ... ok
+test pixiv_index_to_batch_and_danbooru_pagination ... ok
+test selected_artist_precedes_fifo_and_resume_is_page_atomic ... ok
+test public_artist_feeds_resolve_accounts_keep_post_keys_and_exclude_wrong_owners ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.78s
+
+     Running tests\desktop.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/67fcf456f2106d4b\out\desktop-67fcf456f2106d4b.exe)
+
+running 6 tests
+test site_contracts_are_explicit_and_fail_closed ... ok
+test missing_snapshot_is_never_created ... ok
+test all_supported_shapes_survive_a_process_restart ... ok
+test a_cluster_straddling_the_boundary_moves_as_one_unit ... ok
+test headless_navigation_paints_real_textures_and_keeps_clusters_together ... ok
+traversal idle=522.7843ms pressure=495.0866ms blocks=620
+test full_traversal_and_reverse_stay_bounded_during_background_io ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.60s
+
+     Running tests\gate.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/2db258a314f9540f\out\gate-2db258a314f9540f.exe)
+
+running 1 test
+test manifest_rejects_overflow_unknown_owner_and_escapes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests\latency.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/2c6fc51f0d424b00\out\latency-2c6fc51f0d424b00.exe)
+
+running 1 test
+snapshots=137 completed_rescans=8
+action=uncheck idle_us=1977 busy_us=1950 change_pct=-1.37 n=200 max_busy_us=2336
+action=check idle_us=2253 busy_us=2145 change_pct=-4.79 n=200 max_busy_us=4507
+action=next idle_us=12646 busy_us=10541 change_pct=-16.65 n=200 max_busy_us=24049
+action=previous idle_us=9778 busy_us=8644 change_pct=-11.60 n=200 max_busy_us=13329
+action=detail_and_related idle_us=7913 busy_us=6909 change_pct=-12.69 n=200 max_busy_us=8937
+action=back idle_us=226 busy_us=199 change_pct=-11.95 n=200 max_busy_us=502
+test foreground_progress_during_online_backups_and_rescan ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.24s
+
+     Running tests\login.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/0a4687678e439c20\out\login-0a4687678e439c20.exe)
+
+running 3 tests
+test restart_check_does_not_consume_an_offline_or_different_binding ... ok
+test no_arbitrary_credentials_callbacks_or_egress_on_command_line ... ok
+test every_site_exposes_its_limit_without_starting_authorization ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.33s
+
+     Running tests\matrix.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/8d9aec743d70e892\out\matrix-8d9aec743d70e892.exe)
+
+running 9 tests
+test unavailable_cache_does_not_lose_committed_wal_facts ... ok
+test valid_cache_never_masks_authoritative_damage ... ok
+test details_follow_real_ids_completed_clusters_and_page_exact_live_links ... ok
+test pinned_wal_generation_is_consistent_and_uncommitted_bytes_stay_private ... ok
+test rebuilds_short_and_same_length_corruption_and_keeps_old_generation ... ok
+test projection_handles_sparse_extents_bit_4095_and_word_boundaries ... ok
+test malformed_cursor_cannot_silently_drop_migration_work ... ok
+test migrate_interrupted_at_cursor_resumes_without_sweeping_new_rows ... ok
+test writes_js_bytes_and_preserves_completed_pair ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running tests\projection.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/668ed6fc16e90e49\out\projection-668ed6fc16e90e49.exe)
+
+running 3 tests
+test source_projection_filters_inactive_and_disproved_names_and_keeps_fixed_subsequence ... ok
+test headless_compositor_draws_decoded_jpeg_and_rejects_bad_bytes ... ok
+test selection_survives_restart_and_excludes_unpublished_works ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.04s
+
+     Running tests\scale.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/0d0ca05557251517\out\scale-0d0ca05557251517.exe)
+
+running 1 test
+pairs=10001628 mmap_bytes=2500608 validate_rebuild=252.092ms reopen=244.186ms both_directions=231.8425ms
+test ten_million_pair_generation_and_hot_projection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+
+     Running tests\storage.rs (D:\tmp\r275-native\astra-r35-1226\target\release\build\r275-lab/bebe84325663ede6\out\storage-bebe84325663ede6.exe)
+
+running 10 tests
+test sqlite_page_limit_aborts_partial_job_and_writer_can_continue ... ok
+test s12_timeout_reopens_admission_and_success_seals_it ... ok
+test deferred_commit_failure_rejects_all_writes_in_the_same_batch ... ok
+test invalid_checks_corruption_and_wrong_version_never_publish ... ok
+test wal_single_owner_priority_import_barrier_and_savepoints ... ok
+SQLite 3.55.0, accepted 1023, max in-flight predecessors Some(31)
+test backlog_coalesces_commits_and_reserves_foreground_admission ... ok
+test snapshot_contains_uncheckpointed_commits_excludes_in_flight_and_restores_separately ... ok
+test migration_captures_real_rowid_ceiling_and_preserves_safety_copy ... ok
+test mid_migration_ddl_failure_rolls_back_and_preserves_original_backup ... ok
+test storage_cli_uses_selected_fixture_and_fails_closed_on_check_violation ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.58s
+
+   Doc-tests r275_lab
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

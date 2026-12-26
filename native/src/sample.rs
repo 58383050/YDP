@@ -22,9 +22,12 @@ pub fn seed(migrations: &Path) -> Result<()> {
         tx.commit()?;
     }
     let tx = db.transaction()?;
+    crate::catalog::seed(&tx)?;
     tx.execute_batch(
         "
         INSERT INTO artist(id,status) VALUES(1,'confirmed');
+        INSERT INTO artist_name(id,artist_id,name,source) VALUES(1,1,'Studio 01','Y');
+        UPDATE artist SET source_names=json_object('y',1) WHERE id=1;
         INSERT INTO artist_selection(artist_id) VALUES(1);
         INSERT INTO crawl_round(id,batch_id,kind,status,started_at,ended_at)
             VALUES(1,'synthetic','incremental','closed',1,162);
@@ -35,6 +38,10 @@ pub fn seed(migrations: &Path) -> Result<()> {
     )?;
     for id in 1..=161u32 {
         tx.execute("INSERT INTO work(id,created_at) VALUES(?1,?1)", [id])?;
+        tx.execute(
+            "INSERT INTO work_source(work_id,source,source_pid) VALUES(?1,'Y',?1)",
+            [id],
+        )?;
         tx.execute(
             "INSERT INTO crawl_work(round_id,source,work_id,artist_id,created_at,release_state)
             VALUES(1,'Y',?1,1,?1,CASE WHEN ?1=161 THEN 'candidate' ELSE 'released' END)",
@@ -72,11 +79,13 @@ pub fn seed(migrations: &Path) -> Result<()> {
 }
 
 pub struct Snapshot {
+    pub converting: bool,
+    pub selected: bool,
+    pub name: String,
     pub pages: Vec<Vec<u32>>,
-    pub groups: std::collections::HashMap<u32, Vec<u32>>,
 }
 
-fn reader() -> Result<Connection> {
+pub fn reader() -> Result<Connection> {
     Ok(Connection::open_with_flags(
         "sample.db",
         OpenFlags::SQLITE_OPEN_READ_ONLY,
@@ -86,7 +95,7 @@ fn reader() -> Result<Connection> {
 impl Snapshot {
     pub fn open() -> Result<Self> {
         let db = reader()?;
-        db.execute_batch("BEGIN")?;
+        db.execute_batch("PRAGMA cache_size=-4096; BEGIN")?;
         let version: i32 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
         if version != 65 {
             return Err("requires isolated schema 065".into());
@@ -116,18 +125,28 @@ impl Snapshot {
             chunks.last_mut().unwrap().1.push(id);
         }
         let mut pages: Vec<Vec<u32>> = vec![];
-        let mut groups = std::collections::HashMap::new();
         for (_, ids) in chunks {
             if pages.last().is_none_or(|p| p.len() + ids.len() > 40) {
                 pages.push(vec![])
             }
-            if ids.len() > 1 {
-                for &id in &ids {
-                    groups.insert(id, ids.clone());
-                }
-            }
             pages.last_mut().unwrap().extend(ids);
         }
-        Ok(Self { pages, groups })
+        let selected = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM artist_selection WHERE artist_id=1)",
+            [],
+            |r| r.get(0),
+        )?;
+        let name = crate::catalog::Policy::read(&db)?.display_name(&db, 1)?;
+        let converting = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM similarity_conversion)",
+            [],
+            |r| r.get(0),
+        )?;
+        Ok(Self {
+            pages,
+            selected,
+            name,
+            converting,
+        })
     }
 }

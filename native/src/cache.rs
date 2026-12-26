@@ -12,9 +12,16 @@ use std::{
 type Frame = std::result::Result<ColorImage, String>;
 
 fn decode(id: u32) -> Frame {
-    let pixels = image::open(format!("covers/{id}.webp"))
-        .map_err(|e| e.to_string())?
-        .into_rgba8();
+    let bytes = std::fs::read(format!("covers/{id}.webp")).map_err(|e| e.to_string())?;
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .map_err(|e| e.to_string())?;
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(2048);
+    limits.max_image_height = Some(2048);
+    limits.max_alloc = Some(32 * 1024 * 1024);
+    reader.limits(limits);
+    let pixels = reader.decode().map_err(|e| e.to_string())?.into_rgba8();
     Ok(ColorImage::from_rgba_unmultiplied(
         [pixels.width() as _, pixels.height() as _],
         &pixels,

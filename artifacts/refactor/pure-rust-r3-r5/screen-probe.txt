@@ -1,0 +1,14 @@
+﻿pid=205828
+source=screen
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=70424
+dib_us=112536 visible=24 cover_pixels=1001486 page=1/4 count=40 first=1 painted=true artist=Studio 01
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=false visible=false
+observe.exe : Error: "missing visible client sample"
+所在位置 行:2 字符: 1067
++ ... ile "$rep/build-hashes.txt" -Encoding utf8; & $obs flash 2>&1 | Out-F ...
++                                                 ~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error: "missing visible client sample":String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

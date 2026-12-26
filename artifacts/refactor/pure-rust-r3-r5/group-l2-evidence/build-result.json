@@ -1,0 +1,24 @@
+{
+    "command":  [
+                    "npm.cmd",
+                    "run",
+                    "build"
+                ],
+    "cwd":  "D:\\tmp\\r275-l2-runner",
+    "status":  0,
+    "durationMs":  17294,
+    "stdoutBytes":  1631696,
+    "tail":  [
+                 "rendering chunks...",
+                 "computing gzip size...",
+                 "../../dist/web/index.html                   0.44 kB │ gzip:   0.32 kB",
+                 "../../dist/web/assets/index-DIDdOaUQ.css  816.15 kB │ gzip: 102.06 kB",
+                 "../../dist/web/assets/index-Q225RUo9.js   664.40 kB │ gzip: 202.36 kB",
+                 "(!) Some chunks are larger than 500 kB after minification. Consider:",
+                 "- Using dynamic import() to code-split the application",
+                 "- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks",
+                 "- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.",
+                 "✓ built in 15.89s"
+             ],
+    "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r3-r5\\group-l2-evidence\\logs\\build.log"
+}

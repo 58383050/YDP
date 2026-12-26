@@ -1,0 +1,80 @@
+﻿pid=200416
+source=screen
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=73076
+dib_us=115335 visible=24 cover_pixels=1001486 page=1/4 count=40 first=1 painted=true artist=Studio 01
+client_us=149072
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=true visible=true
+pid=196708
+source=screen
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=72941
+dib_us=109123 visible=24 cover_pixels=1001486 page=1/4 count=40 first=1 painted=true artist=Studio 01
+client_us=144917
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=true visible=true
+pid=204552
+source=screen
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=73631
+client_us=139671
+dib_us=120760 visible=24 cover_pixels=1001486 page=1/4 count=40 first=1 painted=true artist=Studio 01
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=true visible=true
+pid=195500
+source=screen
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=76780
+client_us=137469
+dib_us=118007 visible=24 cover_pixels=1001486 page=1/4 count=40 first=1 painted=true artist=Studio 01
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=true visible=true
+pid=192740
+source=screen
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=92045
+client_us=166561
+dib_us=128362 visible=24 cover_pixels=1001486 page=1/4 count=40 first=1 painted=true artist=Studio 01
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=true visible=true
+pid=200016
+source=screen
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=76895
+client_us=150380
+dib_us=118346 visible=24 cover_pixels=1001486 page=1/4 count=40 first=1 painted=true artist=Studio 01
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=true visible=true
+pid=204440
+source=screen
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=81826
+client_us=155440
+dib_us=123540 visible=24 cover_pixels=1001486 page=1/4 count=40 first=1 painted=true artist=Studio 01
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=true visible=true
+pid=199984
+source=screen
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=89954
+client_us=158098
+dib_us=131749 visible=24 cover_pixels=1001486 page=1/4 count=40 first=1 painted=true artist=Studio 01
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=true visible=true
+pid=197772
+source=screen
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=68259
+client_us=132217
+dib_us=104347 visible=24 cover_pixels=1001486 page=1/4 count=40 first=1 painted=true artist=Studio 01
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=true visible=true
+pid=197404
+source=screen
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=70946
+client_us=137910
+dib_us=108171 visible=24 cover_pixels=1001486 page=1/4 count=40 first=1 painted=true artist=Studio 01
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=true visible=true
