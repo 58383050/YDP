@@ -67,10 +67,13 @@ export async function launch(root,dir,{inspect,expectBuild=false}={}) {
     assert.equal(Boolean(times.build),expectBuild);
     assert.ok(times.decision<=times.serverStart);
     browser=await chromium.launch({channel:'chrome'});
+    times.browser=elapsed();
     const page=await browser.newPage();
+    times.page=elapsed();
     if(inspect)await inspect(page);
     const marked=page.waitForResponse(r=>r.url().endsWith('/api/perf/waterfall-ready'));
     await page.goto(url,{waitUntil:'domcontentloaded'});
+    times.dom=elapsed();
     await page.waitForSelector('[data-wf-state="ready"] [data-work-id]');
     times.cards=elapsed();
     assert.equal((await marked).status(),200);

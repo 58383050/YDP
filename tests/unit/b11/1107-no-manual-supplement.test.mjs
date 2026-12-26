@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { assertStartupRecovery, waitForStartupRound } from '../../helpers/startup-round.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,6 +31,7 @@ test('B11-seq1107 无单画师补源按钮/手动排队，保留自动补充与�
   assert.match(sidebar, /NotificationUnit/);
 
   const srv = await startServer(t, { prefix: 'r275-b11-seq1107-' });
+  await waitForStartupRound(t, srv);
 
   for (const [method, routePath] of [
     ['POST', '/api/supplement'],
@@ -89,11 +91,7 @@ test('B11-seq1107 无单画师补源按钮/手动排队，保留自动补充与�
 
   await srv.restart();
 
-  const recoveredDb = srv.openDb({ readOnly: true });
-  const taskRow = recoveredDb.prepare('SELECT status, updated_at FROM crawl_task WHERE id = ?').get(taskId);
-  assert.ok(['queued', 'running', 'done'].includes(taskRow.status), `启动恢复中断任务（实际 ${taskRow.status}）`);
-  assert.ok(taskRow.updated_at > seededAt, '启动恢复应更新中断任务时间戳');
-  const rescanRow = recoveredDb.prepare('SELECT status, updated_at FROM rescan_queue WHERE id = ?').get(interruptedRescanId);
-  assert.ok(['queued', 'running', 'done'].includes(rescanRow.status), `启动恢复中断重扫（实际 ${rescanRow.status}）`);
-  assert.ok(rescanRow.updated_at > seededAt, '启动恢复应更新中断重扫时间戳');
+  await assertStartupRecovery(t, srv, {
+    taskId, rescanId: interruptedRescanId, seededAt, taskStates: ['queued', 'running', 'done'],
+  });
 });

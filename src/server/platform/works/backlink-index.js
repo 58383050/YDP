@@ -39,9 +39,9 @@ export function createBacklinkIndex(db) {
   }
 
   return {
-    async warm(signal) {
+    async warm(signal, yieldBackground = yieldToIO) {
       do {
-        await yieldToIO();
+        await yieldBackground();
       } while (!signal.aborted && step());
     },
     lookup(pid) {

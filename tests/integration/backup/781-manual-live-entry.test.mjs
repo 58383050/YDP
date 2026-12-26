@@ -1,10 +1,11 @@
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { startServer } from '../../helpers/server-contract.mjs';
-import { createBackupEnv, seedManagedData, sha256File } from './_backup-fixture.js';
+import { MANAGED_TABLES, createBackupEnv, seedManagedData, sha256File } from './_backup-fixture.js';
 import { createBackup } from '../../../src/server/backup/create.js';
 import { computeDataHashFromDb } from '../../../src/server/backup/format.js';
 
@@ -17,11 +18,24 @@ function addLocalFiles(db, artistId, count) {
 }
 
 test('781 真实 HTTP 手动大库备份在完成前回应健康请求，并保持开始时快照一致', async (t) => {
-  const srv = await startServer(t, { prefix: 'r275-bkp-781-live-' });
+  // The fixture lists synthetic files. An offline root keeps the startup presence
+  // scan from legitimately marking them missing between the sample and the POST.
+  const srv = await startServer(t, { prefix: 'r275-bkp-781-live-', createLibraryRoot: false });
   const db = srv.openDb();
-  const { artistId } = seedManagedData(db, { suffix: 'manual-http' });
+  const { artistId, roundId } = seedManagedData(db, { suffix: 'manual-http' });
   addLocalFiles(db, artistId, 15000);
-  const snapshotHash = computeDataHashFromDb(db);
+  // Independent digest of this fixture's managed rows. Only its own round has
+  // published works. Any open startup round belongs to the live service.
+  const digest = createHash('sha256');
+  db.exec('BEGIN');
+  for (const table of [...MANAGED_TABLES].sort()) {
+    const rows = table === 'crawl_round'
+      ? db.prepare('SELECT * FROM crawl_round WHERE id = ?').all(roundId)
+      : db.prepare('SELECT * FROM ' + table + ' ORDER BY rowid').all();
+    digest.update(table + '\0' + JSON.stringify(rows) + '\n');
+  }
+  db.exec('ROLLBACK');
+  const snapshotHash = digest.digest('hex');
   db.close();
 
   const running = srv.request('POST', '/api/backup/run');

@@ -1,3 +1,4 @@
+import { waitForStartupRound } from '../../helpers/startup-round.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,6 +21,11 @@ async function roundtrip(t, source, target, { files = [] } = {}) {
       }
     },
   });
+  await waitForStartupRound(t, srv);
+  // Finish indexing the fixture files before taking the import preview.
+  const scan = await srv.request('POST', '/api/library/rescan');
+  assert.equal(scan.status, 200, scan.text);
+  assert.equal(scan.body.scan.frozen, false);
   const { preview, status } = await runImportViaHttp(srv, file);
   assert.equal(status.state, 'done', JSON.stringify({ preview, status }));
   assert.deepEqual(preview.conflicts, []);

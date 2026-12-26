@@ -110,7 +110,7 @@ test('新站图判定: 已有旧站/旧图画师新增站点标 initial_site=1�
 });
 
 test('端到端: newSiteOnly 完整相似簇(running 轮+穿透分辨率+黑名单) + DPY 保护 + 水位防竞态与显式已看', async (t) => {
-  const srv = await startServer(t);
+  const srv = await startServer(t, { createLibraryRoot: false });
   const db = srv.openDb();
   const baseTs = 1000;
   // 不勾选画师，经 artistId 读取以避免后台相似轮抢跑（并规避非激活源封面空指针）。

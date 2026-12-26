@@ -10,7 +10,10 @@ import { diffBackups } from './diff.js';
 import { requestRestore } from './restore.js';
 import { resolveBackupTarget } from './target.js';
 
-export function createBackupRoutes({ db, dataDir, pathConfig, clock, publish, fsOps = fs }) {
+export function createBackupRoutes({ yieldBackground, db, dataDir, pathConfig, clock, publish, fsOps = fs }) {
+  // @state-holder Serialize manual exports so two simultaneous requests cannot
+  // publish the same millisecond filename.
+  let exportsDone = Promise.resolve();
   const dirOf = () => pathConfig.status().backupDir;
   return [
     {
@@ -22,8 +25,11 @@ export function createBackupRoutes({ db, dataDir, pathConfig, clock, publish, fs
       method: 'POST',
       path: '/api/backup/run',
       handler: () => {
-        const options = { db, backupDir: dirOf(), kind: 'manual', now: clock, fsOps };
-        return db.location?.() ? createBackupAsync(options) : createBackup(options);
+        const options = { yieldBackground, db, backupDir: dirOf(), kind: 'manual', now: clock, fsOps };
+        if (!db.location?.()) return createBackup(options);
+        const result = exportsDone.then(() => createBackupAsync(options));
+        exportsDone = result.then(() => {}, () => {});
+        return result;
       },
     },
     {

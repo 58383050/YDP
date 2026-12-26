@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { startServer } from '../../helpers/server-contract.mjs';
 
 test('653 R-18 严格参与 Y/P/D 历史边界，宽松只排除已下载', async (t) => {
-  const srv = await startServer(t);
+  // Keep both synthetic presence states stable while the startup scan runs.
+  const srv = await startServer(t, { createLibraryRoot: false });
   const db = srv.openDb();
   const baseTs = 1700000000000;
   const addArtist = (name, selected) => {

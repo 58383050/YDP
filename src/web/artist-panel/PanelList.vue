@@ -32,7 +32,7 @@
           v-for="entry in entries"
           :key="entry.rowKey"
           :entry="entry"
-          :selected="entry.selected === true"
+          :selected="pending[entry.artistId]?.selected ?? (entry.selected === true)"
           :solo="entry.artistId === ui.viewingArtistId"
           :popover-open="entry.artistId === ui.panelPopover"
           @select="onRowSelect"
@@ -103,6 +103,8 @@ export default {
   },
   data() {
     return {
+      // @state-holder 只在写入及刷新期间保护本次点击，旧面板响应不能改回勾选框。
+      pending: {},
       scrollTop: 0,
       scrollHeight: 0,
       clientHeight: 0,
@@ -146,15 +148,16 @@ export default {
         this.$emit('select-batch', { artistIds: range, selected: true });
         return;
       }
-      if (payload.ctrlKey) {
-        const entry = this.entries.find((row) => row.artistId === payload.artistId);
-        this.anchorId = payload.artistId;
-        if (entry === undefined) return;
-        this.$emit('select', { ...payload, selected: entry.selected !== true });
-        return;
-      }
-      this.anchorId = payload.artistId;
-      this.$emit('select', payload);
+      const { artistId, selected } = payload;
+      this.anchorId = artistId;
+      const request = { selected };
+      this.$set(this.pending, artistId, request);
+      this.$emit('select', {
+        artistId, selected,
+        settled: () => {
+          if (this.pending[artistId] === request) this.$delete(this.pending, artistId);
+        },
+      });
     },
     measure() {
       const el = this.$refs.scroller;

@@ -1,6 +1,7 @@
 // Seq 1054 / 2026-12-19 ruling 13: 同画师未分类失败（type=null）仅在原因完全相同时合并；
 // 不同原因分卡，目标各取最新。
 import test from 'node:test';
+import { waitForStartupRound } from '../../helpers/startup-round.mjs';
 import assert from 'node:assert/strict';
 import {
   startNotificationServer, insertArtist, insertCrawlFailure, getNotifications,
@@ -8,6 +9,7 @@ import {
 
 test('1054 同画师未分类失败：相同原因合并，不同原因分卡且目标各取最新', async (t) => {
   const srv = await startNotificationServer(t);
+  await waitForStartupRound(t, srv);
   const db = srv.openDb();
   insertArtist(db, { id: 9, status: 'confirmed' });
   const roundId = Number(

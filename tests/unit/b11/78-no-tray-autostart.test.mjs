@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { assertStartupRecovery, waitForStartupRound } from '../../helpers/startup-round.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,6 +38,7 @@ test('B11-seq78 无托盘/自启且退出不绑标签关闭', async (t) => {
   assert.equal(/beforeunload|unload/.test(exitFlow), false, '退出流程不挂标签关闭事件');
 
   const srv = await startServer(t, { prefix: 'r275-b11-seq78-' });
+  await waitForStartupRound(t, srv);
 
   for (const [method, routePath] of [
     ['GET', '/api/tray'],
@@ -64,13 +66,9 @@ test('B11-seq78 无托盘/自启且退出不绑标签关闭', async (t) => {
 
   await srv.restart();
 
-  const recoveredDb = srv.openDb({ readOnly: true });
-  const taskRow = recoveredDb.prepare('SELECT status, updated_at FROM crawl_task WHERE id = ?').get(taskId);
-  assert.ok(['queued', 'done'].includes(taskRow.status), `保留后台任务恢复（实际 ${taskRow.status}）`);
-  assert.ok(taskRow.updated_at > seededAt, '后台任务恢复应更新时间戳');
-  const rescanRow = recoveredDb.prepare('SELECT status, updated_at FROM rescan_queue WHERE id = ?').get(rescanId);
-  assert.ok(['queued', 'running', 'done'].includes(rescanRow.status), `保留重扫队列恢复（实际 ${rescanRow.status}）`);
-  assert.ok(rescanRow.updated_at > seededAt, '重扫队列恢复应更新时间戳');
+  await assertStartupRecovery(t, srv, {
+    taskId, rescanId, seededAt, taskStates: ['queued', 'done'],
+  });
 
   const exitRes = await srv.request('POST', '/api/exit', {});
   assert.equal(exitRes.status, 200, '保留安全退出端点');

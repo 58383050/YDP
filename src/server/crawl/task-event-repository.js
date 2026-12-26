@@ -85,9 +85,9 @@ export function createTaskEventRepository({ one, all, run, inTransaction }) {
     };
   }
   return {
-    async warmPairReceipts(signal) {
+    async warmPairReceipts(signal, yieldBackground = () => new Promise(setImmediate)) {
       while (!signal.aborted && !inTransaction() && advance(committed, 256) === 256) {
-        await new Promise(setImmediate);
+        await yieldBackground();
       }
     },
     appendTaskEvent({ taskId, ts, kind, detail }) {

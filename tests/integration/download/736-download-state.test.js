@@ -3,7 +3,7 @@ import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-const getApp = createSharedServer(before, after, { prefix: 'r275-736-dlstate-' });
+const getApp = createSharedServer(before, after, { prefix: 'r275-736-dlstate-', createLibraryRoot: false });
 
 test('736 同作品各页卡各自出确定下载态（三态互斥且无 null），未下载卡不得继承已下载卡', async () => {
   const app = getApp();

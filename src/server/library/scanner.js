@@ -19,7 +19,7 @@ function ignoreMissingEntry(err) {
 
 // 版本归属唯一入口：attributeVersion 输入（来源站点/PID/页、文件实际内容键）→ 版本行 id 或 null。
 // 扫描不自行推断「当前版」；无法验证的字节不登记版本归属。
-export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps = fs, attributeVersion }) {
+export function createScanner({ yieldBackground = yieldTurn, repo, identityRepo, pathConfig, removal, fsOps = fs, attributeVersion }) {
   const { readdir, readFile, stat } = fsOps.promises;
   const entriesOf = (dir) => readdir(dir, { withFileTypes: true });
 
@@ -39,6 +39,8 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
   async function verifyFile(root, folder, relPath, identity, before, assertRoot, stamp) {
     const { artist_id: artistId, rel_path: folderName } = folder;
     const pageKey = identity.pageIndex === null ? null : `p${identity.pageIndex}`;
+    await yieldBackground();
+    assertRoot();
     const bytes = await readOriginal(path.join(root, relPath), assertRoot);
     if (bytes === undefined) return;
     const contentKey = await scanContentKey(bytes);
@@ -74,7 +76,7 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
       if (index && index % 64 === 0) {
         assertRoot();
         if (stamps.length) repo.rememberStamps(stamps.splice(0));
-        await yieldTurn();
+        await yieldBackground();
         assertRoot();
       }
       if (isRotationSidecar(name)) continue;
@@ -134,6 +136,8 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
       added: [], removedFolders: [], unattributed: [], updated: [],
     };
     for (const name of folderNames) {
+      await yieldBackground();
+      assertRoot();
       const entries = await entriesOf(path.join(root, name)).catch(ignoreMissingEntry);
       assertRoot();
       if (entries === undefined) continue;

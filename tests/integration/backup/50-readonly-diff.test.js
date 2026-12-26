@@ -6,7 +6,7 @@ import { startServer } from '../../helpers/server-contract.mjs';
 import { buildOldSchemaBackup, seedManagedData, sha256File } from './_backup-fixture.js';
 
 test('50 双份只读差异比较：画师/来源关联/DPY/作品/文件增删改、按站点 PID 归属变更与兼容旧版比较，主库不变', async (t) => {
-  const srv = await startServer(t, { prefix: 'r275-bkp-50-' });
+  const srv = await startServer(t, { prefix: 'r275-bkp-50-', createLibraryRoot: false });
   const backupDir = (await srv.request('GET', '/api/library/status')).body.status.backupDir;
   const db = srv.openDb();
 

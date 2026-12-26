@@ -16,7 +16,7 @@ import { createVersions } from '../platform/works/versions.js';
 import { createMetadata } from '../platform/works/metadata.js';
 
 // 库域唯一装配入口：每个模块只在此接线，域内依赖单向。
-export function createLibraryServices({ db, identityRepo, config, fsOps = fs, schedule, attributionRepo, repairApproval, download, crawl }) {
+export function createLibraryServices({ yieldBackground, db, identityRepo, config, fsOps = fs, schedule, attributionRepo, repairApproval, download, crawl }) {
   const repo = createLibraryRepository(db);
   const pathConfig = createPathConfig({ repo, initialRoot: config.libraryRoot, fsOps });
   const metadata = createMetadata(db);
@@ -25,6 +25,7 @@ export function createLibraryServices({ db, identityRepo, config, fsOps = fs, sc
   const removal = createRemoval({ repo, identityRepo, renamer, attributionRepo, download, crawl });
   const versions = createVersions(db);
   const scanner = createScanner({
+    yieldBackground,
     repo,
     identityRepo,
     pathConfig,

@@ -16,6 +16,7 @@ export function createDailyBackup({
   dataDir,
   getBackupDir,
   getDailyKeep,
+  yieldBackground = () => new Promise(setImmediate),
   isBusy = () => false,
   now = Date.now,
   log = (err) => console.error('daily backup failed', err),
@@ -29,7 +30,6 @@ export function createDailyBackup({
   let timer = null;
   let retryTimer = null;
   let activeCheck = null;
-  let continuation = null;
   let retryDayKey = null;
   let retryCountToday = 0;
 
@@ -136,7 +136,12 @@ export function createDailyBackup({
 
   function advance() {
     if (activeCheck.next().done) activeCheck = null;
-    else continuation = setImmediate(advance);
+    else {
+      const pending = activeCheck;
+      yieldBackground().then(() => {
+        if (activeCheck === pending) advance();
+      });
+    }
   }
 
   function* check() {
@@ -198,7 +203,6 @@ export function createDailyBackup({
   }
 
   function stop() {
-    clearImmediate(continuation);
     activeCheck?.return();
     activeCheck = null;
     clearRetry();

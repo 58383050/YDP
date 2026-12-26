@@ -7,7 +7,7 @@ import {
   insertArtist, insertCandidate, finishCandidateReview, insertFolder, setCurrentName, getNotifications,
 } from './_blackbox.js';
 
-const getServer = createSharedServer(before, after, { prefix: 'r275-b08-25-' });
+const getServer = createSharedServer(before, after, { prefix: 'r275-b08-25-', createLibraryRoot: false });
 
 async function renderEvidence(candidate) {
   const options = loadSfc('shell/BindingCandidateDialog.vue', {

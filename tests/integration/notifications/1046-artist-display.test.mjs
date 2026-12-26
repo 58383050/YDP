@@ -9,7 +9,7 @@ import {
 } from './_blackbox.js';
 
 test('1046 A04 卡片、弹窗预览和详情共用实时画师名，候选账号不能冒充目标', async (t) => {
-  const srv = await startNotificationServer(t);
+  const srv = await startNotificationServer(t, { createLibraryRoot: false });
   const db = srv.openDb();
   const artistId = insertArtist(db);
   const candidateId = insertCandidate(db, { artistId, platform: 'P', accountUid: '42', displayName: '待确认' });

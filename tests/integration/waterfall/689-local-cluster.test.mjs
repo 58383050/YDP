@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { statusBadge } from '../../../src/web/waterfall/download-badge.js';
 import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-const getServer = createSharedServer(before, after);
+const getServer = createSharedServer(before, after, { createLibraryRoot: false });
 
 function resetDb(srv) {
   const db = srv.openDb();

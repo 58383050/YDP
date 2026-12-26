@@ -1,5 +1,6 @@
 // 首屏轻量装配（与桌面浏览器启动并行）：只装载首屏瀑布流与已缓存封面所需的轻量模块（零 sharp/undici），
 // 产出权威领域实例供完整域装配直接复用，避免同一对象双份实例化与首屏事件循环阻塞。
+import { createPanelReader } from './view-reader.js';
 import path from 'node:path';
 import { createHandler } from '../http.js';
 
@@ -7,7 +8,7 @@ const FAST_API_KEYS = new Set([
   'GET /api/health',
   'GET /api/platform/connection',
   'POST /api/perf/waterfall-ready',
-  'GET /api/artist-panel/stream',
+  'POST /api/artists/:id/selection',
   'GET /api/ui-prefs/:key',
   'PUT /api/ui-prefs/:key',
   'GET /api/waterfall',
@@ -23,6 +24,7 @@ export function isFastApiRequest(method, rawUrl) {
   if (method === 'GET') {
     return pathname === '/api/health'
       || pathname === '/api/platform/connection'
+      || pathname === '/api/artist-panel'
       || pathname === '/api/artist-panel/stream'
       || pathname === '/api/waterfall'
       || pathname === '/api/waterfall/page'
@@ -32,7 +34,8 @@ export function isFastApiRequest(method, rawUrl) {
   }
   if (method === 'PUT') return pathname === '/api/ui-prefs/waterfall_anchor';
   if (method === 'POST') {
-    return pathname === '/api/perf/waterfall-ready'
+    return /^\/api\/artists\/[^/]+\/selection$/.test(pathname)
+      || pathname === '/api/perf/waterfall-ready'
       || pathname === '/api/cover/schedule'
       || pathname === '/api/waterfall/new-site/ack';
   }
@@ -49,6 +52,7 @@ export function attachStartupDispatch({
   perfDiagnostics,
   lifetime,
   publishPanel,
+  publishIdentity,
   createViewReader,
   loadDomainModules,
   startFullServer,
@@ -114,8 +118,8 @@ export function attachStartupDispatch({
       console.error('Database check failed', error);
     });
     fastReady = createFastShell({
-      config, db: boot.db, stream, clock, projectView, perfDiagnostics, publishPanel,
-      onFirstPaintReady: () => {},
+      config, db: boot.db, stream, clock, projectView, perfDiagnostics, publishPanel, publishIdentity,
+      signal: lifetime.signal,
       awaitFullGenerator: () => { beginFullWiring(); return fullGenerator.promise; },
     }).then((shell) => {
       fastHandle = shell.fastHandle;
@@ -222,7 +226,8 @@ export async function createFastShell({
   projectView,
   perfDiagnostics,
   publishPanel,
-  onFirstPaintReady,
+  publishIdentity,
+  signal,
   awaitFullGenerator,
 }) {
   const [
@@ -240,6 +245,9 @@ export async function createFastShell({
     { createCoverCache },
     { createCoverRoutes },
     { createConnectionState },
+    { createIdentityRoutes },
+    { createPanelRoutes },
+    { createReveal },
   ] = await Promise.all([
     import('../identity/repository.js'),
     import('../library/repository.js'),
@@ -255,6 +263,9 @@ export async function createFastShell({
     import('../cover/cache.js'),
     import('../cover/routes.js'),
     import('../platform/connection-state.js'),
+    import('../identity/routes.js'),
+    import('../artist-panel/routes.js'),
+    import('../waterfall/reveal.js'),
   ]);
 
   const hooks = { onAccountAdded: null, onFetchScopeAdded: null };
@@ -308,6 +319,12 @@ export async function createFastShell({
     },
   };
 
+  const panelReader = createPanelReader(config.dbFile, signal);
+  const reveal = createReveal({ libraryRoot });
+  const panelRoutes = createPanelRoutes({
+    stream, readPanel: panelReader.list, platformBaseUrl: config.platformBaseUrl,
+    folderPaths: () => reveal.folderPaths(libraryRepo.listFolders()),
+  });
   const connection = createConnectionState();
   const keepFast = (routes) => routes.filter((r) => FAST_API_KEYS.has(`${r.method} ${r.path}`));
   const routes = [
@@ -318,11 +335,11 @@ export async function createFastShell({
       path: '/api/perf/waterfall-ready',
       handler() {
         perfDiagnostics?.desktop('frame');
-        onFirstPaintReady?.();
         return { ok: true };
       },
     },
-    { method: 'GET', path: '/api/artist-panel/stream', raw: true, handler: ({ res }) => stream.subscribe(res) },
+    ...panelRoutes,
+    ...keepFast(createIdentityRoutes({ repo, publish: publishIdentity })),
     ...keepFast(createUiPrefRoutes({ db })),
     ...keepFast(createWaterfallRoutes({ domain: waterfallDomain, reveal: null, publishPanel })),
     ...keepFast(createCoverRoutes({
@@ -337,6 +354,8 @@ export async function createFastShell({
   return {
     fastHandle,
     core: {
+      panelReader,
+      panelRoutes,
       repo,
       attributionRepo,
       crawlRepo,

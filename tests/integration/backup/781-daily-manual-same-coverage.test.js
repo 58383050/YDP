@@ -8,12 +8,14 @@ import { startServer } from '../../helpers/server-contract.mjs';
 import { createBackupEnv, MANAGED_TABLES, seedManagedData, waitForDailyBackup } from './_backup-fixture.js';
 
 test('781 daily 与 manual 使用同一生成器覆盖相同表清单/行数/dataHash，且均可单独完整恢复', async (t) => {
-  const { dir, dataDir, libraryRoot, db, trackCleanup } = await createBackupEnv(t);
-  seedManagedData(db, { suffix: 'same' });
+  const { dir, dataDir, backupDir, db, trackCleanup } = await createBackupEnv(t);
+  // 离线图库保留合成记录，备份目录仅供本次启动使用。
+  const libraryRoot = path.join(dir, 'offline');
+  seedManagedData(db, { suffix: 'same', libraryRoot, backupDir });
   db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
   db.close();
 
-  const srv = await startServer(null, { dir, dataDir, libraryRoot });
+  const srv = await startServer(null, { dir, dataDir, libraryRoot, createLibraryRoot: false });
   trackCleanup(() => srv.cleanup());
 
   const [daily] = await waitForDailyBackup(srv);

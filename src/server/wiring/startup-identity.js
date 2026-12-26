@@ -1,3 +1,4 @@
+import { runObserved } from '../platform/request-chain.js';
 import { setTimeout as delay } from 'node:timers/promises';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -55,7 +56,7 @@ export function profileRequester(clientFor, fetchGet = galleryGet) {
 }
 
 export function discoverPendingArtists({
-  identityRepo, libraryRepo, clientFor, pool, pixivAuthorization, publish, indexed, artistId,
+  identityRepo, libraryRepo, clientFor, pool, portObserver, pixivAuthorization, publish, indexed, artistId,
   wait = (ms) => delay(ms, undefined, { ref: false }),
   searchSources = createDefaultSources(), searchYandeImages,
   fetchGet = httpGet, records, splitLocal,
@@ -133,7 +134,7 @@ export function discoverPendingArtists({
         let outcome;
         if (source === 'P') {
           const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid, batchCount };
-          const response = await pool.run(task, (egress, _port, cookies) => {
+          const response = await runObserved(pool, portObserver, task, ({ egress, cookies }) => {
             if (!isCurrent()) return CANCELLED;
             return request({ egress, cookies });
           });
@@ -185,7 +186,7 @@ export function discoverPendingArtists({
     if (accountUid === undefined) return { ok: false, retry: true };
     if (!isCurrent()) return { ok: false, retry: false };
     const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid, batchCount: 1 };
-    const { result, outcome } = await pool.run(task, (egress, _port, cookies) => {
+    const { result, outcome } = await runObserved(pool, portObserver, task, ({ egress, cookies }) => {
       if (!isCurrent()) return CANCELLED;
       return clientFor('P').fetchUser(uid, { egress, cookies });
     });

@@ -1,13 +1,15 @@
 // seq 31 (G-CAND-36=A): 仅用户主动生成的脱敏诊断包——后台错误日志、请求诊断与相关任务状态；
 // 剔除凭据与敏感路径；不自动生成、不上传（进程/HTTP 黑盒契约测试）。
 import test, { before, after } from 'node:test';
+import { waitForStartupRound } from '../../helpers/startup-round.mjs';
 import assert from 'node:assert/strict';
 import { createSharedServer } from '../../helpers/server-contract.mjs';
 
 const getServer = createSharedServer(before, after);
 
-test('B08-31 诊断包含错误日志、请求诊断与相关任务状态，且凭据与本机绝对路径 0 命中', async () => {
+test('B08-31 诊断包含错误日志、请求诊断与相关任务状态，且凭据与本机绝对路径 0 命中', async (t) => {
   const srv = getServer();
+  await waitForStartupRound(t, srv);
   const db = srv.openDb();
   const now = Date.now();
   const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { assertStartupRecovery, waitForStartupRound } from '../../helpers/startup-round.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,6 +30,7 @@ test('B11-seq40 下载期间不阻止闲置睡眠且保留启动恢复链与显�
   }
 
   const srv = await startServer(t, { prefix: 'r275-b11-seq40-' });
+  await waitForStartupRound(t, srv);
 
   const panel = await srv.request('GET', '/api/download/panel');
   assert.equal(panel.status, 200, '下载域运行面板可读');
@@ -59,13 +61,9 @@ test('B11-seq40 下载期间不阻止闲置睡眠且保留启动恢复链与显�
 
   await srv.restart();
 
-  const recoveredDb = srv.openDb({ readOnly: true });
-  const taskRow = recoveredDb.prepare('SELECT status, updated_at FROM crawl_task WHERE id = ?').get(taskId);
-  assert.ok(['queued', 'done'].includes(taskRow.status), `保留启动恢复：中断任务应回到 queued 或完成（实际 ${taskRow.status}）`);
-  assert.ok(taskRow.updated_at > seededAt, '启动恢复应更新中断任务时间戳');
-  const rescanRow = recoveredDb.prepare('SELECT status, updated_at FROM rescan_queue WHERE id = ?').get(rescanId);
-  assert.ok(['queued', 'running', 'done'].includes(rescanRow.status), `保留启动恢复：中断重扫应恢复执行（实际 ${rescanRow.status}）`);
-  assert.ok(rescanRow.updated_at > seededAt, '启动恢复应更新中断重扫时间戳');
+  await assertStartupRecovery(t, srv, {
+    taskId, rescanId, seededAt, taskStates: ['queued', 'done'],
+  });
 
   const exitRes = await srv.request('POST', '/api/exit', {});
   assert.equal(exitRes.status, 200, '任务完成不自动睡眠：退出仍是显式端点');

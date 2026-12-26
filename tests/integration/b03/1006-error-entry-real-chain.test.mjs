@@ -1,6 +1,7 @@
 // seq 1006 / G-CAND-128：真实同一报错对象跑通左右两个入口（黑盒进程契约，零 src/server 与 src/web 导入）——
 //   左侧 GET /api/artist-panel 行记录任务与右侧 GET /api/notifications B04 卡必须指向同一条 crawl_task。
 import test from 'node:test';
+import { waitForStartupRound } from '../../helpers/startup-round.mjs';
 import assert from 'node:assert/strict';
 import { startServer } from '../../helpers/server-contract.mjs';
 
@@ -34,6 +35,7 @@ function seedRescanFailure(db, {
 
 test('1006 终态失败任务经真实面板与通知端点出同一 taskId', async (t) => {
   const srv = await startServer(t, { prefix: 'r275-1006-' });
+  await waitForStartupRound(t, srv);
   const db = srv.openDb();
   seedArtist(db, 1, '画师甲');
   const { queueId, taskId } = seedRescanFailure(db, {
@@ -58,6 +60,7 @@ test('1006 终态失败任务经真实面板与通知端点出同一 taskId', as
 
 test('1006/F-01 可重试失败任务：左右同一 taskId；画师移除后不再出卡', async (t) => {
   const srv = await startServer(t, { prefix: 'r275-1006-' });
+  await waitForStartupRound(t, srv);
   const db = srv.openDb();
   seedArtist(db, 1, '画师甲');
   const { queueId, taskId } = seedRescanFailure(db, {
@@ -89,6 +92,7 @@ test('1006/F-01 可重试失败任务：左右同一 taskId；画师移除后不
 
 test('1006/F-01 同画师同类型更新的失败任务：左右同一目标，旧行 errorEntry=false', async (t) => {
   const srv = await startServer(t, { prefix: 'r275-1006-' });
+  await waitForStartupRound(t, srv);
   const db = srv.openDb();
   seedArtist(db, 1, '画师甲');
   const { queueId, taskId: oldTaskId } = seedRescanFailure(db, {
@@ -124,6 +128,7 @@ test('1006/F-01 同画师同类型更新的失败任务：左右同一目标，�
 
 test('1006/F-01 未知类型（detail.type=null）的真实失败：左右同一目标', async (t) => {
   const srv = await startServer(t, { prefix: 'r275-1006-' });
+  await waitForStartupRound(t, srv);
   const db = srv.openDb();
   seedArtist(db, 1, '画师甲');
   const { queueId, taskId } = seedRescanFailure(db, {

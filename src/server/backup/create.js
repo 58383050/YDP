@@ -84,10 +84,8 @@ export function createBackup(options) {
 }
 
 export function createBackupAsync(options) {
-  const location = typeof options.db?.location === 'function' ? options.db.location() : null;
-  if (!location) return finishStepsAsync(backupSteps({ ...options, yieldAfterPrepare: true }));
-  const reader = new DatabaseSync(location, { readOnly: true });
-  return finishStepsAsync(backupSteps({ ...options, db: reader, yieldAfterPrepare: true }))
+  const reader = new DatabaseSync(options.db.location(), { readOnly: true });
+  return finishStepsAsync(backupSteps({ ...options, db: reader, stepwise: true }), options.yieldBackground)
     .finally(() => reader.close());
 }
 
@@ -99,7 +97,7 @@ export function* backupSteps({
   now = Date.now,
   fsOps = fs,
   publish = (part, file) => fsOps.renameSync(part, file),
-  yieldAfterPrepare = false,
+  stepwise = false,
 }) {
   if (!BACKUP_KINDS.includes(kind)) {
     throw Object.assign(new Error('invalid_backup_kind'), { status: 400, code: 'invalid_backup_kind' });
@@ -122,11 +120,13 @@ export function* backupSteps({
     if (startedTx) db.exec('BEGIN');
     try {
       schemaVersion = getUserVersion(db);
+      // Pin this WAL snapshot before yielding to a scan or selection write.
+      if (stepwise) yield;
       dataHash = yield* dataHashSteps(db);
       if (previousHash === dataHash) return null;
       fsOps.mkdirSync(resolvedDir, { recursive: true });
       assertDiskSpace(resolvedDir, estimateRequiredBytes(db), fsOps);
-      if (yieldAfterPrepare) yield;
+      if (stepwise) yield;
       file = pickUniquePath(resolvedDir, formatBackupFilename({ kind, now: ts }), fsOps);
       partFile = path.join(resolvedDir, `.part-${path.basename(file)}-${process.pid}`);
       const ddlRows = db
@@ -139,6 +139,7 @@ export function* backupSteps({
       for (const ddl of ddlRows) {
         if (ddl.name === BACKUP_META_TABLE) continue;
         partDb.exec(ddl.sql);
+        if (stepwise) yield;
       }
       yield* copyRows(db, partDb);
       partDb.exec(`CREATE TABLE ${BACKUP_META_TABLE} (key TEXT PRIMARY KEY, value TEXT NOT NULL)`);

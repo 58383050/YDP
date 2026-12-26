@@ -413,9 +413,8 @@ export default {
       }
       return result.ok;
     },
-    async onSelect({ artistId, selected, event }) {
-      const saved = await this.saveSelection([artistId], selected);
-      if (!saved && event?.target) event.target.checked = !selected;
+    onSelect({ artistId, selected, settled }) {
+      return this.saveSelection([artistId], selected).finally(settled);
     },
     onSelectBatch({ artistIds, selected }) {
       return this.saveSelection(artistIds, selected);

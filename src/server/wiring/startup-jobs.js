@@ -33,20 +33,25 @@ export function startStartupJobs({
   dpyFoundation,
   similarityDomain,
   health,
+  yieldBackground = () => new Promise(setImmediate),
   perfDiagnostics = null,
 }) {
-  const track = (name, fn, detail = null) => (
-    perfDiagnostics?.runInContext
-      ? perfDiagnostics.runInContext({ kind: 'task', name, detail }, fn)
-      : fn()
-  );
+  const track = async (name, fn, detail = null) => {
+    await yieldBackground();
+    if (signal?.aborted) return;
+    return (
+      perfDiagnostics?.runInContext
+        ? perfDiagnostics.runInContext({ kind: 'task', name, detail }, fn)
+        : fn()
+    );
+  };
   const discover = (indexed, artistId) => track('startup.discover_pending', () => discoverPendingArtists({
     splitLocal,
     records,
     artistId,
     fetchGet,
     indexed,
-    identityRepo, libraryRepo: library.repo, clientFor: platformClient, pool: platformPool,
+    identityRepo, libraryRepo: library.repo, clientFor: platformClient, pool: platformPool, portObserver,
     pixivAuthorization: () => portsReady.catch(() => {}).then(authorization.pixivAuthorization),
     publish: publishIdentity,
   }), { artistId: artistId ?? null }).catch((err) => console.error('startup identity discovery failed', err));

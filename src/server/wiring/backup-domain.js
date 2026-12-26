@@ -7,9 +7,10 @@ import {
 import { createDailyBackup } from '../backup/daily.js';
 import { createBackupRoutes } from '../backup/routes.js';
 
-export function createBackupWiring({ db, dataDir, pathConfig, logJournal, publish, clock, isBackendBusy }) {
+export function createBackupWiring({ yieldBackground, db, dataDir, pathConfig, logJournal, publish, clock, isBackendBusy }) {
   const uiPrefs = createUiPrefs(db);
   const daily = createDailyBackup({
+    yieldBackground,
     db,
     dataDir,
     getBackupDir: () => pathConfig.status().backupDir,
@@ -24,6 +25,6 @@ export function createBackupWiring({ db, dataDir, pathConfig, logJournal, publis
         detail: { error: err?.cause?.message ?? err?.message ?? String(err) },
       }),
   });
-  const routes = createBackupRoutes({ db, dataDir, pathConfig, clock, publish });
+  const routes = createBackupRoutes({ yieldBackground, db, dataDir, pathConfig, clock, publish });
   return { daily, routes };
 }

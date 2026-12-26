@@ -6,9 +6,17 @@ import path from 'node:path';
 import { startServer } from '../../helpers/server-contract.mjs';
 
 test('35 原图文件不进入备份且图库增减未入库原图不改变备份内容，无 backup-originals 入口', async (t) => {
-  const srv = await startServer(t, { prefix: 'r275-35-' });
+  const srv = await startServer(t, {
+    prefix: 'r275-35-',
+    prepare: ({ libraryRoot }) => fs.mkdirSync(path.join(libraryRoot, 'artistA')),
+  });
+  // 等目录登记完成，两个快照之间只增加未入库文件。
+  const deadline = Date.now() + 15000;
+  while (!(await srv.request('GET', '/api/artist-panel')).body.artists.length) {
+    assert.ok(Date.now() < deadline, '画师目录未登记');
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
   const artistDir = path.join(srv.libraryRoot, 'artistA');
-  fs.mkdirSync(artistDir, { recursive: true });
 
   const first = await srv.request('POST', '/api/backup/run', {});
   assert.equal(first.status, 200);

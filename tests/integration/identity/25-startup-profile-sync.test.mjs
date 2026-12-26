@@ -26,8 +26,7 @@ test('25 startup builds before library scan and reconciles live pending rows onc
       return { status: 200, body: JSON.stringify(rows) };
     },
   });
-  await new Promise(resolve => setImmediate(resolve));
-  assert.deepEqual(paths.sort(), ['/artist.json', '/artists.json']);
+  await context.waitFor(() => assert.deepEqual(paths.sort(), ['/artist.json', '/artists.json']));
   for (const [owner, target] of [['111', '77'], ['222', '78']]) {
     const artistId = repo.createArtist();
     writeBinding(repo, { artistId, platform: 'P', accountUid: owner });

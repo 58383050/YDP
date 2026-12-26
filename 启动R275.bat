@@ -20,26 +20,30 @@ pause
 exit /b %R275_EXIT%
 
 :build_js
-const { currentBuild } = require('./tools/desktop-build.cjs');
-const start = Date.now();
-const reuse = currentBuild();
-console.log('[R275] Build decision: ' + (reuse ? 'reuse' : 'rebuild') + ' in ' + (Date.now() - start) + ' ms');
-if (!reuse) {
-  console.log('[R275] Building web UI...');
-  const build = require('node:child_process').spawnSync('npm.cmd run build', {
-    shell: process.env.npm_config_script_shell || true, stdio: 'inherit',
-  });
-  if (build.status !== 0 || !currentBuild()) {
-    console.error('[R275] Web build failed. See the npm output above.');
-    process.exitCode = 1;
-    return;
+function checkAssets() {
+  const { currentBuild } = require('./tools/desktop-build.cjs');
+  const start = Date.now();
+  const reuse = currentBuild();
+  console.log('[R275] Build decision: ' + (reuse ? 'reuse' : 'rebuild') + ' in ' + (Date.now() - start) + ' ms');
+  if (!reuse) {
+    console.log('[R275] Building web UI...');
+    const build = require('node:child_process').spawnSync('npm.cmd run build', {
+      shell: process.env.npm_config_script_shell || true, stdio: 'inherit',
+    });
+    if (build.status !== 0 || !currentBuild()) {
+      console.error('[R275] Web build failed. See the npm output above.');
+      process.exitCode = 1;
+      return false;
+    }
   }
+  process.env.R275_BUILD_ACTION = reuse ? 'reuse' : 'rebuild';
+  const now = new Date();
+  process.env.R275_BUILD_CLOCK = [now.getHours(), now.getMinutes(), now.getSeconds(),
+    Math.floor(now.getMilliseconds() / 10)].join(':');
+  console.log('[R275] Starting server...');
+
+  return true;
 }
-process.env.R275_BUILD_ACTION = reuse ? 'reuse' : 'rebuild';
-const now = new Date();
-process.env.R275_BUILD_CLOCK = [now.getHours(), now.getMinutes(), now.getSeconds(),
-  Math.floor(now.getMilliseconds() / 10)].join(':');
-console.log('[R275] Starting server...');
 
 :launcher_js
 const { execFile, spawn } = require('node:child_process');
@@ -47,10 +51,18 @@ const { once } = require('node:events');
 const { promisify } = require('node:util');
 const run = promisify(execFile);
 
-const server = spawn(process.execPath, ['src\\server\\main.js', '--desktop'], {
+const server = spawn(process.execPath, ['src\\server\\main.js', '--desktop', '--await-assets'], {
   stdio: ['inherit', 'inherit', 'inherit', 'ipc'],
 });
 const lifecycle = new AbortController();
+server.once('spawn', () => {
+  if (!checkAssets()) {
+    lifecycle.abort();
+    server.kill();
+    return;
+  }
+  server.send({ action: process.env.R275_BUILD_ACTION, clock: process.env.R275_BUILD_CLOCK });
+});
 
 server.once('error', error => {
   console.error('[R275] Could not start the server:', error.message);

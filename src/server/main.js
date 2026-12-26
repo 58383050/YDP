@@ -1,3 +1,4 @@
+import { trackForeground } from './wiring/foreground.js';
 import { once } from 'node:events';
 import { Worker } from 'node:worker_threads';
 import http from 'node:http';
@@ -15,8 +16,14 @@ import { loadDomainModules } from './wiring/domain-modules.js';
 // 启动阶段并行拉起 DB 引导与 JXL 解码准入，就绪后立即监听首屏入口。
 const startupConfig = loadConfig();
 const desktop = process.argv.includes('--desktop');
-const startupBoot = bootstrapDatabase({ config: startupConfig, desktop });
 const startupJxl = admitJxlDecoder();
+// Import and probe alongside the launcher's asset check. No database changes before approval.
+if (process.argv.includes('--await-assets')) {
+  const [assets] = await once(process, 'message');
+  process.env.R275_BUILD_ACTION = assets.action;
+  process.env.R275_BUILD_CLOCK = assets.clock;
+}
+const startupBoot = bootstrapDatabase({ config: startupConfig, desktop });
 
 await start(startupConfig);
 
@@ -42,16 +49,18 @@ async function start(config) {
     process.exit(1);
   }
   const server = http.createServer();
+  const yieldBackground = trackForeground(server);
   const perfDiagnostics = createPerformanceDiagnostics({ dataDir: config.dataDir });
   const lifetime = new AbortController();
   const stream = createEventStream();
   const clock = () => Date.now();
   const publishPanel = (d) => stream.publish(PANEL_CHANGED, d);
+  const publishIdentity = (d) => stream.publish(IDENTITY_CHANGED, d);
   const startup = attachStartupDispatch({
-    server, config, boot, desktop, stream, clock, perfDiagnostics, lifetime, publishPanel,
+    server, config, boot, desktop, stream, clock, perfDiagnostics, lifetime, publishPanel, publishIdentity,
     createViewReader, loadDomainModules,
     startFullServer: (args) => startServer(config, boot, server, {
-      ...args, stream, clock, perfDiagnostics, lifetime,
+      ...args, publishIdentity, yieldBackground, stream, clock, perfDiagnostics, lifetime,
     }),
   });
   announce(server);
@@ -65,7 +74,7 @@ async function startServer(
   config,
   { db, verified, checkpoint },
   server,
-  { core, mods, stream, clock, perfDiagnostics, lifetime, verification, enterRecovery, onCoverGenerator },
+  { core, mods, publishIdentity, yieldBackground, stream, clock, perfDiagnostics, lifetime, verification, enterRecovery, onCoverGenerator },
 ) {
   const {
     createAccountHealthWiring, createSocietyServices, indexStoredCircles, createBacklinkIndex,
@@ -75,7 +84,7 @@ async function startServer(
     createBackfill, createRecordFetcher, createVersions, createAuthorization,
     createRounds, createScheduler, createRescanQueue,
     createPortObserver, createCrawlStartup, createSimilarityDomain,
-    createCrawlEngineWiring, createPanelReader,
+    createCrawlEngineWiring,
     createLogWiring, platformFactsFile, createMiscSearchDomain,
     createDownloadWiring, createBackupWiring, createImportWiring, createCoverConnection,
     activeAccountsOf, createPendingArbitrationQueue, createCreditImport, createRoutes,
@@ -94,7 +103,6 @@ async function startServer(
   const publishReview = pub(REVIEW_CHANGED);
   const publishCrawl = pub(CRAWL_CHANGED);
   const publishPanel = pub(PANEL_CHANGED);
-  const publishIdentity = pub(IDENTITY_CHANGED);
   const publishWaterfall = pub(WATERFALL_CHANGED);
   const health = createAccountHealthWiring({
     db,
@@ -176,6 +184,7 @@ async function startServer(
   let awaitingCheck = Boolean(verified);
   const backgroundPaused = () => awaitingCheck || importDomain.isImportPending();
   library = createLibraryServices({
+    yieldBackground,
     db,
     identityRepo: repo,
     config,
@@ -194,7 +203,7 @@ async function startServer(
   const discoverArtist = artistId => import('./wiring/startup-identity.js')
     .then(({ discoverPendingArtists }) => discoverPendingArtists({
       records: recordFetcher, artistId, identityRepo: repo, libraryRepo: library.repo, clientFor: platformClient,
-      pool: platformPool, pixivAuthorization: authorization.pixivAuthorization, publish: publishIdentity,
+      pool: platformPool, portObserver, pixivAuthorization: authorization.pixivAuthorization, publish: publishIdentity,
     })).catch(console.error);
   const credits = createCreditImport({ db, repo, library, clientFor: platformClient,
     assignOwner: review.assignSplitOwner, discoverArtist, publish: publishIdentity });
@@ -267,6 +276,7 @@ async function startServer(
     db, clock, crawlRepo, identityRepo: repo,
   });
   const backupDomain = createBackupWiring({
+    yieldBackground,
     publish: (detail) => stream.publish(NOTIFICATIONS_CHANGED, detail),
     db,
     dataDir: config.dataDir,
@@ -314,7 +324,8 @@ async function startServer(
   });
 
   const services = {
-    panelReader: createPanelReader(config.dbFile, lifetime.signal),
+    panelReader: core.panelReader,
+    panelRoutes: core.panelRoutes,
     importDomain,
     coverConnection,
     coverCache,
@@ -373,6 +384,7 @@ async function startServer(
   const preparePorts = startOnce(authorization.prepareStartupPorts);
   const startJobs = () => import('./wiring/startup-jobs.js')
     .then(({ startStartupJobs }) => startStartupJobs({
+      yieldBackground,
       splitLocal: credits.splitLocal,
       detachLocal: credits.detachLocal,
       records: recordFetcher,
@@ -409,8 +421,8 @@ async function startServer(
         enterRecovery();
         return false;
       }
-      await createBacklinkIndex(db).warm(lifetime.signal);
-      await crawlRepo.warmPairReceipts(lifetime.signal);
+      await createBacklinkIndex(db).warm(lifetime.signal, yieldBackground);
+      await crawlRepo.warmPairReceipts(lifetime.signal, yieldBackground);
       if (lifetime.signal.aborted) return false;
       awaitingCheck = false;
       const worker = new Worker(new URL('./wiring/history-worker.js', import.meta.url), { workerData: { historyFile: config.dbFile } });

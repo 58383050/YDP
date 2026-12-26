@@ -1,4 +1,4 @@
-export const ROWS_PER_STEP = 1024;
+export const ROWS_PER_STEP = 128;
 
 export function finishSteps(steps) {
   let step = steps.next();
@@ -6,11 +6,10 @@ export function finishSteps(steps) {
   return step.value;
 }
 
-export async function finishStepsAsync(steps) {
-  await new Promise((resolve) => setTimeout(resolve, 0));
+export async function finishStepsAsync(steps, yieldBackground = () => new Promise(setImmediate)) {
   let step = steps.next();
   while (!step.done) {
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await yieldBackground();
     step = steps.next();
   }
   return step.value;

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { assertStartupRecovery, waitForStartupRound } from '../../helpers/startup-round.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,6 +35,7 @@ test('B11-seq1106 无手动重启瀑布流入口，保留安全退出与受控�
   assert.equal(/beforeunload|addEventListener\(['"]unload/.test(exitFlow), false, '用户主动退出不得自动拉起');
 
   const srv = await startServer(t, { prefix: 'r275-b11-seq1106-' });
+  await waitForStartupRound(t, srv);
 
   for (const [method, routePath] of [
     ['POST', '/api/restart'],
@@ -65,13 +67,9 @@ test('B11-seq1106 无手动重启瀑布流入口，保留安全退出与受控�
 
   await srv.restart();
 
-  const recoveredDb = srv.openDb({ readOnly: true });
-  const taskRow = recoveredDb.prepare('SELECT status, updated_at FROM crawl_task WHERE id = ?').get(taskId);
-  assert.ok(['queued', 'done'].includes(taskRow.status), `启动受控自愈：中断任务回到 queued 或已完成（实际 ${taskRow.status}）`);
-  assert.ok(taskRow.updated_at > seededAt, '启动受控自愈应更新任务时间戳');
-  const rescanRow = recoveredDb.prepare('SELECT status, updated_at FROM rescan_queue WHERE id = ?').get(rescanId);
-  assert.ok(['queued', 'running', 'done'].includes(rescanRow.status), `启动受控自愈：中断重扫恢复执行（实际 ${rescanRow.status}）`);
-  assert.ok(rescanRow.updated_at > seededAt, '启动受控自愈应更新重扫时间戳');
+  await assertStartupRecovery(t, srv, {
+    taskId, rescanId, seededAt, taskStates: ['queued', 'done'],
+  });
 
   const exitRes = await srv.request('POST', '/api/exit', {});
   assert.equal(exitRes.status, 200, '保留安全退出端点');

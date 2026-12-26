@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { waitForStartupRound } from '../../helpers/startup-round.mjs';
 import assert from 'node:assert/strict';
 import {
   startNotificationServer, insertArtist, insertCrawlFailure, getNotifications,
@@ -6,6 +7,7 @@ import {
 
 test('1054 未分类同原因不跨画师合并，显式错误类型不吞并未分类原因', async (t) => {
   const srv = await startNotificationServer(t);
+  await waitForStartupRound(t, srv);
   const db = srv.openDb();
   insertArtist(db, { id: 9, status: 'confirmed' });
   insertArtist(db, { id: 10, status: 'confirmed' });

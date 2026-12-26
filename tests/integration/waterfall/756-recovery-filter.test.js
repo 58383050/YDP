@@ -23,7 +23,7 @@ function seedEarlierAttempt(db, { artistId, workId, sourcePid, success = false }
 }
 
 test('653/756 严格模式：已在盘的补回作品在 DPY 边界前后都排除', async (t) => {
-  const srv = await startServer(t);
+  const srv = await startServer(t, { createLibraryRoot: false });
   const db = srv.openDb();
   const baseTs = 2000;
   const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);

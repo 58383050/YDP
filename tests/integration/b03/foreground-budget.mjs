@@ -28,16 +28,26 @@ async function sample(page) {
   await toggle(false);
   const elapsed = await toggle(true);
   await page.waitForSelector('[data-wf-state="ready"] [data-work-id]');
+  assert.equal(await box.isChecked(), true);
   return elapsed;
 }
 
+const violations = [];
 const idle = [], loaded = [], startup = [];
 async function inspect(page, times) {
-  if (!times) return;
+  if (!times) {
+    return page.addInitScript(() => {
+      window.longFrames = [];
+      new PerformanceObserver(list => {
+        for (const frame of list.getEntries()) window.longFrames.push(frame.duration);
+      }).observe({ type: 'long-animation-frame' });
+    });
+  }
   await page.getByTestId('panel-toggle').click();
   await page.getByTestId('artist-select-a1').waitFor();
   await sample(page);
   for (let i = 0; i < 20; i++) idle.push(await sample(page));
+  await page.evaluate(() => { window.longFrames.length = 0; });
   let active = true, count = 0;
   const url = new URL('/api/dashboard/ports', page.url());
   async function pressure() {
@@ -55,7 +65,9 @@ async function inspect(page, times) {
     active = false;
     await Promise.all(workers);
   }
-  console.log(JSON.stringify({ idle, loaded, count }));
+  const longFrames = await page.evaluate(() => window.longFrames);
+  console.log(JSON.stringify({ idle, loaded, count, longFrames }));
+  violations.push(...longFrames);
   assert.ok(count >= 20);
 }
 
@@ -73,4 +85,9 @@ const result = {
   growth: p95(loaded) / p95(idle) - 1,
 };
 console.log(JSON.stringify(result));
-assert.ok(result.startupP95 <= 1500 && result.maxSelection <= 50 && result.loadedP95 <= 1.2 * result.idleP95);
+const failures = [];
+if (!(result.startupP95 <= 1500)) failures.push('desktop P95 exceeds 1500 ms');
+if (!(result.maxSelection <= 50)) failures.push('selection exceeds 50 ms');
+if (!(result.loadedP95 <= 1.2 * result.idleP95)) failures.push('selection P95 growth exceeds 20%');
+if (violations.length) failures.push('long animation frames under pressure');
+assert.deepEqual(failures, []);

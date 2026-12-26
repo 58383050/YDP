@@ -214,7 +214,7 @@ export function createRoutes(services, hooks) {
     // §5.1：画师侧栏只读取面（含账号健康状态归并、M4 社团混排）与 SSE 变更流。
     // 144（B12 已登记移交）：读取面不拼装主页 URL；platformBaseUrl 只供已存 cross_link 证据的主页核对，
     // 与 /api/identify 取同一平台 origin（config.platformBaseUrl）。
-    ...createPanelRoutes({
+    ...(services.panelRoutes ?? createPanelRoutes({
       repo, health: health.repo, stream, societies,
       platformBaseUrl: services.identifyBaseUrl,
       readPanel: services.panelReader?.list,
@@ -223,12 +223,8 @@ export function createRoutes(services, hooks) {
       otherSourceKeys: priority.availableSources,
       originOf: platformClient?.originOf,
       artistIdsForWork: library.repo.artistIdsForWork,
-      folderPaths: () => {
-        const root = library.pathConfig.root();
-        const paths = createReveal({ libraryRoot: () => root });
-        return new Map(library.repo.listFolders().map(row => [row.artist_id, paths.absolutePathOf(row.rel_path)]));
-      },
-    }),
+      folderPaths: () => reveal.folderPaths(library.repo.listFolders()),
+    })),
     // B04 §5.1 日志端点（827/828/1104）：插于 createPanelRoutes 行后（§2.4）。
     ...createLogRoutes({ journal: logJournal, query: logQuery, diagnostics: logDiagnostics }),
     // B04 §5.1 POST /api/crawl/rescan（625/624）：经 rescan_queue 提交，无取消排队入口（627）。
