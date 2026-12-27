@@ -24,6 +24,8 @@ fn transfer(server: &TcpListener, work: i64, bytes: &[u8], length: usize) {
             Err(e) => panic!("{e}"),
         }
     };
+    // Windows can inherit the listener's nonblocking mode before GET arrives.
+    socket.set_nonblocking(false).unwrap();
     socket
         .set_read_timeout(Some(Duration::from_secs(5)))
         .unwrap();

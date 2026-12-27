@@ -106,6 +106,11 @@ screens! {
     [TALL,"settings","visible=浏览","absent=Network Guardian","absent=网络守护器"], "panel=Some(Settings)";
 }
 
+mod archives;
+mod authorization;
+mod browsing;
+mod controls;
 mod operations;
+mod original_files;
 mod ownership;
 mod reading;

@@ -1,9 +1,9 @@
 use super::*;
 
-const TASK: &str =
+pub(super) const TASK: &str =
     "INSERT INTO crawl_task(id,round_id,artist_id,status,created_at,updated_at,fail_count)
     VALUES(73,1,1,'failed_retryable',1,7,3);";
-const FAILED: &str =
+pub(super) const FAILED: &str =
     "INSERT INTO download_task(artist_id,work_id,page_index,url,ext,target_rel_path,
     status,attempts,run_epoch,created_at,updated_at,last_error,source)
     VALUES(1,3,0,'','png','cold.png','failed',81,1,1,4102444800000,'download_connection','Y');";

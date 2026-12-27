@@ -1,0 +1,45 @@
+{
+    "scopeCount":  221,
+    "uniquePathCount":  221,
+    "duplicateCount":  0,
+    "duplicates":  [
+
+                   ],
+    "scopeSha256":  "A6FAEFE5EA8E9D445D67983014CB76052CE1CA7DC16F38B2EDD1C5304ADB2545",
+    "comparedTo":  "scope-b22.txt",
+    "addedCount":  5,
+    "added":  [
+                  "native/tests/contracts/inventory/archives.rs",
+                  "native/tests/contracts/inventory/authorization.rs",
+                  "native/tests/contracts/inventory/browsing.rs",
+                  "native/tests/contracts/inventory/controls.rs",
+                  "native/tests/contracts/inventory/original_files.rs"
+              ],
+    "removedCount":  0,
+    "removed":  [
+
+                ],
+    "declaredChangedCount":  4,
+    "declaredChanged":  [
+                            {
+                                "path":  "native/tests/contracts/inventory/operations.rs",
+                                "before":  9350,
+                                "after":  9372
+                            },
+                            {
+                                "path":  "native/tests/contracts/inventory.rs",
+                                "before":  7185,
+                                "after":  7266
+                            },
+                            {
+                                "path":  "native/tests/contracts/local_image.rs",
+                                "before":  4595,
+                                "after":  4606
+                            },
+                            {
+                                "path":  "native/tests/interrupted/recovery.rs",
+                                "before":  5919,
+                                "after":  6042
+                            }
+                        ]
+}

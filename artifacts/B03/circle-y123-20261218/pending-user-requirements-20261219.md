@@ -1005,3 +1005,22 @@
 
 - **Astra B22 两项测试时序修正（2026-12-27）**　[两项复跑日志](../../refactor/pure-rust-parity/group-rust-b22-20261227/logs/)显示第二次按键后仍为 p1 和 42。visible/absent 不推进回放时间，连续方向键共用 500 ms 防连按窗口。album_sizes（EA-867、947）和 sequential_return（EA-913）各在第二次方向键前加入一次 idle，推进虚拟时钟 4 秒，保留全部断言。未改产品。[scope-b22.txt](../../refactor/pure-rust-parity/scope-b22.txt) 更新两项字节数，仍为 216 项。
 - **静态验证通过，行为待复验**　[本轮证据](../../refactor/pure-rust-parity/astra-b22-fix-r1/) 中首次 cargo check 因 Zig 链接路径错误失败，按项目 rust-lld 配置重跑 cargo check --tests 退出 0（check-lld.txt），native-l0 216/216，仓库 L0 PASS（l0/validation.json）。未运行行为或 release 测试。Group 上次 1235/1237 FAIL 仍为最新实测，待 Group 同步后重跑 B22 门禁。既有 WARNING 与覆盖缺口不变，未验收、未提交、未发布。
+
+### Astra B23 纯 Rust 契约测试迁移（2026-12-27）
+
+- **基线与完成项**　B22 后续 [Group 报告](../../refactor/pure-rust-parity/group-rust-b22-report.md) 为 1237/1237 PASS，main 51451dd。B23 新增 121 个独立测试，其中表驱动 106 个，涉及浏览、设置与任务、原图、备份、授权。仅改测试。[迁移报告](../../refactor/pure-rust-parity/astra-test-migration-b23.md) · [同步清单](../../refactor/pure-rust-parity/scope-b23.txt)
+- **静态验证通过**　cargo check --tests 无警告，native-l0 221/221，仓库 L0 PASS。[EA 索引](../../refactor/pure-rust-parity/astra-b23/ea-index.csv) 保留 2313 条，首次部分映射 113 条，补充 EA-LAT-M04-01。累计至少部分映射 535，未映射 1778。[逐条断言](../../refactor/pure-rust-parity/astra-b23/contracts.csv) · [覆盖边界](../../refactor/pure-rust-parity/astra-b23/coverage.csv)
+- **待验证**　未运行行为或 release 测试。下一步由 Group 隔离全量，预计 Rust 1358 项、parity 1163 项。界面缺席断言只限指定状态，真实隔离登录、退出进程、备份全字段及 tests/、docs/ 剩余义务待补。沿用相似成员按钮偶发缺失、限流差异和 Node 并发 WARNING。无新增阻塞或待裁决。未验收、未暂存、未提交、未发布。
+
+### Group B23 纯 Rust 门禁 FAIL（2026-12-27）
+
+- **实测结果（FAIL）**　[事实报告](../../refactor/pure-rust-parity/group-rust-b23-report.md) · [证据目录](../../refactor/pure-rust-parity/group-rust-b23-20261227/)。固定复用 `D:\tmp\r275-l2-runner`，按 [scope-b23.txt](../../refactor/pure-rust-parity/scope-b23.txt) 增量同步 221 项（复制 8、不变 213，extras/missing/哈希不一致均 0），既有编译缓存 `target` 与 `tmp\pure-rust-parity-target` 复用未清理；20,000 B 超限 0（220 个非豁免文件，最大 `native/tests/download.rs` 19,652 B）；`native-l0` 初检、终检均 221/221（退出 0）；Rust release 构建退出 0；Rust 全量测试退出 101，**1,355/1,358 通过、3 失败、0 ignored**（`parity` 1,161/1,163）。失败 `interrupted::recovery::short_response_is_retried_without_a_range_or_a_second_user_action`（全量 WouldBlock，精确复跑 1/1、稳定性 5/5 通过）、`contracts::inventory::archives::snapshot_restores_links_tags_and_cluster_without_the_donor`（EA-6-05、EA-5-04、EA-779，稳定失败）、`contracts::inventory::controls::combined_inbox`（EA-976，稳定失败）。B22 已通过 1,237 项中 1,236 项仍在列；B23 唯一测试 119/121、EA 关联行 131/135。未跑 Node 测试，未改生产库、未启停服务、未提交未发布。
+- **待裁决 / 下一步**　待 Astra 定位 B23 两项稳定失败（`archives`、`controls`）及 1 项全量时序性 `download` 恢复失败，并提交修复/测试裁定后，由 Group 重新执行 B23 全量纯 Rust 门禁。既有覆盖缺口与 WARNING 沿用；未验收、未暂存、未提交、未发布。
+
+### Astra B23 三项失败修复（2026-12-27）
+- **已完成**　根据 [Group 失败日志](../../refactor/pure-rust-parity/group-rust-b23-20261227/logs/) 修正三处测试，产品代码未改。[同步清单](../../refactor/pure-rust-parity/scope-b23.txt) 仍为 221 项，已刷新三处字节数。
+- **下载恢复**　interrupted/recovery.rs 的 WouldBlock 出现在测试端读取 GET 首行。监听器保持非阻塞，已接受的连接显式切回阻塞并保留 5 秒读超时，避免 Windows 下请求尚未到达就立即读失败。未增加业务重试，保留禁止 Range、尝试次数和文件内容断言。
+- **备份恢复（EA-6-05、EA-5-04、EA-779）**　复跑首帧已是 page=0/0。样本默认 pending_settle，导出仅收录已结算的发布记录。仅将相似组作品 1、2 置为 settled，新增恢复后恰有两件且首件为 1 的断言，保留 UID、标签、链接、相似跳转与备份不变检查。
+- **统一入口（EA-976）**　通知页先定位审核项，再核对 source_conflict · 22、暂缓及查看依据，避免在通知列表中查找详情操作。
+- **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b23-fix-r1/check-final.txt) 无警告，[native-l0](../../refactor/pure-rust-parity/astra-b23-fix-r1/native-l0-final.txt) 221/221，[仓库 L0](../../refactor/pure-rust-parity/astra-b23-fix-r1/l0-final/validation.json) 覆盖清单 221 路径，通用尺寸检查 checked=0，Rust 尺寸由 native-l0 核对。
+- **待验证**　本轮未运行行为测试。上次 Group 门禁仍为 FAIL（1355/1358），待 Group 按新清单隔离复跑并核对并发恢复稳定性。沿用既有 WARNING 与覆盖缺口，无新增阻塞或待裁决。未验收、未暂存、未提交、未发布。

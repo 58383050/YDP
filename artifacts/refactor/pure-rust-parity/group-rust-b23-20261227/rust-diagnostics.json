@@ -1,0 +1,20 @@
+{
+    "warningCount":  0,
+    "errorCount":  5,
+    "panicCount":  3,
+    "warnings":  [
+
+                 ],
+    "errors":  [
+                   "error: test failed, to rerun pass `--test download`",
+                   "Error: \"没有可见控件 archived_rain\"",
+                   "Error: \"没有可见控件 暂缓\"",
+                   "error: test failed, to rerun pass `--test parity`",
+                   "error: 2 targets failed:"
+               ],
+    "panics":  [
+                   "thread \u0027interrupted::recovery::short_response_is_retried_without_a_range_or_a_second_user_action\u0027 (26520) panicked at tests\\interrupted\\recovery.rs:31:41:",
+                   "thread \u0027contracts::inventory::archives::snapshot_restores_links_tags_and_cluster_without_the_donor\u0027 (43312) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                   "thread \u0027contracts::inventory::controls::combined_inbox\u0027 (9188) panicked at tests\\desktop_fixture\\mod.rs:12:5:"
+               ]
+}

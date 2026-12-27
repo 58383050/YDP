@@ -1,7 +1,7 @@
 use super::*;
 use std::fs;
 
-fn originals() -> TempDir {
+pub(super) fn originals() -> TempDir {
     let d = seeded(
         "UPDATE crawl_work SET initial_site=1,released_at=100 WHERE work_id=2;
         INSERT INTO work_version(id,work_id,source,source_pid,resolution,created_at)

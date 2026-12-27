@@ -1,0 +1,68 @@
+{
+    "capturedAtUtc":  "2026-12-27T12:48:21.4947495Z",
+    "results":  [
+                    {
+                        "id":  "stability-download-1",
+                        "exitCode":  0,
+                        "durationMs":  5147,
+                        "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-download-1.stdout.log",
+                        "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-download-1.stderr.log"
+                    },
+                    {
+                        "id":  "stability-download-2",
+                        "exitCode":  0,
+                        "durationMs":  5116,
+                        "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-download-2.stdout.log",
+                        "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-download-2.stderr.log"
+                    },
+                    {
+                        "id":  "stability-download-3",
+                        "exitCode":  0,
+                        "durationMs":  5101,
+                        "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-download-3.stdout.log",
+                        "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-download-3.stderr.log"
+                    },
+                    {
+                        "id":  "stability-download-4",
+                        "exitCode":  0,
+                        "durationMs":  5125,
+                        "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-download-4.stdout.log",
+                        "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-download-4.stderr.log"
+                    },
+                    {
+                        "id":  "stability-download-5",
+                        "exitCode":  0,
+                        "durationMs":  5120,
+                        "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-download-5.stdout.log",
+                        "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-download-5.stderr.log"
+                    },
+                    {
+                        "id":  "stability-archives-1",
+                        "exitCode":  101,
+                        "durationMs":  3094,
+                        "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-archives-1.stdout.log",
+                        "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-archives-1.stderr.log"
+                    },
+                    {
+                        "id":  "stability-archives-2",
+                        "exitCode":  101,
+                        "durationMs":  3101,
+                        "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-archives-2.stdout.log",
+                        "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-archives-2.stderr.log"
+                    },
+                    {
+                        "id":  "stability-combined-1",
+                        "exitCode":  101,
+                        "durationMs":  3113,
+                        "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-combined-1.stdout.log",
+                        "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-combined-1.stderr.log"
+                    },
+                    {
+                        "id":  "stability-combined-2",
+                        "exitCode":  101,
+                        "durationMs":  2084,
+                        "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-combined-2.stdout.log",
+                        "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b23-20261227\\logs\\stability-combined-2.stderr.log"
+                    }
+                ]
+}

@@ -1,0 +1,21 @@
+{
+    "previousPassed":  1237,
+    "previousFailed":  0,
+    "currentPassedContains":  1236,
+    "missingCount":  1,
+    "missing":  [
+                    "interrupted::recovery::short_response_is_retried_without_a_range_or_a_second_user_action"
+                ],
+    "prevFailedNowPass":  [
+
+                          ],
+    "prevFailedStillFail":  [
+
+                            ],
+    "newPassCount":  119,
+    "newFailCount":  2,
+    "newFails":  [
+                     "contracts::inventory::archives::snapshot_restores_links_tags_and_cluster_without_the_donor",
+                     "contracts::inventory::controls::combined_inbox"
+                 ]
+}
