@@ -85,6 +85,11 @@ fn original_bytes_reach_cover_detail_and_fingerprint() {
             .join("originals")
             .join(result["fileRelPath"].as_str().unwrap());
         assert_eq!(std::fs::read(&path).unwrap(), payload);
+        let obligation = if ext == "avif" { "EA-77" } else { "EA-80" };
+        assert_eq!(path.extension().unwrap(), ext, "{obligation}");
+        let history: Value = serde_json::from_str(&run(root, &["download","history"])).unwrap();
+        assert_eq!(history["history"][0]["present"], true, "{obligation}");
+        assert_eq!(history["history"][0]["fileSize"], payload.len(), "{obligation}");
         let im = r275_lab::media::load(&path, 2048).unwrap();
         assert_eq!((im.width(), im.height()), (w, h));
         assert!(run(root, &["matrix", "fingerprint", path.to_str().unwrap()]).contains("phash"));

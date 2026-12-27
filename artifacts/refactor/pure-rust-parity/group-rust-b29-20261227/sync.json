@@ -1,0 +1,68 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b29.txt",
+    "scopeSha256":  "8FDD96EF9E76FC62D8F55AF59C64AD5AB0A3B53A44B8F0E1BA9E51ED8814B965",
+    "scopeCount":  249,
+    "copiedCount":  10,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/library_copy.rs",
+                       "reason":  "missing",
+                       "sha256":  "204E237D95C8480BA6653A74AB0E64FB83F4A677A9114B078B97E81419421D44"
+                   },
+                   {
+                       "path":  "native/tests/contracts/mod.rs",
+                       "reason":  "hash",
+                       "before":  "7C6A364B3BE5A9803A5E807B0705092C4673399EA301AD6A49A61D539CFD60A5",
+                       "after":  "1999825DD3AA808864ED614AC4186E82EC6617C46F686F8680A7BD49F33559F9"
+                   },
+                   {
+                       "path":  "native/tests/contracts/preview_lifetime.rs",
+                       "reason":  "missing",
+                       "sha256":  "F66D9805B54E4E89F6CE6FFBBB45FD68E9664242280B826F952F826AE6CE2B3B"
+                   },
+                   {
+                       "path":  "native/tests/contracts/source_integrity.rs",
+                       "reason":  "missing",
+                       "sha256":  "BF4DA5C52CC96BFE43FD707E061480C62F2039DDABE91B660D03276E285571E7"
+                   },
+                   {
+                       "path":  "native/tests/contracts/task_history.rs",
+                       "reason":  "missing",
+                       "sha256":  "8E3C87B5AF7FC42DA0F2FD447F7777BF23D296F2204150DCD0AFBB6128F91223"
+                   },
+                   {
+                       "path":  "native/tests/download.rs",
+                       "reason":  "hash",
+                       "before":  "16F26FDDD7993B14DCFDCAB15F8046C98BDB22AAC92044E4DBC3ECCE934A5091",
+                       "after":  "B308CCEEA226FCA426C0DB5E218695CE37E2B14811A5B535979801F525F976DB"
+                   },
+                   {
+                       "path":  "native/tests/portability/mod.rs",
+                       "reason":  "missing",
+                       "sha256":  "F0521FA6E607A1EE73ACE95F25772EA7BA247A559977BE33F9DE214D8B10BBF1"
+                   },
+                   {
+                       "path":  "native/tests/reconciliation/mod.rs",
+                       "reason":  "missing",
+                       "sha256":  "4C47B82D231911D52603C02429455A459652EA3DC6D4BA88DAB607129F4EFBF4"
+                   },
+                   {
+                       "path":  "native/tests/static_formats.rs",
+                       "reason":  "hash",
+                       "before":  "C7D5CA5EC53CDECCEC13799240E023837065579236ECFB3DEA36CF667FB7D875",
+                       "after":  "A61C865781AC946DD68E2DF7FF89D433FBF37867DF68D1F8D64D9A069C632F5F"
+                   },
+                   {
+                       "path":  "native/tests/storage_package.rs",
+                       "reason":  "hash",
+                       "before":  "C4E287E817C477CD54B238F4576B5240BFE234AD9D5FCFD8475F85CDC632956B",
+                       "after":  "227C9ED1CB2B8D65B9473A1E65FCAFDDBE0DD044D56EE79BDB1DB7B4255967A6"
+                   }
+               ],
+    "unchangedCount":  239,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

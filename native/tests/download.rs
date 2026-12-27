@@ -1,4 +1,5 @@
 mod archive;
+mod reconciliation;
 mod interrupted;
 mod loopback;
 mod originals;
@@ -208,9 +209,10 @@ fn cancel_one_inflight_preserves_original_and_other_transfer() {
     );
     let start = Instant::now();
     assert_eq!(app.send(json!(["cancel", id]))["status"], "aborted");
-    assert!(start.elapsed() < Duration::from_secs(2));
+    assert!(start.elapsed() < Duration::from_secs(2), "EA-LAT-ADJ-04");
+    assert!(!dir.path().join(format!("originals/.partial/{id}.part")).exists(), "EA-LAT-M03-02");
     let board = app.until(|b| b["badge"]["completed"] == 2);
-    assert_eq!(board["history"][1]["workId"], 2);
+    assert_eq!(board["history"][1]["workId"], 2, "EA-LAT-ADJ-04");
     assert_eq!(board["running"], json!([]));
     assert_eq!(fs::read(&original).unwrap(), png);
     assert_eq!(

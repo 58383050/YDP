@@ -1,0 +1,18 @@
+{
+    "previousLog":  "artifacts/refactor/pure-rust-parity/group-rust-b29-20261227/logs/rust-test.stdout.log",
+    "previousPassed":  1934,
+    "previousFailed":  1,
+    "previousFailedNames":  "contracts::task_history::save_failure_is_queryable_without_leaking_local_file_or_making_an_http_call",
+    "currentPassed":  1935,
+    "currentFailed":  0,
+    "previousPassedStillPassing":  1934,
+    "previousPassedMissing":  [
+
+                              ],
+    "previousFailedNowPassing":  [
+                                     "contracts::task_history::save_failure_is_queryable_without_leaking_local_file_or_making_an_http_call"
+                                 ],
+    "newPassingNames":  [
+
+                        ]
+}

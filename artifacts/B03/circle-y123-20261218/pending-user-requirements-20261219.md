@@ -1080,3 +1080,18 @@
 - **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b28/check-final.txt)无警告，[native-l0](../../refactor/pure-rust-parity/astra-b28/native-l0.txt) 243/243，[仓库 L0](../../refactor/pure-rust-parity/astra-b28/l0/validation.json) 243 路径。通用尺寸 checked=0，Rust 尺寸由 native-l0 核查。
 - **WARNING**　[逐项范围](../../refactor/pure-rust-parity/astra-b28/coverage.csv)限于账号故障、候选绑定、人工归属、目录候选和重试等可观察行为。尚缺真实探活与保护期、界面样式及实时交互、逐页批准与纠错、正式收录 KPI、成果页筛选和其余后发条件。保留 B27 其他 WARNING。
 - **待验证**　Astra 未运行行为或全量测试。待 Group 隔离复跑，预计 1,891 项（parity 1,678）。无新增环境阻塞或待裁决项。未验收、未暂存、未提交、未发布。
+
+### 2026-12-27 · B29 纯 Rust 归档、恢复与浏览契约迁移 · Astra
+
+- **静态迁移完成**　基线 main 07a4982，B28 已提交 1,891/1,891。新增 44 个入口，扩展 2 个已有入口。100 条首次部分映射，另补 EA-80。见[迁移报告](../../refactor/pure-rust-parity/astra-test-migration-b29.md)及[同步清单](../../refactor/pure-rust-parity/scope-b29.txt)。
+- **追溯**　[累计索引](../../refactor/pure-rust-parity/astra-b29/ea-index.csv)保留全部 2,313 条，1,194 条有关联、1,119 条未映射。[断言清单](../../refactor/pure-rust-parity/astra-b29/contracts.csv)回读 244 项关联。[原件对照](../../refactor/pure-rust-parity/astra-b29/sources.csv)91 处一致、11 处差异，按现行来源顺序、排除 K、统一命名及后发裁决处理。
+- **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b29/check-verified.txt)无警告，[native-l0](../../refactor/pure-rust-parity/astra-b29/native-l0-final.txt) 249/249，[仓库 L0](../../refactor/pure-rust-parity/astra-b29/l0-final/validation.json)通过。通用尺寸 checked=0，Rust 由 native-l0 核查，最大 19,804 字节。
+- **WARNING**　[逐项范围](../../refactor/pure-rust-parity/astra-b29/coverage.csv)仅列已写入的观察点。自动扫描、独立迁移及断点恢复、补回与审核全流程、缓存时限、跨日调度、真实界面交互和其他后发条件仍待补。保留 B28 既有缺口。
+- **待验证**　Astra 未运行行为、全量或 release 测试。待 Group 按清单隔离复跑，预计 1,935 项，其中 parity 1,701 项。无新增环境阻塞或待裁决项。未验收、未暂存、未提交、未发布。
+
+### 2026-12-28 · B29 保存失败夹具修正 · Astra
+
+- **首次门禁 FAIL**　[Group 报告](../../refactor/pure-rust-parity/group-rust-b29-report.md)记录 1,934/1,935 通过。唯一失败发生在 task_history.rs:107 注入日志时，storage 不在 log_entry.category 允许范围内。
+- **已修正**　夹具与诊断预期同步使用 task。保留事件类型 save、任务关联、HTTP 空值和隐私断言（EA-263-05、EA-268-05、EA-1018）。产品与 schema 未改。[同步清单](../../refactor/pure-rust-parity/scope-b29.txt)已更新为 6,982 字节。
+- **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b29-fix-20261228/check.txt)无警告，[native-l0](../../refactor/pure-rust-parity/astra-b29-fix-20261228/native-l0.txt) 249/249，[仓库 L0](../../refactor/pure-rust-parity/astra-b29-fix-20261228/l0/validation.json)通过，通用尺寸 checked=0。
+- **待复验**　按授权未运行行为或 release 测试。待 Group 同步新清单后隔离复跑。保留 B29 WARNING，未验收、未暂存、未提交、未发布。

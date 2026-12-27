@@ -1,0 +1,48 @@
+{
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b29.txt",
+    "scopeSha256":  "2C52826342283B449037633F08E1ED6A27662E0A45C451D8B83586C1119C17A2",
+    "scopeCount":  249,
+    "uniqueCount":  249,
+    "duplicateCount":  0,
+    "duplicates":  [
+
+                   ],
+    "previousScope":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b28.txt",
+    "previousCount":  243,
+    "addedCount":  6,
+    "addedPaths":  [
+                       "native/tests/contracts/library_copy.rs",
+                       "native/tests/contracts/preview_lifetime.rs",
+                       "native/tests/contracts/source_integrity.rs",
+                       "native/tests/contracts/task_history.rs",
+                       "native/tests/portability/mod.rs",
+                       "native/tests/reconciliation/mod.rs"
+                   ],
+    "removedCount":  0,
+    "removedPaths":  [
+
+                     ],
+    "changedCount":  4,
+    "changedEntries":  [
+                           {
+                               "path":  "native/tests/contracts/mod.rs",
+                               "before":  2359,
+                               "after":  2439
+                           },
+                           {
+                               "path":  "native/tests/download.rs",
+                               "before":  19652,
+                               "after":  19804
+                           },
+                           {
+                               "path":  "native/tests/static_formats.rs",
+                               "before":  4772,
+                               "after":  5171
+                           },
+                           {
+                               "path":  "native/tests/storage_package.rs",
+                               "before":  18478,
+                               "after":  18495
+                           }
+                       ]
+}

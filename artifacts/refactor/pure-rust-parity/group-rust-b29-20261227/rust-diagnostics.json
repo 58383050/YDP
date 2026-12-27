@@ -1,0 +1,15 @@
+{
+    "warningCount":  0,
+    "errorCount":  2,
+    "panicCount":  1,
+    "warnings":  [
+
+                 ],
+    "errors":  [
+                   "error: test failed, to rerun pass `--test parity`",
+                   "error: 1 target failed:"
+               ],
+    "panics":  [
+                   "thread \u0027contracts::task_history::save_failure_is_queryable_without_leaking_local_file_or_making_an_http_call\u0027 (33180) panicked at tests\\contracts\\mod.rs:107:10:"
+               ]
+}

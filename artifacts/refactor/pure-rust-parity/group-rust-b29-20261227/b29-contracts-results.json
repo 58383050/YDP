@@ -1,0 +1,2099 @@
+{
+    "associationRowCount":  244,
+    "associationRowsPassed":  239,
+    "associationRowsFailed":  5,
+    "uniqueTotal":  46,
+    "passed":  45,
+    "failed":  1,
+    "missing":  0,
+    "failedIds":  [
+                      "contracts::task_history::save_failure_is_queryable_without_leaking_local_file_or_making_an_http_call"
+                  ],
+    "missingIds":  [
+
+                   ],
+    "passedIds":  [
+                      "cancel_one_inflight_preserves_original_and_other_transfer",
+                      "contracts::library_copy::reject_changed_index",
+                      "contracts::library_copy::reject_changed_original",
+                      "contracts::library_copy::reject_changed_package",
+                      "contracts::library_copy::reject_changed_rotation",
+                      "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                      "contracts::library_copy::settings_offers_explicit_copy_and_restore_without_acting_on_a_draft",
+                      "contracts::library_copy::unavailable_roots_cannot_turn_an_existing_library_into_an_empty_snapshot",
+                      "contracts::preview_lifetime::confirmed_circle_uses_its_own_tier_and_no_personal_fallback",
+                      "contracts::preview_lifetime::damaged_pixiv_response_cannot_poison_the_next_session",
+                      "contracts::preview_lifetime::eviction_under_low_budget_keeps_the_completed_original_and_cover",
+                      "contracts::preview_lifetime::permanent_source_loss_cannot_replace_a_local_original",
+                      "contracts::preview_lifetime::pixiv_page_keys_survive_reverse_navigation",
+                      "contracts::source_integrity::disabled_optional_provider_keeps_its_records_and_cannot_displace_y",
+                      "contracts::source_integrity::late_publication_uses_post_time_without_a_second_card",
+                      "contracts::source_integrity::missing_cover_and_original_do_not_trigger_repair_or_create_review_evidence",
+                      "contracts::source_integrity::offline_local_detail_preserves_thumbnail_and_never_queues_a_transfer",
+                      "contracts::source_integrity::short_edge_becomes_known_then_a_new_version_qualifies",
+                      "contracts::source_integrity::unavailable_sites_change_only_the_eligible_dimension",
+                      "contracts::task_history::completed_cluster_is_published_once_and_notified_without_returning_to_the_artist",
+                      "contracts::task_history::failure_link_tracks_the_exact_artist_and_reloads_only_unresolved_tasks",
+                      "contracts::task_history::retry_and_resolution_keep_historical_http_evidence_separate_from_active_alerts",
+                      "contracts::task_history::saved_pair_reused_after_reopening_without_importing_another_page",
+                      "original_bytes_reach_cover_detail_and_fingerprint",
+                      "portability::changed_destination_rejects_previous_plan_before_any_write",
+                      "portability::daily_rotation_preserves_an_independent_safety_export",
+                      "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                      "portability::same_day_disk_repair_publishes_one_complete_snapshot",
+                      "reconciliation::classified_rescan",
+                      "reconciliation::damaged_download_does_not_block_or_erase_a_healthy_sibling",
+                      "reconciliation::foreign_folder_reservation_blocks_case_alias_before_queueing",
+                      "reconciliation::history_tracks_rename",
+                      "reconciliation::keep_numeric_folder",
+                      "reconciliation::late_sidecar_collision_rolls_back_all_prior_links",
+                      "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                      "reconciliation::next_save_directory",
+                      "reconciliation::one_level_receipt",
+                      "reconciliation::paired_package_roots",
+                      "reconciliation::portable_pair",
+                      "reconciliation::prefer_current_name",
+                      "reconciliation::preserve_page_identity",
+                      "reconciliation::replace_previous_tag",
+                      "reconciliation::retry_rejects_wrong_version_and_keeps_the_requested_file",
+                      "reconciliation::sanitize_only_on_disk",
+                      "reconciliation::tier_moves_one_copy"
+                  ],
+    "failedDetails":  [
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::task_history::save_failure_is_queryable_without_leaking_local_file_or_making_an_http_call",
+                              "path":  "native/tests/contracts/task_history.rs#L123",
+                              "ea":  "EA-1018",
+                              "reference":  "assert!(!log.to_string().contains(\"private-\"), \"EA-1018\");",
+                              "boundary":  "诊断、通知、任务跳转与配对。未测四页上下文、完整时间线、24小时默认窗口、自动调度。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  5,
+                              "passed":  false,
+                              "failed":  true
+                          }
+                      ],
+    "missingDetails":  [
+
+                       ],
+    "uniqueRows":  [
+                       {
+                           "suite":  "download",
+                           "testId":  "cancel_one_inflight_preserves_original_and_other_transfer",
+                           "path":  "native/tests/download.rs#L212",
+                           "ea":  "EA-LAT-ADJ-04",
+                           "reference":  "assert!(start.elapsed() \u003c Duration::from_secs(2), \"EA-LAT-ADJ-04\");",
+                           "boundary":  "单项在途取消。未测全部等待和重试状态组合。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  3,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::library_copy::reject_changed_index",
+                           "path":  "native/tests/contracts/library_copy.rs#L120",
+                           "ea":  "EA-519-04",
+                           "reference":  "reject_changed_index,\"EA-519-04\",3;",
+                           "boundary":  "整实例及目录异常。未测双根独立选迁、断点自动续传、容量、真实跨盘与画师删除。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::library_copy::reject_changed_original",
+                           "path":  "native/tests/contracts/library_copy.rs#L117",
+                           "ea":  "EA-520-02",
+                           "reference":  "reject_changed_original,\"EA-520-02\",0;",
+                           "boundary":  "整实例及目录异常。未测双根独立选迁、断点自动续传、容量、真实跨盘与画师删除。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::library_copy::reject_changed_package",
+                           "path":  "native/tests/contracts/library_copy.rs#L119",
+                           "ea":  "EA-520-04",
+                           "reference":  "reject_changed_package,\"EA-520-04\",2;",
+                           "boundary":  "整实例及目录异常。未测双根独立选迁、断点自动续传、容量、真实跨盘与画师删除。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::library_copy::reject_changed_rotation",
+                           "path":  "native/tests/contracts/library_copy.rs#L118",
+                           "ea":  "EA-520-03",
+                           "reference":  "reject_changed_rotation,\"EA-520-03\",1;",
+                           "boundary":  "整实例及目录异常。未测双根独立选迁、断点自动续传、容量、真实跨盘与画师删除。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                           "path":  "native/tests/contracts/library_copy.rs#L87",
+                           "ea":  "EA-37",
+                           "reference":  "\"EA-37 {frame}\"",
+                           "boundary":  "整实例及目录异常。未测双根独立选迁、断点自动续传、容量、真实跨盘与画师删除。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  14,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::library_copy::settings_offers_explicit_copy_and_restore_without_acting_on_a_draft",
+                           "path":  "native/tests/contracts/library_copy.rs#L183",
+                           "ea":  "EA-514-05",
+                           "reference":  "assert!(last.contains(\"artist=Studio 01 \"), \"EA-514-05 {last}\");",
+                           "boundary":  "整实例及目录异常。未测双根独立选迁、断点自动续传、容量、真实跨盘与画师删除。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  4,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::library_copy::unavailable_roots_cannot_turn_an_existing_library_into_an_empty_snapshot",
+                           "path":  "native/tests/contracts/library_copy.rs#L135",
+                           "ea":  "EA-577",
+                           "reference":  "\"EA-577\"",
+                           "boundary":  "整实例及目录异常。未测双根独立选迁、断点自动续传、容量、真实跨盘与画师删除。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::preview_lifetime::confirmed_circle_uses_its_own_tier_and_no_personal_fallback",
+                           "path":  "native/tests/contracts/preview_lifetime.rs#L186",
+                           "ea":  "EA-LAT-ADJ-05",
+                           "reference":  "\"EA-LAT-ADJ-05 {path}\"",
+                           "boundary":  "页级回环与本地文件。未测24小时边界、后台队列、保护中回收、归属变化后自动迁移。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  4,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::preview_lifetime::damaged_pixiv_response_cannot_poison_the_next_session",
+                           "path":  "native/tests/contracts/preview_lifetime.rs#L79",
+                           "ea":  "EA-101",
+                           "reference":  "assert!(failed.contains(\"original=false\"), \"EA-101 {failed}\");",
+                           "boundary":  "页级回环与本地文件。未测24小时边界、后台队列、保护中回收、归属变化后自动迁移。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  5,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::preview_lifetime::eviction_under_low_budget_keeps_the_completed_original_and_cover",
+                           "path":  "native/tests/contracts/preview_lifetime.rs#L126",
+                           "ea":  "EA-102",
+                           "reference":  "\"EA-102\"",
+                           "boundary":  "页级回环与本地文件。未测24小时边界、后台队列、保护中回收、归属变化后自动迁移。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  5,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::preview_lifetime::permanent_source_loss_cannot_replace_a_local_original",
+                           "path":  "native/tests/contracts/preview_lifetime.rs#L158",
+                           "ea":  "EA-1072",
+                           "reference":  "assert_eq!(history[\"history\"][0][\"source\"], \"Y\", \"EA-1072\");",
+                           "boundary":  "页级回环与本地文件。未测24小时边界、后台队列、保护中回收、归属变化后自动迁移。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  4,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::preview_lifetime::pixiv_page_keys_survive_reverse_navigation",
+                           "path":  "native/tests/contracts/preview_lifetime.rs#L42",
+                           "ea":  "EA-100",
+                           "reference":  "\"EA-100\"",
+                           "boundary":  "页级回环与本地文件。未测24小时边界、后台队列、保护中回收、归属变化后自动迁移。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  5,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::source_integrity::disabled_optional_provider_keeps_its_records_and_cannot_displace_y",
+                           "path":  "native/tests/contracts/source_integrity.rs#L139",
+                           "ea":  "EA-516-05",
+                           "reference":  "assert!(last.contains(\"artist=Studio 01 \"), \"EA-516-05 {last}\");",
+                           "boundary":  "无头详情、筛选与来源。未测实时更新、完整补回网格、按钮位置、拖放和站点认证。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  3,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::source_integrity::late_publication_uses_post_time_without_a_second_card",
+                           "path":  "native/tests/contracts/source_integrity.rs#L224",
+                           "ea":  "EA-1069",
+                           "reference":  "assert!(last.contains(\"count=3 first=3 \"), \"EA-1069 {last}\");",
+                           "boundary":  "无头详情、筛选与来源。未测实时更新、完整补回网格、按钮位置、拖放和站点认证。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  3,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::source_integrity::missing_cover_and_original_do_not_trigger_repair_or_create_review_evidence",
+                           "path":  "native/tests/contracts/source_integrity.rs#L29",
+                           "ea":  "EA-503-02",
+                           "reference":  "assert!(last.contains(\"original=false\"), \"EA-503-02 {last}\");",
+                           "boundary":  "无头详情、筛选与来源。未测实时更新、完整补回网格、按钮位置、拖放和站点认证。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  5,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::source_integrity::offline_local_detail_preserves_thumbnail_and_never_queues_a_transfer",
+                           "path":  "native/tests/contracts/source_integrity.rs#L258",
+                           "ea":  "EA-1035",
+                           "reference":  "\"EA-1035\"",
+                           "boundary":  "无头详情、筛选与来源。未测实时更新、完整补回网格、按钮位置、拖放和站点认证。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  4,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::source_integrity::short_edge_becomes_known_then_a_new_version_qualifies",
+                           "path":  "native/tests/contracts/source_integrity.rs#L196",
+                           "ea":  "EA-601",
+                           "reference":  "assert_eq!(db.query_row(\"SELECT count(DISTINCT resolution) FROM work_version WHERE work_id=3 AND source_pid=\u00273\u0027\",[],|r|r.get::\u003c_,i64\u003e(0)).unwrap(),2,\"EA-601\");",
+                           "boundary":  "无头详情、筛选与来源。未测实时更新、完整补回网格、按钮位置、拖放和站点认证。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  3,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::source_integrity::unavailable_sites_change_only_the_eligible_dimension",
+                           "path":  "native/tests/contracts/source_integrity.rs#L70",
+                           "ea":  "EA-1072",
+                           "reference":  "assert!(last.contains(expected), \"EA-1072 {last}\");",
+                           "boundary":  "无头详情、筛选与来源。未测实时更新、完整补回网格、按钮位置、拖放和站点认证。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::task_history::completed_cluster_is_published_once_and_notified_without_returning_to_the_artist",
+                           "path":  "native/tests/contracts/task_history.rs#L143",
+                           "ea":  "EA-810",
+                           "reference":  "\"EA-810\"",
+                           "boundary":  "诊断、通知、任务跳转与配对。未测四页上下文、完整时间线、24小时默认窗口、自动调度。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::task_history::failure_link_tracks_the_exact_artist_and_reloads_only_unresolved_tasks",
+                           "path":  "native/tests/contracts/task_history.rs#L89",
+                           "ea":  "EA-262-06",
+                           "reference":  "assert!(last.contains(\"panel=Some(Crawl)\"), \"EA-262-06 {last}\");",
+                           "boundary":  "诊断、通知、任务跳转与配对。未测四页上下文、完整时间线、24小时默认窗口、自动调度。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  3,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::task_history::retry_and_resolution_keep_historical_http_evidence_separate_from_active_alerts",
+                           "path":  "native/tests/contracts/task_history.rs#L34",
+                           "ea":  "EA-1018",
+                           "reference":  "\"EA-1018\"",
+                           "boundary":  "诊断、通知、任务跳转与配对。未测四页上下文、完整时间线、24小时默认窗口、自动调度。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  9,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::task_history::save_failure_is_queryable_without_leaking_local_file_or_making_an_http_call",
+                           "path":  "native/tests/contracts/task_history.rs#L123",
+                           "ea":  "EA-1018",
+                           "reference":  "assert!(!log.to_string().contains(\"private-\"), \"EA-1018\");",
+                           "boundary":  "诊断、通知、任务跳转与配对。未测四页上下文、完整时间线、24小时默认窗口、自动调度。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  5,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::task_history::saved_pair_reused_after_reopening_without_importing_another_page",
+                           "path":  "native/tests/contracts/task_history.rs#L194",
+                           "ea":  "EA-687",
+                           "reference":  "assert_eq!(value.trim(), expected, \"EA-687 {artist} {x} {y}\");",
+                           "boundary":  "诊断、通知、任务跳转与配对。未测四页上下文、完整时间线、24小时默认窗口、自动调度。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "static_formats",
+                           "testId":  "original_bytes_reach_cover_detail_and_fingerprint",
+                           "path":  "native/tests/static_formats.rs#L88",
+                           "ea":  "EA-77",
+                           "reference":  "let obligation = if ext == \"avif\" { \"EA-77\" } else { \"EA-80\" };",
+                           "boundary":  "静态样本。未测生产站点和全部格式变体。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "storage_package",
+                           "testId":  "portability::changed_destination_rejects_previous_plan_before_any_write",
+                           "path":  "native/tests/portability/mod.rs#L197",
+                           "ea":  "EA-775",
+                           "reference":  "\"EA-775\"",
+                           "boundary":  "显式日备调用和合成导入。未测后台退避、五份轮转、历史升级、跨日观察和生产数据。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  4,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "storage_package",
+                           "testId":  "portability::daily_rotation_preserves_an_independent_safety_export",
+                           "path":  "native/tests/portability/mod.rs#L69",
+                           "ea":  "EA-766",
+                           "reference":  "assert_eq!(fs::read(manual).unwrap(), bytes, \"EA-766\");",
+                           "boundary":  "显式日备调用和合成导入。未测后台退避、五份轮转、历史升级、跨日观察和生产数据。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "storage_package",
+                           "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                           "path":  "native/tests/portability/mod.rs#L160",
+                           "ea":  "EA-766",
+                           "reference":  "assert_eq!(fs::read(safety).unwrap(), prior, \"EA-766\");",
+                           "boundary":  "显式日备调用和合成导入。未测后台退避、五份轮转、历史升级、跨日观察和生产数据。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  12,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "storage_package",
+                           "testId":  "portability::same_day_disk_repair_publishes_one_complete_snapshot",
+                           "path":  "native/tests/portability/mod.rs#L11",
+                           "ea":  "EA-771",
+                           "reference":  "assert_eq!(fs::read(\u0026folder).unwrap(), b\"not a directory\", \"EA-771\");",
+                           "boundary":  "显式日备调用和合成导入。未测后台退避、五份轮转、历史升级、跨日观察和生产数据。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::classified_rescan",
+                           "path":  "native/tests/reconciliation/mod.rs#L79",
+                           "ea":  "EA-573",
+                           "reference":  "assert_eq!(fs::read(unknown).unwrap(), b\"other\", \"EA-573\");",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::damaged_download_does_not_block_or_erase_a_healthy_sibling",
+                           "path":  "native/tests/reconciliation/mod.rs#L205",
+                           "ea":  "EA-797",
+                           "reference":  "assert!(failed[\"running\"][0][\"error\"].is_string(), \"EA-797\");",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  7,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::foreign_folder_reservation_blocks_case_alias_before_queueing",
+                           "path":  "native/tests/reconciliation/mod.rs#L246",
+                           "ea":  "EA-LAT-ADJ-01",
+                           "reference":  "\"EA-LAT-ADJ-01\"",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  3,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::history_tracks_rename",
+                           "path":  "native/tests/reconciliation/mod.rs#L79",
+                           "ea":  "EA-573",
+                           "reference":  "assert_eq!(fs::read(unknown).unwrap(), b\"other\", \"EA-573\");",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::keep_numeric_folder",
+                           "path":  "native/tests/reconciliation/mod.rs#L79",
+                           "ea":  "EA-573",
+                           "reference":  "assert_eq!(fs::read(unknown).unwrap(), b\"other\", \"EA-573\");",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::late_sidecar_collision_rolls_back_all_prior_links",
+                           "path":  "native/tests/reconciliation/mod.rs#L143",
+                           "ea":  "EA-518-02",
+                           "reference":  "assert!(!target.with_extension(\"mpkg\").exists(), \"EA-518-02\");",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  9,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                           "path":  "native/tests/reconciliation/mod.rs#L175",
+                           "ea":  "EA-1035",
+                           "reference":  "assert_eq!(row[\"workId\"], 1, \"EA-1035\");",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  13,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::next_save_directory",
+                           "path":  "native/tests/reconciliation/mod.rs#L79",
+                           "ea":  "EA-573",
+                           "reference":  "assert_eq!(fs::read(unknown).unwrap(), b\"other\", \"EA-573\");",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::one_level_receipt",
+                           "path":  "native/tests/reconciliation/mod.rs#L79",
+                           "ea":  "EA-573",
+                           "reference":  "assert_eq!(fs::read(unknown).unwrap(), b\"other\", \"EA-573\");",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::paired_package_roots",
+                           "path":  "native/tests/reconciliation/mod.rs#L34",
+                           "ea":  "EA-518-03",
+                           "reference":  "paired_package_roots, \"EA-518-03\", 4, \"Aux\", \"_Aux\", \"_Aux\";",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::portable_pair",
+                           "path":  "native/tests/reconciliation/mod.rs#L35",
+                           "ea":  "EA-518-04",
+                           "reference":  "portable_pair, \"EA-518-04\", 5, \"Ink Lab\", \"Ink Lab\", \"Ink_Lab\";",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::prefer_current_name",
+                           "path":  "native/tests/reconciliation/mod.rs#L30",
+                           "ea":  "EA-567",
+                           "reference":  "prefer_current_name, \"EA-567\", 4, \"NUL\", \"_NUL\", \"_NUL\";",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::preserve_page_identity",
+                           "path":  "native/tests/reconciliation/mod.rs#L28",
+                           "ea":  "EA-565",
+                           "reference":  "preserve_page_identity, \"EA-565\", 2, \"Merged\", \"Merged\", \"Merged\";",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::replace_previous_tag",
+                           "path":  "native/tests/reconciliation/mod.rs#L29",
+                           "ea":  "EA-566",
+                           "reference":  "replace_previous_tag, \"EA-566\", 3, \"New Alias\", \"New Alias\", \"New_Alias\";",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::retry_rejects_wrong_version_and_keeps_the_requested_file",
+                           "path":  "native/tests/reconciliation/mod.rs#L276",
+                           "ea":  "EA-588",
+                           "reference":  "assert_eq!(reply[\"status\"], \"pending\", \"EA-588\");",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  8,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::sanitize_only_on_disk",
+                           "path":  "native/tests/reconciliation/mod.rs#L79",
+                           "ea":  "EA-573",
+                           "reference":  "assert_eq!(fs::read(unknown).unwrap(), b\"other\", \"EA-573\");",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "download",
+                           "testId":  "reconciliation::tier_moves_one_copy",
+                           "path":  "native/tests/reconciliation/mod.rs#L79",
+                           "ea":  "EA-573",
+                           "reference":  "assert_eq!(fs::read(unknown).unwrap(), b\"other\", \"EA-573\");",
+                           "boundary":  "正式下载与显式同步。未测多目录合并、全库扫描、异常图人工审核、源站版本发现、输入框和提示。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       }
+                   ],
+    "eaRows":  [
+                   {
+                       "testId":  "contracts::preview_lifetime::pixiv_page_keys_survive_reverse_navigation",
+                       "ea":  "EA-100",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::pixiv_page_keys_survive_reverse_navigation",
+                       "ea":  "EA-100",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::damaged_pixiv_response_cannot_poison_the_next_session",
+                       "ea":  "EA-101",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::damaged_pixiv_response_cannot_poison_the_next_session",
+                       "ea":  "EA-101",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::retry_and_resolution_keep_historical_http_evidence_separate_from_active_alerts",
+                       "ea":  "EA-1018",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::retry_and_resolution_keep_historical_http_evidence_separate_from_active_alerts",
+                       "ea":  "EA-1018",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::save_failure_is_queryable_without_leaking_local_file_or_making_an_http_call",
+                       "ea":  "EA-1018",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::pixiv_page_keys_survive_reverse_navigation",
+                       "ea":  "EA-102",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::eviction_under_low_budget_keeps_the_completed_original_and_cover",
+                       "ea":  "EA-102",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::damaged_pixiv_response_cannot_poison_the_next_session",
+                       "ea":  "EA-103",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::damaged_pixiv_response_cannot_poison_the_next_session",
+                       "ea":  "EA-103",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::offline_local_detail_preserves_thumbnail_and_never_queues_a_transfer",
+                       "ea":  "EA-1035",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-1035",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::pixiv_page_keys_survive_reverse_navigation",
+                       "ea":  "EA-104",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::pixiv_page_keys_survive_reverse_navigation",
+                       "ea":  "EA-104",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::eviction_under_low_budget_keeps_the_completed_original_and_cover",
+                       "ea":  "EA-104",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::eviction_under_low_budget_keeps_the_completed_original_and_cover",
+                       "ea":  "EA-104",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::late_publication_uses_post_time_without_a_second_card",
+                       "ea":  "EA-1069",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::permanent_source_loss_cannot_replace_a_local_original",
+                       "ea":  "EA-1072",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::unavailable_sites_change_only_the_eligible_dimension",
+                       "ea":  "EA-1072",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::retry_and_resolution_keep_historical_http_evidence_separate_from_active_alerts",
+                       "ea":  "EA-260-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::failure_link_tracks_the_exact_artist_and_reloads_only_unresolved_tasks",
+                       "ea":  "EA-262-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::save_failure_is_queryable_without_leaking_local_file_or_making_an_http_call",
+                       "ea":  "EA-263-05",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::task_history::save_failure_is_queryable_without_leaking_local_file_or_making_an_http_call",
+                       "ea":  "EA-263-05",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::task_history::retry_and_resolution_keep_historical_http_evidence_separate_from_active_alerts",
+                       "ea":  "EA-266-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::retry_and_resolution_keep_historical_http_evidence_separate_from_active_alerts",
+                       "ea":  "EA-266-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::retry_and_resolution_keep_historical_http_evidence_separate_from_active_alerts",
+                       "ea":  "EA-268-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::retry_and_resolution_keep_historical_http_evidence_separate_from_active_alerts",
+                       "ea":  "EA-268-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::save_failure_is_queryable_without_leaking_local_file_or_making_an_http_call",
+                       "ea":  "EA-268-05",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::task_history::save_failure_is_queryable_without_leaking_local_file_or_making_an_http_call",
+                       "ea":  "EA-268-05",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::task_history::retry_and_resolution_keep_historical_http_evidence_separate_from_active_alerts",
+                       "ea":  "EA-272-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::retry_and_resolution_keep_historical_http_evidence_separate_from_active_alerts",
+                       "ea":  "EA-274-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::failure_link_tracks_the_exact_artist_and_reloads_only_unresolved_tasks",
+                       "ea":  "EA-302-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::failure_link_tracks_the_exact_artist_and_reloads_only_unresolved_tasks",
+                       "ea":  "EA-302-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-37",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::missing_cover_and_original_do_not_trigger_repair_or_create_review_evidence",
+                       "ea":  "EA-503-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::missing_cover_and_original_do_not_trigger_repair_or_create_review_evidence",
+                       "ea":  "EA-503-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::missing_cover_and_original_do_not_trigger_repair_or_create_review_evidence",
+                       "ea":  "EA-503-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-503-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-503-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::missing_cover_and_original_do_not_trigger_repair_or_create_review_evidence",
+                       "ea":  "EA-503-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::missing_cover_and_original_do_not_trigger_repair_or_create_review_evidence",
+                       "ea":  "EA-503-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::unavailable_sites_change_only_the_eligible_dimension",
+                       "ea":  "EA-514-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::unavailable_sites_change_only_the_eligible_dimension",
+                       "ea":  "EA-514-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::settings_offers_explicit_copy_and_restore_without_acting_on_a_draft",
+                       "ea":  "EA-514-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::unavailable_sites_change_only_the_eligible_dimension",
+                       "ea":  "EA-516-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::disabled_optional_provider_keeps_its_records_and_cannot_displace_y",
+                       "ea":  "EA-516-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::settings_offers_explicit_copy_and_restore_without_acting_on_a_draft",
+                       "ea":  "EA-518-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::settings_offers_explicit_copy_and_restore_without_acting_on_a_draft",
+                       "ea":  "EA-518-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::late_sidecar_collision_rolls_back_all_prior_links",
+                       "ea":  "EA-518-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::paired_package_roots",
+                       "ea":  "EA-518-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::portable_pair",
+                       "ea":  "EA-518-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-519-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-519-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::late_sidecar_collision_rolls_back_all_prior_links",
+                       "ea":  "EA-519-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-519-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::settings_offers_explicit_copy_and_restore_without_acting_on_a_draft",
+                       "ea":  "EA-519-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::late_sidecar_collision_rolls_back_all_prior_links",
+                       "ea":  "EA-519-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::reject_changed_index",
+                       "ea":  "EA-519-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::late_sidecar_collision_rolls_back_all_prior_links",
+                       "ea":  "EA-519-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::reject_changed_original",
+                       "ea":  "EA-520-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::late_sidecar_collision_rolls_back_all_prior_links",
+                       "ea":  "EA-520-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::reject_changed_rotation",
+                       "ea":  "EA-520-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::late_sidecar_collision_rolls_back_all_prior_links",
+                       "ea":  "EA-520-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::reject_changed_package",
+                       "ea":  "EA-520-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::late_sidecar_collision_rolls_back_all_prior_links",
+                       "ea":  "EA-520-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::preserve_page_identity",
+                       "ea":  "EA-565",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::replace_previous_tag",
+                       "ea":  "EA-566",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::late_sidecar_collision_rolls_back_all_prior_links",
+                       "ea":  "EA-566",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::prefer_current_name",
+                       "ea":  "EA-567",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-569",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-569",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-572",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-572",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::preserve_page_identity",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::replace_previous_tag",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::prefer_current_name",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::next_save_directory",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::sanitize_only_on_disk",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::history_tracks_rename",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::paired_package_roots",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::portable_pair",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::one_level_receipt",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::keep_numeric_folder",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::tier_moves_one_copy",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::classified_rescan",
+                       "ea":  "EA-573",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-575",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-575",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::unavailable_roots_cannot_turn_an_existing_library_into_an_empty_snapshot",
+                       "ea":  "EA-577",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::unavailable_roots_cannot_turn_an_existing_library_into_an_empty_snapshot",
+                       "ea":  "EA-577",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::unavailable_roots_cannot_turn_an_existing_library_into_an_empty_snapshot",
+                       "ea":  "EA-577",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-578",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-578",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-579",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-579",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-585",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-586",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-586",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::retry_rejects_wrong_version_and_keeps_the_requested_file",
+                       "ea":  "EA-588",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::next_save_directory",
+                       "ea":  "EA-589",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::sanitize_only_on_disk",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::preserve_page_identity",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::replace_previous_tag",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::prefer_current_name",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::next_save_directory",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::sanitize_only_on_disk",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::history_tracks_rename",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::paired_package_roots",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::portable_pair",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::one_level_receipt",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::keep_numeric_folder",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::tier_moves_one_copy",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::classified_rescan",
+                       "ea":  "EA-592",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::history_tracks_rename",
+                       "ea":  "EA-593",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::permanent_source_loss_cannot_replace_a_local_original",
+                       "ea":  "EA-595",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::permanent_source_loss_cannot_replace_a_local_original",
+                       "ea":  "EA-595",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::unavailable_sites_change_only_the_eligible_dimension",
+                       "ea":  "EA-595",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::late_publication_uses_post_time_without_a_second_card",
+                       "ea":  "EA-599",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::disabled_optional_provider_keeps_its_records_and_cannot_displace_y",
+                       "ea":  "EA-60",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::disabled_optional_provider_keeps_its_records_and_cannot_displace_y",
+                       "ea":  "EA-60",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::short_edge_becomes_known_then_a_new_version_qualifies",
+                       "ea":  "EA-601",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::short_edge_becomes_known_then_a_new_version_qualifies",
+                       "ea":  "EA-602",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::permanent_source_loss_cannot_replace_a_local_original",
+                       "ea":  "EA-603",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::preserve_page_identity",
+                       "ea":  "EA-652",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::replace_previous_tag",
+                       "ea":  "EA-652",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::prefer_current_name",
+                       "ea":  "EA-652",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::next_save_directory",
+                       "ea":  "EA-652",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::sanitize_only_on_disk",
+                       "ea":  "EA-652",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::history_tracks_rename",
+                       "ea":  "EA-652",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::paired_package_roots",
+                       "ea":  "EA-652",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::portable_pair",
+                       "ea":  "EA-652",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::one_level_receipt",
+                       "ea":  "EA-652",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::keep_numeric_folder",
+                       "ea":  "EA-652",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::tier_moves_one_copy",
+                       "ea":  "EA-652",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::classified_rescan",
+                       "ea":  "EA-652",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::unavailable_sites_change_only_the_eligible_dimension",
+                       "ea":  "EA-668",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::saved_pair_reused_after_reopening_without_importing_another_page",
+                       "ea":  "EA-687",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::daily_rotation_preserves_an_independent_safety_export",
+                       "ea":  "EA-766",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                       "ea":  "EA-766",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-769",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "original_bytes_reach_cover_detail_and_fingerprint",
+                       "ea":  "EA-77",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::same_day_disk_repair_publishes_one_complete_snapshot",
+                       "ea":  "EA-771",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                       "ea":  "EA-771",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::same_day_disk_repair_publishes_one_complete_snapshot",
+                       "ea":  "EA-772",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::same_day_disk_repair_publishes_one_complete_snapshot",
+                       "ea":  "EA-772",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::same_day_disk_repair_publishes_one_complete_snapshot",
+                       "ea":  "EA-772",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::same_day_disk_repair_publishes_one_complete_snapshot",
+                       "ea":  "EA-772",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                       "ea":  "EA-775",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::changed_destination_rejects_previous_plan_before_any_write",
+                       "ea":  "EA-775",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-776",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::changed_destination_rejects_previous_plan_before_any_write",
+                       "ea":  "EA-776",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                       "ea":  "EA-777",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                       "ea":  "EA-778",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                       "ea":  "EA-778",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::same_day_disk_repair_publishes_one_complete_snapshot",
+                       "ea":  "EA-782",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::daily_rotation_preserves_an_independent_safety_export",
+                       "ea":  "EA-782",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                       "ea":  "EA-788",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-795",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                       "ea":  "EA-795",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                       "ea":  "EA-795",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::damaged_download_does_not_block_or_erase_a_healthy_sibling",
+                       "ea":  "EA-797",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::damaged_download_does_not_block_or_erase_a_healthy_sibling",
+                       "ea":  "EA-797",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::damaged_download_does_not_block_or_erase_a_healthy_sibling",
+                       "ea":  "EA-797",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::damaged_download_does_not_block_or_erase_a_healthy_sibling",
+                       "ea":  "EA-797",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "original_bytes_reach_cover_detail_and_fingerprint",
+                       "ea":  "EA-80",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::damaged_download_does_not_block_or_erase_a_healthy_sibling",
+                       "ea":  "EA-802",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::damaged_download_does_not_block_or_erase_a_healthy_sibling",
+                       "ea":  "EA-802",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::moved_original_is_missing_until_returned_and_rescanned",
+                       "ea":  "EA-804",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::completed_cluster_is_published_once_and_notified_without_returning_to_the_artist",
+                       "ea":  "EA-810",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::completed_cluster_is_published_once_and_notified_without_returning_to_the_artist",
+                       "ea":  "EA-810",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::completed_cluster_is_published_once_and_notified_without_returning_to_the_artist",
+                       "ea":  "EA-810",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::completed_cluster_is_published_once_and_notified_without_returning_to_the_artist",
+                       "ea":  "EA-810",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::offline_local_detail_preserves_thumbnail_and_never_queues_a_transfer",
+                       "ea":  "EA-811",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::preserve_page_identity",
+                       "ea":  "EA-832",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::replace_previous_tag",
+                       "ea":  "EA-832",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::prefer_current_name",
+                       "ea":  "EA-832",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::next_save_directory",
+                       "ea":  "EA-832",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::sanitize_only_on_disk",
+                       "ea":  "EA-832",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::history_tracks_rename",
+                       "ea":  "EA-832",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::paired_package_roots",
+                       "ea":  "EA-832",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::portable_pair",
+                       "ea":  "EA-832",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::one_level_receipt",
+                       "ea":  "EA-832",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::keep_numeric_folder",
+                       "ea":  "EA-832",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::tier_moves_one_copy",
+                       "ea":  "EA-832",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::classified_rescan",
+                       "ea":  "EA-832",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::late_publication_uses_post_time_without_a_second_card",
+                       "ea":  "EA-870",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::offline_local_detail_preserves_thumbnail_and_never_queues_a_transfer",
+                       "ea":  "EA-887",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::retry_rejects_wrong_version_and_keeps_the_requested_file",
+                       "ea":  "EA-907",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::damaged_pixiv_response_cannot_poison_the_next_session",
+                       "ea":  "EA-91",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::eviction_under_low_budget_keeps_the_completed_original_and_cover",
+                       "ea":  "EA-91",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::eviction_under_low_budget_keeps_the_completed_original_and_cover",
+                       "ea":  "EA-91",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::offline_local_detail_preserves_thumbnail_and_never_queues_a_transfer",
+                       "ea":  "EA-91",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::completed_cluster_is_published_once_and_notified_without_returning_to_the_artist",
+                       "ea":  "EA-910",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::task_history::completed_cluster_is_published_once_and_notified_without_returning_to_the_artist",
+                       "ea":  "EA-910",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                       "ea":  "EA-928",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::unavailable_roots_cannot_turn_an_existing_library_into_an_empty_snapshot",
+                       "ea":  "EA-937",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::unavailable_roots_cannot_turn_an_existing_library_into_an_empty_snapshot",
+                       "ea":  "EA-937",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::unavailable_roots_cannot_turn_an_existing_library_into_an_empty_snapshot",
+                       "ea":  "EA-937",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                       "ea":  "EA-938",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::foreign_folder_reservation_blocks_case_alias_before_queueing",
+                       "ea":  "EA-LAT-ADJ-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::foreign_folder_reservation_blocks_case_alias_before_queueing",
+                       "ea":  "EA-LAT-ADJ-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::foreign_folder_reservation_blocks_case_alias_before_queueing",
+                       "ea":  "EA-LAT-ADJ-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "cancel_one_inflight_preserves_original_and_other_transfer",
+                       "ea":  "EA-LAT-ADJ-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "cancel_one_inflight_preserves_original_and_other_transfer",
+                       "ea":  "EA-LAT-ADJ-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::confirmed_circle_uses_its_own_tier_and_no_personal_fallback",
+                       "ea":  "EA-LAT-ADJ-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::confirmed_circle_uses_its_own_tier_and_no_personal_fallback",
+                       "ea":  "EA-LAT-ADJ-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::confirmed_circle_uses_its_own_tier_and_no_personal_fallback",
+                       "ea":  "EA-LAT-ADJ-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::retry_rejects_wrong_version_and_keeps_the_requested_file",
+                       "ea":  "EA-LAT-ADJ-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::retry_rejects_wrong_version_and_keeps_the_requested_file",
+                       "ea":  "EA-LAT-ADJ-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::source_integrity::short_edge_becomes_known_then_a_new_version_qualifies",
+                       "ea":  "EA-LAT-ADJ-09",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::preview_lifetime::confirmed_circle_uses_its_own_tier_and_no_personal_fallback",
+                       "ea":  "EA-LAT-M03-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::tier_moves_one_copy",
+                       "ea":  "EA-LAT-M03-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::late_sidecar_collision_rolls_back_all_prior_links",
+                       "ea":  "EA-LAT-M03-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::retry_rejects_wrong_version_and_keeps_the_requested_file",
+                       "ea":  "EA-LAT-M03-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::damaged_download_does_not_block_or_erase_a_healthy_sibling",
+                       "ea":  "EA-LAT-M03-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::retry_rejects_wrong_version_and_keeps_the_requested_file",
+                       "ea":  "EA-LAT-M03-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "cancel_one_inflight_preserves_original_and_other_transfer",
+                       "ea":  "EA-LAT-M03-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::preserve_page_identity",
+                       "ea":  "EA-LAT-M03-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::replace_previous_tag",
+                       "ea":  "EA-LAT-M03-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::prefer_current_name",
+                       "ea":  "EA-LAT-M03-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::next_save_directory",
+                       "ea":  "EA-LAT-M03-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::sanitize_only_on_disk",
+                       "ea":  "EA-LAT-M03-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::history_tracks_rename",
+                       "ea":  "EA-LAT-M03-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::paired_package_roots",
+                       "ea":  "EA-LAT-M03-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::portable_pair",
+                       "ea":  "EA-LAT-M03-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::one_level_receipt",
+                       "ea":  "EA-LAT-M03-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::keep_numeric_folder",
+                       "ea":  "EA-LAT-M03-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::tier_moves_one_copy",
+                       "ea":  "EA-LAT-M03-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::classified_rescan",
+                       "ea":  "EA-LAT-M03-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::classified_rescan",
+                       "ea":  "EA-LAT-M03-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::retry_rejects_wrong_version_and_keeps_the_requested_file",
+                       "ea":  "EA-LAT-M03-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::retry_rejects_wrong_version_and_keeps_the_requested_file",
+                       "ea":  "EA-LAT-M03-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::daily_rotation_preserves_an_independent_safety_export",
+                       "ea":  "EA-LAT-M05-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                       "ea":  "EA-LAT-M05-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::foreign_library_does_not_override_local_roots_or_claim_missing_bytes",
+                       "ea":  "EA-LAT-M05-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::changed_destination_rejects_previous_plan_before_any_write",
+                       "ea":  "EA-LAT-M05-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::changed_destination_rejects_previous_plan_before_any_write",
+                       "ea":  "EA-LAT-M05-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::daily_rotation_preserves_an_independent_safety_export",
+                       "ea":  "EA-LAT-M05-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::daily_rotation_preserves_an_independent_safety_export",
+                       "ea":  "EA-LAT-M05-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "portability::daily_rotation_preserves_an_independent_safety_export",
+                       "ea":  "EA-LAT-M05-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::one_level_receipt",
+                       "ea":  "EA-REQ-D019-2",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reconciliation::keep_numeric_folder",
+                       "ea":  "EA-REQ-D019-3",
+                       "passed":  true,
+                       "failed":  false
+                   }
+               ]
+}
