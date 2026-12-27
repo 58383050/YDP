@@ -1,4 +1,11 @@
 //! Schema 065. Tiles are authoritative in SQLite. Only disposable projections live outside WAL.
+mod admit;
+mod clusters;
+mod dedup;
+mod fingerprint;
+pub(crate) use fingerprint::Print;
+mod round;
+mod strong;
 mod tile;
 mod view;
 mod write;
@@ -102,6 +109,35 @@ fn write(job: impl FnOnce(&Writer) -> Result<()>) -> Result<()> {
 
 pub fn command(args: &[String]) -> Result<()> {
     match args {
+        [op,artist,crawl,rest @ ..] if op=="settle" => {
+            let focus=match rest{
+                []=>None,
+                [id,key]=>Some(page(id,key)?),
+                _=>return Err("matrix settle ARTIST CRAWL [WORK PAGE]".into())
+            };
+            write(|writer|{
+                println!("{}",round::settle(writer,artist.parse()?,crawl.parse()?,focus)?);
+                Ok(())
+            })?;
+        }
+        [op] if op=="resume" => write(|writer|{
+            println!("{}",round::resume(writer)?);
+            Ok(())
+        })?,
+        [op,file] if op=="fingerprint" => {
+            let image=fingerprint::load(file)?;
+            println!("{}",fingerprint::Print::new(&image).description());
+        }
+        [op,left,right] if op=="compare" => {
+            let a=fingerprint::load(left)?;
+            let b=fingerprint::load(right)?;
+            let metrics=fingerprint::Print::new(&a).compare(&fingerprint::Print::new(&b));
+            let mut result=metrics.description();
+            if metrics.hit(){
+                result["duplicate"]=strong::verify(&a,&b);
+            }
+            println!("{result}");
+        }
         [] => verify(None)?,
         [op] if op=="verify" => verify(None)?,
         [op,id] if op=="verify" => verify(Some(id.parse()?))?,
@@ -131,7 +167,7 @@ pub fn command(args: &[String]) -> Result<()> {
             };
             write(move |w| w.submit(true,move |db|fact.save(db))?.recv()?)?;
         }
-        _ => return Err("matrix verify [ARTIST] | migrate | related ARTIST WORK | get ARTIST WORK PAGE PEER PAGE | put ARTIST WORK PAGE PEER PAGE ORIGIN ROUND TIME (use - for null)".into()),
+        _ => return Err("matrix fingerprint FILE | compare LEFT RIGHT | settle ARTIST CRAWL [WORK PAGE] | resume | verify [ARTIST] | migrate | related ARTIST WORK | project ARTIST WORK PAGE (PEER PAGE)+ | get ARTIST WORK PAGE PEER PAGE | put ARTIST WORK PAGE PEER PAGE ORIGIN ROUND TIME (use - for null)".into()),
     }
     Ok(())
 }

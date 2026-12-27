@@ -126,3 +126,65 @@ fn same_session_navigates_commits_selection_resumes_conversion_and_drains_crawl(
     );
     assert!(run(root, &["headless"]).contains("page=1/4 count=40"));
 }
+
+#[test]
+fn crawl_form_commits_only_a_real_loopback_catalog_reply() {
+    let dir = sample();
+    let root = dir.path();
+    let db = Connection::open(root.join("sample.db")).unwrap();
+    db.execute_batch(
+        "INSERT INTO artist_fetch_scope VALUES(1);
+        INSERT INTO account(id,artist_id,platform,account_uid) VALUES(1,1,'Y','seed')",
+    )
+    .unwrap();
+    let listener = loopback::listen().unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let server = thread::spawn(move || {
+        let start = std::time::Instant::now();
+        let (mut socket, _) = loop {
+            match listener.accept() {
+                Ok(pair) => break pair,
+                Err(e)
+                    if e.kind() == std::io::ErrorKind::WouldBlock
+                        && start.elapsed().as_secs() < 6 =>
+                {
+                    thread::sleep(std::time::Duration::from_millis(5))
+                }
+                Err(e) => panic!("no catalog request: {e}"),
+            }
+        };
+        socket.set_nonblocking(false).unwrap();
+        socket
+            .set_read_timeout(Some(std::time::Duration::from_secs(3)))
+            .unwrap();
+        let mut lines = BufReader::new(&socket).lines();
+        assert!(lines.next().unwrap().unwrap().contains("tags=seed"));
+        for line in lines {
+            if line.unwrap().is_empty() {
+                break;
+            }
+        }
+        socket
+            .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n[]")
+            .unwrap();
+    });
+    let out = run(
+        root,
+        &[
+            "headless",
+            "crawl",
+            "click=770,192",
+            "paste=panel",
+            "click=771,231",
+            "paste=1",
+            "click=768,267",
+            &format!("paste=local:{port}"),
+            "click=741,306",
+        ],
+    );
+    server.join().unwrap();
+    assert!(out.contains("panel=Some(Crawl)"), "{out}");
+    let count:i64=db.query_row("SELECT count(*) FROM crawl_round r JOIN crawl_task t ON t.round_id=r.id WHERE r.batch_id='native/panel' AND t.status='done'",[],|r|r.get(0)).unwrap();
+    assert_eq!(count, 1, "{out}");
+}

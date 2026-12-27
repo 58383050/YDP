@@ -83,3 +83,34 @@ fn headless_compositor_draws_decoded_jpeg_and_rejects_bad_bytes() {
     std::fs::write(cover, b"invalid").unwrap();
     assert!(!call(root, &["render", "open"]).status.success());
 }
+
+#[test]
+fn hidden_tags_and_version_filters_change_projection_without_deleting_work() {
+    let dir = fixture();
+    let root = dir.path();
+    let db = Connection::open(root.join("sample.db")).unwrap();
+    db.execute_batch(r#"
+      INSERT INTO work_source(work_id,source,source_pid) VALUES(1,'D','d1');
+      INSERT INTO work_meta(work_id,tags_json,updated_at) VALUES(1,'["Springtime"]',1),(2,'{"tags":["SPRING"]}',1);
+      INSERT INTO work_version(work_id,source,source_pid,resolution,created_at)
+      VALUES (1,'Y','1','800x600',1),(1,'D','d1','1600x900',1),(2,'Y','2','1800x600',1),(3,'Y','3',NULL,1),
+             (4,'Y','4','1920x1080',1),(5,'Y','5','700x1000',1);
+      INSERT INTO ui_pref(key,value) VALUES ('waterfall_blacklist','["spring"]'),
+        ('waterfall_resolution_filter','{"enabled":true,"root":{"enabled":true,"kind":"group","op":"and","children":[
+            {"kind":"cmp","axis":"width","op":"gte","value":1200},
+            {"kind":"cmp","axis":"height","op":"lte","value":900},
+            {"kind":"cmp","axis":"width","op":"eq","value":1,"enabled":false}]}}');
+    "#).unwrap();
+    let text = run(root, &["headless", "open"]);
+    assert!(text.contains("page=1/1 count=2 first=1"), "{text}");
+    assert!(text.contains("image=D tags=Y"), "{text}");
+    db.execute("UPDATE ui_pref SET value=json_set(value,'$.enabled',json('false')) WHERE key='waterfall_resolution_filter'",[]).unwrap();
+    let text = run(root, &["headless", "open"]);
+    assert!(text.contains("page=1/4 count=40 first=1"), "{text}");
+    assert!(text.contains("image=Y tags=Y"), "{text}");
+    assert!(run(root, &["headless", "next"]).contains("first=42"));
+    db.execute("DELETE FROM ui_pref WHERE key='waterfall_blacklist'", [])
+        .unwrap();
+    assert!(run(root, &["headless"]).contains("page=1/4 count=40"));
+    assert!(run(root, &["headless", "next"]).contains("first=41"));
+}

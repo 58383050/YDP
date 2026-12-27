@@ -1,13 +1,17 @@
 mod cache;
-mod catalog;
+use r275_lab::catalog;
 mod desktop;
+mod dib;
 mod gallery;
 mod interaction;
+mod present;
 mod raster;
 mod runtime;
 mod sample;
 mod simulation;
 mod surface;
+mod theme;
+mod waterfall;
 mod windows;
 
 use r275_lab::Result;
@@ -43,12 +47,24 @@ fn main() -> Result<()> {
         },
         "matrix" => r275_lab::matrix::command(&args[1..])?,
         "login" => r275_lab::login::command(&args[1..])?,
+        "download" => r275_lab::download::command(&args[1..])?,
+        "review" => r275_lab::review::command(&args[1..])?,
         "crawl" => r275_lab::crawl::command(&args[1..])?,
-        "browse" | "bench" | "flash" | "long" | "quick" => surface::run(
-            mode.into(),
-            start,
-            args.get(1..).unwrap_or_default().to_vec(),
-        )?,
+        "browse" | "bench" | "flash" | "long" | "quick" => {
+            if mode != "browse" {
+                println!(
+                    "entry_unix_us={}",
+                    std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)?
+                        .as_micros()
+                )
+            }
+            surface::run(
+                mode.into(),
+                start,
+                args.get(1..).unwrap_or_default().to_vec(),
+            )?
+        }
         _ => return Err("unknown mode".into()),
     }
     Ok(())

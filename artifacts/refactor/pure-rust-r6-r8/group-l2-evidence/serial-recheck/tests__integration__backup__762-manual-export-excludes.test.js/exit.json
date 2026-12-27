@@ -1,0 +1,12 @@
+{
+  "file": "tests/integration/backup/762-manual-export-excludes.test.js",
+  "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/backup/762-manual-export-excludes.test.js",
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "port": 16567,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\serial-recheck\\tests__integration__backup__762-manual-export-excludes.test.js\\data",
+  "durationMs": 1910,
+  "exitCode": 0,
+  "signal": null,
+  "spawnError": null,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\serial-recheck\\tests__integration__backup__762-manual-export-excludes.test.js\\test.log"
+}

@@ -3,10 +3,11 @@ use crate::Result;
 use rusqlite::{Connection, OptionalExtension, params};
 use std::collections::BTreeMap;
 
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub(super) struct Page(pub i64, pub Option<String>);
 
 impl Page {
-    fn key(&self) -> &str {
+    pub(super) fn key(&self) -> &str {
         self.1.as_deref().unwrap_or_default()
     }
 
@@ -160,7 +161,13 @@ impl Negative {
         tile.add(index, code(&self.source)?, self.time, self.round)
     }
 
-    pub fn save(mut self, db: &Connection) -> Result<()> {
+    pub fn save(self, db: &Connection) -> Result<()> {
+        let mut dirty = Dirty::new();
+        self.stage(db, &mut dirty)?;
+        flush(db, dirty)
+    }
+
+    fn stage(mut self, db: &Connection, dirty: &mut Dirty) -> Result<()> {
         let old = self.pair.sparse(db)?;
         if old.as_ref().is_some_and(|v| v.state == "completed")
             || self.pair.dense(db, None)?.is_some()
@@ -173,10 +180,53 @@ impl Negative {
             self.round = old.round;
             db.execute("DELETE FROM similarity_pair WHERE rowid=?", [old.row])?;
         }
-        let mut dirty = Dirty::new();
-        self.add(db, &mut dirty)?;
-        flush(db, dirty)
+        self.add(db, dirty)
     }
+}
+
+pub(super) struct Finding {
+    pub pair: Pair,
+    pub hit: Option<bool>,
+}
+
+// The CLI owns the database writer lease from the planning snapshot through
+// the final receipt. Each missing unordered pair appears once per invocation.
+pub(super) fn record(
+    db: &Connection,
+    artist: i64,
+    round: i64,
+    time: i64,
+    batch: Vec<Finding>,
+) -> Result<()> {
+    let mut dirty = Dirty::new();
+    let mut save=db.prepare_cached("INSERT INTO similarity_pair
+        (artist_id,round_id,work_id,page_key,peer_work_id,peer_page_key,pair_state,pair_result,reason,pair_origin,created_at)
+        VALUES(?,?,?,?,?,?,?,?,?,'new',?)
+        ON CONFLICT DO UPDATE SET pair_state=excluded.pair_state,pair_result=excluded.pair_result,
+            reason=excluded.reason,pair_origin=excluded.pair_origin WHERE pair_state='failed'")?;
+    for Finding { pair, hit } in batch {
+        if hit == Some(false) {
+            Negative {
+                artist,
+                round: Some(round),
+                time,
+                pair,
+                source: "new".into(),
+            }
+            .stage(db, &mut dirty)?;
+        } else {
+            let Pair(a, b) = pair;
+            let (state, result, reason) = if hit.is_some() {
+                ("completed", Some("match"), None)
+            } else {
+                ("failed", None, Some("cover_unavailable"))
+            };
+            save.execute(params![
+                artist, round, a.0, a.1, b.0, b.1, state, result, reason, time
+            ])?;
+        }
+    }
+    flush(db, dirty)
 }
 
 fn flush(db: &Connection, dirty: Dirty) -> Result<()> {

@@ -1,5 +1,16 @@
 //! Single writer per canonical database path. Submit short SQL operations only.
 //! Put causally related changes in one closure, or await their commit receipts.
+mod credentials;
+mod daily;
+pub use daily::{daily_keep, maintain};
+mod full;
+mod inspect;
+pub use inspect::inspect;
+mod merge;
+mod package;
+mod records;
+mod relations;
+mod schema;
 mod snapshot;
 mod worker;
 
@@ -194,6 +205,54 @@ impl Drop for Writer {
 pub(crate) use snapshot::upgrade;
 pub use snapshot::{backup, restore};
 
+fn token(db: &Connection, source: &str) -> Result<String> {
+    use sha2::{Digest, Sha256};
+    let mut digest = Sha256::new();
+    digest.update(source);
+    digest.update(package::hash(db)?);
+    Ok(package::hex(&digest.finalize()))
+}
+
+pub fn preview(file: &Path, source: &Path) -> Result<serde_json::Value> {
+    let (src, hash) = package::load(source)?;
+    let mut copy = Connection::open("")?;
+    snapshot::pages(&package::reader(file)?, &mut copy)?;
+    copy.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON; BEGIN")?;
+    let token = token(&copy, &hash)?;
+    let mut result = merge::apply(&copy, &src)?;
+    result["token"] = token.into();
+    Ok(result)
+}
+
+/// Caller waits off the UI thread. The write barrier pins the same destination
+/// state for confirmation, the mandatory safety copy and the actual merge.
+pub fn import_package(
+    writer: &Writer,
+    source: &Path,
+    confirmation: &str,
+    safety: &Path,
+) -> Result<serde_json::Value> {
+    let source = source.to_owned();
+    let safety = safety.to_owned();
+    let confirmation = confirmation.to_owned();
+    let (send, receive) = mpsc::channel();
+    writer
+        .import(move |db| {
+            let (src, hash) = package::load(&source)?;
+            if token(db, &hash)? != confirmation {
+                return Err("stale import preview".into());
+            }
+            backup(
+                Path::new(db.path().ok_or("missing database path")?),
+                &safety,
+            )?;
+            send.send(merge::apply(db, &src)?)?;
+            Ok(())
+        })?
+        .recv()??;
+    Ok(receive.recv()?)
+}
+
 /// Lab commands operate on sample.db in the isolated working directory.
 pub fn command(args: &[String]) -> Result<()> {
     let db = Path::new("sample.db");
@@ -204,11 +263,37 @@ pub fn command(args: &[String]) -> Result<()> {
             writer.shutdown()?;
         }
         [op] if op == "check" => snapshot::check(db)?,
+        [op, input, other @ ..] if op == "inspect" && other.len() <= 1 => {
+            println!("{}", inspect(input.as_ref(), other.first().map(Path::new))?);
+            return Ok(());
+        }
+        [op, out] if op == "backup-full" => full::backup(Path::new(out))?,
+        [op, input, out] if op == "restore-full" => {
+            full::restore(Path::new(input), Path::new(out))?
+        }
+        [op, output] if op == "export" => {
+            package::export(&package::reader(db)?, Path::new(output), "manual")?
+        }
+        [op] if op == "daily" => {
+            println!("{}", maintain(db)?);
+            return Ok(());
+        }
+        [op, input] if op == "preview" => {
+            println!("{}", preview(db, Path::new(input))?);
+            return Ok(());
+        }
+        [op, input, token, safety] if op == "import" => {
+            let writer = Writer::open(db)?;
+            let result = import_package(&writer, Path::new(input), token, Path::new(safety));
+            writer.shutdown()?;
+            println!("{}", result?);
+            return Ok(());
+        }
         [op, output] if op == "backup" => backup(db, Path::new(output))?,
         [op, source, output] if op == "restore" => restore(Path::new(source), Path::new(output))?,
         _ => {
             return Err(
-                "storage [check | backup NEW | migrate SAFETY | restore SOURCE NEW]".into(),
+                "storage check | daily | inspect SOURCE [SECOND] | backup NEW | migrate SAFETY | restore SOURCE NEW | export NEW | preview SOURCE | import SOURCE TOKEN SAFETY | backup-full NEW_DIR | restore-full SOURCE_DIR NEW_DIR".into(),
             );
         }
     }

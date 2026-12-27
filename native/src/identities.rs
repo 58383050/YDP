@@ -7,7 +7,7 @@ use std::{
     path::Path,
 };
 
-fn registered(name: &str) -> Result<()> {
+pub(crate) fn registered(name: &str) -> Result<()> {
     if !SITES
         .lines()
         .any(|line| line.split_once('\t').is_some_and(|(s, _)| s == name))
@@ -17,7 +17,8 @@ fn registered(name: &str) -> Result<()> {
     Ok(())
 }
 
-fn merge(db: &Connection, source: Connection) -> Result<()> {
+pub(crate) type Ids = HashMap<i64, i64>;
+pub(crate) fn merge(db: &Connection, source: &Connection) -> Result<(Ids, Ids)> {
     let mut owners = HashMap::new();
     let mut ids = source.prepare("SELECT id,status,source_names FROM artist ORDER BY id")?;
     let mut artists = ids.query([])?;
@@ -106,10 +107,11 @@ fn merge(db: &Connection, source: Connection) -> Result<()> {
             )?;
         }
     }
-    societies(db, &source, &owners)
+    let groups = societies(db, source, &owners)?;
+    Ok((owners, groups))
 }
 
-fn societies(db: &Connection, source: &Connection, owners: &HashMap<i64, i64>) -> Result<()> {
+fn societies(db: &Connection, source: &Connection, owners: &Ids) -> Result<Ids> {
     let mut groups = HashMap::new();
     let mut query = source.prepare("SELECT id,name,source_url,status FROM society ORDER BY id")?;
     let mut rows = query.query([])?;
@@ -163,7 +165,7 @@ fn societies(db: &Connection, source: &Connection, owners: &HashMap<i64, i64>) -
             params![group,owner,row.get::<_,String>(2)?,row.get::<_,String>(3)?,row.get::<_,Option<String>>(4)?,
                 row.get::<_,Option<String>>(5)?,row.get::<_,String>(6)?])?;
     }
-    Ok(())
+    Ok(groups)
 }
 
 pub fn import(writer: &Writer, path: &Path) -> Result<()> {
@@ -175,5 +177,7 @@ pub fn import(writer: &Writer, path: &Path) -> Result<()> {
     if source.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))? != "ok" {
         return Err("invalid identity snapshot".into());
     }
-    writer.import(move |db| merge(db, source))?.recv()?
+    writer
+        .import(move |db| merge(db, &source).map(|_| ()))?
+        .recv()?
 }

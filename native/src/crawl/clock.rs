@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 
 pub(crate) const BILIBILI_MS: u64 = 3000;
-pub(super) fn interval(site: &str, image: bool) -> Result<i64> {
+pub(crate) fn interval(site: &str, image: bool) -> Result<i64> {
     if !SITES
         .lines()
         .any(|line| line.split_once('\t').is_some_and(|(s, _)| s == site))
@@ -23,7 +23,7 @@ pub(super) fn interval(site: &str, image: bool) -> Result<i64> {
     })
 }
 
-pub(super) fn key(site: &str, port: u16, image: bool) -> String {
+pub(crate) fn key(site: &str, port: u16, image: bool) -> String {
     let port = if site == "R34" { 0 } else { port };
     let kind = if site == "P" && image { "image" } else { "api" };
     format!("{site}/{port}/{kind}")
@@ -74,7 +74,7 @@ impl Clock {
 }
 
 // Retry-After accepts delta-seconds and IMF-fixdate in UTC.
-fn deadline(raw: &str, at: i64) -> Option<i64> {
+pub(crate) fn deadline(raw: &str, at: i64) -> Option<i64> {
     if raw.bytes().all(|b| b.is_ascii_digit()) {
         return Some(at.saturating_add(raw.parse::<i64>().ok()?.saturating_mul(1000)));
     }
@@ -133,4 +133,25 @@ pub(super) fn replay(raw: &str) -> Result<()> {
     }
     println!("{}", json!(result));
     Ok(())
+}
+
+// @state-holder Cross-service HTTP permits for this desktop process. The
+// catalog owns durable checkpoints. Only public requests compete for a port.
+static PERMITS: std::sync::LazyLock<std::sync::Mutex<HashMap<String, i64>>> =
+    std::sync::LazyLock::new(Default::default);
+
+pub(crate) fn try_admit(lane: &str, spacing: i64) -> std::result::Result<(), i64> {
+    let mut map = PERMITS.lock().unwrap();
+    let due = map.entry(lane.into()).or_default();
+    let now = super::now();
+    if *due > now {
+        return Err(*due);
+    }
+    *due = now + spacing;
+    Ok(())
+}
+pub(crate) fn cooldown(lane: &str, until: i64) {
+    let mut map = PERMITS.lock().unwrap();
+    let due = map.entry(lane.into()).or_default();
+    *due = (*due).max(until);
 }

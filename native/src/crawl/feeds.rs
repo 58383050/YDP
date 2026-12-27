@@ -1,5 +1,8 @@
 //! Public, unauthenticated image feeds. Each lookup or page consumes its own
 //! scheduler permit and persists the next cursor in the normal task transaction.
+mod galleries;
+mod social;
+
 use super::{
     Job,
     protocol::{Page, Post},
@@ -16,6 +19,13 @@ pub(super) fn domain(site: &str) -> Option<&'static str> {
         "MISSKEY" => "https://misskey.io",
         "ARTSTATION" => "https://www.artstation.com",
         "BILIBILI" => "https://api.bilibili.com",
+        "TWITTER" => "https://api.x.com",
+        "DEVIANTART" => "https://www.deviantart.com",
+        "NEWGROUNDS" => "https://newgrounds.com",
+        "WEIBO" => "https://weibo.com",
+        "LOFTER" => "https://api.lofter.com",
+        "TUMBLR" => "https://api.tumblr.com",
+        "SKEB" => "https://skeb.jp",
         _ => return None,
     })
 }
@@ -36,20 +46,214 @@ pub(super) fn validate(site: &str, uid: &str) -> Result<()> {
                         .is_some_and(|s| s.split('.').all(slug))
                 })
         }
+        "WEIBO" => decimal(uid).is_some(),
         "BILIBILI" => uid.parse::<u64>().is_ok_and(|n| n > 0),
+        "TWITTER" => {
+            slug(uid)
+                && uid.len() <= 15
+                && !uid.contains('-')
+                && !matches!(
+                    uid.to_ascii_lowercase().as_str(),
+                    "login"
+                        | "search"
+                        | "settings"
+                        | "explore"
+                        | "home"
+                        | "notifications"
+                        | "messages"
+                        | "i"
+                        | "intent"
+                        | "share"
+                        | "logout"
+                        | "danboorubot"
+                )
+        }
+        "TUMBLR" => {
+            slug(uid)
+                && !matches!(
+                    uid.to_ascii_lowercase().as_str(),
+                    "dashboard" | "login" | "search" | "explore"
+                )
+        }
+        "DEVIANTART" => {
+            slug(uid)
+                && !matches!(
+                    uid.to_ascii_lowercase().as_str(),
+                    "watch" | "search" | "deviation" | "tag"
+                )
+        }
         "PAWOO" => slug(uid) && !uid.contains('-'),
         _ => slug(uid),
     };
-    if !valid || uid == "www" {
+    if !valid || uid.eq_ignore_ascii_case("www") {
         return Err("invalid first party account".into());
     }
     Ok(())
+}
+
+fn decimal(s: &str) -> Option<u64> {
+    if s.starts_with(['0', '+']) {
+        return None;
+    }
+    s.parse().ok()
+}
+
+fn number(v: &Value) -> Option<u64> {
+    match v {
+        Value::String(s) => decimal(s),
+        _ => v.as_u64().filter(|&n| n > 0),
+    }
+}
+
+fn owner(name: &Value, uid: &str) -> Option<()> {
+    name.as_str()?.eq_ignore_ascii_case(uid).then_some(())
+}
+
+fn offset(cursor: &Value) -> Option<u64> {
+    if cursor == 1 {
+        Some(0)
+    } else {
+        cursor["offset"].as_u64()
+    }
+}
+
+fn image_extension(ext: &str) -> bool {
+    matches!(
+        ext.to_ascii_lowercase().as_str(),
+        "jpg" | "jpeg" | "png" | "webp" | "gif" | "bmp" | "avif" | "jxl"
+    )
+}
+
+fn image(src: &str) -> Option<bool> {
+    let url = Url::parse(src).ok()?;
+    if !matches!(url.scheme(), "http" | "https")
+        || !url.username().is_empty()
+        || url.password().is_some()
+    {
+        return None;
+    }
+    if url.path_segments()?.any(|s| {
+        matches!(
+            s,
+            "thumb"
+                | "thumbs"
+                | "thumbnail"
+                | "thumbnails"
+                | "preview"
+                | "previews"
+                | "sample"
+                | "samples"
+                | "small"
+                | "video_thumb"
+        )
+    }) {
+        return Some(false);
+    }
+    Some(
+        url.path()
+            .rsplit_once('.')
+            .is_some_and(|(_, ext)| image_extension(ext)),
+    )
+}
+
+fn tags(list: &Value) -> Option<Vec<String>> {
+    if list.is_null() {
+        return Some(vec![]);
+    }
+    list.as_array()?
+        .iter()
+        .map(|v| required(v).map(str::to_owned))
+        .collect()
 }
 
 pub(super) fn url(job: &Job, mut url: Url) -> Result<Url> {
     let cursor = &job.progress["cursor"];
     let uid = &job.uid;
     match job.site.as_str() {
+        "TWITTER" => {
+            if cursor == 1 {
+                url.set_path(&format!("/2/users/by/username/{uid}"));
+            } else {
+                let id = number(&cursor["user"]).ok_or("invalid X user")?;
+                url.set_path(&format!("/2/users/{id}/tweets"));
+                let mut q = url.query_pairs_mut();
+                q.extend_pairs([
+                    ("max_results", "100"),
+                    ("exclude", "retweets"),
+                    (
+                        "tweet.fields",
+                        "author_id,attachments,entities,referenced_tweets",
+                    ),
+                    ("expansions", "attachments.media_keys"),
+                    ("media.fields", "type"),
+                ]);
+                if let Some(token) = cursor["token"].as_str() {
+                    q.append_pair("pagination_token", token);
+                }
+            }
+        }
+        "DEVIANTART" => {
+            url.set_path("/api/v1/oauth2/gallery/all");
+            url.query_pairs_mut()
+                .append_pair("username", uid)
+                .append_pair("limit", "24")
+                .append_pair(
+                    "offset",
+                    &offset(cursor).ok_or("invalid gallery offset")?.to_string(),
+                );
+        }
+        "NEWGROUNDS" => {
+            if url.scheme() == "https" {
+                url.set_host(Some(&format!("{uid}.newgrounds.com")))?;
+            }
+            url.set_path("/art");
+            url.query_pairs_mut()
+                .append_pair("page", &cursor.as_u64().ok_or("invalid page")?.to_string())
+                .append_pair("isAjaxRequest", "1");
+        }
+        "WEIBO" => {
+            url.set_path("/ajax/statuses/mymblog");
+            let mut q = url.query_pairs_mut();
+            q.append_pair("uid", uid).append_pair("feature", "0");
+            if cursor != 1 {
+                q.append_pair(
+                    "since_id",
+                    &number(&cursor["since"])
+                        .ok_or("invalid status cursor")?
+                        .to_string(),
+                );
+            }
+        }
+        "LOFTER" => {
+            url.set_path("/v2.0/blogHomePage.api");
+            url.query_pairs_mut()
+                .append_pair("product", "lofter-android-7.9.10");
+        }
+        "TUMBLR" => {
+            url.set_path(&format!("/v2/blog/{uid}.tumblr.com/posts"));
+            url.query_pairs_mut()
+                .append_pair("limit", "20")
+                .append_pair("reblog_info", "true")
+                .append_pair(
+                    "offset",
+                    &offset(cursor).ok_or("invalid blog offset")?.to_string(),
+                );
+        }
+        "SKEB" => {
+            if let Some(ids) = cursor.get("works") {
+                let id = number(&ids[0]).ok_or("invalid work cursor")?;
+                url.set_path(&format!("/api/users/{uid}/works/{id}"));
+            } else {
+                url.set_path(&format!("/api/users/{uid}/works"));
+                url.query_pairs_mut()
+                    .append_pair("role", "creator")
+                    .append_pair("sort", "date")
+                    .append_pair(
+                        "offset",
+                        &offset(cursor).ok_or("invalid works offset")?.to_string(),
+                    );
+            }
+        }
         "BLUESKY" => {
             url.set_path("/xrpc/app.bsky.feed.getAuthorFeed");
             let mut q = url.query_pairs_mut();
@@ -98,7 +302,34 @@ pub(super) fn url(job: &Job, mut url: Url) -> Result<Url> {
     Ok(url)
 }
 
-pub(super) fn misskey(client: &Client, target: Url, job: &Job) -> RequestBuilder {
+pub(super) fn request(client: &Client, target: Url, job: &Job) -> Result<RequestBuilder> {
+    Ok(match job.site.as_str() {
+        "MISSKEY" => misskey(client, target, job),
+        "NEWGROUNDS" | "WEIBO" => {
+            let referer = if job.site == "WEIBO" {
+                format!("https://weibo.com/u/{}", job.uid)
+            } else {
+                format!("https://{}.newgrounds.com/art", job.uid)
+            };
+            client
+                .get(target)
+                .header("X-Requested-With", "XMLHttpRequest")
+                .header("Referer", referer)
+        }
+        "LOFTER" => {
+            let start = offset(&job.progress["cursor"]).ok_or("invalid Lofter offset")?;
+            client.post(target).form(&[
+                ("method", "getPostLists"),
+                ("limit", "200"),
+                ("blogdomain", &format!("{}.lofter.com", job.uid)),
+                ("offset", &start.to_string()),
+            ])
+        }
+        _ => client.get(target),
+    })
+}
+
+fn misskey(client: &Client, target: Url, job: &Job) -> RequestBuilder {
     let cursor = &job.progress["cursor"];
     let body = if let Some(id) = cursor["user"].as_str() {
         let mut body = json!({"userId":id,"withFiles":true,"limit":40});
@@ -119,7 +350,15 @@ fn required(value: &Value) -> Option<&str> {
 pub(super) fn decode(job: &Job, data: &Value) -> Option<Page> {
     let mut posts = Vec::new();
     let cursor = &job.progress["cursor"];
-    let uid = &job.uid;
+    // Scoped work keys use the canonical profile spelling even if the account was imported.
+    let canonical;
+    let uid = match job.site.as_str() {
+        "NEWGROUNDS" | "LOFTER" | "TUMBLR" | "SKEB" => {
+            canonical = job.uid.to_ascii_lowercase();
+            &canonical
+        }
+        _ => &job.uid,
+    };
     let mut add = |pid: String, origin: String, count: i64| {
         posts.push(Post {
             pid,
@@ -129,6 +368,13 @@ pub(super) fn decode(job: &Job, data: &Value) -> Option<Page> {
         });
     };
     let next = match job.site.as_str() {
+        "TWITTER" => social::twitter(uid, cursor, data, &mut posts)?,
+        "WEIBO" => social::weibo(uid, cursor, data, &mut posts)?,
+        "TUMBLR" => social::tumblr(uid, cursor, data, &mut posts)?,
+        "NEWGROUNDS" => galleries::newgrounds(uid, cursor, data, &mut posts)?,
+        "DEVIANTART" => galleries::deviantart(uid, cursor, data, &mut posts)?,
+        "LOFTER" => galleries::lofter(uid, cursor, data, &mut posts)?,
+        "SKEB" => galleries::skeb(uid, cursor, data, &mut posts)?,
         "PAWOO" | "MISSKEY" => {
             let pawoo = job.site == "PAWOO";
             let Some(user) = cursor["user"].as_str() else {

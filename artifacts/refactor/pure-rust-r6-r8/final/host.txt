@@ -1,0 +1,19 @@
+﻿
+Name                               DriverVersion CurrentRefreshRate
+----                               ------------- ------------------
+GameViewer Virtual Display Adapter 15.6.5.199                   144
+NVIDIA GeForce RTX 2060            32.0.15.8097                 143
+
+
+
+Caption                    BuildNumber
+-------                    -----------
+Microsoft Windows 10 家庭中文版 19045      
+
+
+
+Name                                            NumberOfLogicalProcessors
+----                                            -------------------------
+AMD Ryzen 7 4800H with Radeon Graphics                                 14
+
+

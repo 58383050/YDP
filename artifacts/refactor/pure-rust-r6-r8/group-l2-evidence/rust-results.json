@@ -1,0 +1,128 @@
+{
+    "toolchain":  {
+                      "cargo":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                      "rustc":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\rustc.exe",
+                      "rustcVersion":  "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                      "cargoVersion":  "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+                      "cargoHome":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\cache",
+                      "targetDir":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r6-r8-target",
+                      "tempDir":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r6-r8-temp",
+                      "jobs":  4,
+                      "cc":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigcc.cmd",
+                      "encodedRustflags":  "-Cdlltool=D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\llvm-dlltool.cmd\u001f-Clinker=rust-lld\u001f-Clinker-flavor=ld.lld"
+                  },
+    "results":  [
+                    {
+                        "id":  "rust-fmt",
+                        "command":  [
+                                        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                        "fmt",
+                                        "--manifest-path",
+                                        "native/Cargo.toml",
+                                        "--",
+                                        "--check"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  0,
+                        "durationMs":  1113,
+                        "stdoutBytes":  0,
+                        "stderrBytes":  0,
+                        "tail":  [
+                                     ""
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\logs\\rust-fmt.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\logs\\rust-fmt.stderr.log"
+                    },
+                    {
+                        "id":  "rust-build",
+                        "command":  [
+                                        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                        "build",
+                                        "--release",
+                                        "--locked",
+                                        "--manifest-path",
+                                        "native/Cargo.toml",
+                                        "--bins",
+                                        "--example",
+                                        "observe"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  0,
+                        "durationMs":  322766,
+                        "stdoutBytes":  0,
+                        "stderrBytes":  8232,
+                        "tail":  [
+                                     "   Compiling eframe v0.31.1",
+                                     "   Compiling rusqlite v0.44.0",
+                                     "   Compiling reqwest v0.12.28",
+                                     "   Compiling sha2 v0.11.3",
+                                     "   Compiling jxl-oxide v0.12.6",
+                                     "   Compiling fast_image_resize v6.2.0",
+                                     "   Compiling av1oxide-image v0.2.1",
+                                     "   Compiling memmap2 v0.9.12",
+                                     "   Compiling qrcode v0.14.1",
+                                     "   Compiling getrandom v0.4.4",
+                                     "   Compiling r275-lab v0.1.0 (D:\\tmp\\r275-l2-runner\\native)",
+                                     "   Compiling fastrand v2.5.0",
+                                     "   Compiling tempfile v3.27.0",
+                                     "    Finished `release` profile [optimized] target(s) in 5m 22s"
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\logs\\rust-build.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\logs\\rust-build.stderr.log"
+                    },
+                    {
+                        "id":  "rust-test",
+                        "command":  [
+                                        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                        "test",
+                                        "--release",
+                                        "--locked",
+                                        "--manifest-path",
+                                        "native/Cargo.toml",
+                                        "--no-fail-fast",
+                                        "--",
+                                        "--nocapture"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  0,
+                        "durationMs":  105963,
+                        "stdoutBytes":  12121,
+                        "stderrBytes":  3484,
+                        "tail":  [
+                                     "     Running tests\\login.rs (tmp\\pure-rust-r6-r8-target\\release\\build\\r275-lab/c344c7b73c2adc66\\out\\login-c344c7b73c2adc66.exe)",
+                                     "     Running tests\\matrix.rs (tmp\\pure-rust-r6-r8-target\\release\\build\\r275-lab/d739386486b51dee\\out\\matrix-d739386486b51dee.exe)",
+                                     "     Running tests\\pairs_pixels.rs (tmp\\pure-rust-r6-r8-target\\release\\build\\r275-lab/d1d6db105b02eeb3\\out\\pairs_pixels-d1d6db105b02eeb3.exe)",
+                                     "     Running tests\\pairs_round.rs (tmp\\pure-rust-r6-r8-target\\release\\build\\r275-lab/4a8743a44b185b65\\out\\pairs_round-4a8743a44b185b65.exe)",
+                                     "     Running tests\\projection.rs (tmp\\pure-rust-r6-r8-target\\release\\build\\r275-lab/c87da7c13bcc589c\\out\\projection-c87da7c13bcc589c.exe)",
+                                     "     Running tests\\review.rs (tmp\\pure-rust-r6-r8-target\\release\\build\\r275-lab/5a7e6cb92018eb96\\out\\review-5a7e6cb92018eb96.exe)",
+                                     "     Running tests\\review_misc.rs (tmp\\pure-rust-r6-r8-target\\release\\build\\r275-lab/2fedd99bd2828465\\out\\review_misc-2fedd99bd2828465.exe)",
+                                     "     Running tests\\scale.rs (tmp\\pure-rust-r6-r8-target\\release\\build\\r275-lab/d701553d15013cfb\\out\\scale-d701553d15013cfb.exe)",
+                                     "     Running tests\\static_formats.rs (tmp\\pure-rust-r6-r8-target\\release\\build\\r275-lab/ef27a1c13a702772\\out\\static_formats-ef27a1c13a702772.exe)",
+                                     "     Running tests\\storage.rs (tmp\\pure-rust-r6-r8-target\\release\\build\\r275-lab/04ce5630689d1e4f\\out\\storage-04ce5630689d1e4f.exe)",
+                                     "SQLite 3.55.0, accepted 1023, max in-flight predecessors Some(31)",
+                                     "     Running tests\\storage_full.rs (tmp\\pure-rust-r6-r8-target\\release\\build\\r275-lab/9e3dc16d5dc15100\\out\\storage_full-9e3dc16d5dc15100.exe)",
+                                     "     Running tests\\storage_package.rs (tmp\\pure-rust-r6-r8-target\\release\\build\\r275-lab/0c1b02e0bd26a676\\out\\storage_package-0c1b02e0bd26a676.exe)",
+                                     "   Doc-tests r275_lab"
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\logs\\rust-test.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\logs\\rust-test.stderr.log"
+                    },
+                    {
+                        "id":  "rust-native-l0",
+                        "command":  [
+                                        "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r6-r8-target\\release\\native-l0.exe",
+                                        "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\scope.txt"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  1,
+                        "durationMs":  1051,
+                        "stdoutBytes":  0,
+                        "stderrBytes":  84,
+                        "tail":  [
+                                     "Error: Os { code: 2, kind: NotFound, message: \"系统找不到指定的文件。\" }"
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\logs\\rust-native-l0.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\logs\\rust-native-l0.stderr.log"
+                    }
+                ]
+}

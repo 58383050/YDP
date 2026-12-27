@@ -1,0 +1,10 @@
+﻿pid=12868 before_unix_us=1798328975158891 spawn_us=944579
+source=screen
+entry_unix_us=1798328976113496
+mem 1001 29745152 16297984 29761536
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=52279
+dib_us=78757 visible=24 cover_pixels=962372 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=dark layout=masonry panel=None fullscreen=false visible=24 visited=0 
+client_us=1037452
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=true visible=true

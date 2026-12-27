@@ -126,11 +126,7 @@ fn url(job: &Job, fixture: Option<u16>) -> Result<Url> {
 
 pub(super) async fn fetch(client: &Client, job: &Job, fixture: Option<u16>) -> Result<Reply> {
     let target = url(job, fixture)?;
-    let request = if job.site == "MISSKEY" {
-        feeds::misskey(client, target, job)
-    } else {
-        client.get(target)
-    };
+    let request = feeds::request(client, target, job)?;
     let response = request.header("Accept", "application/json").send().await;
     let mut response = match response {
         Ok(r) => r,

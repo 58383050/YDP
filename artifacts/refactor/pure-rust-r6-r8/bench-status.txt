@@ -1,0 +1,5 @@
+﻿shell=38864 begin=2026-12-27T07:49:56.2405837+08:00
+invalidate isolated PID 37728 at 2026-12-27T07:53:59.4390688+08:00
+mouse move isolated PID 37728 at 2026-12-27T07:54:17.2712998+08:00
+close requested isolated PID 37728 after overrun 2026-12-27T07:54:49.1198438+08:00
+exit=0 end=2026-12-27T07:54:49.3231148+08:00

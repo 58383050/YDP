@@ -1,4 +1,4 @@
-use crate::{Result, gallery::Gallery, sample::Snapshot};
+use crate::{Result, gallery::Gallery};
 use eframe::{egui, egui_wgpu};
 use std::{
     thread,
@@ -8,10 +8,11 @@ use std::{
 // @state-holder The gallery owns the navigation state. This clock starts only
 // after the first textured surface, and terminates with the event loop.
 pub struct Desktop {
-    catalog: Option<thread::JoinHandle<Result<(Snapshot, crate::runtime::Runtime)>>>,
+    catalog: Option<thread::JoinHandle<Result<Gallery>>>,
     gallery: Option<Gallery>,
     start: Instant,
     visible: Option<Instant>,
+    pub wake: Option<Instant>,
     timings: Vec<u64>,
     pub finished: bool,
     pub rolling: bool,
@@ -24,21 +25,28 @@ impl Desktop {
             g.finish()?
         }
         if let Some(h) = self.catalog.take() {
-            h.join().map_err(|_| "startup failed")??.1.finish()?
+            h.join().map_err(|_| "startup failed")??.finish()?
         }
         Ok(())
     }
-    pub fn new(mode: String, start: Instant, args: Vec<String>) -> Self {
+    pub fn new(ctx: egui::Context, mode: String, start: Instant, args: Vec<String>) -> Self {
         Self {
-            catalog: Some(thread::spawn(move || crate::runtime::Runtime::open(args))),
+            catalog: Some(thread::spawn(move || {
+                Gallery::new(&ctx, crate::runtime::Runtime::open(args)?)
+            })),
             gallery: None,
             start,
             visible: None,
+            wake: None,
             timings: vec![],
             finished: false,
             rolling: false,
             mode,
         }
+    }
+
+    pub fn fullscreen(&self) -> bool {
+        self.gallery.as_ref().is_some_and(|g| g.bar.fullscreen)
     }
 
     pub fn update(&mut self, ctx: &egui::Context) -> Result<()> {
@@ -53,23 +61,29 @@ impl Desktop {
                 .unwrap()
                 .join()
                 .map_err(|_| "catalog failed")??;
-            self.gallery = Some(Gallery::new(ctx, data));
+            self.gallery = Some(data);
             println!("catalog_us={}", self.start.elapsed().as_micros());
         }
         let gallery = self.gallery.as_mut().unwrap();
         if self.mode == "browse" {
-            return gallery.paint(ctx, None);
+            gallery.paint(ctx, None)?;
+            self.finished = gallery.bar.exit;
+            return Ok(());
         }
         let mut position = None;
         if let Some(start) = self.visible {
-            let elapsed = start.elapsed().as_secs_f32();
+            let elapsed = start.elapsed();
             let (idle, rolling) = match self.mode.as_str() {
                 "flash" => (0.3, 0.),
                 "quick" => (2., 10.),
                 "long" => (360., 60.),
                 _ => (75., 60.),
             };
-            if elapsed >= idle * 2. + rolling {
+            let on = Duration::from_secs_f32(idle);
+            let off = on + Duration::from_secs_f32(rolling);
+            let end = off + on;
+            if elapsed >= end {
+                self.wake = None;
                 self.finished = true;
                 println!(
                     "uploads={} peak_bytes={} scroll_frames={}",
@@ -82,17 +96,13 @@ impl Desktop {
                 }
                 return Ok(());
             }
-            if elapsed >= idle && elapsed < idle + rolling {
-                let t = elapsed - idle;
+            if (on..off).contains(&elapsed) {
+                self.wake = None;
+                let t = (elapsed - on).as_secs_f32();
                 position = Some(1. - ((t / 1.5) % 2. - 1.).abs());
                 self.timings.push(start.elapsed().as_micros() as _);
             } else {
-                let next = if elapsed < idle {
-                    idle
-                } else {
-                    idle * 2. + rolling
-                };
-                ctx.request_repaint_after(Duration::from_secs_f32(next - elapsed));
+                self.wake = Some(start + if elapsed < on { on } else { end });
             }
         }
         self.rolling = position.is_some();

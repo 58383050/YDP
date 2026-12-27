@@ -25,7 +25,7 @@ pub struct Policy {
 
 impl Policy {
     pub fn read(db: &Connection) -> Result<Self> {
-        let registered: HashSet<_> = r275_lab::SITES
+        let registered: HashSet<_> = crate::SITES
             .lines()
             .filter_map(|s| s.split_once('\t').map(|pair| pair.0))
             .collect();
@@ -112,6 +112,10 @@ impl Policy {
             .unwrap_or_else(|| format!("#{artist}")))
     }
 
+    pub fn image_order(&self) -> Result<String> {
+        Ok(serde_json::to_string(&self.images)?)
+    }
+
     pub fn sources(&self, db: &Connection, work: u32) -> Result<String> {
         let valid = db
             .prepare("SELECT source FROM work_source WHERE work_id=?1 AND status='available'")?
@@ -124,10 +128,14 @@ impl Policy {
                 .cloned()
                 .unwrap_or_else(|| "-".into())
         };
-        Ok(format!(
-            "image={} tags={}",
-            pick(&self.images),
-            pick(&self.tags)
-        ))
+        let filters = crate::filters::Filters::read(db)?;
+        let mut image = "-";
+        for site in &self.images {
+            if valid.contains(site) && filters.image(db, work, site)? {
+                image = site;
+                break;
+            }
+        }
+        Ok(format!("image={} tags={}", image, pick(&self.tags)))
     }
 }

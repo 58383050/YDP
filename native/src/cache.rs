@@ -9,23 +9,30 @@ use std::{
     thread,
 };
 
-type Frame = std::result::Result<ColorImage, String>;
+type Frame = std::result::Result<Option<ColorImage>, String>;
 
 fn decode(id: u32) -> Frame {
-    let bytes = std::fs::read(format!("covers/{id}.webp")).map_err(|e| e.to_string())?;
-    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes))
-        .with_guessed_format()
-        .map_err(|e| e.to_string())?;
-    let mut limits = image::Limits::default();
-    limits.max_image_width = Some(2048);
-    limits.max_image_height = Some(2048);
-    limits.max_alloc = Some(32 * 1024 * 1024);
-    reader.limits(limits);
-    let pixels = reader.decode().map_err(|e| e.to_string())?.into_rgba8();
-    Ok(ColorImage::from_rgba_unmultiplied(
+    let path = r275_lab::media::cover_path(id.into(), None).map_err(|e| e.to_string())?;
+    let frame = match r275_lab::media::load(path, 2048) {
+        Ok(frame) => frame,
+        Err(e)
+            if e.downcast_ref::<std::io::Error>()
+                .is_some_and(|e| e.kind() == std::io::ErrorKind::NotFound) =>
+        {
+            return Ok(None);
+        }
+        Err(e) => return Err(e.to_string()),
+    };
+    let pixels = if frame.width() > 240 || frame.height() > 240 {
+        frame.thumbnail(240, 240)
+    } else {
+        frame
+    }
+    .into_rgba8();
+    Ok(Some(ColorImage::from_rgba_unmultiplied(
         [pixels.width() as _, pixels.height() as _],
         &pixels,
-    ))
+    )))
 }
 
 // @state-holder Texture residency belongs to one immutable snapshot and one device.
@@ -35,6 +42,7 @@ pub struct Cache {
     request: mpsc::Sender<(usize, Vec<u32>)>,
     ready: mpsc::Receiver<(usize, u32, Frame)>,
     generation: Arc<AtomicUsize>,
+    pub absent: std::collections::HashSet<u32>,
     wanted: Vec<u32>,
     tick: u64,
     pub bytes: usize,
@@ -45,7 +53,7 @@ pub struct Cache {
 impl Cache {
     pub fn new(ctx: egui::Context) -> Self {
         let (request, rx) = mpsc::channel::<(usize, Vec<u32>)>();
-        let (tx, ready) = mpsc::sync_channel(6);
+        let (tx, ready) = mpsc::sync_channel(11);
         let generation = Arc::new(AtomicUsize::new(0));
         let latest = generation.clone();
         thread::spawn(move || {
@@ -66,6 +74,7 @@ impl Cache {
             request,
             ready,
             generation,
+            absent: Default::default(),
             wanted: vec![],
             tick: 0,
             bytes: 0,
@@ -78,11 +87,18 @@ impl Cache {
         self.handles.get(&id).map(|t| &t.0)
     }
 
-    pub fn sync(&mut self, ctx: &egui::Context, ids: &[u32]) -> crate::Result<()> {
-        self.tick += 1;
+    pub fn refresh(&mut self) {
+        self.wanted.clear();
+        self.absent.clear();
+        self.handles.clear();
+        self.bytes = 0;
+        self.generation.fetch_add(1, Ordering::AcqRel);
+    }
+    pub fn request(&mut self, ids: &[u32]) -> crate::Result<()> {
         if ids != self.wanted {
             let epoch = self.generation.fetch_add(1, Ordering::AcqRel) + 1;
             self.wanted = ids.to_vec();
+            self.absent.clear();
             let missing = ids
                 .iter()
                 .copied()
@@ -90,12 +106,17 @@ impl Cache {
                 .collect();
             self.request.send((epoch, missing))?;
         }
+        Ok(())
+    }
+    pub fn sync(&mut self, ctx: &egui::Context, ids: &[u32]) -> crate::Result<()> {
+        self.tick += 1;
+        self.request(ids)?;
         for id in ids {
             if let Some(t) = self.handles.get_mut(id) {
                 t.1 = self.tick
             }
         }
-        // One 192x240 RGBA tile at most, eleven per paint stay below 2 MiB.
+        // Bound each upload batch to eleven thumbnails.
         for _ in 0..11 {
             let Ok((epoch, id, pixels)) = self.ready.try_recv() else {
                 break;
@@ -103,7 +124,10 @@ impl Cache {
             if epoch != self.generation.load(Ordering::Relaxed) {
                 continue;
             }
-            let pixels = pixels?;
+            let Some(pixels) = pixels? else {
+                self.absent.insert(id);
+                continue;
+            };
             let cost = pixels.pixels.len() * 4;
             const CAP: usize = 10 * 1024 * 1024;
             while self.bytes + cost > CAP {

@@ -25,6 +25,7 @@ pub fn seed(migrations: &Path) -> Result<()> {
     crate::catalog::seed(&tx)?;
     tx.execute_batch(
         "
+        INSERT INTO ui_pref(key,value) VALUES('waterfall_columns','6');
         INSERT INTO artist(id,status) VALUES(1,'confirmed');
         INSERT INTO artist_name(id,artist_id,name,source) VALUES(1,1,'Studio 01','Y');
         UPDATE artist SET source_names=json_object('y',1) WHERE id=1;
@@ -80,8 +81,9 @@ pub fn seed(migrations: &Path) -> Result<()> {
 
 pub struct Snapshot {
     pub converting: bool,
-    pub selected: bool,
-    pub name: String,
+    pub artists: Vec<(i64, String, bool)>,
+    pub filters: r275_lab::filters::Filters,
+    pub display: crate::theme::Display,
     pub pages: Vec<Vec<u32>>,
 }
 
@@ -100,24 +102,51 @@ impl Snapshot {
         if version != 65 {
             return Err("requires isolated schema 065".into());
         }
-        // Fixture contains only single-page Y works. Keep the latest completed cluster intact.
+        let display = crate::theme::Display::read(&db)?;
+        let filters = r275_lab::filters::Filters::read(&db)?;
+        let (sizes, blocked) = filters.install(&db)?;
+        let policy = crate::catalog::Policy::read(&db)?;
+        let mut artists = Vec::new();
+        let mut names = db.prepare(
+            "SELECT a.id,s.artist_id IS NOT NULL FROM artist a
+            LEFT JOIN artist_selection s ON s.artist_id=a.id ORDER BY a.id",
+        )?;
+        for row in names.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))? {
+            let (id, selected) = row?;
+            artists.push((id, policy.display_name(&db, id)?, selected));
+        }
         let mut query = db.prepare(
-            "
-          WITH current AS (
-            SELECT id FROM similarity_round WHERE artist_id=1 AND status='completed'
-            ORDER BY completed_seq DESC LIMIT 1
-          ), members AS (
-            SELECT m.work_id,c.anchor_work_id FROM similarity_cluster_member m
-            JOIN similarity_cluster c ON c.id=m.cluster_id
-            JOIN current ON current.id=c.round_id
-          )
-          SELECT w.work_id,coalesce(m.anchor_work_id,w.work_id) AS anchor
-          FROM crawl_work w LEFT JOIN members m ON m.work_id=w.work_id
-          WHERE w.artist_id=1 AND w.release_state IN ('released','partial_released')
-          GROUP BY w.work_id ORDER BY anchor,w.work_id",
+            "WITH current AS (
+                SELECT s.artist_id,(SELECT id FROM similarity_round r
+                WHERE r.artist_id=s.artist_id AND status='completed'
+                ORDER BY completed_seq DESC LIMIT 1) AS id FROM artist_selection s
+            ), members AS (
+                SELECT m.work_id,c.artist_id,c.anchor_work_id FROM similarity_cluster_member m
+                JOIN similarity_cluster c ON c.id=m.cluster_id JOIN current ON current.id=c.round_id
+            ), shown AS (
+                SELECT w.work_id,coalesce(min(m.anchor_work_id),w.work_id) AS anchor
+                FROM artist_selection s JOIN crawl_work w ON w.artist_id=s.artist_id
+                LEFT JOIN members m ON m.work_id=w.work_id AND m.artist_id=w.artist_id
+                WHERE w.release_state IN ('released','partial_released')
+                AND (NOT ?3 OR EXISTS(SELECT 1 FROM work_version v WHERE v.work_id=w.work_id AND allowed_size(v.resolution)))
+                AND (NOT ?4 OR NOT EXISTS(SELECT 1 FROM work_meta m WHERE m.work_id=w.work_id AND blocked(m.tags_json)))
+                AND NOT EXISTS(SELECT 1 FROM work_version v JOIN local_file f ON f.version_id=v.id
+                    WHERE v.work_id=w.work_id AND f.owned AND (NOT ?1 OR f.present))
+                GROUP BY w.work_id
+            )
+            SELECT a.work_id,a.anchor FROM shown a JOIN work u ON u.id=a.anchor
+            LEFT JOIN work_source src ON src.id=(
+                SELECT t.id FROM work_source t JOIN json_each(?2) p ON p.value=t.source
+                WHERE t.work_id=a.anchor AND t.status='available'
+                AND (NOT ?3 OR EXISTS(SELECT 1 FROM work_version v WHERE v.work_id=t.work_id AND v.source=t.source AND allowed_size(v.resolution))) ORDER BY p.key,t.id LIMIT 1)
+            LEFT JOIN json_each(?2) pr ON pr.value=src.source
+            ORDER BY coalesce(src.posted_at,u.created_at),pr.key,a.anchor,a.work_id",
         )?;
         let mut chunks: Vec<(u32, Vec<u32>)> = vec![];
-        for row in query.query_map([], |r| Ok((r.get::<_, u32>(0)?, r.get::<_, u32>(1)?)))? {
+        for row in query.query_map(
+            rusqlite::params![display.strict, policy.image_order()?, sizes, blocked],
+            |r| Ok((r.get::<_, u32>(0)?, r.get::<_, u32>(1)?)),
+        )? {
             let (id, anchor) = row?;
             if chunks.last().is_none_or(|(key, _)| *key != anchor) {
                 chunks.push((anchor, vec![]))
@@ -131,12 +160,6 @@ impl Snapshot {
             }
             pages.last_mut().unwrap().extend(ids);
         }
-        let selected = db.query_row(
-            "SELECT EXISTS(SELECT 1 FROM artist_selection WHERE artist_id=1)",
-            [],
-            |r| r.get(0),
-        )?;
-        let name = crate::catalog::Policy::read(&db)?.display_name(&db, 1)?;
         let converting = db.query_row(
             "SELECT EXISTS(SELECT 1 FROM similarity_conversion)",
             [],
@@ -144,9 +167,10 @@ impl Snapshot {
         )?;
         Ok(Self {
             pages,
-            selected,
-            name,
+            artists,
+            display,
             converting,
+            filters,
         })
     }
 }

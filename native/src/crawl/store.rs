@@ -38,24 +38,20 @@ fn account(db: &Connection, id: i64) -> Result<(i64, String, String, bool, bool)
         .ok_or("400 unmanaged artist or inactive account")?)
 }
 
-fn eligible(db: &Connection, site: &str, port: u16) -> Result<()> {
-    let valid = match site {
-        "Y" => port == 8377,
-        "D" => port == 7907,
-        "P" => (7911..=7918).contains(&port),
-        _ => !matches!(port, 0 | 3001 | 7907 | 7911..=7918 | 8377),
-    };
-    if !valid
-        || !db.query_row(
-            "SELECT EXISTS(SELECT 1 FROM site_port WHERE source=? AND port=?
-        AND enabled=1 AND gallery_account_id IS NULL)",
-            params![site, port],
-            |r| r.get::<_, bool>(0),
-        )?
-    {
-        return Err("public port not enabled for anonymous catalog".into());
+pub(crate) fn public_port(db: &Connection, site: &str, wanted: Option<u16>) -> Result<u16> {
+    let mut stmt=db.prepare("SELECT port FROM site_port WHERE source=?1 AND enabled=1 AND gallery_account_id IS NULL AND (?2 IS NULL OR port=?2) ORDER BY port")?;
+    for p in stmt.query_map(params![site, wanted], |r| r.get::<_, u16>(0))? {
+        let port = p?;
+        if match site {
+            "Y" => port == 8377,
+            "D" => port == 7907,
+            "P" => (7911..=7918).contains(&port),
+            _ => !matches!(port, 0 | 3001 | 7907 | 7911..=7918 | 8377),
+        } {
+            return Ok(port);
+        }
     }
-    Ok(())
+    Err("public port not enabled for anonymous catalog".into())
 }
 
 pub(super) fn prepare(
@@ -111,7 +107,7 @@ pub(super) fn prepare(
         let (artist, site, uid, full, selected) = account(db, id)?;
         protocol::validate(&site, &uid)?;
         if opt.fixture.is_none() {
-            eligible(db, &site, port)?
+            public_port(db, &site, Some(port))?;
         }
         let lane = clock::key(&site, port, false);
         let spacing = clock::interval(&site, false)?;
@@ -188,7 +184,7 @@ fn check_binding(db: &Connection, j: &Job, public: bool) -> Result<()> {
         return Err("binding changed".into());
     }
     if public {
-        eligible(db, &site, j.port)?
+        public_port(db, &site, Some(j.port))?;
     }
     Ok(())
 }

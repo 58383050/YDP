@@ -3,6 +3,7 @@ pub(crate) mod clock;
 mod feeds;
 mod protocol;
 mod store;
+pub(crate) use store::public_port;
 
 use crate::{Result, storage::Writer};
 use rusqlite::{Connection, OpenFlags};
@@ -171,6 +172,13 @@ async fn drain(
         }
         if let Some(index) = choice {
             let job = pending.remove(index);
+            if opt.fixture.is_none()
+                && let Err(until) = clock::try_admit(&job.lane, job.spacing)
+            {
+                clocks.get_mut(&job.lane).unwrap().next = until;
+                pending.push(job);
+                continue;
+            }
             let claim = job.clone();
             let public = opt.fixture.is_none();
             store::write(writer, move |db| store::claim(db, &claim, public))?;
@@ -183,6 +191,9 @@ async fn drain(
             let (signal, started) = tokio::sync::oneshot::channel();
             workers.spawn(async move {
                 let start = now();
+                if public {
+                    clock::cooldown(&job.lane, start + spacing);
+                }
                 let _ = signal.send(start);
                 let reply = protocol::fetch(&client, &job, fixture).await;
                 (job, start, now(), reply)
@@ -194,6 +205,11 @@ async fn drain(
             break;
         }
         let wait = Duration::from_millis(delay.min(420000) as u64);
+        let wait = if allowed {
+            wait.min(deadline.saturating_duration_since(Instant::now()))
+        } else {
+            wait
+        };
         let completed = tokio::select! {
             biased;
             done=workers.join_next(),if !workers.is_empty()=>done.unwrap()?,
@@ -205,6 +221,9 @@ async fn drain(
         *active.get_mut(&job.lane).unwrap() -= 1;
         let lane = clocks.get_mut(&job.lane).unwrap();
         lane.finish(job.port, &reply.code, reply.retry.as_deref(), end);
+        if opt.fixture.is_none() {
+            clock::cooldown(&job.lane, lane.cool);
+        }
         let event = json!({"lane":job.lane,"start":start,"end":end,"result":reply.code,"clock":lane.snapshot()});
         if let Some(job) =
             store::write(writer, move |db| store::finish(db, job, reply, event, end))?

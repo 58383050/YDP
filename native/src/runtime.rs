@@ -3,7 +3,7 @@ use crate::{Result, sample::Snapshot};
 use r275_lab::{crawl, matrix, storage::Writer};
 use std::{
     path::Path,
-    sync::Arc,
+    sync::{Arc, mpsc},
     thread::{self, JoinHandle},
     time::Duration,
 };
@@ -15,10 +15,12 @@ pub struct Runtime {
     pub writer: Arc<Writer>,
     pub busy: watch::Sender<bool>,
     services: Vec<JoinHandle<Result<()>>>,
+    close: mpsc::Sender<()>,
 }
 
 impl Runtime {
     pub fn open(args: Vec<String>) -> Result<(Snapshot, Self)> {
+        r275_lab::media::check_jxl()?;
         let data = Snapshot::open()?;
         let writer = Arc::new(Writer::open(Path::new("sample.db"))?);
         let (busy, rx) = watch::channel(true);
@@ -40,16 +42,39 @@ impl Runtime {
                 })
             }));
         }
+        let (close, stop) = mpsc::channel();
+        let idle = busy.subscribe();
+        services.push(thread::spawn(move || {
+            let mut interval = 30;
+            while let Err(mpsc::RecvTimeoutError::Timeout) =
+                stop.recv_timeout(Duration::from_secs(interval))
+            {
+                if *idle.borrow() {
+                    continue;
+                }
+                interval = match r275_lab::storage::maintain(Path::new("sample.db")) {
+                    Ok("already_saved" | "saved") => 1800,
+                    Ok(_) => 300,
+                    Err(error) => {
+                        eprintln!("管理备份未完成，稍后重试：{error}");
+                        60
+                    }
+                }
+            }
+            Ok(())
+        }));
         Ok((
             data,
             Self {
                 writer,
                 busy,
                 services,
+                close,
             },
         ))
     }
     pub fn finish(self) -> Result<()> {
+        drop(self.close);
         self.busy.send_replace(false);
         let mut result = Ok(());
         for service in self.services {

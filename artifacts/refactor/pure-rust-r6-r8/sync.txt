@@ -1,0 +1,1422 @@
+﻿pid=172976
+source=screen
+mem 1469 1593344 516096 1597440
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=106167
+client_us=1627918
+dib_us=154196 visible=24 cover_pixels=1001486 page=1/4 count=40 first=1 painted=true artist=Studio 01
+mem 2018 36384768 22388736 36388864
+mem 3002 36384768 22388736 36388864
+mem 4002 37531648 23429120 37535744
+mem 5006 40013824 25841664 40017920
+pixel 5645844 7906
+pixel 5652766 11280
+pixel 5667212 11294
+pixel 5679753 11308
+pixel 5693245 11322
+pixel 5707224 11336
+pixel 5721402 11350
+pixel 5735128 11364
+pixel 5749357 11378
+pixel 5770374 11392
+pixel 5777016 11406
+pixel 5790430 11420
+pixel 5804437 11434
+pixel 5819370 11448
+pixel 5840295 11462
+pixel 5847221 11476
+pixel 5867769 11490
+pixel 5873763 14864
+pixel 5888075 14878
+pixel 5902484 14892
+pixel 5915503 14906
+pixel 5929517 14920
+pixel 5943682 14934
+pixel 5957438 14948
+pixel 5972090 14962
+pixel 5985045 14976
+pixel 6007159 14990
+mem 6007 40013824 25841664 40017920
+pixel 6013092 15004
+pixel 6034150 15018
+pixel 6048383 15032
+pixel 6061989 15046
+pixel 6075895 15060
+pixel 6097345 15074
+pixel 6104300 18448
+pixel 6116987 18462
+pixel 6143136 18476
+pixel 6152238 18490
+pixel 6166407 18504
+pixel 6179799 18518
+pixel 6193509 18532
+pixel 6208354 18546
+pixel 6231097 18560
+pixel 6243245 18574
+pixel 6249077 18588
+pixel 6270766 18602
+pixel 6277101 18616
+pixel 6291138 18630
+pixel 6305349 18644
+pixel 6319241 18658
+pixel 6332681 22032
+pixel 6346533 22046
+pixel 6368692 22060
+pixel 6373970 22074
+pixel 6395743 22088
+pixel 6418103 22102
+pixel 6432879 22116
+pixel 6445080 22130
+pixel 6458329 22144
+pixel 6471434 22158
+pixel 6485191 22172
+pixel 6507499 22186
+pixel 6522247 22200
+pixel 6535732 22214
+pixel 6548518 22228
+pixel 6555303 22242
+pixel 6569530 25616
+pixel 6582709 25630
+pixel 6596810 25644
+pixel 6610153 25658
+pixel 6625417 25672
+pixel 6646047 25686
+pixel 6659677 25700
+pixel 6680614 25714
+pixel 6687756 25728
+pixel 6707125 25742
+pixel 6721335 25756
+pixel 6735072 25770
+pixel 6749083 25784
+pixel 6770263 25798
+pixel 6784253 25812
+pixel 6798145 25826
+pixel 6811238 29200
+pixel 6825477 29214
+pixel 6846599 29228
+pixel 6853342 29242
+pixel 6874613 29256
+pixel 6881418 29270
+pixel 6895556 29284
+pixel 6908575 29298
+pixel 6922454 29312
+pixel 6936717 29326
+pixel 6950861 29340
+pixel 6972434 29354
+pixel 6985899 29368
+pixel 6998835 29382
+mem 7007 40013824 25841664 40017920
+pixel 7012837 29396
+pixel 7033402 29410
+pixel 7047769 32784
+pixel 7061344 32798
+pixel 7075401 32812
+pixel 7089172 32826
+pixel 7110365 32840
+pixel 7116799 32854
+pixel 7130785 32868
+pixel 7144640 32882
+pixel 7158654 32896
+pixel 7173097 32910
+pixel 7186522 32924
+pixel 7200073 32938
+pixel 7214173 32952
+pixel 7236801 32966
+pixel 7248960 32980
+pixel 7262821 32994
+pixel 7276926 36368
+pixel 7290826 36382
+pixel 7312109 36396
+pixel 7318449 36410
+pixel 7332854 36424
+pixel 7346294 36438
+pixel 7360091 36452
+pixel 7373957 36466
+pixel 7387545 36480
+pixel 7401525 36494
+pixel 7424653 36508
+pixel 7436795 36522
+pixel 7450885 36536
+pixel 7464363 36550
+pixel 7485597 36564
+pixel 7501975 36578
+pixel 7513384 39952
+pixel 7520143 39966
+pixel 7533628 39980
+pixel 7547616 39994
+pixel 7561732 40008
+pixel 7575638 40022
+pixel 7590476 40036
+pixel 7603339 40050
+pixel 7617146 40064
+pixel 7638943 40078
+pixel 7645041 40092
+pixel 7658527 40106
+pixel 7673032 40120
+pixel 7686710 40134
+pixel 7700448 40148
+pixel 7714381 40162
+pixel 7728261 43536
+pixel 7741822 43550
+pixel 7756212 43564
+pixel 7770237 43578
+pixel 7783608 43592
+pixel 7797716 43606
+pixel 7811890 43620
+pixel 7825934 43634
+pixel 7839520 43648
+pixel 7853360 43662
+pixel 7867446 43676
+pixel 7887611 43690
+pixel 7902016 43704
+pixel 7915839 43718
+pixel 7929471 43732
+pixel 7950915 43746
+pixel 7965151 47120
+pixel 7977908 47134
+pixel 7999201 47148
+mem 8005 40013824 25841664 40017920
+pixel 8013170 47162
+pixel 8019698 47176
+pixel 8034032 47190
+pixel 8055203 47204
+pixel 8075844 47218
+pixel 8082924 47232
+pixel 8096074 47246
+pixel 8110047 47260
+pixel 8124665 47274
+pixel 8137701 47288
+pixel 8151819 47302
+pixel 8165628 47316
+pixel 8179961 47330
+pixel 8193415 50704
+pixel 8207550 50718
+pixel 8221900 50732
+pixel 8234822 50746
+pixel 8249764 50760
+pixel 8263238 50774
+pixel 8277297 50788
+pixel 8291028 50802
+pixel 8304362 50816
+pixel 8318720 50830
+pixel 8332398 50844
+pixel 8354439 50858
+pixel 8360801 50872
+pixel 8374154 50886
+pixel 8389850 50900
+pixel 8402451 50914
+pixel 8416072 54288
+pixel 8429596 54302
+pixel 8443764 54316
+pixel 8457672 54330
+pixel 8479705 54344
+pixel 8485982 54358
+pixel 8506913 54372
+pixel 8521250 54386
+pixel 8541650 54400
+pixel 8556255 54414
+pixel 8569062 54428
+pixel 8576154 54442
+pixel 8589795 54456
+pixel 8604531 54470
+pixel 8618988 54484
+pixel 8631594 54498
+pixel 8645276 57872
+pixel 8686541 57886
+pixel 8693719 57900
+pixel 8708322 57914
+pixel 8722371 57928
+pixel 8743055 57942
+pixel 8748803 57956
+pixel 8763700 57970
+pixel 8777578 57984
+pixel 8792544 57998
+pixel 8812162 58012
+pixel 8818476 58026
+pixel 8839819 58040
+pixel 8846114 58054
+pixel 8867943 58068
+pixel 8873983 58082
+pixel 8888571 4112
+pixel 8909464 4126
+pixel 8915566 4140
+pixel 8929577 4154
+pixel 8943524 4168
+pixel 8957798 4182
+pixel 8980782 4196
+pixel 8992977 4210
+pixel 9005818 4224
+mem 9005 40013824 25841664 40017920
+pixel 9020816 4238
+pixel 9043152 4252
+pixel 9057200 4266
+pixel 9069782 4280
+pixel 9083437 4294
+pixel 9090569 4308
+pixel 9103899 4322
+pixel 9117612 7696
+pixel 9131170 7710
+pixel 9154907 7724
+pixel 9167909 7738
+pixel 9180948 7752
+pixel 9186540 7766
+pixel 9208275 7780
+pixel 9214282 7794
+pixel 9228308 7808
+pixel 9242829 7822
+pixel 9257177 7836
+pixel 9277424 7850
+pixel 9290484 7864
+pixel 9305370 7878
+pixel 9319369 7892
+pixel 9332314 7906
+pixel 9346450 11280
+pixel 9360360 11294
+pixel 9374030 11308
+pixel 9388331 11322
+pixel 9411206 11336
+pixel 9423184 11350
+pixel 9446030 11364
+pixel 9459104 11378
+pixel 9471066 11392
+pixel 9485768 11406
+pixel 9500289 11420
+pixel 9513548 11434
+pixel 9533761 11448
+pixel 9548377 11462
+pixel 9561369 11476
+pixel 9575419 11490
+pixel 9596460 14864
+pixel 9610495 14878
+pixel 9624384 14892
+pixel 9637867 14906
+pixel 9652606 14920
+pixel 9672969 14934
+pixel 9679576 14948
+pixel 9701015 14962
+pixel 9707313 14976
+pixel 9721536 14990
+pixel 9735396 15004
+pixel 9749453 15018
+pixel 9762660 15032
+pixel 9776787 15046
+pixel 9790615 15060
+pixel 9811923 15074
+pixel 9825306 18448
+pixel 9839124 18462
+pixel 9853055 18476
+pixel 9867321 18490
+pixel 9880602 18504
+pixel 9894915 18518
+pixel 9909933 18532
+pixel 9922606 18546
+pixel 9936604 18560
+pixel 9950949 18574
+pixel 9964369 18588
+pixel 9985205 18602
+pixel 9991828 18616
+mem 10000 40013824 25841664 40017920
+pixel 10005822 18630
+pixel 10019671 18644
+pixel 10033678 18658
+pixel 10048205 22032
+pixel 10061134 22046
+pixel 10075542 22060
+pixel 10089422 22074
+pixel 10110346 22088
+pixel 10117278 22102
+pixel 10138203 22116
+pixel 10145395 22130
+pixel 10158713 22144
+pixel 10172411 22158
+pixel 10186393 22172
+pixel 10200942 22186
+pixel 10214240 22200
+pixel 10227767 22214
+pixel 10241818 22228
+pixel 10264423 22242
+pixel 10270072 25616
+pixel 10283928 25630
+pixel 10297310 25644
+pixel 10311357 25658
+pixel 10325185 25672
+pixel 10339217 25686
+pixel 10353007 25700
+pixel 10367062 25714
+pixel 10380984 25728
+pixel 10401776 25742
+pixel 10416531 25756
+pixel 10439143 25770
+pixel 10450327 25784
+pixel 10464324 25798
+pixel 10477795 25812
+pixel 10491947 25826
+pixel 10505993 29200
+pixel 10519788 29214
+pixel 10540816 29228
+pixel 10547697 29242
+pixel 10561901 29256
+pixel 10575891 29270
+pixel 10589396 29284
+pixel 10603319 29298
+pixel 10617119 29312
+pixel 10631055 29326
+mem 11018 40013824 25841664 40017920
+mem 12000 40013824 25841664 40017920
+mem 13002 40013824 25841664 40017920
+mem 14011 40013824 25841664 40017920
+mem 15013 40013824 25841664 40017920
+uploads=40 peak_bytes=5898240 scroll_frames=1052
+frame_us=2002182
+frame_us=2008211
+frame_us=2015799
+frame_us=2022070
+frame_us=2029336
+frame_us=2035666
+frame_us=2043542
+frame_us=2049769
+frame_us=2058326
+frame_us=2063404
+frame_us=2070780
+frame_us=2077327
+frame_us=2084945
+frame_us=2091286
+frame_us=2098722
+frame_us=2105266
+frame_us=2112140
+frame_us=2120806
+frame_us=2125895
+frame_us=2132932
+frame_us=2140084
+frame_us=2147028
+frame_us=2154583
+frame_us=2161347
+frame_us=2168114
+frame_us=2175656
+frame_us=2182439
+frame_us=2188528
+frame_us=2197071
+frame_us=2202142
+frame_us=2209918
+frame_us=2216530
+frame_us=2223252
+frame_us=2230575
+frame_us=2239106
+frame_us=2244186
+frame_us=2251244
+frame_us=2260128
+frame_us=2264842
+frame_us=2271525
+frame_us=2278701
+frame_us=2286049
+frame_us=2292500
+frame_us=2300528
+frame_us=2306344
+frame_us=2313278
+frame_us=2321067
+frame_us=2327136
+frame_us=2336588
+frame_us=2341628
+frame_us=2348306
+frame_us=2355755
+frame_us=2362196
+frame_us=2368884
+frame_us=2376341
+frame_us=2384087
+frame_us=2390226
+frame_us=2399260
+frame_us=2403775
+frame_us=2410950
+frame_us=2417764
+frame_us=2424825
+frame_us=2432141
+frame_us=2438700
+frame_us=2445936
+frame_us=2452413
+frame_us=2461586
+frame_us=2466161
+frame_us=2473094
+frame_us=2480432
+frame_us=2487655
+frame_us=2494324
+frame_us=2501852
+frame_us=2508110
+frame_us=2515764
+frame_us=2524231
+frame_us=2528965
+frame_us=2538155
+frame_us=2543080
+frame_us=2550301
+frame_us=2556529
+frame_us=2563781
+frame_us=2570156
+frame_us=2577636
+frame_us=2585328
+frame_us=2591663
+frame_us=2600098
+frame_us=2605062
+frame_us=2612331
+frame_us=2619700
+frame_us=2626141
+frame_us=2632785
+frame_us=2639914
+frame_us=2647950
+frame_us=2654115
+frame_us=2663364
+frame_us=2667680
+frame_us=2674405
+frame_us=2681515
+frame_us=2688580
+frame_us=2695319
+frame_us=2702706
+frame_us=2710623
+frame_us=2716338
+frame_us=2725162
+frame_us=2730117
+frame_us=2736757
+frame_us=2743878
+frame_us=2751834
+frame_us=2757758
+frame_us=2765109
+frame_us=2772063
+frame_us=2778400
+frame_us=2787026
+frame_us=2792436
+frame_us=2799589
+frame_us=2806537
+frame_us=2813571
+frame_us=2820382
+frame_us=2827455
+frame_us=2835114
+frame_us=2841655
+frame_us=2850193
+frame_us=2855942
+frame_us=2862717
+frame_us=2869280
+frame_us=2876548
+frame_us=2882890
+frame_us=2890403
+frame_us=2897175
+frame_us=2903674
+frame_us=2911352
+frame_us=2917861
+frame_us=2926962
+frame_us=2931354
+frame_us=2938596
+frame_us=2945410
+frame_us=2952452
+frame_us=2959068
+frame_us=2966583
+frame_us=2973257
+frame_us=2981039
+frame_us=2988937
+frame_us=2994260
+frame_us=3003222
+frame_us=3009185
+frame_us=3014986
+frame_us=3021768
+frame_us=3028661
+frame_us=3035492
+frame_us=3043110
+frame_us=3051799
+frame_us=3056837
+frame_us=3063476
+frame_us=3070682
+frame_us=3077891
+frame_us=3084043
+frame_us=3090858
+frame_us=3098348
+frame_us=3105584
+frame_us=3114839
+frame_us=3119067
+frame_us=3125935
+frame_us=3133190
+frame_us=3140387
+frame_us=3147194
+frame_us=3154769
+frame_us=3160849
+frame_us=3167496
+frame_us=3176755
+frame_us=3181957
+frame_us=3191173
+frame_us=3202425
+frame_us=3208264
+frame_us=3216473
+frame_us=3223655
+frame_us=3230003
+frame_us=3238928
+frame_us=3244449
+frame_us=3252972
+frame_us=3258221
+frame_us=3264754
+frame_us=3272089
+frame_us=3278587
+frame_us=3285570
+frame_us=3292402
+frame_us=3302017
+frame_us=3306594
+frame_us=3314487
+frame_us=3320351
+frame_us=3327656
+frame_us=3334576
+frame_us=3340894
+frame_us=3348214
+frame_us=3355002
+frame_us=3362996
+frame_us=3369460
+frame_us=3375813
+frame_us=3383354
+frame_us=3390380
+frame_us=3396862
+frame_us=3404322
+frame_us=3411535
+frame_us=3418374
+frame_us=3426474
+frame_us=3432008
+frame_us=3440704
+frame_us=3445542
+frame_us=3452832
+frame_us=3459032
+frame_us=3466459
+frame_us=3473606
+frame_us=3481125
+frame_us=3489163
+frame_us=3493932
+frame_us=3503833
+frame_us=3507845
+frame_us=3515513
+frame_us=3522148
+frame_us=3528820
+frame_us=3535578
+frame_us=3543048
+frame_us=3552217
+frame_us=3556438
+frame_us=3563549
+frame_us=3570740
+frame_us=3577612
+frame_us=3584453
+frame_us=3591774
+frame_us=3598419
+frame_us=3605699
+frame_us=3613993
+frame_us=3619152
+frame_us=3627944
+frame_us=3632869
+frame_us=3639957
+frame_us=3646709
+frame_us=3654330
+frame_us=3660537
+frame_us=3667705
+frame_us=3675024
+frame_us=3681867
+frame_us=3690663
+frame_us=3694968
+frame_us=3702887
+frame_us=3709865
+frame_us=3716454
+frame_us=3723176
+frame_us=3730633
+frame_us=3738585
+frame_us=3744478
+frame_us=3750833
+frame_us=3758239
+frame_us=3764821
+frame_us=3772410
+frame_us=3778509
+frame_us=3785596
+frame_us=3792851
+frame_us=3800243
+frame_us=3806604
+frame_us=3815551
+frame_us=3820460
+frame_us=3827390
+frame_us=3833944
+frame_us=3841311
+frame_us=3848875
+frame_us=3855574
+frame_us=3864339
+frame_us=3869022
+frame_us=3878837
+frame_us=3883371
+frame_us=3890507
+frame_us=3897611
+frame_us=3904302
+frame_us=3910570
+frame_us=3917776
+frame_us=3925666
+frame_us=3931865
+frame_us=3938796
+frame_us=3945369
+frame_us=3955896
+frame_us=3965983
+frame_us=3974256
+frame_us=3980335
+frame_us=3987578
+frame_us=3994599
+frame_us=4001398
+frame_us=4009326
+frame_us=4024148
+frame_us=4037126
+frame_us=4051842
+frame_us=4064653
+frame_us=4078929
+frame_us=4093678
+frame_us=4106515
+frame_us=4122821
+frame_us=4133923
+frame_us=4148191
+frame_us=4162605
+frame_us=4176030
+frame_us=4191346
+frame_us=4203836
+frame_us=4219347
+frame_us=4231312
+frame_us=4245045
+frame_us=4259986
+frame_us=4273193
+frame_us=4288063
+frame_us=4300709
+frame_us=4315289
+frame_us=4329316
+frame_us=4343584
+frame_us=4358094
+frame_us=4370670
+frame_us=4385816
+frame_us=4405830
+frame_us=4419904
+frame_us=4433320
+frame_us=4446702
+frame_us=4460945
+frame_us=4475115
+frame_us=4489534
+frame_us=4504405
+frame_us=4523595
+frame_us=4537282
+frame_us=4552235
+frame_us=4565647
+frame_us=4579543
+frame_us=4594663
+frame_us=4606802
+frame_us=4622111
+frame_us=4634248
+frame_us=4648534
+frame_us=4663047
+frame_us=4677371
+frame_us=4690314
+frame_us=4703912
+frame_us=4718935
+frame_us=4732187
+frame_us=4746733
+frame_us=4768310
+frame_us=4781795
+frame_us=4796453
+frame_us=4809956
+frame_us=4830076
+frame_us=4842704
+frame_us=4858561
+frame_us=4871007
+frame_us=4886810
+frame_us=4901517
+frame_us=4912073
+frame_us=4927276
+frame_us=4939979
+frame_us=4954546
+frame_us=4968152
+frame_us=4982187
+frame_us=4997108
+frame_us=5011047
+frame_us=5031901
+frame_us=5044175
+frame_us=5060287
+frame_us=5078392
+frame_us=5093118
+frame_us=5106042
+frame_us=5123116
+frame_us=5140970
+frame_us=5155725
+frame_us=5169334
+frame_us=5184096
+frame_us=5198827
+frame_us=5210144
+frame_us=5226034
+frame_us=5238152
+frame_us=5252716
+frame_us=5266039
+frame_us=5279556
+frame_us=5295091
+frame_us=5308367
+frame_us=5323781
+frame_us=5337698
+frame_us=5356407
+frame_us=5370571
+frame_us=5386508
+frame_us=5405290
+frame_us=5419559
+frame_us=5432111
+frame_us=5446391
+frame_us=5462388
+frame_us=5473861
+frame_us=5489226
+frame_us=5502152
+frame_us=5515295
+frame_us=5530652
+frame_us=5543113
+frame_us=5558428
+frame_us=5571523
+frame_us=5588209
+frame_us=5601824
+frame_us=5620919
+frame_us=5634309
+frame_us=5650222
+frame_us=5664847
+frame_us=5675615
+frame_us=5690576
+frame_us=5703437
+frame_us=5718347
+frame_us=5731294
+frame_us=5744987
+frame_us=5759824
+frame_us=5774371
+frame_us=5788830
+frame_us=5807692
+frame_us=5823093
+frame_us=5836751
+frame_us=5851621
+frame_us=5865742
+frame_us=5876932
+frame_us=5891623
+frame_us=5905522
+frame_us=5920249
+frame_us=5932453
+frame_us=5946389
+frame_us=5960838
+frame_us=5976112
+frame_us=5989840
+frame_us=6002449
+frame_us=6016797
+frame_us=6031054
+frame_us=6043969
+frame_us=6058448
+frame_us=6070936
+frame_us=6087479
+frame_us=6100513
+frame_us=6112800
+frame_us=6128416
+frame_us=6141196
+frame_us=6155614
+frame_us=6168819
+frame_us=6182578
+frame_us=6197653
+frame_us=6210745
+frame_us=6226207
+frame_us=6240523
+frame_us=6260452
+frame_us=6272479
+frame_us=6287791
+frame_us=6303154
+frame_us=6322617
+frame_us=6334558
+frame_us=6351231
+frame_us=6365371
+frame_us=6376744
+frame_us=6392377
+frame_us=6405283
+frame_us=6428622
+frame_us=6439331
+frame_us=6454141
+frame_us=6466790
+frame_us=6481365
+frame_us=6496434
+frame_us=6508607
+frame_us=6523681
+frame_us=6536750
+frame_us=6551639
+frame_us=6565159
+frame_us=6580843
+frame_us=6593008
+frame_us=6605651
+frame_us=6620621
+frame_us=6633988
+frame_us=6647993
+frame_us=6663022
+frame_us=6676190
+frame_us=6691513
+frame_us=6706206
+frame_us=6717999
+frame_us=6731558
+frame_us=6745741
+frame_us=6759886
+frame_us=6773332
+frame_us=6787974
+frame_us=6800893
+frame_us=6815869
+frame_us=6831129
+frame_us=6843270
+frame_us=6860124
+frame_us=6877341
+frame_us=6893732
+frame_us=6907603
+frame_us=6919982
+frame_us=6932627
+frame_us=6946290
+frame_us=6962071
+frame_us=6974642
+frame_us=6990097
+frame_us=7002849
+frame_us=7018075
+frame_us=7050498
+frame_us=7066360
+frame_us=7079257
+frame_us=7094225
+frame_us=7106592
+frame_us=7121259
+frame_us=7134497
+frame_us=7148177
+frame_us=7163025
+frame_us=7175756
+frame_us=7190619
+frame_us=7203369
+frame_us=7219644
+frame_us=7232382
+frame_us=7245397
+frame_us=7260713
+frame_us=7273050
+frame_us=7287790
+frame_us=7301236
+frame_us=7314727
+frame_us=7335849
+frame_us=7349405
+frame_us=7363515
+frame_us=7377588
+frame_us=7393183
+frame_us=7406773
+frame_us=7421223
+frame_us=7433379
+frame_us=7447008
+frame_us=7462145
+frame_us=7474624
+frame_us=7489358
+frame_us=7502146
+frame_us=7518505
+frame_us=7531405
+frame_us=7544500
+frame_us=7559934
+frame_us=7572009
+frame_us=7586644
+frame_us=7599485
+frame_us=7614016
+frame_us=7629259
+frame_us=7647701
+frame_us=7662759
+frame_us=7675779
+frame_us=7690209
+frame_us=7703553
+frame_us=7718131
+frame_us=7731847
+frame_us=7746196
+frame_us=7761513
+frame_us=7777021
+frame_us=7795925
+frame_us=7809626
+frame_us=7829812
+frame_us=7842469
+frame_us=7857498
+frame_us=7870886
+frame_us=7886323
+frame_us=7904970
+frame_us=7919478
+frame_us=7933489
+frame_us=7948266
+frame_us=7968446
+frame_us=7981185
+frame_us=7996570
+frame_us=8010112
+frame_us=8026185
+frame_us=8036530
+frame_us=8052352
+frame_us=8064589
+frame_us=8078367
+frame_us=8092877
+frame_us=8106255
+frame_us=8120073
+frame_us=8133972
+frame_us=8149654
+frame_us=8164118
+frame_us=8182159
+frame_us=8197630
+frame_us=8211349
+frame_us=8226320
+frame_us=8237571
+frame_us=8253046
+frame_us=8265945
+frame_us=8279828
+frame_us=8294757
+frame_us=8307773
+frame_us=8322721
+frame_us=8337582
+frame_us=8348684
+frame_us=8364302
+frame_us=8377611
+frame_us=8392017
+frame_us=8404920
+frame_us=8420240
+frame_us=8432177
+frame_us=8446804
+frame_us=8462849
+frame_us=8473905
+frame_us=8492227
+frame_us=8501698
+frame_us=8515725
+frame_us=8531332
+frame_us=8543356
+frame_us=8558585
+frame_us=8571209
+frame_us=8586662
+frame_us=8600013
+frame_us=8615643
+frame_us=8627927
+frame_us=8640812
+frame_us=8656005
+frame_us=8668073
+frame_us=8682952
+frame_us=8697791
+frame_us=8710127
+frame_us=8726073
+frame_us=8740021
+frame_us=8754630
+frame_us=8773031
+frame_us=8788348
+frame_us=8802642
+frame_us=8821620
+frame_us=8835545
+frame_us=8849725
+frame_us=8865207
+frame_us=8878301
+frame_us=8893812
+frame_us=8904302
+frame_us=8919086
+frame_us=8933109
+frame_us=8946525
+frame_us=8961701
+frame_us=8973991
+frame_us=8989438
+frame_us=9001890
+frame_us=9007326
+frame_us=9016890
+frame_us=9022206
+frame_us=9031502
+frame_us=9035585
+frame_us=9043201
+frame_us=9049810
+frame_us=9057374
+frame_us=9063689
+frame_us=9070889
+frame_us=9079016
+frame_us=9084420
+frame_us=9091911
+frame_us=9098235
+frame_us=9105500
+frame_us=9113972
+frame_us=9118751
+frame_us=9125863
+frame_us=9133604
+frame_us=9141734
+frame_us=9147250
+frame_us=9154297
+frame_us=9160825
+frame_us=9167621
+frame_us=9174256
+frame_us=9182858
+frame_us=9190261
+frame_us=9195482
+frame_us=9203090
+frame_us=9209091
+frame_us=9216684
+frame_us=9222968
+frame_us=9230403
+frame_us=9237119
+frame_us=9244511
+frame_us=9251009
+frame_us=9257942
+frame_us=9265965
+frame_us=9271499
+frame_us=9281289
+frame_us=9285490
+frame_us=9292227
+frame_us=9299614
+frame_us=9307120
+frame_us=9313973
+frame_us=9321230
+frame_us=9328640
+frame_us=9335029
+frame_us=9344587
+frame_us=9355331
+frame_us=9362248
+frame_us=9369220
+frame_us=9376024
+frame_us=9383183
+frame_us=9391038
+frame_us=9397019
+frame_us=9405589
+frame_us=9411175
+frame_us=9419475
+frame_us=9424951
+frame_us=9431951
+frame_us=9438263
+frame_us=9445155
+frame_us=9452590
+frame_us=9459330
+frame_us=9467658
+frame_us=9474059
+frame_us=9480948
+frame_us=9487429
+frame_us=9494278
+frame_us=9500763
+frame_us=9508182
+frame_us=9514764
+frame_us=9521963
+frame_us=9530267
+frame_us=9535703
+frame_us=9545209
+frame_us=9550166
+frame_us=9556954
+frame_us=9563312
+frame_us=9570806
+frame_us=9577885
+frame_us=9584703
+frame_us=9591341
+frame_us=9598919
+frame_us=9606410
+frame_us=9612296
+frame_us=9620791
+frame_us=9626513
+frame_us=9633388
+frame_us=9640333
+frame_us=9647268
+frame_us=9654159
+frame_us=9660736
+frame_us=9668405
+frame_us=9674953
+frame_us=9684119
+frame_us=9688197
+frame_us=9698391
+frame_us=9702765
+frame_us=9709801
+frame_us=9716514
+frame_us=9723440
+frame_us=9730326
+frame_us=9737904
+frame_us=9745688
+frame_us=9751639
+frame_us=9760435
+frame_us=9764989
+frame_us=9771812
+frame_us=9778832
+frame_us=9785749
+frame_us=9793158
+frame_us=9799976
+frame_us=9807487
+frame_us=9813661
+frame_us=9822098
+frame_us=9827596
+frame_us=9836353
+frame_us=9841406
+frame_us=9848863
+frame_us=9855991
+frame_us=9863822
+frame_us=9869311
+frame_us=9876134
+frame_us=9883811
+frame_us=9890521
+frame_us=9898322
+frame_us=9904293
+frame_us=9910876
+frame_us=9925163
+frame_us=9932217
+frame_us=9939241
+frame_us=9946429
+frame_us=9953045
+frame_us=9960441
+frame_us=9966593
+frame_us=9973404
+frame_us=9980338
+frame_us=9987282
+frame_us=9994402
+frame_us=10001232
+frame_us=10008100
+frame_us=10015650
+frame_us=10023344
+frame_us=10029014
+frame_us=10035983
+frame_us=10042731
+frame_us=10049930
+frame_us=10057515
+frame_us=10063910
+frame_us=10070707
+frame_us=10077852
+frame_us=10086101
+frame_us=10091954
+frame_us=10101297
+frame_us=10111962
+frame_us=10118978
+frame_us=10126351
+frame_us=10132582
+frame_us=10140302
+frame_us=10147767
+frame_us=10154464
+frame_us=10162490
+frame_us=10167353
+frame_us=10175123
+frame_us=10181985
+frame_us=10189026
+frame_us=10195669
+frame_us=10203651
+frame_us=10209722
+frame_us=10216806
+frame_us=10224232
+frame_us=10230581
+frame_us=10239443
+frame_us=10243834
+frame_us=10251339
+frame_us=10257833
+frame_us=10264737
+frame_us=10271798
+frame_us=10278925
+frame_us=10286057
+frame_us=10292893
+frame_us=10300446
+frame_us=10306330
+frame_us=10315868
+frame_us=10320195
+frame_us=10327862
+frame_us=10334605
+frame_us=10341599
+frame_us=10348254
+frame_us=10355079
+frame_us=10362477
+frame_us=10369379
+frame_us=10377855
+frame_us=10382983
+frame_us=10389652
+frame_us=10397108
+frame_us=10404750
+frame_us=10411338
+frame_us=10417898
+frame_us=10424565
+frame_us=10431514
+frame_us=10440509
+frame_us=10445598
+frame_us=10452700
+frame_us=10458945
+frame_us=10466193
+frame_us=10473192
+frame_us=10481132
+frame_us=10487108
+frame_us=10494680
+frame_us=10502176
+frame_us=10508850
+frame_us=10517911
+frame_us=10529510
+frame_us=10536006
+frame_us=10543580
+frame_us=10550449
+frame_us=10556706
+frame_us=10564607
+frame_us=10570963
+frame_us=10579888
+frame_us=10591178
+frame_us=10598093
+frame_us=10605769
+frame_us=10612270
+frame_us=10619276
+frame_us=10626057
+frame_us=10633384
+frame_us=10642644
+frame_us=10647095
+frame_us=10653765
+frame_us=10660777
+frame_us=10668799
+frame_us=10675214
+frame_us=10682138
+frame_us=10688737
+frame_us=10695340
+frame_us=10704633
+frame_us=10709879
+frame_us=10716348
+frame_us=10723398
+frame_us=10730398
+frame_us=10736760
+frame_us=10744052
+frame_us=10750778
+frame_us=10757852
+frame_us=10765484
+frame_us=10772644
+frame_us=10780378
+frame_us=10791905
+frame_us=10800944
+frame_us=10813244
+frame_us=10819705
+frame_us=10828653
+frame_us=10835247
+frame_us=10842794
+frame_us=10854631
+frame_us=10863482
+frame_us=10877409
+frame_us=10883322
+frame_us=10891178
+frame_us=10904625
+frame_us=10910379
+frame_us=10925674
+frame_us=10932240
+frame_us=10938517
+frame_us=10945871
+frame_us=10952327
+frame_us=10959800
+frame_us=10967470
+frame_us=10973598
+frame_us=10981846
+frame_us=10987852
+frame_us=10995390
+frame_us=11000783
+frame_us=11007832
+frame_us=11014816
+frame_us=11021877
+frame_us=11029312
+frame_us=11036008
+frame_us=11045096
+frame_us=11049575
+frame_us=11056914
+frame_us=11064214
+frame_us=11071314
+frame_us=11077507
+frame_us=11084241
+frame_us=11091655
+frame_us=11098095
+frame_us=11106824
+frame_us=11111680
+frame_us=11121784
+frame_us=11133073
+frame_us=11140189
+frame_us=11146669
+frame_us=11154053
+frame_us=11160610
+frame_us=11168464
+frame_us=11175003
+frame_us=11183738
+frame_us=11188925
+frame_us=11195251
+frame_us=11202472
+frame_us=11209457
+frame_us=11216293
+frame_us=11223339
+frame_us=11230464
+frame_us=11237148
+frame_us=11245686
+frame_us=11251313
+frame_us=11257969
+frame_us=11265176
+frame_us=11272745
+frame_us=11278795
+frame_us=11286160
+frame_us=11293443
+frame_us=11299702
+frame_us=11306895
+frame_us=11313996
+frame_us=11322465
+frame_us=11327752
+frame_us=11334708
+frame_us=11341762
+frame_us=11348489
+frame_us=11355242
+frame_us=11362108
+frame_us=11369202
+frame_us=11376262
+frame_us=11384826
+frame_us=11396467
+frame_us=11404469
+frame_us=11410682
+frame_us=11417686
+frame_us=11425076
+frame_us=11432231
+frame_us=11438951
+frame_us=11446487
+frame_us=11453041
+frame_us=11461417
+frame_us=11466258
+frame_us=11472920
+frame_us=11480076
+frame_us=11487011
+frame_us=11493733
+frame_us=11501711
+frame_us=11507970
+frame_us=11515173
+frame_us=11522131
+frame_us=11528456
+frame_us=11536970
+frame_us=11542802
+frame_us=11550246
+frame_us=11557544
+frame_us=11563561
+frame_us=11571079
+frame_us=11577747
+frame_us=11584217
+frame_us=11592117
+frame_us=11598656
+frame_us=11604967
+frame_us=11613299
+frame_us=11619004
+frame_us=11626383
+frame_us=11633153
+frame_us=11640443
+frame_us=11646315
+frame_us=11654207
+frame_us=11660541
+frame_us=11667806
+frame_us=11674351
+frame_us=11681907
+frame_us=11690121
+frame_us=11695145
+frame_us=11703032
+frame_us=11709023
+frame_us=11716368
+frame_us=11723244
+frame_us=11730268
+frame_us=11737201
+frame_us=11744288
+frame_us=11753809
+frame_us=11758069
+frame_us=11764816
+frame_us=11772042
+frame_us=11779486
+frame_us=11786293
+frame_us=11793028
+frame_us=11800359
+frame_us=11806505
+frame_us=11814181
+frame_us=11820633
+frame_us=11829583
+frame_us=11833986
+frame_us=11843665
+frame_us=11849209
+frame_us=11855911
+frame_us=11863264
+frame_us=11870037
+frame_us=11876434
+frame_us=11884066
+frame_us=11890643
+frame_us=11897161
+frame_us=11905732
+frame_us=11910530
+frame_us=11917974
+frame_us=11925014
+frame_us=11931519
+frame_us=11938664
+frame_us=11945346
+frame_us=11953141
+frame_us=11959446
+frame_us=11968466
+frame_us=11973151
+frame_us=11982799
+frame_us=11987078
+frame_us=11994204
+exit=exit code: 0 sampled=true visible=true

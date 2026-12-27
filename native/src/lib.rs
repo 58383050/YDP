@@ -1,8 +1,13 @@
 //! Native services for the isolated schema 065 desktop.
+pub mod catalog;
 pub mod crawl;
+pub mod download;
+pub mod filters;
 pub mod identities;
 pub mod login;
 pub mod matrix;
+pub mod media;
+pub mod review;
 pub mod storage;
 mod vault;
 use std::{

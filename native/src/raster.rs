@@ -10,7 +10,10 @@ use std::{collections::HashMap, sync::Arc};
 
 struct Tile {
     source: Arc<egui::ColorImage>,
+    visible: bool,
     size: [usize; 2],
+    rim: [u8; 4],
+    inset: Vec<usize>,
     pixels: Vec<u8>,
 }
 
@@ -18,7 +21,6 @@ struct Tile {
 // atlas and tiles. Texture frees from egui evict both source and scaled copies.
 #[derive(Default)]
 pub struct Raster {
-    pub pixels: Vec<u8>,
     atlas: Vec<u8>,
     stride: usize,
     tiles: HashMap<TextureId, Tile>,
@@ -35,10 +37,11 @@ impl Raster {
         &mut self,
         ctx: &egui::Context,
         out: egui::FullOutput,
+        pixels: &mut [u8],
         w: usize,
         h: usize,
     ) -> Result<()> {
-        self.pixels.resize(w * h * 4, 0);
+        debug_assert_eq!(pixels.len(), w * h * 4);
         for (id, delta) in out.textures_delta.set {
             match delta.image {
                 ImageData::Font(font) => {
@@ -60,7 +63,10 @@ impl Raster {
                         id,
                         Tile {
                             source,
+                            visible: false,
                             size: [0; 2],
+                            rim: [0; 4],
+                            inset: Vec::new(),
                             pixels: vec![],
                         },
                     );
@@ -68,13 +74,18 @@ impl Raster {
             }
         }
         let scale = out.pixels_per_point;
+        let line = ctx.style().visuals.window_stroke.color;
+        let rim = [line.b(), line.g(), line.r(), 255];
+        for tile in self.tiles.values_mut() {
+            tile.visible = false;
+        }
         for draw in ctx.tessellate(out.shapes, scale) {
             let Primitive::Mesh(mesh) = draw.primitive else {
                 return Err("unsupported callback".into());
             };
             let clip = bounds(draw.clip_rect, scale, w, h);
             if mesh.texture_id == TextureId::default() {
-                self.controls(&mesh, clip, scale, w);
+                self.controls(pixels, &mesh, clip, scale, w);
             } else {
                 let tile = self.tiles.get_mut(&mesh.texture_id).ok_or("missing tile")?;
                 let rect = mesh.calc_bounds();
@@ -89,7 +100,8 @@ impl Raster {
                 if right <= left || bottom <= top {
                     continue;
                 }
-                if tile.size != [width, height] {
+                tile.visible = true;
+                if tile.size != [width, height] || tile.rim != rim {
                     let src = &tile.source;
                     let raw =
                         image::RgbaImage::from_fn(src.width() as _, src.height() as _, |i, j| {
@@ -107,12 +119,47 @@ impl Raster {
                     Resizer::new().resize(&input, &mut output, &options)?;
                     tile.pixels = output.into_vec();
                     tile.size = [width, height];
+                    tile.rim = rim;
+                    let radius =
+                        (crate::waterfall::RADIUS * scale).min(width.min(height) as f32 * 0.5);
+                    tile.inset.clear();
+                    for y in 0..height {
+                        let edge = y.min(height - 1 - y) as f32 + 0.5;
+                        let x = if edge < radius {
+                            (radius - (edge * (2. * radius - edge)).sqrt()).round() as usize
+                        } else {
+                            0
+                        };
+                        tile.inset.push(x);
+                        let start = (y * width + x) * 4;
+                        let end = ((y + 1) * width - x) * 4;
+                        if start >= end {
+                            continue;
+                        }
+                        if y == 0 || y + 1 == height {
+                            for p in tile.pixels[start..end].chunks_exact_mut(4) {
+                                p.copy_from_slice(&rim)
+                            }
+                        } else {
+                            tile.pixels[start..start + 4].copy_from_slice(&rim);
+                            tile.pixels[end - 4..end].copy_from_slice(&rim);
+                        }
+                    }
                 }
                 for row in top..bottom {
-                    let from = ((row as i32 - y) as usize * width + (left as i32 - x) as usize) * 4;
+                    // A rectangular blit would fill the rounded corners. Clip
+                    // the span using distance to the nearest horizontal edge.
+                    let local = (row as i32 - y) as usize;
+                    let inset = tile.inset[local] as i32;
+                    let left = left.max((x + inset).max(0) as usize);
+                    let right = right.min((x + width as i32 - inset).max(0) as usize);
+                    if left >= right {
+                        continue;
+                    }
+                    let from = (local * width + (left as i32 - x) as usize) * 4;
                     let to = (row * w + left) * 4;
                     let n = (right - left) * 4;
-                    self.pixels[to..to + n].copy_from_slice(&tile.pixels[from..from + n]);
+                    pixels[to..to + n].copy_from_slice(&tile.pixels[from..from + n]);
                 }
             }
         }
@@ -122,7 +169,15 @@ impl Raster {
         Ok(())
     }
 
-    fn controls(&mut self, mesh: &Mesh, clip: [usize; 4], scale: f32, w: usize) {
+    pub fn idle(&mut self) {
+        for tile in self.tiles.values_mut().filter(|t| !t.visible) {
+            tile.size = [0; 2];
+            tile.pixels = vec![];
+            tile.inset = vec![];
+        }
+    }
+
+    fn controls(&self, pixels: &mut [u8], mesh: &Mesh, clip: [usize; 4], scale: f32, w: usize) {
         for tri in mesh.indices.chunks_exact(3) {
             let v = |i: usize| mesh.vertices[tri[i] as usize];
             let [a, b, c] = [v(0), v(1), v(2)];
@@ -177,7 +232,7 @@ impl Raster {
                 if lo >= hi {
                     continue;
                 }
-                let row = &mut self.pixels[(y * w + lo) * 4..(y * w + hi) * 4];
+                let row = &mut pixels[(y * w + lo) * 4..(y * w + hi) * 4];
                 if solid {
                     if color[0] == color[1] && color[1] == color[2] {
                         row.fill(color[0])

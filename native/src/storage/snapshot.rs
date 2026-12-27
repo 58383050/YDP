@@ -66,7 +66,7 @@ pub(super) fn exclusive(path: &Path, version: i32) -> Result<(Connection, File)>
     Ok((db, lease))
 }
 
-fn verify(db: &Connection, version: i32) -> Result<()> {
+pub(super) fn verify(db: &Connection, version: i32) -> Result<()> {
     schema(db, &[version])?;
     let result: String = db.query_row("PRAGMA integrity_check", [], |r| r.get(0))?;
     if result != "ok" {
@@ -82,14 +82,14 @@ pub(super) fn check(path: &Path) -> Result<()> {
     // A READ_ONLY connection can omit CHECK violations. Use a normal handle
     // with SQL writes disabled, pinning the same view for both checks.
     let db = existing(path)?;
-    db.execute_batch("PRAGMA query_only=ON; BEGIN")?;
-    verify(&db, 65)
+    db.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA query_only=ON; BEGIN")?;
+    verify(&db, 65)?;
+    super::relations::validate(&db)
 }
 
-fn copy_pages(source: Connection, path: &Path, version: i32) -> Result<()> {
-    let mut out = existing(path)?;
+pub(super) fn pages(source: &Connection, out: &mut Connection) -> Result<()> {
     {
-        let copier = Backup::new(&source, &mut out)?;
+        let copier = Backup::new(source, out)?;
         loop {
             match copier.step(128)? {
                 StepResult::Done => break,
@@ -98,10 +98,19 @@ fn copy_pages(source: Connection, path: &Path, version: i32) -> Result<()> {
             }
         }
     }
+    Ok(())
+}
+
+fn copy_pages(source: Connection, path: &Path, version: i32) -> Result<()> {
+    let mut out = existing(path)?;
+    pages(&source, &mut out)?;
     drop(source);
     // Publish a self-contained file. No live -wal or -shm may be required.
     out.execute_batch("PRAGMA journal_mode=DELETE; PRAGMA query_only=ON; BEGIN")?;
     verify(&out, version)?;
+    if version == 65 {
+        super::relations::validate(&out)?;
+    }
     out.close().map_err(|(_, e)| e)?;
     Ok(())
 }
@@ -110,6 +119,10 @@ fn snapshot(source: &Path, destination: &Path, accepted: &[i32]) -> Result<()> {
     let input = Connection::open_with_flags(source, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     input.execute_batch("BEGIN")?;
     let version = schema(&input, accepted)?;
+    publish(destination, |partial| copy_pages(input, partial, version))
+}
+
+pub(super) fn publish(destination: &Path, write: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
     let partial = sibling(destination, ".partial");
     for file in [destination, &partial] {
         for suffix in ["", "-wal", "-shm", "-journal"] {
@@ -119,12 +132,13 @@ fn snapshot(source: &Path, destination: &Path, accepted: &[i32]) -> Result<()> {
         }
     }
     File::create_new(&partial)?;
-    let result = copy_pages(input, &partial, version).and_then(|()| {
+    let result = write(&partial).and_then(|()| {
+        File::options().write(true).open(&partial)?.sync_all()?;
         // Same directory, atomic publication without replacing existing data.
         fs::hard_link(&partial, destination)?;
         Ok(())
     });
-    fs::remove_file(partial)?;
+    let _ = fs::remove_file(partial);
     result
 }
 
@@ -137,6 +151,9 @@ pub fn backup(source: &Path, destination: &Path) -> Result<()> {
 /// Restore only an explicitly selected snapshot into a fresh database. Keep
 /// the damaged database and sidecars intact for investigation or rollback.
 pub fn restore(selected: &Path, fresh: &Path) -> Result<()> {
+    if super::package::reader(selected)?.table_exists(None, "_backup_meta")? {
+        return super::package::restore(selected, fresh);
+    }
     snapshot(selected, fresh, &[64, 65])
 }
 
