@@ -35,6 +35,7 @@ mod focus;
 mod gestures;
 mod groups;
 mod hd;
+mod hotkeys;
 mod identity;
 mod inflight;
 mod marker_events;
