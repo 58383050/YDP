@@ -4,7 +4,7 @@ use crate::contracts::placement::order;
 const PANEL: [&str; 3] = ["viewport=1200x2400", "settings", "label=标签与分辨率筛选"];
 const APPLY: &str = "label=应用筛选并返回首页";
 
-fn edit(d: &TempDir, actions: &[&str], expected: &[u32]) {
+pub(super) fn edit(d: &TempDir, actions: &[&str], expected: &[u32]) {
     let mut steps = PANEL.to_vec();
     steps.extend_from_slice(actions);
     steps.push(APPLY);

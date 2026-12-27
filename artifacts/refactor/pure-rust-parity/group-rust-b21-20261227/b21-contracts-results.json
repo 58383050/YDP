@@ -1,0 +1,274 @@
+{
+    "total":  21,
+    "passed":  21,
+    "failed":  0,
+    "missing":  0,
+    "failedIds":  [
+
+                  ],
+    "missingIds":  [
+
+                   ],
+    "passedIds":  [
+                      "contracts::dimensions::measurements::missing_height_defers_even_a_known_short_width_until_completion",
+                      "contracts::dimensions::measurements::missing_width_defers_a_short_height_and_accepts_a_corrected_portrait",
+                      "contracts::dimensions::measurements::independent_measurements_do_not_resolve_other_incomplete_cards",
+                      "contracts::dimensions::measurements::losing_one_measurement_reopens_a_previously_rejected_version",
+                      "contracts::dimensions::measurements::a_second_version_takes_over_when_the_provisional_one_fails",
+                      "contracts::dimensions::measurements::provisional_pixiv_precedes_a_measured_danbooru_until_it_fails",
+                      "contracts::dimensions::measurements::a_qualifying_pixiv_measurement_keeps_one_card_and_updates_detail",
+                      "contracts::dimensions::measurements::restoring_y_moves_the_card_back_to_its_own_date_despite_two_alternatives",
+                      "contracts::dimensions::measurements::losing_the_last_eligible_source_removes_only_its_card",
+                      "contracts::dimensions::combined::one_save_replaces_the_list_and_axis_without_reusing_either_old_value",
+                      "contracts::dimensions::combined::cancelling_both_drafts_restores_the_saved_list_and_comparison",
+                      "contracts::dimensions::combined::disabling_size_leaves_the_new_exclusion_live_and_restores_the_edited_axis",
+                      "contracts::dimensions::combined::clearing_only_the_list_does_not_reenable_a_disabled_size_filter",
+                      "contracts::dimensions::combined::negation_complements_only_the_size_result_inside_the_unblocked_set",
+                      "contracts::dimensions::combined::an_empty_intersection_keeps_both_preferences_editable_after_restart",
+                      "contracts::dimensions::combined::disabled_comparison_survives_replacing_the_list_and_reopening_settings",
+                      "contracts::dimensions::combined::discarding_a_toggle_does_not_reveal_hidden_versions_or_erase_a_saved_negation",
+                      "contracts::dimensions::reflow::measuring_the_head_promotes_the_still_unknown_tail_into_the_first_page",
+                      "contracts::dimensions::reflow::resolving_the_tail_first_keeps_the_provisional_head_until_the_last_page_collapses",
+                      "contracts::dimensions::reflow::a_second_version_rescues_the_boundary_card_without_duplicating_it",
+                      "contracts::dimensions::reflow::an_earlier_alternate_moves_the_measured_tail_to_the_front_without_changing_total"
+                  ],
+    "failedDetails":  [
+
+                      ],
+    "missingDetails":  [
+
+                       ],
+    "rows":  [
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::measurements::missing_height_defers_even_a_known_short_width_until_completion",
+                     "path":  "native/tests/contracts/dimensions/measurements.rs#L15",
+                     "ea":  "EA-LAT-M04-01",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs",
+                     "boundary":  "missing height defers even a known short width until completion",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::measurements::missing_width_defers_a_short_height_and_accepts_a_corrected_portrait",
+                     "path":  "native/tests/contracts/dimensions/measurements.rs#L24",
+                     "ea":  "EA-LAT-M04-01",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs",
+                     "boundary":  "missing width defers a short height and accepts a corrected portrait",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::measurements::independent_measurements_do_not_resolve_other_incomplete_cards",
+                     "path":  "native/tests/contracts/dimensions/measurements.rs#L35",
+                     "ea":  "EA-LAT-M04-01",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs",
+                     "boundary":  "independent measurements do not resolve other incomplete cards",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::measurements::losing_one_measurement_reopens_a_previously_rejected_version",
+                     "path":  "native/tests/contracts/dimensions/measurements.rs#L49",
+                     "ea":  "EA-LAT-M04-01",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs",
+                     "boundary":  "losing one measurement reopens a previously rejected version",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::measurements::a_second_version_takes_over_when_the_provisional_one_fails",
+                     "path":  "native/tests/contracts/dimensions/measurements.rs#L59",
+                     "ea":  "EA-LAT-M04-01",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs",
+                     "boundary":  "a second version takes over when the provisional one fails",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::measurements::provisional_pixiv_precedes_a_measured_danbooru_until_it_fails",
+                     "path":  "native/tests/contracts/dimensions/measurements.rs#L97",
+                     "ea":  "EA-LAT-M04-01",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs",
+                     "boundary":  "provisional pixiv precedes a measured danbooru until it fails",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::measurements::a_qualifying_pixiv_measurement_keeps_one_card_and_updates_detail",
+                     "path":  "native/tests/contracts/dimensions/measurements.rs#L105",
+                     "ea":  "EA-LAT-M04-01",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs",
+                     "boundary":  "a qualifying pixiv measurement keeps one card and updates detail",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::measurements::restoring_y_moves_the_card_back_to_its_own_date_despite_two_alternatives",
+                     "path":  "native/tests/contracts/dimensions/measurements.rs#L113",
+                     "ea":  "EA-LAT-M04-01",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs",
+                     "boundary":  "restoring y moves the card back to its own date despite two alternatives",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::measurements::losing_the_last_eligible_source_removes_only_its_card",
+                     "path":  "native/tests/contracts/dimensions/measurements.rs#L126",
+                     "ea":  "EA-LAT-M04-01",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs",
+                     "boundary":  "losing the last eligible source removes only its card",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::combined::one_save_replaces_the_list_and_axis_without_reusing_either_old_value",
+                     "path":  "native/tests/contracts/dimensions/combined.rs#L22",
+                     "ea":  "EA-LAT-M04-01 EA-4-01 EA-4-02",
+                     "reference":  "tests/e2e/settings/resolution-filter.spec.js tests/e2e/waterfall/blacklist.spec.js",
+                     "boundary":  "one save replaces the list and axis without reusing either old value",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::combined::cancelling_both_drafts_restores_the_saved_list_and_comparison",
+                     "path":  "native/tests/contracts/dimensions/combined.rs#L30",
+                     "ea":  "EA-LAT-M04-01 EA-4-01 EA-4-02",
+                     "reference":  "tests/e2e/settings/resolution-filter.spec.js tests/e2e/waterfall/blacklist.spec.js",
+                     "boundary":  "cancelling both drafts restores the saved list and comparison",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::combined::disabling_size_leaves_the_new_exclusion_live_and_restores_the_edited_axis",
+                     "path":  "native/tests/contracts/dimensions/combined.rs#L41",
+                     "ea":  "EA-LAT-M04-01 EA-4-01 EA-4-02",
+                     "reference":  "tests/e2e/settings/resolution-filter.spec.js tests/e2e/waterfall/blacklist.spec.js",
+                     "boundary":  "disabling size leaves the new exclusion live and restores the edited axis",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::combined::clearing_only_the_list_does_not_reenable_a_disabled_size_filter",
+                     "path":  "native/tests/contracts/dimensions/combined.rs#L48",
+                     "ea":  "EA-LAT-M04-01 EA-4-01 EA-4-02",
+                     "reference":  "tests/e2e/settings/resolution-filter.spec.js tests/e2e/waterfall/blacklist.spec.js",
+                     "boundary":  "clearing only the list does not reenable a disabled size filter",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::combined::negation_complements_only_the_size_result_inside_the_unblocked_set",
+                     "path":  "native/tests/contracts/dimensions/combined.rs#L56",
+                     "ea":  "EA-LAT-M04-01 EA-4-01 EA-4-02",
+                     "reference":  "tests/e2e/settings/resolution-filter.spec.js tests/e2e/waterfall/blacklist.spec.js",
+                     "boundary":  "negation complements only the size result inside the unblocked set",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::combined::an_empty_intersection_keeps_both_preferences_editable_after_restart",
+                     "path":  "native/tests/contracts/dimensions/combined.rs#L64",
+                     "ea":  "EA-LAT-M04-01 EA-4-01 EA-4-02",
+                     "reference":  "tests/e2e/settings/resolution-filter.spec.js tests/e2e/waterfall/blacklist.spec.js",
+                     "boundary":  "an empty intersection keeps both preferences editable after restart",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::combined::disabled_comparison_survives_replacing_the_list_and_reopening_settings",
+                     "path":  "native/tests/contracts/dimensions/combined.rs#L77",
+                     "ea":  "EA-LAT-M04-01 EA-4-01 EA-4-02",
+                     "reference":  "tests/e2e/settings/resolution-filter.spec.js tests/e2e/waterfall/blacklist.spec.js",
+                     "boundary":  "disabled comparison survives replacing the list and reopening settings",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::combined::discarding_a_toggle_does_not_reveal_hidden_versions_or_erase_a_saved_negation",
+                     "path":  "native/tests/contracts/dimensions/combined.rs#L85",
+                     "ea":  "EA-LAT-M04-01 EA-4-01 EA-4-02",
+                     "reference":  "tests/e2e/settings/resolution-filter.spec.js tests/e2e/waterfall/blacklist.spec.js",
+                     "boundary":  "discarding a toggle does not reveal hidden versions or erase a saved negation",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::reflow::measuring_the_head_promotes_the_still_unknown_tail_into_the_first_page",
+                     "path":  "native/tests/contracts/dimensions/reflow.rs#L24",
+                     "ea":  "EA-LAT-M04-01 EA-112 EA-113",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs tests/unit/waterfall/paging.test.js",
+                     "boundary":  "measuring the head promotes the still unknown tail into the first page",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::reflow::resolving_the_tail_first_keeps_the_provisional_head_until_the_last_page_collapses",
+                     "path":  "native/tests/contracts/dimensions/reflow.rs#L33",
+                     "ea":  "EA-LAT-M04-01 EA-112 EA-113",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs tests/unit/waterfall/paging.test.js",
+                     "boundary":  "resolving the tail first keeps the provisional head until the last page collapses",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::reflow::a_second_version_rescues_the_boundary_card_without_duplicating_it",
+                     "path":  "native/tests/contracts/dimensions/reflow.rs#L45",
+                     "ea":  "EA-LAT-M04-01 EA-112 EA-113",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs tests/unit/waterfall/paging.test.js",
+                     "boundary":  "a second version rescues the boundary card without duplicating it",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "suite":  "parity",
+                     "testId":  "contracts::dimensions::reflow::an_earlier_alternate_moves_the_measured_tail_to_the_front_without_changing_total",
+                     "path":  "native/tests/contracts/dimensions/reflow.rs#L66",
+                     "ea":  "EA-LAT-M04-01 EA-112 EA-113",
+                     "reference":  "tests/unit/phase4/phase4-resolution-filter-model.test.mjs tests/integration/phase4/phase4-resolution-filter-view.test.mjs tests/unit/waterfall/paging.test.js",
+                     "boundary":  "an earlier alternate moves the measured tail to the front without changing total",
+                     "status":  "B21 新增，待 Group",
+                     "passed":  true,
+                     "failed":  false
+                 }
+             ]
+}
