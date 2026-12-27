@@ -1,0 +1,37 @@
+{
+    "scopeCount":  228,
+    "uniquePathCount":  228,
+    "duplicateCount":  0,
+    "duplicates":  [
+
+                   ],
+    "scopeSha256":  "CB76FE2CDC932D9F8024204FC344A0399275F3C8B8688C5FCE9CF41FA0E74675",
+    "comparedTo":  "scope-b23.txt",
+    "addedCount":  7,
+    "added":  [
+                  "native/tests/contracts/inventory/adjudication.rs",
+                  "native/tests/contracts/inventory/artist_scope.rs",
+                  "native/tests/contracts/inventory/login_switch.rs",
+                  "native/tests/contracts/inventory/preferences.rs",
+                  "native/tests/contracts/inventory/task_history.rs",
+                  "native/tests/contracts/inventory/toolbar.rs",
+                  "native/tests/reverse_search/handoff.rs"
+              ],
+    "removedCount":  0,
+    "removed":  [
+
+                ],
+    "declaredChangedCount":  2,
+    "declaredChanged":  [
+                            {
+                                "path":  "native/tests/contracts/inventory.rs",
+                                "before":  7266,
+                                "after":  7368
+                            },
+                            {
+                                "path":  "native/tests/reverse_search/mod.rs",
+                                "before":  4028,
+                                "after":  4041
+                            }
+                        ]
+}

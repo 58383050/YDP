@@ -1024,3 +1024,20 @@
 - **统一入口（EA-976）**　通知页先定位审核项，再核对 source_conflict · 22、暂缓及查看依据，避免在通知列表中查找详情操作。
 - **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b23-fix-r1/check-final.txt) 无警告，[native-l0](../../refactor/pure-rust-parity/astra-b23-fix-r1/native-l0-final.txt) 221/221，[仓库 L0](../../refactor/pure-rust-parity/astra-b23-fix-r1/l0-final/validation.json) 覆盖清单 221 路径，通用尺寸检查 checked=0，Rust 尺寸由 native-l0 核对。
 - **待验证**　本轮未运行行为测试。上次 Group 门禁仍为 FAIL（1355/1358），待 Group 按新清单隔离复跑并核对并发恢复稳定性。沿用既有 WARNING 与覆盖缺口，无新增阻塞或待裁决。未验收、未暂存、未提交、未发布。
+
+### 2026-12-27 · B24 纯 Rust 契约迁移 · Astra
+
+- **基线更新**　[B23 Group 修复后复跑](../../refactor/pure-rust-parity/group-rust-b23-report.md) 已通过 1358/1358，提交 f67a951 已进入 main。上条 1355/1358 是修复前结果。
+- **完成**　[B24 报告](../../refactor/pure-rust-parity/astra-test-migration-b24.md) 记录顶栏、设置、画师、审核、任务历史、授权换号与杂图反查。新增 110 项，其中表驱动 92 项。[EA 索引](../../refactor/pure-rust-parity/astra-b24/ea-index.csv) 首次部分映射 135 条，补充 EA-1099，共 136 条、[144 条断言关联](../../refactor/pure-rust-parity/astra-b24/contracts.csv)。累计至少部分映射 670/2313，未映射 1643。
+- **静态验证通过**　[编译](../../refactor/pure-rust-parity/astra-b24/check-final.txt) 无警告，[native-l0](../../refactor/pure-rust-parity/astra-b24/native-l0.txt) 228/228，[仓库 L0](../../refactor/pure-rust-parity/astra-b24/l0/validation.json) 覆盖 228 路径，通用尺寸检查 checked=0。Rust 代码最大 19652 B。
+- **待验证**　Astra 未跑行为、全量或 release 测试。待 Group 按[同步清单](../../refactor/pure-rust-parity/scope-b24.txt)隔离复跑，预计 1468 项，含 parity 1255 项和 review_misc 29 项。
+- **WARNING**　[逐条剩余条件](../../refactor/pure-rust-parity/astra-b24/coverage.csv)仍包括实时同步、S04 时间线、撤销、窄屏、真实授权和多作者反查。继续核对 tests/、docs/ 后发要求，沿用历史 WARNING。无新增阻塞或待裁决。未验收、未暂存、未提交、未发布。
+
+
+### 2026-12-27 · B24 三项失败契约修正 · Astra
+
+- **门禁仍为 FAIL**　[Group 报告](../../refactor/pure-rust-parity/group-rust-b24-report.md)记录修前 1465/1468，parity 1252/1255。[失败轨迹](../../refactor/pure-rust-parity/group-rust-b24-20261227/logs/rust-test.stderr.log)对应以下三项。
+- **已修正测试**　EA-502-04 与 EA-528-05 切换主题或布局后重新应用显示样式，折叠动画恢复为 150 ms。可见性探针只读取上一帧。preferences.rs 在展开后用 idle 推进回放时钟，再检查第二份备份、比较两份和复制名单。保留原视口与断言。
+- **已修正测试**　EA-119 点击顶栏打开画师列表，关闭后焦点回到触发按钮，open 发送的 Enter 会激活该按钮。toolbar.rs 增加列表搜索框消失断言，点击第二页首卡，核对 Y 41 和 detail=41。未修改产品。已更新[清单](../../refactor/pure-rust-parity/scope-b24.txt)两处字节数。
+- **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b24-fix-r1/check.txt) 无警告，[native-l0](../../refactor/pure-rust-parity/astra-b24-fix-r1/native-l0.txt) 228/228，[仓库 L0](../../refactor/pure-rust-parity/astra-b24-fix-r1/l0/validation.json) 覆盖 228 路径，通用尺寸检查 checked=0，Rust 尺寸由 native-l0 核对。
+- **待验证**　本轮未运行行为测试。待 Group 按更新清单隔离复跑。沿用 B24 WARNING，未新增阻塞或待裁决。未验收、未暂存、未提交、未发布。

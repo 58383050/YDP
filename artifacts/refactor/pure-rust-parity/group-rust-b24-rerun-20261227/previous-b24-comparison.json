@@ -1,0 +1,28 @@
+{
+    "previousRun":  "group-rust-b24-20261227",
+    "currentRun":  "group-rust-b24-rerun-20261227",
+    "previousPassed":  1465,
+    "previousFailed":  3,
+    "currentPassed":  1468,
+    "currentFailed":  0,
+    "previousPassedStillPassing":  1465,
+    "previousPassedMissing":  0,
+    "missingNames":  [
+
+                     ],
+    "previousFailuresNowPassing":  3,
+    "previousFailuresStillFailing":  0,
+    "previousFailureNames":  [
+                                 "contracts::inventory::preferences::display_controls",
+                                 "contracts::inventory::preferences::inspection_in_dark",
+                                 "contracts::inventory::toolbar::overlay_keeps_reader"
+                             ],
+    "nowPassingFailureNames":  [
+                                   "contracts::inventory::preferences::display_controls",
+                                   "contracts::inventory::preferences::inspection_in_dark",
+                                   "contracts::inventory::toolbar::overlay_keeps_reader"
+                               ],
+    "stillFailingFailureNames":  [
+
+                                 ]
+}

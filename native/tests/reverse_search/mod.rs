@@ -1,4 +1,5 @@
 use super::*;
+mod handoff;
 
 fn candidates(rows: Value) -> (u16, Value) {
     (200, json!({"status":"ok","candidates":rows}))

@@ -1,0 +1,22 @@
+{
+    "previousPassed":  1358,
+    "previousFailed":  0,
+    "currentPassedContains":  1358,
+    "missingCount":  0,
+    "missing":  [
+
+                ],
+    "prevFailedNowPass":  [
+
+                          ],
+    "prevFailedStillFail":  [
+
+                            ],
+    "newPassCount":  107,
+    "newFailCount":  3,
+    "newFails":  [
+                     "contracts::inventory::preferences::display_controls",
+                     "contracts::inventory::preferences::inspection_in_dark",
+                     "contracts::inventory::toolbar::overlay_keeps_reader"
+                 ]
+}

@@ -1,0 +1,4 @@
+﻿   Compiling libsqlite3-sys v0.41.0
+    Checking rusqlite v0.44.0
+    Checking r275-lab v0.1.0 (D:\program files\tools\codeg-YDP\native)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.96s

@@ -1,0 +1,20 @@
+{
+    "warningCount":  0,
+    "errorCount":  5,
+    "panicCount":  3,
+    "warnings":  [
+
+                 ],
+    "errors":  [
+                   "Error: \"没有可见控件 复制名单\"",
+                   "Error: \"没有可见控件 比较两份\"",
+                   "Error: \"没有可见控件 Y 41\"",
+                   "error: test failed, to rerun pass `--test parity`",
+                   "error: 1 target failed:"
+               ],
+    "panics":  [
+                   "thread \u0027contracts::inventory::preferences::display_controls\u0027 (42548) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                   "thread \u0027contracts::inventory::preferences::inspection_in_dark\u0027 (44412) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                   "thread \u0027contracts::inventory::toolbar::overlay_keeps_reader\u0027 (32532) panicked at tests\\desktop_fixture\\mod.rs:12:5:"
+               ]
+}

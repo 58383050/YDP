@@ -1,0 +1,36 @@
+{
+  "capturedAtUtc": "2026-12-27T13:29:00Z",
+  "failedCount": 3,
+  "tests": [
+    {
+      "testId": "contracts::inventory::preferences::display_controls",
+      "suite": "parity",
+      "ea": "EA-528-05",
+      "path": "native/tests/contracts/inventory/preferences.rs#L40",
+      "boundary": "横向布局、分辨率、预加载及名单入口保留，未测持久化",
+      "actionTrace": "EA-528-05 [\"viewport=1200x1600\", \"settings\", \"visible=纵向瀑布流\", \"visible=显示图片尺寸\", \"visible=详情页预加载\", \"label=横向排列\", \"visible=基准宽度\", \"label=标签与分辨率筛选\", \"visible=复制名单\"]",
+      "error": "没有可见控件 复制名单",
+      "panicLocation": "tests\\desktop_fixture\\mod.rs:12:5"
+    },
+    {
+      "testId": "contracts::inventory::preferences::inspection_in_dark",
+      "suite": "parity",
+      "ea": "EA-502-04",
+      "path": "native/tests/contracts/inventory/preferences.rs#L22",
+      "boundary": "暗色检查界面两份备份控件可见，未测对比度和动效",
+      "actionTrace": "EA-502-04 [\"viewport=1200x1600\", \"theme\", \"settings\", \"visible=数据管理\", \"label=只读检查与比较\", \"visible=第二份备份文件\", \"visible=比较两份\"]",
+      "error": "没有可见控件 比较两份",
+      "panicLocation": "tests\\desktop_fixture\\mod.rs:12:5"
+    },
+    {
+      "testId": "contracts::inventory::toolbar::overlay_keeps_reader",
+      "suite": "parity",
+      "ea": "EA-119",
+      "path": "native/tests/contracts/inventory/toolbar.rs#L25",
+      "boundary": "列表叠加后返回第 41 件，半屏宽度与布局位移待测",
+      "actionTrace": "EA-119 [\"next\", \"click=900,32\", \"visible=画师名 / 别名 / UID\", \"visible=已选 1\", \"back\", \"open\", \"visible=Y 41\"]",
+      "error": "没有可见控件 Y 41",
+      "panicLocation": "tests\\desktop_fixture\\mod.rs:12:5"
+    }
+  ]
+}

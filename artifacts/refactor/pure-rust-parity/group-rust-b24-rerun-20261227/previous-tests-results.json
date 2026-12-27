@@ -1,0 +1,20 @@
+{
+    "previousPassed":  1358,
+    "previousFailed":  0,
+    "currentPassedContains":  1358,
+    "missingCount":  0,
+    "missing":  [
+
+                ],
+    "prevFailedNowPass":  [
+
+                          ],
+    "prevFailedStillFail":  [
+
+                            ],
+    "newPassCount":  110,
+    "newFailCount":  0,
+    "newFails":  [
+
+                 ]
+}
