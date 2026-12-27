@@ -12,22 +12,24 @@ import {
   onCrawlChanged,
 } from '../../../src/web/shell/store.js';
 
-test('274 各内页滚动记忆独立保存：键限四内页、不串用、非法键不落账', () => {
+test('274 各站点页签滚动记忆独立保存：按页签键隔离、非数值归零、非法键不落账', () => {
   const ui = getPanelUi();
-  for (const key of ['ports', 'tasks', 'results', 'runtime']) ui.dashboardScroll[key] = 0;
-  setDashboardScroll('ports', 300);
-  setDashboardScroll('runtime', 12);
-  setDashboardScroll('tasks', Number.NaN); // 非数值＝0，不伪装保留
-  assert.equal(ui.dashboardScroll.ports, 300);
-  assert.equal(ui.dashboardScroll.runtime, 12);
-  assert.equal(ui.dashboardScroll.tasks, 0);
-  // 277/E09：任务页左右两栏各自滚动，位置作为同一份会话记忆保存（不另建第二套状态）。
-  setDashboardScroll('tasks', { left: 240, right: 460 });
-  assert.deepEqual(ui.dashboardScroll.tasks, { left: 240, right: 460 });
-  assert.equal(ui.dashboardScroll.ports, 300, '任务页两栏位置不串用其他页');
-  setDashboardScroll('unknown', 9); // 键外不落账（274：只四内页）
-  assert.ok(!('unknown' in ui.dashboardScroll));
-  assert.equal(ui.dashboardScroll.results, 0, '未保存页保持 0，不串用他页位置');
+  for (const key of Object.keys(ui.dashboardScroll)) delete ui.dashboardScroll[key];
+  setDashboardScroll('P', 300);
+  setDashboardScroll('Y', 12);
+  setDashboardScroll('D', Number.NaN); // 非数值＝0，不伪装保留
+  assert.equal(ui.dashboardScroll.P, 300);
+  assert.equal(ui.dashboardScroll.Y, 12);
+  assert.equal(ui.dashboardScroll.D, 0);
+  setDashboardScroll('G', { left: 240, right: 460 });
+  assert.deepEqual(ui.dashboardScroll.G, { left: 240, right: 460 });
+  assert.equal(ui.dashboardScroll.P, 300, '各页签位置互不串用');
+  setDashboardScroll('', 9);
+  setDashboardScroll(null, 9);
+  setDashboardScroll(123, 9);
+  assert.ok(!('' in ui.dashboardScroll));
+  assert.ok(!('123' in ui.dashboardScroll));
+  assert.equal(ui.dashboardScroll.S, undefined, '未保存页签不产生伪造条目');
 });
 
 test('273/231 端口卡展开上限两张：第三张自动收起最早展开者，收起＝移除，跨页共用同一持有者', () => {

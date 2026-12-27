@@ -88,8 +88,8 @@ test('1066 P 生产链：真实适配器无尺寸响应 → stream=1，取件带
   const domain = createDownloadWiring({
     db,
     dataDir: dir,
-    library: { repo: { listFiles: () => [], listAllFiles: () => [], upsertFile: () => {} }, pathConfig: { root: () => dir } },
-    identityRepo: { listArtists: () => [{ id: 1 }], currentName: () => '画师甲' },
+    library: { repo: { getFolder: () => null, listFiles: () => [], listAllFiles: () => [], upsertFile: () => {} }, pathConfig: { root: () => dir } },
+    identityRepo: { listArtists: () => [{ id: 1 }], currentSourceNames: () => ({}), currentName: () => '画师甲' },
     waterfallOf: () => ({
       cardsOf: () => [
         {

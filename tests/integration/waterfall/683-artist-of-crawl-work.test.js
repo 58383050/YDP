@@ -81,7 +81,7 @@ test('683 候选阶段准入：未发布作品经真实归属读面解析画师�
 
   const ensured = [];
   const admission = createSimilarityAdmission({
-    executor: { ensure: async (pair) => { ensured.push(pair); } },
+    executor: { ensureBatch: async (pairs) => { ensured.push(...pairs); } },
     admittedPagesOf: env.repository.admittedPagesOf,
     artistOf: env.crawlRepo.artistOfWork,
     coverOf: () => {},
@@ -98,7 +98,7 @@ test('683 候选阶段准入：未发布作品经真实归属读面解析画师�
 const ROUND_READ_KEYS = [
   'roundFacts', 'latestTaskRoundForArtist', 'countUnsettledTasksForArtist',
   'countPendingWorksForArtist', 'hasUnsettledRescanForArtistRound', 'recoveryRoundsForArtist',
-  'workAttemptedInRound', 'workReleasedInRound',
+  'workAttemptedInRound', 'workReleasedInRound', 'artistRoundWorks',
 ];
 
 test('683 归属读面与轮次读面各只导出一个问题的输出：两模块导出面不重叠', () => {
@@ -129,6 +129,7 @@ test('683 拿掉轮次读面：作品归属输出仍成立', (t) => {
 test('683 拿掉归属读面：轮次查询输出仍逐项成立', (t) => {
   const { env, artistId, round, workId } = seedOwnership(t);
   delete env.crawlRepo.artistOfWork;
+  assert.deepEqual(env.crawlRepo.artistRoundWorks(round.id, artistId).map(row => row.workId), [workId]);
   assert.deepEqual(env.crawlRepo.roundFacts(round.id), { kind: 'incremental', startedAt: env.clock() });
   assert.equal(env.crawlRepo.latestTaskRoundForArtist(artistId), null);
   assert.equal(env.crawlRepo.countUnsettledTasksForArtist(round.id, artistId), 0);

@@ -22,7 +22,7 @@ const card = {
 };
 
 test('726 徽标只读服务端 downloadState：跨站同内容共享结果直接呈现', () => {
-  assert.deepEqual(statusBadge(card), { label: '已保存', kind: 'downloaded' });
+  assert.deepEqual(statusBadge(card), { label: '✔ 已保存', kind: 'downloaded' });
   assert.deepEqual(statusBadge({ ...card, downloadState: 'deleted' }), { label: '图片已删除', kind: 'deleted' });
   assert.equal(statusBadge({ ...card, downloadState: 'not_downloaded' }), null);
 });
@@ -31,7 +31,7 @@ test('726 移走徽标输入：来源展示与三类外链仍各自可构造', (
   // 状态事实缺席＝徽标输出失效；来源行与外链不消费该事实，输出不变。
   const withoutBadgeFact = { ...card, downloadState: undefined };
   assert.equal(statusBadge(withoutBadgeFact), null);
-  assert.equal(sourceIdDisplay(withoutBadgeFact), 'Y 123');
+  assert.equal(sourceIdDisplay(withoutBadgeFact), 'Y');
   assert.equal(tagHref(withoutBadgeFact, 'blue sky'), 'https://yande.re/post?tags=blue%20sky');
   assert.equal(postPageHref(withoutBadgeFact), 'https://yande.re/post/show/123');
   assert.equal(sourceWorkHref(withoutBadgeFact), 'https://www.pixiv.net/artworks/7');
@@ -41,4 +41,14 @@ test('726 来源展示只取服务端 displaySource 行：前端不重判行有�
   assert.equal(displaySourceRow(card).sourcePid, '123');
   assert.equal(displaySourceRow({ ...card, displayRowIndex: null }), null);
   assert.equal(sourceIdDisplay({ ...card, displayRowIndex: null }), null);
+});
+
+test('668 站点角标只展示简称，保留 R34 站点名内的数字', () => {
+  for (const [source, label] of Object.entries({
+    Y: 'Y', P: 'P', D: 'D', G: 'G', R34: 'R34', TWITTER: 'X', BLUESKY: 'BS', ARTSTATION: 'AS',
+    BILIBILI: 'B站', WEIBO: 'WB', NEWGROUNDS: 'NG', LOFTER: 'LOF', TUMBLR: 'T',
+    MISSKEY: 'MK', SKEB: 'Skeb', PAWOO: 'PW', DEVIANTART: 'DA',
+  })) {
+    assert.equal(sourceIdDisplay({ displayRowIndex: 0, sources: [{ source, sourcePid: '123456' }] }), label);
+  }
 });

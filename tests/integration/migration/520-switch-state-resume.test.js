@@ -8,7 +8,6 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { createLibraryServices } from '../../../src/server/library/routes.js';
-import { createLibraryRepository } from '../../../src/server/library/repository.js';
 import { createMigrationSwitch } from '../../../src/server/migration/switch.js';
 import { A, B, listTree, makeFolder } from '../library/_fixture.js';
 import { startApp } from '../settings/_app-process.mjs';
@@ -58,12 +57,14 @@ test('520 real startup preserves the gallery index when migration recheck reject
     await delay(20);
   } while (Date.now() < deadline);
   assert.equal(result.error?.code, 'migration_state_inconsistent');
-  const library = createLibraryRepository(db);
-  assert.deepEqual(library.listFolders().map(({ rel_path }) => rel_path), ['alice']);
-  const [alice] = library.listFolders();
-  assert.deepEqual(library.listFiles(alice.artist_id).map(({ rel_path, present }) => [rel_path, present]), [
-    ['alice/101 alice.jpg', 1],
-  ]);
+  const folders = db.prepare('SELECT artist_id, rel_path FROM artist_folder ORDER BY rel_path').all();
+  assert.deepEqual(folders.map(({ rel_path }) => rel_path), ['alice']);
+  const [alice] = folders;
+  assert.deepEqual(
+    db.prepare('SELECT rel_path, present FROM local_file WHERE artist_id = ? ORDER BY rel_path').all(alice.artist_id)
+      .map(({ rel_path, present }) => [rel_path, present]),
+    [['alice/101 alice.jpg', 1]],
+  );
 });
 
 test('520 SWITCH_STRING_WITHOUT_VERIFIED_COMMIT：库路径恰好等于目标不算本作业切换完成', async (t) => {

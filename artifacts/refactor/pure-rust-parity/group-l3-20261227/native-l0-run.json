@@ -1,0 +1,8 @@
+{
+    "command":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope.txt",
+    "cwd":  "D:\\tmp\\r275-l2-runner",
+    "exitCode":  0,
+    "lines":  110,
+    "scope":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope.txt",
+    "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-20261227\\logs\\rust-native-l0.stdout.log"
+}

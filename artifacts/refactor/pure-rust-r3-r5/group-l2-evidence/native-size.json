@@ -1,0 +1,44 @@
+{
+  "files": 46,
+  "maxBytes": 14844,
+  "maxPath": "native/tests/crawl.rs",
+  "limit": 20000,
+  "violations": [],
+  "largest": [
+    {
+      "path": "native/tests/crawl.rs",
+      "bytes": 14844
+    },
+    {
+      "path": "native/src/gallery.rs",
+      "bytes": 13738
+    },
+    {
+      "path": "native/tests/storage.rs",
+      "bytes": 13142
+    },
+    {
+      "path": "native/tests/matrix.rs",
+      "bytes": 12165
+    },
+    {
+      "path": "native/src/crawl/store.rs",
+      "bytes": 10288
+    },
+    {
+      "path": "native/src/crawl/feeds.rs",
+      "bytes": 9637
+    },
+    {
+      "path": "native/src/matrix/write.rs",
+      "bytes": 9502
+    },
+    {
+      "path": "native/src/crawl/protocol.rs",
+      "bytes": 9278
+    }
+  ],
+  "exempt": [
+    "native/Cargo.lock"
+  ]
+}

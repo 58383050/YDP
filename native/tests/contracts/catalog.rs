@@ -1,0 +1,295 @@
+use super::*;
+use crate::loopback;
+use std::{
+    io::{BufRead, BufReader, Write},
+    net::{TcpListener, TcpStream},
+    thread,
+    time::{Duration, Instant},
+};
+
+fn library() -> TempDir {
+    seeded(
+        "INSERT INTO artist(id,status) VALUES(2,'confirmed'),(3,'confirmed');
+        INSERT INTO artist_name(artist_id,name,kind) VALUES(2,'Second','current'),(3,'Outside','current');
+        INSERT INTO artist_fetch_scope(artist_id) VALUES(1),(2);
+        INSERT INTO account(id,artist_id,platform,account_uid,first_full_done) VALUES
+        (1,1,'Y','picked',1),(2,2,'Y','second',1),(3,2,'D','third',1),
+        (4,3,'Y','outside',1),(5,1,'P','77',1);",
+    )
+}
+
+fn route(listener: &TcpListener) -> String {
+    format!("local:{}", listener.local_addr().unwrap().port())
+}
+
+pub(super) fn accept(listener: &TcpListener) -> (String, TcpStream) {
+    listener.set_nonblocking(true).unwrap();
+    let deadline = Instant::now() + Duration::from_secs(8);
+    let socket = loop {
+        match listener.accept() {
+            Ok((s, _)) => break s,
+            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock && Instant::now() < deadline => {
+                thread::sleep(Duration::from_millis(3))
+            }
+            Err(e) => panic!("expected catalog connection: {e}"),
+        }
+    };
+    socket.set_nonblocking(false).unwrap();
+    socket
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+    let mut headers = BufReader::new(&socket).lines().map(Result::unwrap);
+    let line = headers.next().unwrap();
+    assert!(headers.any(|s| s.is_empty()));
+    (line, socket)
+}
+
+pub(super) fn reply(mut socket: TcpStream, status: &str, body: &str) {
+    write!(socket,"HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",body.len()).unwrap();
+}
+
+fn once(root: &Path, listener: &TcpListener, accounts: &[&str], body: &str) -> (String, Value) {
+    let endpoint = route(listener);
+    thread::scope(|s| {
+        let server = s.spawn(|| {
+            let (line, socket) = accept(listener);
+            reply(socket, "200 OK", body);
+            line
+        });
+        let mut args = vec!["crawl", "rescan", "history", &endpoint, "1"];
+        args.extend_from_slice(accounts);
+        let batch = json(root, &args);
+        (server.join().unwrap(), batch)
+    })
+}
+
+fn monitor(root: &Path) -> Value {
+    json(root, &["crawl", "monitor", "history"])
+}
+
+#[test]
+fn dashboard_full_rescan_commits_history_without_replacing_the_current_page() {
+    let dir = library();
+    let root = dir.path();
+    let listener = loopback::listen().unwrap();
+    let endpoint = route(&listener);
+    thread::scope(|s| {
+        let server = s.spawn(|| {
+            let (line, socket) = accept(&listener);
+            reply(socket, "200 OK", "[]");
+            line
+        });
+        frame(
+            root,
+            &[
+                "next",
+                "crawl",
+                "label=输入批次名",
+                "paste=history",
+                "label=多个编号用空格分开",
+                "paste=1",
+                "label=public:代理端口 或 local:测试端口",
+                &format!("paste={endpoint}"),
+                "label=完整重扫",
+                "back",
+            ],
+            &["page=2/4 count=40 first=41 ", "panel=None"],
+        );
+        assert!(server.join().unwrap().contains("tags=picked"));
+    });
+    let done = monitor(root);
+    assert_eq!(done["tasks"][0]["status"], "done");
+    assert_eq!(done["tasks"][0]["requests"], 1);
+    assert_eq!(
+        json(root, &["crawl", "rescan", "history", &endpoint, "1", "1"]),
+        done
+    );
+    assert!(
+        !command(root, &["crawl", "run", "history", &endpoint, "1", "1"])
+            .status
+            .success()
+    );
+}
+
+#[test]
+fn unmanaged_account_rolls_back_the_whole_rescan_before_any_request() {
+    let dir = library();
+    let listener = loopback::listen().unwrap();
+    let out = command(
+        dir.path(),
+        &[
+            "crawl",
+            "rescan",
+            "history",
+            &route(&listener),
+            "1",
+            "1",
+            "4",
+        ],
+    );
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("unmanaged artist"));
+    assert_eq!(monitor(dir.path())["tasks"], serde_json::json!([]));
+    listener.set_nonblocking(true).unwrap();
+    assert_eq!(
+        listener.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+}
+
+#[test]
+fn selected_artist_goes_first_and_duplicate_accounts_share_one_checkpoint() {
+    let dir = library();
+    let listener = loopback::listen().unwrap();
+    let (request, batch) = once(dir.path(), &listener, &["2", "1", "1"], "[]");
+    assert!(request.contains("tags=picked"), "{request}");
+    let tasks = batch["tasks"].as_array().unwrap();
+    assert_eq!(tasks.len(), 2);
+    assert_eq!(tasks[0]["artist"], 2);
+    assert_eq!(tasks[0]["requests"], 0);
+    assert_eq!(tasks[1]["artist"], 1);
+    assert_eq!(tasks[1]["status"], "done");
+    let (next, done) = once(dir.path(), &listener, &["1", "2"], "[]");
+    assert!(next.contains("tags=second"));
+    assert!(
+        done["tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|t| t["requests"] == 1 && t["round"] == "settling")
+    );
+}
+
+#[test]
+fn resumed_history_uses_next_page_without_republishing_or_redownloading_old_work() {
+    let dir = library();
+    let root = dir.path();
+    let listener = loopback::listen().unwrap();
+    let (first, batch) = once(
+        root,
+        &listener,
+        &["1"],
+        r#"[{"id":1,"tags":"old"},{"id":202,"tags":"new"}]"#,
+    );
+    assert!(first.contains("page=1&"));
+    assert_eq!(batch["tasks"][0]["status"], "queued");
+    assert_eq!(monitor(root), batch);
+    let (next, done) = once(root, &listener, &["1"], "[]");
+    assert!(next.contains("page=2&"));
+    assert_eq!(done["tasks"][0]["task"], batch["tasks"][0]["task"]);
+    assert_eq!(done["tasks"][0]["requests"], 2);
+    assert_eq!(done["tasks"][0]["status"], "done");
+    assert_eq!(
+        json(
+            root,
+            &["crawl", "rescan", "history", &route(&listener), "1", "1"]
+        ),
+        done
+    );
+    frame(root, &[], &["page=1/4 count=40 first=1 "]);
+    assert_eq!(
+        json(root, &["download", "panel"])["running"],
+        serde_json::json!([])
+    );
+}
+
+#[test]
+fn changing_scope_kind_or_owner_cannot_hijack_a_pending_rescan() {
+    let dir = library();
+    let root = dir.path();
+    let listener = loopback::listen().unwrap();
+    let (_, before) = once(root, &listener, &["1"], r#"[{"id":12,"tags":"ok"}]"#);
+    for (verb, account) in [("run", "1"), ("rescan", "2")] {
+        assert!(
+            !command(
+                root,
+                &["crawl", verb, "history", &route(&listener), "1", account]
+            )
+            .status
+            .success()
+        );
+        assert_eq!(monitor(root), before);
+    }
+    Connection::open(root.join("sample.db"))
+        .unwrap()
+        .execute(
+            "UPDATE account SET artist_id=2,account_uid='replacement' WHERE id=1",
+            [],
+        )
+        .unwrap();
+    let out = command(
+        root,
+        &["crawl", "rescan", "history", &route(&listener), "1", "1"],
+    );
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("checkpoint binding changed"));
+    assert_eq!(monitor(root), before);
+}
+
+#[test]
+fn independent_sites_overlap_and_one_throttled_artist_does_not_block_the_other() {
+    let dir = library();
+    let root = dir.path();
+    let listener = loopback::listen().unwrap();
+    let endpoint = route(&listener);
+    let batch = thread::scope(|s| {
+        let drain = s.spawn(|| {
+            json(
+                root,
+                &["crawl", "rescan", "history", &endpoint, "2", "1", "3"],
+            )
+        });
+        // Both GETs and the public monitor must progress before either response is released.
+        let a = accept(&listener);
+        let b = accept(&listener);
+        let live = monitor(root);
+        assert_eq!(live["tasks"].as_array().unwrap().len(), 2);
+        for t in live["tasks"].as_array().unwrap() {
+            assert_eq!(t["status"], "running");
+            assert_eq!(t["requests"], 0);
+        }
+        for (line, socket) in [a, b] {
+            if line.contains("tags=picked") {
+                reply(socket, "429 Too Many Requests\r\nRetry-After: 90", "");
+            } else {
+                assert!(line.contains("/posts.json") && line.contains("tags=third"));
+                reply(socket, "200 OK", "[]");
+            }
+        }
+        drain.join().unwrap()
+    });
+    assert_eq!(batch["tasks"][0]["status"], "failed_retryable");
+    assert_eq!(batch["tasks"][0]["last"]["result"], "http_429");
+    assert_eq!(batch["tasks"][1]["status"], "done");
+    assert_eq!(
+        json(
+            root,
+            &["crawl", "rescan", "history", &endpoint, "2", "1", "3"]
+        ),
+        batch
+    );
+}
+
+#[test]
+fn mismatched_pixiv_owner_retries_the_same_deduplicated_pid_instead_of_skipping_it() {
+    let dir = library();
+    let root = dir.path();
+    let listener = loopback::listen().unwrap();
+    let (url, _) = once(
+        root,
+        &listener,
+        &["5"],
+        r#"{"error":false,"body":{"illusts":{"700":{}},"manga":{"700":{}}}}"#,
+    );
+    assert!(url.contains("/ajax/user/77/profile/all"));
+    let detail = r#"{"error":false,"body":{"works":{"700":{"id":"700","userId":"78","tags":[],"pageCount":3}}}}"#;
+    let (url, failed) = once(root, &listener, &["5"], detail);
+    assert_eq!(url.matches("=700").count(), 1);
+    assert_eq!(failed["tasks"][0]["last"]["result"], "invalid_catalog");
+    assert_eq!(failed["tasks"][0]["status"], "failed_retryable");
+    let (retry, done) = once(root, &listener, &["5"], &detail.replace("78", "77"));
+    assert_eq!(retry, url);
+    assert_eq!(done["tasks"][0]["last"]["count"], 1);
+    assert_eq!(done["tasks"][0]["failures"], 0);
+    assert_eq!(done["tasks"][0]["status"], "done");
+}

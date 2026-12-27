@@ -31,6 +31,7 @@ test('918 不自动切换到热门/收藏/按标签作品流：真实瀑布流�
   assert.deepEqual(routes.map((route) => route.path).sort(), [
     '/api/waterfall',
     '/api/waterfall/download-states',
+    '/api/waterfall/new-site/ack',
     '/api/waterfall/page',
     '/api/waterfall/refresh',
     '/api/waterfall/reveal',

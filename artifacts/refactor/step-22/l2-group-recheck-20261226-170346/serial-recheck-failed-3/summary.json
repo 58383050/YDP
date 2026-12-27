@@ -1,0 +1,75 @@
+{
+  "files": 3,
+  "totals": {
+    "tests": 12,
+    "pass": 12,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "passedFiles": [
+    "tests/integration/b03/perf-step25-red.test.js",
+    "tests/integration/b12/862-no-daily-global-round.test.mjs",
+    "tests/integration/image/80-static-jxl-chain.test.js"
+  ],
+  "failedFiles": [],
+  "records": [
+    {
+      "file": "tests/integration/b03/perf-step25-red.test.js",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15467,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-recheck-20261226-170346\\serial-recheck-failed-3\\tests__integration__b03__perf-step25-red.test.js\\node-data",
+      "durationMs": 6301,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-recheck-20261226-170346\\serial-recheck-failed-3\\tests__integration__b03__perf-step25-red.test.js\\test.log",
+      "summary": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 6168.4447,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15488,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-recheck-20261226-170346\\serial-recheck-failed-3\\tests__integration__b12__862-no-daily-global-round.test.mjs\\node-data",
+      "durationMs": 1788,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-recheck-20261226-170346\\serial-recheck-failed-3\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log",
+      "summary": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 1672.0045,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/image/80-static-jxl-chain.test.js",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15224,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-recheck-20261226-170346\\serial-recheck-failed-3\\tests__integration__image__80-static-jxl-chain.test.js\\node-data",
+      "durationMs": 6218,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-recheck-20261226-170346\\serial-recheck-failed-3\\tests__integration__image__80-static-jxl-chain.test.js\\test.log",
+      "summary": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 6102.7433,
+        "cancelled": 0
+      }
+    }
+  ]
+}

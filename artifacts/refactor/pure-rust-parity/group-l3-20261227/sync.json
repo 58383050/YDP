@@ -1,0 +1,1058 @@
+{
+  "fixedWorkdir": "D:\\tmp\\r275-l2-runner",
+  "initializedThisRun": false,
+  "reusedExistingDirectory": true,
+  "incremental": {
+    "checked": 110,
+    "copiedCount": 29,
+    "copied": [
+      "native/Cargo.toml",
+      "native/src/cache.rs",
+      "native/src/download.rs",
+      "native/src/download/files.rs",
+      "native/src/download/transfer.rs",
+      "native/src/gallery.rs",
+      "native/src/gallery/card.rs",
+      "native/src/gallery/hotkeys.rs",
+      "native/src/gallery/manage.rs",
+      "native/src/gallery/manage/accounts.rs",
+      "native/src/gallery/manage/artists.rs",
+      "native/src/gallery/manage/catalog.rs",
+      "native/src/gallery/manage/drawer.rs",
+      "native/src/gallery/manage/settings.rs",
+      "native/src/gallery/navigation.rs",
+      "native/src/gallery/notices.rs",
+      "native/src/gallery/preview.rs",
+      "native/src/gallery/replay.rs",
+      "native/src/interaction.rs",
+      "native/src/interaction/hd.rs",
+      "native/src/login.rs",
+      "native/src/raster.rs",
+      "native/src/review/feed.rs",
+      "native/src/sample.rs",
+      "native/src/sample/new_site.rs",
+      "native/src/surface.rs",
+      "native/src/theme.rs",
+      "native/src/waterfall.rs",
+      "native/tests/gallery.rs"
+    ],
+    "unchanged": 81,
+    "copiedDuringVerificationInvocation": 29,
+    "baseline": "runner native file set before parity sync contained 103 files",
+    "fullCopyPerformedThisRun": false,
+    "scopeOnly": true
+  },
+  "runnerNativeFilesBefore": 103,
+  "runnerNativeFilesAfter": 110,
+  "runnerNativeExtrasAfter": [],
+  "runnerNativeMissingAfter": [],
+  "nodeModules": {
+    "path": "D:\\tmp\\r275-l2-runner\\node_modules",
+    "linkType": "symbolic-link-or-junction",
+    "linkTarget": "D:\\program files\\tools\\codeg-YDP\\node_modules"
+  },
+  "preloadedRules": [
+    {
+      "path": "artifacts/B02/rule-table.md",
+      "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\rule-table.md",
+      "runnerPath": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\rule-table.md",
+      "bytes": 157404,
+      "sha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+      "sourceSha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+      "sourceAccess": {
+        "readOnlyBefore": true,
+        "readOnlyAfter": true,
+        "modeBefore": 292,
+        "modeAfter": 292
+      },
+      "runnerAccess": {
+        "readOnlyBefore": true,
+        "readOnlyAfter": true,
+        "modeBefore": 292,
+        "modeAfter": 292
+      }
+    },
+    {
+      "path": "artifacts/B02/fill.json",
+      "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\fill.json",
+      "runnerPath": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\fill.json",
+      "bytes": 120907,
+      "sha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+      "sourceSha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+      "sourceAccess": {
+        "readOnlyBefore": true,
+        "readOnlyAfter": true,
+        "modeBefore": 292,
+        "modeAfter": 292
+      },
+      "runnerAccess": {
+        "readOnlyBefore": true,
+        "readOnlyAfter": true,
+        "modeBefore": 292,
+        "modeAfter": 292
+      }
+    },
+    {
+      "path": "artifacts/B04/rule-table.md",
+      "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\rule-table.md",
+      "runnerPath": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\rule-table.md",
+      "bytes": 885516,
+      "sha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+      "sourceSha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+      "sourceAccess": {
+        "readOnlyBefore": true,
+        "readOnlyAfter": true,
+        "modeBefore": 292,
+        "modeAfter": 292
+      },
+      "runnerAccess": {
+        "readOnlyBefore": true,
+        "readOnlyAfter": true,
+        "modeBefore": 292,
+        "modeAfter": 292
+      }
+    },
+    {
+      "path": "artifacts/B04/fill.json",
+      "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\fill.json",
+      "runnerPath": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\fill.json",
+      "bytes": 339192,
+      "sha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+      "sourceSha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+      "sourceAccess": {
+        "readOnlyBefore": true,
+        "readOnlyAfter": true,
+        "modeBefore": 292,
+        "modeAfter": 292
+      },
+      "runnerAccess": {
+        "readOnlyBefore": true,
+        "readOnlyAfter": true,
+        "modeBefore": 292,
+        "modeAfter": 292
+      }
+    },
+    {
+      "path": "artifacts/B07/rule-table.md",
+      "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\rule-table.md",
+      "runnerPath": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\rule-table.md",
+      "bytes": 44138,
+      "sha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+      "sourceSha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+      "sourceAccess": {
+        "readOnlyBefore": true,
+        "readOnlyAfter": true,
+        "modeBefore": 292,
+        "modeAfter": 292
+      },
+      "runnerAccess": {
+        "readOnlyBefore": true,
+        "readOnlyAfter": true,
+        "modeBefore": 292,
+        "modeAfter": 292
+      }
+    },
+    {
+      "path": "artifacts/B07/fill.json",
+      "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\fill.json",
+      "runnerPath": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\fill.json",
+      "bytes": 23314,
+      "sha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+      "sourceSha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+      "sourceAccess": {
+        "readOnlyBefore": true,
+        "readOnlyAfter": true,
+        "modeBefore": 292,
+        "modeAfter": 292
+      },
+      "runnerAccess": {
+        "readOnlyBefore": true,
+        "readOnlyAfter": true,
+        "modeBefore": 292,
+        "modeAfter": 292
+      }
+    }
+  ],
+  "fileRecords": [
+    {
+      "path": "native/Cargo.lock",
+      "expectedBytes": 104558,
+      "sourceBytes": 104558,
+      "runnerBytes": 104558,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/Cargo.toml",
+      "expectedBytes": 1581,
+      "sourceBytes": 1581,
+      "runnerBytes": 1581,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/examples/capture/mod.rs",
+      "expectedBytes": 4759,
+      "sourceBytes": 4759,
+      "runnerBytes": 4759,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/examples/observe.rs",
+      "expectedBytes": 8465,
+      "sourceBytes": 8465,
+      "runnerBytes": 8465,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/sites.tsv",
+      "expectedBytes": 1428,
+      "sourceBytes": 1428,
+      "runnerBytes": 1428,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/bin/native-l0.rs",
+      "expectedBytes": 3738,
+      "sourceBytes": 3738,
+      "runnerBytes": 3738,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/cache.rs",
+      "expectedBytes": 5437,
+      "sourceBytes": 5437,
+      "runnerBytes": 5437,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/catalog.rs",
+      "expectedBytes": 5099,
+      "sourceBytes": 5099,
+      "runnerBytes": 5099,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/crawl.rs",
+      "expectedBytes": 9615,
+      "sourceBytes": 9615,
+      "runnerBytes": 9615,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/crawl/clock.rs",
+      "expectedBytes": 5446,
+      "sourceBytes": 5446,
+      "runnerBytes": 5446,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/crawl/feeds.rs",
+      "expectedBytes": 17937,
+      "sourceBytes": 17937,
+      "runnerBytes": 17937,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/crawl/feeds/galleries.rs",
+      "expectedBytes": 8180,
+      "sourceBytes": 8180,
+      "runnerBytes": 8180,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/crawl/feeds/social.rs",
+      "expectedBytes": 6526,
+      "sourceBytes": 6526,
+      "runnerBytes": 6526,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/crawl/protocol.rs",
+      "expectedBytes": 9198,
+      "sourceBytes": 9198,
+      "runnerBytes": 9198,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/crawl/store.rs",
+      "expectedBytes": 10369,
+      "sourceBytes": 10369,
+      "runnerBytes": 10369,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/desktop.rs",
+      "expectedBytes": 5737,
+      "sourceBytes": 5737,
+      "runnerBytes": 5737,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/dib.rs",
+      "expectedBytes": 3310,
+      "sourceBytes": 3310,
+      "runnerBytes": 3310,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/download.rs",
+      "expectedBytes": 8453,
+      "sourceBytes": 8453,
+      "runnerBytes": 8453,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/download/files.rs",
+      "expectedBytes": 11547,
+      "sourceBytes": 11547,
+      "runnerBytes": 11547,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/download/naming.rs",
+      "expectedBytes": 7540,
+      "sourceBytes": 7540,
+      "runnerBytes": 7540,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/download/queue.rs",
+      "expectedBytes": 16701,
+      "sourceBytes": 16701,
+      "runnerBytes": 16701,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/download/route.rs",
+      "expectedBytes": 4307,
+      "sourceBytes": 4307,
+      "runnerBytes": 4307,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/download/transfer.rs",
+      "expectedBytes": 6018,
+      "sourceBytes": 6018,
+      "runnerBytes": 6018,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/filters.rs",
+      "expectedBytes": 4938,
+      "sourceBytes": 4938,
+      "runnerBytes": 4938,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/gallery.rs",
+      "expectedBytes": 17905,
+      "sourceBytes": 17905,
+      "runnerBytes": 17905,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/gallery/card.rs",
+      "expectedBytes": 11239,
+      "sourceBytes": 11239,
+      "runnerBytes": 11239,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/gallery/hotkeys.rs",
+      "expectedBytes": 7147,
+      "sourceBytes": 7147,
+      "runnerBytes": 7147,
+      "existedBefore": false,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/gallery/icons.rs",
+      "expectedBytes": 4864,
+      "sourceBytes": 4864,
+      "runnerBytes": 4864,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/gallery/manage.rs",
+      "expectedBytes": 14284,
+      "sourceBytes": 14284,
+      "runnerBytes": 14284,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/gallery/manage/accounts.rs",
+      "expectedBytes": 7531,
+      "sourceBytes": 7531,
+      "runnerBytes": 7531,
+      "existedBefore": false,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/gallery/manage/artists.rs",
+      "expectedBytes": 16334,
+      "sourceBytes": 16334,
+      "runnerBytes": 16334,
+      "existedBefore": false,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/gallery/manage/catalog.rs",
+      "expectedBytes": 2849,
+      "sourceBytes": 2849,
+      "runnerBytes": 2849,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/gallery/manage/drawer.rs",
+      "expectedBytes": 11972,
+      "sourceBytes": 11972,
+      "runnerBytes": 11972,
+      "existedBefore": false,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/gallery/manage/filters.rs",
+      "expectedBytes": 3111,
+      "sourceBytes": 3111,
+      "runnerBytes": 3111,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/gallery/manage/settings.rs",
+      "expectedBytes": 8080,
+      "sourceBytes": 8080,
+      "runnerBytes": 8080,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/gallery/navigation.rs",
+      "expectedBytes": 14906,
+      "sourceBytes": 14906,
+      "runnerBytes": 14906,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/gallery/notices.rs",
+      "expectedBytes": 13259,
+      "sourceBytes": 13259,
+      "runnerBytes": 13259,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/gallery/preview.rs",
+      "expectedBytes": 12582,
+      "sourceBytes": 12582,
+      "runnerBytes": 12582,
+      "existedBefore": false,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/gallery/replay.rs",
+      "expectedBytes": 7903,
+      "sourceBytes": 7903,
+      "runnerBytes": 7903,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/identities.rs",
+      "expectedBytes": 8065,
+      "sourceBytes": 8065,
+      "runnerBytes": 8065,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/interaction.rs",
+      "expectedBytes": 10938,
+      "sourceBytes": 10938,
+      "runnerBytes": 10938,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/interaction/hd.rs",
+      "expectedBytes": 6572,
+      "sourceBytes": 6572,
+      "runnerBytes": 6572,
+      "existedBefore": false,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/lib.rs",
+      "expectedBytes": 4153,
+      "sourceBytes": 4153,
+      "runnerBytes": 4153,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/login.rs",
+      "expectedBytes": 6334,
+      "sourceBytes": 6334,
+      "runnerBytes": 6334,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/login/bilibili.rs",
+      "expectedBytes": 5930,
+      "sourceBytes": 5930,
+      "runnerBytes": 5930,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/login/window.rs",
+      "expectedBytes": 6295,
+      "sourceBytes": 6295,
+      "runnerBytes": 6295,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/main.rs",
+      "expectedBytes": 2499,
+      "sourceBytes": 2499,
+      "runnerBytes": 2499,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/matrix.rs",
+      "expectedBytes": 6849,
+      "sourceBytes": 6849,
+      "runnerBytes": 6849,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/matrix/admit.rs",
+      "expectedBytes": 11098,
+      "sourceBytes": 11098,
+      "runnerBytes": 11098,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/matrix/clusters.rs",
+      "expectedBytes": 10056,
+      "sourceBytes": 10056,
+      "runnerBytes": 10056,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/matrix/dedup.rs",
+      "expectedBytes": 6362,
+      "sourceBytes": 6362,
+      "runnerBytes": 6362,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/matrix/fingerprint.rs",
+      "expectedBytes": 5872,
+      "sourceBytes": 5872,
+      "runnerBytes": 5872,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/matrix/round.rs",
+      "expectedBytes": 8574,
+      "sourceBytes": 8574,
+      "runnerBytes": 8574,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/matrix/strong.rs",
+      "expectedBytes": 7757,
+      "sourceBytes": 7757,
+      "runnerBytes": 7757,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/matrix/tile.rs",
+      "expectedBytes": 4671,
+      "sourceBytes": 4671,
+      "runnerBytes": 4671,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/matrix/view.rs",
+      "expectedBytes": 8133,
+      "sourceBytes": 8133,
+      "runnerBytes": 8133,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/matrix/write.rs",
+      "expectedBytes": 11233,
+      "sourceBytes": 11233,
+      "runnerBytes": 11233,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/media.rs",
+      "expectedBytes": 6359,
+      "sourceBytes": 6359,
+      "runnerBytes": 6359,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/present.rs",
+      "expectedBytes": 3842,
+      "sourceBytes": 3842,
+      "runnerBytes": 3842,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/raster.rs",
+      "expectedBytes": 11796,
+      "sourceBytes": 11796,
+      "runnerBytes": 11796,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/review.rs",
+      "expectedBytes": 4537,
+      "sourceBytes": 4537,
+      "runnerBytes": 4537,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/review/feed.rs",
+      "expectedBytes": 13047,
+      "sourceBytes": 13047,
+      "runnerBytes": 13047,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/review/files.rs",
+      "expectedBytes": 6892,
+      "sourceBytes": 6892,
+      "runnerBytes": 6892,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/review/misc.rs",
+      "expectedBytes": 8979,
+      "sourceBytes": 8979,
+      "runnerBytes": 8979,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/review/moderation.rs",
+      "expectedBytes": 10739,
+      "sourceBytes": 10739,
+      "runnerBytes": 10739,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/review/protocol.rs",
+      "expectedBytes": 5571,
+      "sourceBytes": 5571,
+      "runnerBytes": 5571,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/review/search.rs",
+      "expectedBytes": 8571,
+      "sourceBytes": 8571,
+      "runnerBytes": 8571,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/runtime.rs",
+      "expectedBytes": 3075,
+      "sourceBytes": 3075,
+      "runnerBytes": 3075,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/sample.rs",
+      "expectedBytes": 11477,
+      "sourceBytes": 11477,
+      "runnerBytes": 11477,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/sample/new_site.rs",
+      "expectedBytes": 1767,
+      "sourceBytes": 1767,
+      "runnerBytes": 1767,
+      "existedBefore": false,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/simulation.rs",
+      "expectedBytes": 2088,
+      "sourceBytes": 2088,
+      "runnerBytes": 2088,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/storage.rs",
+      "expectedBytes": 9549,
+      "sourceBytes": 9549,
+      "runnerBytes": 9549,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/storage/credentials.rs",
+      "expectedBytes": 6124,
+      "sourceBytes": 6124,
+      "runnerBytes": 6124,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/storage/daily.rs",
+      "expectedBytes": 2978,
+      "sourceBytes": 2978,
+      "runnerBytes": 2978,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/storage/full.rs",
+      "expectedBytes": 10229,
+      "sourceBytes": 10229,
+      "runnerBytes": 10229,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/storage/inspect.rs",
+      "expectedBytes": 3553,
+      "sourceBytes": 3553,
+      "runnerBytes": 3553,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/storage/merge.rs",
+      "expectedBytes": 8371,
+      "sourceBytes": 8371,
+      "runnerBytes": 8371,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/storage/package.rs",
+      "expectedBytes": 8758,
+      "sourceBytes": 8758,
+      "runnerBytes": 8758,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/storage/records.rs",
+      "expectedBytes": 11095,
+      "sourceBytes": 11095,
+      "runnerBytes": 11095,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/storage/relations.rs",
+      "expectedBytes": 8056,
+      "sourceBytes": 8056,
+      "runnerBytes": 8056,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/storage/schema.rs",
+      "expectedBytes": 7661,
+      "sourceBytes": 7661,
+      "runnerBytes": 7661,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/storage/snapshot.rs",
+      "expectedBytes": 6187,
+      "sourceBytes": 6187,
+      "runnerBytes": 6187,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/storage/worker.rs",
+      "expectedBytes": 3341,
+      "sourceBytes": 3341,
+      "runnerBytes": 3341,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/surface.rs",
+      "expectedBytes": 10479,
+      "sourceBytes": 10479,
+      "runnerBytes": 10479,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/theme.rs",
+      "expectedBytes": 7103,
+      "sourceBytes": 7103,
+      "runnerBytes": 7103,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/vault.rs",
+      "expectedBytes": 3200,
+      "sourceBytes": 3200,
+      "runnerBytes": 3200,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/src/waterfall.rs",
+      "expectedBytes": 4240,
+      "sourceBytes": 4240,
+      "runnerBytes": 4240,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/src/windows.rs",
+      "expectedBytes": 6277,
+      "sourceBytes": 6277,
+      "runnerBytes": 6277,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/authorization.rs",
+      "expectedBytes": 5295,
+      "sourceBytes": 5295,
+      "runnerBytes": 5295,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/combined.rs",
+      "expectedBytes": 7243,
+      "sourceBytes": 7243,
+      "runnerBytes": 7243,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/crawl.rs",
+      "expectedBytes": 14844,
+      "sourceBytes": 14844,
+      "runnerBytes": 14844,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/crawl_catalog.rs",
+      "expectedBytes": 19138,
+      "sourceBytes": 19138,
+      "runnerBytes": 19138,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/desktop.rs",
+      "expectedBytes": 6434,
+      "sourceBytes": 6434,
+      "runnerBytes": 6434,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/download.rs",
+      "expectedBytes": 19593,
+      "sourceBytes": 19593,
+      "runnerBytes": 19593,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/gallery.rs",
+      "expectedBytes": 13763,
+      "sourceBytes": 13763,
+      "runnerBytes": 13763,
+      "existedBefore": true,
+      "unchanged": false
+    },
+    {
+      "path": "native/tests/gate.rs",
+      "expectedBytes": 1226,
+      "sourceBytes": 1226,
+      "runnerBytes": 1226,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/latency.rs",
+      "expectedBytes": 6559,
+      "sourceBytes": 6559,
+      "runnerBytes": 6559,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/login.rs",
+      "expectedBytes": 4686,
+      "sourceBytes": 4686,
+      "runnerBytes": 4686,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/loopback/mod.rs",
+      "expectedBytes": 591,
+      "sourceBytes": 591,
+      "runnerBytes": 591,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/matrix.rs",
+      "expectedBytes": 12165,
+      "sourceBytes": 12165,
+      "runnerBytes": 12165,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/pairs_pixels.rs",
+      "expectedBytes": 3317,
+      "sourceBytes": 3317,
+      "runnerBytes": 3317,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/pairs_round.rs",
+      "expectedBytes": 16049,
+      "sourceBytes": 16049,
+      "runnerBytes": 16049,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/projection.rs",
+      "expectedBytes": 5196,
+      "sourceBytes": 5196,
+      "runnerBytes": 5196,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/review.rs",
+      "expectedBytes": 10172,
+      "sourceBytes": 10172,
+      "runnerBytes": 10172,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/review_misc.rs",
+      "expectedBytes": 12321,
+      "sourceBytes": 12321,
+      "runnerBytes": 12321,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/scale.rs",
+      "expectedBytes": 3022,
+      "sourceBytes": 3022,
+      "runnerBytes": 3022,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/static_formats.rs",
+      "expectedBytes": 4772,
+      "sourceBytes": 4772,
+      "runnerBytes": 4772,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/storage.rs",
+      "expectedBytes": 13142,
+      "sourceBytes": 13142,
+      "runnerBytes": 13142,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/storage_full.rs",
+      "expectedBytes": 10570,
+      "sourceBytes": 10570,
+      "runnerBytes": 10570,
+      "existedBefore": true,
+      "unchanged": true
+    },
+    {
+      "path": "native/tests/storage_package.rs",
+      "expectedBytes": 18478,
+      "sourceBytes": 18478,
+      "runnerBytes": 18478,
+      "existedBefore": true,
+      "unchanged": true
+    }
+  ]
+}

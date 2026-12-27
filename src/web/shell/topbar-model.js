@@ -5,6 +5,8 @@ import { DASHBOARD_ENTRY } from '../dashboard/labels.js';
 // 溢出/渐隐/吸附/重置判定都在此，组件只做测量与渲染，不就地重写几何规则。
 export const ACTIONS = Object.freeze(
   [
+    { id: 'misc-search', label: '杂图反查', testid: 'misc-search-entry' },
+    { id: 'artists', label: '画师列表', testid: 'panel-toggle' },
     { id: 'downloads', label: '下载', testid: 'topbar-downloads' },
     { id: 's04', label: DASHBOARD_ENTRY, testid: 'dashboard-toggle' },
     { id: 'theme', label: '主题', testid: 'topbar-theme' },

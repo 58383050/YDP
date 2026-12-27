@@ -1,19 +1,19 @@
 // 适配器注册表（G-CAND-65 seq 60 / G-CAND-94 seq 88 / S03-1 seq 1090；方案卷一 §1.1）。
 // 状态载体＝source_adapter.state ∈ {active, pending_verification, disabled}：
-// - 1090：现状集合 P/Y/D 默认启用（迁移种子 active）；K 种子 pending_verification（验收门控）。
+// - 1090：现状集合 P/Y/D 默认启用（迁移种子 active）。
 // - 60 (1)：新适配器经正式内置与合法访问验收后初始态即启用——验收流水线全通过即置 active，
 //   接入新源不需用户翻转总开关；本表无全局开关（(1) 边界）。
 // - 60 (2)(3)：关闭粒度＝单源；关闭不删数据（只动 state），关-开往返记录与文件不变。
 // - 60 (5)：不为现有 P/Y/D 新增逐站暂停入口之外的东西——本表对任意源只有 enable/disable 两动作。
 // - 88：实例验收流水线状态机——输入校验（Booru 家族域名）→ 六阶段逐段推进，任一阶段失败即停，
-//   未通过不进「正式可用」；非 Booru 协议目标拒绝（无通用爬虫）。内置固定域来源（K）不得经此
+//   未通过不进「正式可用」；非 Booru 协议目标拒绝（无通用爬虫）。内置固定域来源不得经此
 //   改写目标域；认证阶段 429 只是限流、空作品列表无可验证原图，两者都不通过。
 
 import { withTransaction } from '../../db.js';
 import { httpGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 import { baseOrder, createPriorityResolver } from '../priority.js';
-import { fixedOriginFor } from './konachan.js';
+import { galleryBooruOrigin } from '../../../shared/gallery-booru.js';
 import { createMoebooruClient } from './yandere.js';
 import { assertOriginalFileAdmission } from '../../download/size-admission.js';
 import { createHttpTransfer, outcomeOfDownloadError } from '../../download/transfer.js';
@@ -109,9 +109,7 @@ export function createAdapterRegistry(db, {
       throw Object.assign(new Error('invalid_source_code'), { status: 400 });
     }
     const origin = validateInstanceInput(instanceOrigin);
-    // G-CAND-09（seq 9）：K 的目标域唯一固定为 konachan.com；实例登记不得把它改写成第二个目标域。
-    const fixedOrigin = fixedOriginFor(source);
-    if (fixedOrigin !== null && origin !== fixedOrigin) {
+    if (source === 'K' || galleryBooruOrigin(source)) {
       throw Object.assign(new Error('fixed_source_origin'), { status: 400 });
     }
     const failed = [];

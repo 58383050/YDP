@@ -53,7 +53,6 @@ CREATE TABLE source_priority (
   UNIQUE (dimension, source)
 );
 -- 60/88/1090：适配器注册表；target_domain 存完整 origin（含 scheme；登录/取数 URL 构造唯一事实源）；
--- K 种子为 pending_verification（1090 门控）。
 CREATE TABLE source_adapter (
   source TEXT PRIMARY KEY,
   state TEXT NOT NULL DEFAULT 'active' CHECK (state IN ('active', 'pending_verification', 'disabled')),
@@ -62,8 +61,7 @@ CREATE TABLE source_adapter (
 INSERT INTO source_adapter (source, state, target_domain) VALUES
   ('P', 'active', 'https://www.pixiv.net'),
   ('Y', 'active', 'https://yande.re'),
-  ('D', 'active', 'https://danbooru.donmai.us'),
-  ('K', 'pending_verification', 'https://konachan.com');
+  ('D', 'active', 'https://danbooru.donmai.us');
 
 -- 1096 存储面：恰为这些列（platform、account_uid 稳定标识、platform_username、status、created_at）；
 -- 无备注/别名列（1096 禁止面）。

@@ -3,30 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setupCrawl, createTestEngine } from '../../unit/crawl/_crawl-fixture.js';
-import { createSettlement } from '../../../src/server/crawl/settlement.js';
-import { createVersions } from '../../../src/server/platform/works/versions.js';
-import { createCounters } from '../../../src/server/crawl/counters.js';
-import { createTaskView } from '../../../src/server/crawl/task-view.js';
+import { taskSourceProgress } from './_source-progress-helper.mjs';
 import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
-
-function viewOf(crawl, accounts) {
-  const counters = createCounters({
-    repository: crawl.repository,
-    settlement: createSettlement({
-      repository: crawl.repository,
-      listVersions: createVersions(crawl.db).listByWork,
-    }),
-  });
-  return createTaskView({
-    db: crawl.db,
-    repository: crawl.repository,
-    counters,
-    artistName: () => 'Artist',
-    clock: crawl.clock,
-    accountsOf: () => accounts,
-  });
-}
 
 function startTask(crawl) {
   const round = crawl.rounds.ensureStartupRound();
@@ -35,7 +14,7 @@ function startTask(crawl) {
 }
 
 const pRowOf = (crawl, taskId, accounts) =>
-  viewOf(crawl, accounts).taskDetail(taskId).sourceProgress.find((row) => row.key === 'P');
+  taskSourceProgress(crawl, taskId, accounts).find((row) => row.key === 'P');
 
 const pRecord = (pid) => ({
   source: 'P',

@@ -1,4 +1,5 @@
-// 720/1066：尺寸校验拒绝后临时文件清除、执行槽释放、任务进入重试；不得停在 running。
+// 720/1066：完整性校验拒绝后临时文件清除、执行槽释放、任务进入重试；不得停在 running。
+// 第三阶段裁决：固定 1700x770 门槛取消，拒绝理由改为截断/不可解码，保留清理与重试语义。
 // 生产链：真实 httpStream 分块 → 真实 sink 落盘 → 真实文件尺寸准入 → 执行器重试。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,13 +34,14 @@ function responseOf(bytes) {
 }
 
 test('720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语义重试', async (t) => {
-  const small = await sharp({ create: { width: 1699, height: 770, channels: 3, background: '#111' } })
+  const full = await sharp({ create: { width: 160, height: 90, channels: 3, background: '#111' } })
     .png()
     .toBuffer();
-  const ok = await sharp({ create: { width: 1700, height: 770, channels: 3, background: '#222' } })
+  const truncated = full.subarray(0, Math.floor(full.length / 2));
+  const ok = await sharp({ create: { width: 160, height: 90, channels: 3, background: '#222' } })
     .png()
     .toBuffer();
-  let served = small;
+  let served = truncated;
   let fetchCalls = 0;
   const f = downloadFixture(t, { concurrency: 1 });
   const transfer = createHttpTransfer({
@@ -74,9 +76,9 @@ test('720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语�
 
   await reach(f.repo, task.id, 'failed');
   const rejected = f.repo.getTask(task.id);
-  assert.equal(rejected.status, 'failed', '尺寸拒绝必须收尾为失败，不得停在 running');
+  assert.equal(rejected.status, 'failed', '截断字节必须收尾为失败，不得停在 running');
   assert.equal(rejected.attempts, 1);
-  assert.equal(f.repo.getTask(task.id).status, 'failed', '拒绝后执行槽释放，任务进入失败终态');
+  assert.equal(f.repo.getTask(task.id).status, 'failed', '完整性拒绝后执行槽释放，任务进入失败终态');
   assert.deepEqual(
     fs.readdirSync(path.join(f.libraryRoot, '画师甲')).filter((name) => name.includes('.part-')),
     [],
@@ -88,7 +90,7 @@ test('720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语�
   served = ok;
   await f.schedule.flush();
   await reach(f.repo, task.id, 'completed');
-  assert.equal(f.repo.getTask(task.id).status, 'completed', '重试取到达标尺寸后完成');
+  assert.equal(f.repo.getTask(task.id).status, 'completed', '重试取到完整小图后完成');
   assert.equal(fs.statSync(path.join(f.libraryRoot, task.target_rel_path)).size, ok.length);
   assert.equal(fetchCalls, 2);
 });

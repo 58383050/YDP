@@ -1,16 +1,48 @@
-import test from 'node:test';
+// GM-040：标记只由右键明确设置；滚动/浏览/翻页/刷新不得构成第二条写面。
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { createDpyRoutes } from '../../../src/server/dpy/routes.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-// GM-040：标记只由右键明确设置；滚动/浏览不得构成第二条写面。
-test('752 标记写入只有右键确认入口：路由仅 mark 一条，视图侧不写 marker', async () => {
-  const routes = createDpyRoutes({ computation: { mark: () => ({ computationId: 1 }), resume: () => {} } });
-  assert.equal(routes.length, 1);
-  assert.equal(routes[0].method, 'POST');
-  assert.equal(routes[0].path, '/api/waterfall/dpy/mark');
-  const writer = await readFile(new URL('../../../src/server/dpy/repository.js', import.meta.url), 'utf8');
-  assert.equal((writer.match(/INSERT INTO dpy_marker/g) ?? []).length, 1, 'marker 唯一写点＝settleTarget');
-  const filter = await readFile(new URL('../../../src/server/waterfall/filter.js', import.meta.url), 'utf8');
-  assert.equal(/INSERT INTO dpy_marker|UPDATE dpy_marker/.test(filter), false, '筛选/滚动路径不得写 marker');
+const getServer = createSharedServer(before, after, { prefix: 'r275-752-' });
+
+test('752 标记写入只有右键确认入口：未确认被拒绝，浏览/翻页/刷新均不写 dpy_marker', async () => {
+  const srv = getServer();
+  const db = srv.openDb();
+  try {
+    db.prepare("INSERT INTO artist (id, source_names, status) VALUES (1, '{}', 'confirmed')").run();
+    db.prepare('INSERT INTO artist_selection (artist_id) VALUES (1)').run();
+    db.prepare('INSERT INTO work (id, created_at) VALUES (10, 1000)').run();
+    db.prepare("INSERT INTO work_version (work_id, source, source_pid, page_key, created_at) VALUES (10, 'P', '100', 'p0', 1000)").run();
+  } finally {
+    db.close();
+  }
+
+  // 未确认标记被 400 拒绝。
+  const unconfirmed = await srv.request('POST', '/api/waterfall/dpy/mark', { anchorWorkId: 10 });
+  assert.equal(unconfirmed.status, 400);
+  assert.match(unconfirmed.text, /confirmation_required/);
+
+  // 不存在其他 dpy 写端点。
+  for (const [method, urlPath] of [
+    ['POST', '/api/waterfall/dpy/scroll'],
+    ['POST', '/api/waterfall/dpy/auto-mark'],
+    ['PUT', '/api/waterfall/dpy/marker'],
+    ['GET', '/api/waterfall/dpy/mark'],
+  ]) {
+    const res = await srv.request(method, urlPath, method === 'POST' || method === 'PUT' ? {} : undefined);
+    assert.ok(res.status === 404 || res.status === 405, `禁止第二条写面 ${method} ${urlPath}`);
+  }
+
+  // 浏览、翻页、刷新 waterfall 均不写 dpy_marker。
+  const view = await srv.request('GET', '/api/waterfall?artistId=1');
+  assert.equal(view.status, 200);
+  await srv.request('GET', `/api/waterfall/page?viewId=${encodeURIComponent(view.body.viewId)}&version=${view.body.version}&page=1`);
+  await srv.request('POST', '/api/waterfall/refresh', { viewId: view.body.viewId, artistId: 1 });
+
+  const dbCheck = srv.openDb({ readOnly: true });
+  try {
+    assert.equal(dbCheck.prepare('SELECT COUNT(*) AS n FROM dpy_marker').get().n, 0, '浏览/翻页/刷新不得写 dpy_marker');
+  } finally {
+    dbCheck.close();
+  }
 });

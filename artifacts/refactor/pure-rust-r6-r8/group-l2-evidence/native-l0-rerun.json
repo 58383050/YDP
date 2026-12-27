@@ -1,0 +1,19 @@
+{
+  "command": [
+    "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r6-r8-target\\release\\native-l0.exe",
+    "D:/program files/tools/codeg-YDP/artifacts/refactor/pure-rust-r6-r8/scope.txt"
+  ],
+  "cwd": "D:/tmp/r275-l2-runner",
+  "exitCode": 0,
+  "signal": null,
+  "spawnError": null,
+  "durationMs": 58,
+  "lines": 101,
+  "tail": [
+    "native/tests/scale.rs 3022 OK",
+    "native/tests/static_formats.rs 4772 OK",
+    "native/tests/storage.rs 13142 OK",
+    "native/tests/storage_full.rs 10570 OK",
+    "native/tests/storage_package.rs 18478 OK"
+  ]
+}

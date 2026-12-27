@@ -1,0 +1,264 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\tmp\\r275-matrix-r1-80f190fc\\browser\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "matrix-evidence-playwright.mjs",
+      "--reporter=line,json",
+      "tests/e2e/dashboard/results-artist-groups.spec.js:138",
+      "tests/e2e/dashboard/results-session.spec.js:73",
+      "tests/e2e/dashboard/results-source-filter.spec.js:52"
+    ],
+    "configFile": "D:\\tmp\\r275-matrix-r1-80f190fc\\browser\\matrix-evidence-playwright.mjs",
+    "rootDir": "D:/tmp/r275-matrix-r1-80f190fc/browser/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/tmp/r275-matrix-r1-80f190fc/browser/playwright-replay-output",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/tmp/r275-matrix-r1-80f190fc/browser/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\tmp\\r275-matrix-r1-80f190fc\\browser\\playwright-replay-output",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "D:\\tmp\\r275-matrix-r1-80f190fc\\browser\\tests\\e2e",
+        "snapshotDir": "D:\\tmp\\r275-matrix-r1-80f190fc\\browser\\tests\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:15199",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "launchOptions": {
+            "executablePath": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+            "args": [
+              "--disable-background-networking",
+              "--proxy-server=http://127.0.0.1:4726",
+              "--proxy-bypass-list=<-loopback>",
+              "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": {
+      "command": "node src/server/main.js",
+      "env": {
+        "R275_PORT": "15199",
+        "R275_DATA_DIR": "D:\\tmp\\r275-matrix-r1-80f190fc\\browser\\replay-db",
+        "R275_LIBRARY_ROOT": "D:\\tmp\\r275-matrix-r1-80f190fc\\browser\\replay-library",
+        "R275_PLATFORM_BASE_URL": "http://127.0.0.1:9"
+      },
+      "url": "http://127.0.0.1:15199/api/health",
+      "reuseExistingServer": false,
+      "cwd": "D:\\tmp\\r275-matrix-r1-80f190fc\\browser",
+      "stdout": "pipe",
+      "stderr": "pipe"
+    }
+  },
+  "suites": [
+    {
+      "title": "dashboard\\results-artist-groups.spec.js",
+      "file": "dashboard/results-artist-groups.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "SUP-08 翻页后返回原页，该页此前展开的画师组全部收起",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1012,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T05:31:48.848Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "25fa3421885a52e964d5-e1c915c3df092afe8a66",
+          "file": "dashboard/results-artist-groups.spec.js",
+          "line": 138,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "dashboard\\results-session.spec.js",
+      "file": "dashboard/results-session.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "381 原画师不在当前结果时回到最接近原位置（不跳顶）",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 533,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T05:31:50.357Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e06d25896f219d74bc7b-5a41808b9f3e02223e0f",
+          "file": "dashboard/results-session.spec.js",
+          "line": 73,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "dashboard\\results-source-filter.spec.js",
+      "file": "dashboard/results-source-filter.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "374/369/370 计数在标题右侧、筛选在搜索框下一行、两者随滚动同步显隐",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 536,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T05:31:50.927Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4a3fbfbdba9a0807a6e2-047b19b0ba39030721c9",
+          "file": "dashboard/results-source-filter.spec.js",
+          "line": 52,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-12T05:31:46.323Z",
+    "duration": 5903.58,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "files": 6,
+  "totals": {
+    "tests": 17,
+    "pass": 16,
+    "fail": 1,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "passedFiles": [
+    "tests/integration/b12/862-no-daily-global-round.test.mjs",
+    "tests/integration/image/80-static-jxl-chain.test.js",
+    "tests/integration/platform/clash-listener-sync-mihomo.test.mjs",
+    "tests/integration/restore/798-pending-confirm.test.js",
+    "tests/integration/server/step22-rust-backend.test.mjs"
+  ],
+  "failedFiles": [
+    "tests/integration/waterfall/689-local-cluster.test.mjs"
+  ],
+  "records": [
+    {
+      "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15365,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\node-data",
+      "durationMs": 1799,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log",
+      "summary": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 1668.5609,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/image/80-static-jxl-chain.test.js",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15200,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\node-data",
+      "durationMs": 6021,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\test.log",
+      "summary": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 5905.6306,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/platform/clash-listener-sync-mihomo.test.mjs",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15473,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck\\tests__integration__platform__clash-listener-sync-mihomo.test.mjs\\node-data",
+      "durationMs": 834,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck\\tests__integration__platform__clash-listener-sync-mihomo.test.mjs\\test.log",
+      "summary": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 719.0163,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/restore/798-pending-confirm.test.js",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15300,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck\\tests__integration__restore__798-pending-confirm.test.js\\node-data",
+      "durationMs": 6159,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck\\tests__integration__restore__798-pending-confirm.test.js\\test.log",
+      "summary": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 6040.837,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/waterfall/689-local-cluster.test.mjs",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "port": 15315,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck\\tests__integration__waterfall__689-local-cluster.test.mjs\\node-data",
+      "durationMs": 2334,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck\\tests__integration__waterfall__689-local-cluster.test.mjs\\test.log",
+      "summary": {
+        "tests": 3,
+        "pass": 2,
+        "fail": 1,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 2212.3223,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/server/step22-rust-backend.test.mjs",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15308,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck\\tests__integration__server__step22-rust-backend.test.mjs\\node-data",
+      "durationMs": 8728,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck\\tests__integration__server__step22-rust-backend.test.mjs\\test.log",
+      "summary": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 8612.6882,
+        "cancelled": 0
+      }
+    }
+  ]
+}

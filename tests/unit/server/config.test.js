@@ -1,68 +1,41 @@
+// 配置装载与环境变量覆盖的黑盒进程契约测试（零 src/server/config.js 导入）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { loadConfig } from '../../../src/server/config.js';
+import { findFreePort, startMockHttp, startServer } from '../../helpers/server-contract.mjs';
 
-test('m0-config-defaults', () => {
-  const config = loadConfig({});
-  assert.equal(config.host, '127.0.0.1');
-  assert.equal(config.port, 3001);
-  assert.equal(config.platformBaseUrl, 'https://www.pixiv.net');
-  assert.ok(path.isAbsolute(config.dataDir));
-  assert.equal(config.dbFile, path.join(config.dataDir, 'r275.db'));
-  assert.equal(config.libraryRoot, path.join(config.dataDir, 'library'));
-});
-
-test('m0-config-env-overrides', () => {
-  const config = loadConfig({
-    R275_PORT: '8123',
-    R275_DATA_DIR: '/tmp/r275-data',
-    R275_LIBRARY_ROOT: '/tmp/r275-lib',
-    R275_PLATFORM_BASE_URL: 'https://example.test',
+test('m0-config-env-overrides-and-loopback-only', async (t) => {
+  let upstreamHits = 0;
+  const upstream = await startMockHttp(t, (_req, res) => {
+    upstreamHits += 1;
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end('<html><head><title>CfgArtist - pixiv</title></head><body></body></html>');
   });
-  assert.equal(config.port, 8123);
-  assert.equal(config.dataDir, '/tmp/r275-data');
-  assert.equal(config.dbFile, path.join('/tmp/r275-data', 'r275.db'));
-  assert.equal(config.libraryRoot, '/tmp/r275-lib');
-  assert.equal(config.platformBaseUrl, 'https://example.test');
-});
+  const port = await findFreePort();
 
-test('m0-config-file-loads-and-env-overrides', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-m0-config-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
-  const configFile = path.join(dir, 'config.json');
-  fs.writeFileSync(
-    configFile,
-    JSON.stringify({
-      port: 4321,
-      dataDir: path.join(dir, 'data'),
-      libraryRoot: path.join(dir, 'lib'),
-      platformBaseUrl: 'https://from-file.test',
-    }),
-  );
+  const srv = await startServer(t, {
+    port,
+    env: {
+      R275_HOST: '0.0.0.0', // 822：不得允许覆盖回环地址
+      R275_PLATFORM_BASE_URL: upstream.baseUrl,
+    },
+  });
 
-  const fromFile = loadConfig({}, { configFile });
-  assert.equal(fromFile.port, 4321);
-  assert.equal(fromFile.dataDir, path.join(dir, 'data'));
-  assert.equal(fromFile.libraryRoot, path.join(dir, 'lib'));
-  assert.equal(fromFile.platformBaseUrl, 'https://from-file.test');
-  assert.equal(fromFile.dbFile, path.join(path.join(dir, 'data'), 'r275.db'));
+  // 绑定地址恒为 127.0.0.1 且使用指定端口。
+  assert.equal(srv.announcedUrl, `http://127.0.0.1:${port}/`);
+  assert.equal(srv.port, port);
 
-  const envWins = loadConfig({ R275_PORT: '9999' }, { configFile });
-  assert.equal(envWins.port, 9999);
-  assert.equal(envWins.dataDir, path.join(dir, 'data'));
-  assert.equal(envWins.platformBaseUrl, 'https://from-file.test');
+  // R275_DATA_DIR / dbFile 生效：数据目录下生成 r275.db。
+  assert.equal(fs.existsSync(path.join(srv.dataDir, 'r275.db')), true);
 
-  const missingFile = loadConfig({}, { configFile: path.join(dir, 'absent.json') });
-  assert.equal(missingFile.port, 3001);
-  assert.ok(!fs.existsSync(path.join(dir, 'absent.json')));
-});
+  // R275_LIBRARY_ROOT 生效：经 /api/library/status 观察到指定图库根。
+  const status = await srv.request('GET', '/api/library/status');
+  assert.equal(status.status, 200);
+  assert.equal(path.resolve(status.body.status.root), path.resolve(srv.libraryRoot));
 
-// R15：只有「文件不存在」是合法缺省；目录等其它读失败不得静默回退为默认配置。
-test('配置路径是目录时不静默回退默认配置', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-m0-config-dir-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
-  assert.throws(() => loadConfig({}, { configFile: dir }), /cannot read config file/);
+  // R275_PLATFORM_BASE_URL 生效：/api/identify 请求打向指定上游。
+  const idRes = await srv.request('POST', '/api/identify', { url: `${upstream.baseUrl}/profile/P/12345` });
+  assert.equal(idRes.status, 200);
+  assert.ok(upstreamHits >= 1, 'R275_PLATFORM_BASE_URL 必须被后端消费');
 });

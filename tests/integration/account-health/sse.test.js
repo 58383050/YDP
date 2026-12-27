@@ -1,65 +1,57 @@
-// M3 SSE 事件集成测试：stream.js 广播原语经真实 http.Server / ServerResponse（真实 socket）验证。
-// r5（SR-M3-B13）：§5.1 端点 GET /api/artist-panel/stream 已随首个消费面（前端来源按钮变更消费）
-// 落地——raw 路由经真实 createHandler 路由面订阅；广播原语另以直连 subscribe(res) 宿主验证；
-// 组合根 main.js 把 publish 注入 account-health 域。
+// M3 SSE 事件黑盒集成测试：经真实服务进程 GET /api/artist-panel/stream 订阅，
+// 通过真实写端点 POST /api/accounts/:id/action 触发 panel-changed 事件广播。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
-import { createEventStream, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
-import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';
-import { createHandler } from '../../../src/server/http.js';
+import { startServer } from '../../helpers/server-contract.mjs';
 
-test('SR-M3-B13 GET /api/artist-panel/stream：raw 路由经真实路由面订阅、panel-changed 事件到达（r5）', async (t) => {
-  const stream = createEventStream();
-  const routes = createPanelRoutes({ repo: {}, health: null, stream });
-  const server = http.createServer(createHandler({ routes, staticRoot: null }));
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  t.after(() => server.close());
-  const base = `http://127.0.0.1:${server.address().port}`;
-  const ac = new AbortController();
-  const res = await fetch(`${base}/api/artist-panel/stream`, { signal: ac.signal });
-  assert.match(res.headers.get('content-type'), /text\/event-stream/); // r4 上该路径 404 JSON，此处 FAIL
-  const reader = res.body.getReader();
-  stream.publish(PANEL_CHANGED, { kind: 'account-health', accountId: 1, change: 'normal', at: 1 });
-  let text = '';
-  for (let i = 0; i < 5 && !/event: panel-changed/.test(text); i += 1) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    text += new TextDecoder().decode(value);
-  }
-  assert.match(text, /event: panel-changed/);
-  assert.match(text, /"accountId":1/);
-  ac.abort();
-  stream.close();
+test('SR-M3-B13 & 145/172 GET /api/artist-panel/stream：panel-changed 经真实进程 SSE 广播且不推全量', async (t) => {
+  const srv = await startServer(t);
+  const db = srv.openDb();
+  const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  const accRes = await srv.request('POST', '/api/accounts', {
+    artistId, platform: 'p', accountUid: 'sse-uid-1', displayName: 'SSE画师',
+  });
+  assert.equal(accRes.status, 200);
+  const accountId = accRes.body.account.id;
+
+  const res = await fetch(`${srv.baseUrl}/api/artist-panel/stream`);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type') ?? '', /text\/event-stream/);
+  res.body.cancel().catch(() => {});
+
+  const sse = await srv.openSse('/api/artist-panel/stream');
+  const actionRes = await srv.request('POST', `/api/accounts/${accountId}/action`, { action: 'disable' });
+  assert.equal(actionRes.status, 200);
+  assert.equal(actionRes.body.applied, true);
+
+  const ev = await sse.waitEvent(
+    (e) => e.event === 'panel-changed' && e.data?.kind === 'account-health' && e.data?.accountId === accountId,
+    5000,
+  );
+  assert.equal(ev.data.change, 'disable');
+  assert.equal(typeof ev.data.at, 'number');
+  assert.doesNotMatch(ev.raw, /"artists"|"faults":\[/);
+
+  const normalRes = await srv.request('POST', `/api/accounts/${accountId}/action`, { action: 'normal' });
+  assert.equal(normalRes.status, 200);
+  assert.equal(normalRes.body.applied, true);
+  const ev2 = await sse.waitEvent(
+    (e) => e.event === 'panel-changed' && e.data?.accountId === accountId && e.data?.change === 'normal',
+    5000,
+  );
+  assert.equal(ev2.data.kind, 'account-health');
+  sse.close();
 });
 
-test('145/172 panel-changed 事件经真实 ServerResponse 广播，载荷是「变了什么」不推全量', async (t) => {
-  const stream = createEventStream();
-  const server = http.createServer((req, res) => stream.subscribe(res));
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  t.after(() => server.close());
-  const base = `http://127.0.0.1:${server.address().port}`;
-  const ac = new AbortController();
-  const res = await fetch(base, { signal: ac.signal });
-  assert.match(res.headers.get('content-type'), /text\/event-stream/);
-  const reader = res.body.getReader();
-  stream.publish(PANEL_CHANGED, { kind: 'account-health', accountId: 7, change: 'disable', at: 123 });
-  let text = '';
-  for (let i = 0; i < 5 && !/event: panel-changed/.test(text); i += 1) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    text += new TextDecoder().decode(value);
-  }
-  assert.match(text, /event: panel-changed/);
-  assert.match(text, /"accountId":7/);
-  assert.match(text, /"change":"disable"/);
-  assert.doesNotMatch(text, /"artists"|"faults":\[/); // 不推全量快照
-  ac.abort();
-  stream.close();
-});
-
-test('§5.2 无订阅者时 publish 不抛错、subscriberCount 可核', () => {
-  const stream = createEventStream();
-  assert.equal(stream.subscriberCount, 0);
-  assert.doesNotThrow(() => stream.publish(PANEL_CHANGED, { kind: 'account-health' }));
+test('§5.2 无 SSE 订阅者时写操作正常成功不抛错', async (t) => {
+  const srv = await startServer(t);
+  const db = srv.openDb();
+  const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  const accRes = await srv.request('POST', '/api/accounts', {
+    artistId, platform: 'p', accountUid: 'sse-uid-2', displayName: 'NoSub',
+  });
+  assert.equal(accRes.status, 200);
+  const res = await srv.request('POST', `/api/accounts/${accRes.body.account.id}/action`, { action: 'disable' });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.applied, true);
 });

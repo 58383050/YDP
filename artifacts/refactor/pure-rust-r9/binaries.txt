@@ -1,0 +1,12 @@
+﻿
+
+Algorithm : SHA256
+Hash      : 1611EFACAEC99AB7D21BEE5BA97D9A260B7F0606B3B4EA1671B2F0BB50986E24
+Path      : D:\tmp\r275-native\astra-r9-1227\target\release\r275-lab.exe
+
+Algorithm : SHA256
+Hash      : E7EE906E7FE11388BE8DBA1936EE98CFD4127D6504269492E1B888D9552C5C1D
+Path      : D:\tmp\r275-native\astra-r9-1227\target\release\native-l0.exe
+
+
+

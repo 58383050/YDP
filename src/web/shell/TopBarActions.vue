@@ -1,6 +1,4 @@
 <template>
-  <!-- 右侧六项（seq 108/457/458/459/460/462/130/456/993/1014）：单行紧凑图标式文字按钮；
-       溢出时仅本区横向滚动，边缘渐隐提示按真实位置判定；滑动结束吸附到按钮边界。 -->
   <div class="topbar-actions" data-testid="topbar-actions">
     <div ref="strip" class="topbar-actions__strip" @scroll.passive="onScroll">
       <button
@@ -52,6 +50,12 @@ export default {
   computed: {
     icons() {
       return {
+        'misc-search':
+          'M10 4H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H4V6h6Z' +
+          'M5 17l3.5-4.5 2.5 3 2.5-3 3.5 4.5Z' +
+          'M16 2a4.5 4.5 0 1 0 2.4 8.3l3.2 3.2 1.4-1.4-3.2-3.2A4.5 4.5 0 0 0 16 2Z' +
+          'M16 4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5Z',
+        artists: 'M3 6H21V8H3ZM3 11H21V13H3ZM3 16H21V18H3Z',
         downloads: downloadIcon,
         s04: tableSplitIcon,
         theme: themeIcon,

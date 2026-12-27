@@ -9,14 +9,13 @@ import {
 
 const entries = [
   { type: 'artist', artistId: 11, selected: false },
-  { type: 'society', artistId: 99 },
-  { type: 'artist', artistId: 12, selected: true },
+  { type: 'artist', artistId: 12, societyId: 99, selected: true },
   { type: 'artist', artistId: 13, selected: false },
 ];
 
-test('85 可选集合＝当前筛选结果全部画师行（数值 ID，按列表顺序，不含社团行）', () => {
+test('85 可选集合＝当前筛选结果全部画师行（数值 ID，按列表顺序，含本地社团）', () => {
   assert.deepEqual(selectableIds(entries), [11, 12, 13]);
-  assert.deepEqual(selectableIds([{ type: 'society', artistId: 1 }]), []);
+  assert.deepEqual(selectableIds([{ type: 'artist', artistId: 1, societyId: 9 }]), [1]);
 });
 
 test('85 锚点连选＝闭区间，反向点击同区间；锚点不在集合内退化为只选目标项', () => {

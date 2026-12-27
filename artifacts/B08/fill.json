@@ -159,7 +159,7 @@
       "id": "G-CAND-111",
       "loc": "src/web/shell/notification-text.js:8；src/server/similarity/runner.js:33",
       "plan": "核对选中范围与实时任务的数字徽标和配色、完成条件、失败重试和空态。",
-      "ev": "tests/unit/web/1053-similarity-important-order.test.js:8；tests/unit/web/sup-01-deselection-badge.test.mjs:5；tests/unit/web/1054-a01-run-fence.test.js:74",
+      "ev": "tests/unit/web/1053-similarity-important-order.test.js:8；tests/unit/web/sup-01-deselection-badge.test.mjs:5；tests/unit/web/1054-a01-run-fence.test.js:77",
       "status": "已实现"
     },
     "1103": {

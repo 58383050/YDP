@@ -1,0 +1,482 @@
+﻿[
+    {
+        "suite":  "parity",
+        "testId":  "contracts::inflight::late_nonempty_page_keeps_its_cursor_after_peer_finishes",
+        "path":  "native/tests/contracts/inflight.rs#L107",
+        "ea":  "EA-615 EA-620",
+        "reference":  "tests/unit/crawl/615-independent-queues.test.mjs",
+        "boundary":  "late nonempty page keeps its cursor after peer finishes",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::inflight::late_rate_limit_does_not_reopen_a_finished_peer",
+        "path":  "native/tests/contracts/inflight.rs#L116",
+        "ea":  "EA-615 EA-620",
+        "reference":  "tests/unit/crawl/615-independent-queues.test.mjs",
+        "boundary":  "late rate limit does not reopen a finished peer",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::inflight::late_success_cannot_clear_another_accounts_retry",
+        "path":  "native/tests/contracts/inflight.rs#L124",
+        "ea":  "EA-615 EA-620",
+        "reference":  "tests/unit/crawl/615-independent-queues.test.mjs",
+        "boundary":  "late success cannot clear another accounts retry",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::inflight::late_malformed_catalog_is_not_an_empty_success",
+        "path":  "native/tests/contracts/inflight.rs#L132",
+        "ea":  "EA-615 EA-620",
+        "reference":  "tests/unit/crawl/615-independent-queues.test.mjs",
+        "boundary":  "late malformed catalog is not an empty success",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::inflight::truncated_body_is_distinct_from_a_deadline",
+        "path":  "native/tests/contracts/inflight.rs#L139",
+        "ea":  "EA-615 EA-620",
+        "reference":  "tests/unit/crawl/615-independent-queues.test.mjs",
+        "boundary":  "truncated body is distinct from a deadline",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::inflight::missing_headers_expire_without_blocking_the_other_account",
+        "path":  "native/tests/contracts/inflight.rs#L168",
+        "ea":  "EA-615 EA-620",
+        "reference":  "tests/unit/crawl/615-independent-queues.test.mjs",
+        "boundary":  "missing headers expire without blocking the other account",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::inflight::partial_body_expires_without_accepting_unfinished_json",
+        "path":  "native/tests/contracts/inflight.rs#L173",
+        "ea":  "EA-615 EA-620",
+        "reference":  "tests/unit/crawl/615-independent-queues.test.mjs",
+        "boundary":  "partial body expires without accepting unfinished json",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::inflight::retry_after_overlapping_requests_fetches_only_the_failed_artist",
+        "path":  "native/tests/contracts/inflight.rs#L178",
+        "ea":  "EA-615 EA-620",
+        "reference":  "tests/unit/crawl/621-catalog-retry.test.mjs",
+        "boundary":  "retry after overlapping requests fetches only the failed artist",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::marker_events::successful_retry_clears_the_failure_without_a_new_decision",
+        "path":  "native/tests/contracts/marker_events.rs#L37",
+        "ea":  "EA-1053",
+        "reference":  "tests/integration/notifications/1053-dpy-and-candidate-providers.test.js",
+        "boundary":  "successful retry clears the failure without a new decision",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::marker_events::partial_retry_replaces_the_old_state_instead_of_duplicating_a_target",
+        "path":  "native/tests/contracts/marker_events.rs#L47",
+        "ea":  "EA-1053",
+        "reference":  "tests/integration/notifications/1053-dpy-and-candidate-providers.test.js",
+        "boundary":  "partial retry replaces the old state instead of duplicating a target",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::marker_events::running_retry_withholds_the_old_prompt_until_a_new_failure_arrives",
+        "path":  "native/tests/contracts/marker_events.rs#L55",
+        "ea":  "EA-1053",
+        "reference":  "tests/integration/notifications/1053-dpy-and-candidate-providers.test.js",
+        "boundary":  "running retry withholds the old prompt until a new failure arrives",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::marker_events::older_decision_retried_last_cannot_revive_a_resolved_prompt",
+        "path":  "native/tests/contracts/marker_events.rs#L69",
+        "ea":  "EA-1053 EA-759",
+        "reference":  "tests/integration/notifications/1053-dpy-and-candidate-providers.test.js",
+        "boundary":  "older decision retried last cannot revive a resolved prompt",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::marker_events::later_success_from_an_obsolete_decision_cannot_erase_a_new_failure",
+        "path":  "native/tests/contracts/marker_events.rs#L77",
+        "ea":  "EA-1053 EA-759",
+        "reference":  "tests/integration/notifications/1053-dpy-and-candidate-providers.test.js",
+        "boundary":  "later success from an obsolete decision cannot erase a new failure",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::marker_events::late_update_of_the_original_attempt_does_not_defeat_its_retry",
+        "path":  "native/tests/contracts/marker_events.rs#L85",
+        "ea":  "EA-1053 EA-759",
+        "reference":  "tests/integration/notifications/1053-dpy-and-candidate-providers.test.js",
+        "boundary":  "late update of the original attempt does not defeat its retry",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::marker_events::retry_resolves_only_one_artist_and_platform_pair",
+        "path":  "native/tests/contracts/marker_events.rs#L97",
+        "ea":  "EA-1053 EA-753",
+        "reference":  "tests/integration/notifications/1053-dpy-and-candidate-providers.test.js",
+        "boundary":  "retry resolves only one artist and platform pair",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::marker_events::removing_one_artist_retires_only_their_failure_prompt",
+        "path":  "native/tests/contracts/marker_events.rs#L111",
+        "ea":  "EA-1053",
+        "reference":  "tests/integration/notifications/1053-dpy-and-candidate-providers.test.js",
+        "boundary":  "removing one artist retires only their failure prompt",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::marker_events::paging_and_scrolling_do_not_implicitly_confirm_a_marker",
+        "path":  "native/tests/contracts/marker_events.rs#L144",
+        "ea":  "EA-752",
+        "reference":  "tests/unit/dpy/752-scroll-never-marks.test.js",
+        "boundary":  "paging and scrolling do not implicitly confirm a marker",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::marker_events::reading_multiple_details_does_not_submit_a_marker",
+        "path":  "native/tests/contracts/marker_events.rs#L149",
+        "ea":  "EA-752",
+        "reference":  "tests/unit/dpy/752-scroll-never-marks.test.js",
+        "boundary":  "reading multiple details does not submit a marker",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::marker_events::dismissing_the_drawer_does_not_trigger_an_implicit_retry",
+        "path":  "native/tests/contracts/marker_events.rs#L154",
+        "ea":  "EA-1053",
+        "reference":  "tests/integration/notifications/1053-dpy-and-candidate-providers.test.js",
+        "boundary":  "dismissing the drawer does not trigger an implicit retry",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::panel_reset::reset_clears_alias_and_restores_name_order_in_one_action",
+        "path":  "native/tests/contracts/panel_reset.rs#L17",
+        "ea":  "EA-669 EA-510-02",
+        "reference":  "tests/e2e/artist-panel/669-search-sort.spec.js",
+        "boundary":  "reset clears alias and restores name order in one action",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::panel_reset::empty_search_reset_restores_rows_without_selecting_any_match",
+        "path":  "native/tests/contracts/panel_reset.rs#L35",
+        "ea":  "EA-669 EA-510-02",
+        "reference":  "tests/e2e/artist-panel/669-search-sort.spec.js",
+        "boundary":  "empty search reset restores rows without selecting any match",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::panel_reset::reset_on_the_first_search_frame_rejects_a_late_uid_match",
+        "path":  "native/tests/contracts/panel_reset.rs#L53",
+        "ea":  "EA-669 EA-510-02",
+        "reference":  "tests/e2e/artist-panel/669-search-sort.spec.js",
+        "boundary":  "reset on the first search frame rejects a late uid match",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::panel_reset::switching_to_checked_rows_during_search_preserves_the_hidden_check",
+        "path":  "native/tests/contracts/panel_reset.rs#L71",
+        "ea":  "EA-510-01 EA-669",
+        "reference":  "tests/e2e/artist-panel/510-filtered-selection.spec.js",
+        "boundary":  "switching to checked rows during search preserves the hidden check",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::panel_reset::reset_after_exact_uid_removes_the_remote_search_result",
+        "path":  "native/tests/contracts/panel_reset.rs#L88",
+        "ea":  "EA-669 EA-510-02",
+        "reference":  "tests/e2e/artist-panel/669-search-sort.spec.js",
+        "boundary":  "reset after exact uid removes the remote search result",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::panel_reset::checked_filter_suspends_search_and_reset_discards_both",
+        "path":  "native/tests/contracts/panel_reset.rs#L108",
+        "ea":  "EA-510-01 EA-669",
+        "reference":  "tests/e2e/artist-panel/510-filtered-selection.spec.js",
+        "boundary":  "checked filter suspends search and reset discards both",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::panel_reset::resetting_issues_does_not_acknowledge_the_pending_account",
+        "path":  "native/tests/contracts/panel_reset.rs#L127",
+        "ea":  "EA-669 EA-510-02 EA-510-03",
+        "reference":  "tests/e2e/artist-panel/669-search-sort.spec.js",
+        "boundary":  "resetting issues does not acknowledge the pending account",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::panel_reset::empty_issue_filter_can_be_reset_twice_without_losing_date_controls",
+        "path":  "native/tests/contracts/panel_reset.rs#L149",
+        "ea":  "EA-669 EA-510-02",
+        "reference":  "tests/e2e/artist-panel/669-search-sort.spec.js",
+        "boundary":  "empty issue filter can be reset twice without losing date controls",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::panel_reset::clearing_checks_under_a_filter_includes_hidden_people_and_keeps_the_query",
+        "path":  "native/tests/contracts/panel_reset.rs#L165",
+        "ea":  "EA-510-01 EA-669",
+        "reference":  "tests/e2e/artist-panel/510-filtered-selection.spec.js",
+        "boundary":  "clearing checks under a filter includes hidden people and keeps the query",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::panel_reset::cancel_after_resorting_only_removes_visible_checks",
+        "path":  "native/tests/contracts/panel_reset.rs#L189",
+        "ea":  "EA-510-01 EA-669",
+        "reference":  "tests/e2e/artist-panel/510-filtered-selection.spec.js",
+        "boundary":  "cancel after resorting only removes visible checks",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::panel_reset::filtering_and_resetting_new_sites_keeps_the_unread_badge",
+        "path":  "native/tests/contracts/panel_reset.rs#L212",
+        "ea":  "EA-669 EA-510-02",
+        "reference":  "tests/e2e/artist-panel/669-search-sort.spec.js",
+        "boundary":  "filtering and resetting new sites keeps the unread badge",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::shell_state::fullscreen_round_trip_does_not_undo_the_theme_or_turn_the_page",
+        "path":  "native/tests/contracts/shell_state.rs#L8",
+        "ea":  "EA-107 EA-992 EA-128 EA-521-02",
+        "reference":  "tests/e2e/shell/theme.spec.js",
+        "boundary":  "fullscreen round trip does not undo the theme or turn the page",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::shell_state::restart_restores_explicit_theme_but_drops_window_fullscreen",
+        "path":  "native/tests/contracts/shell_state.rs#L19",
+        "ea":  "EA-107 EA-992 EA-128 EA-521-02",
+        "reference":  "tests/e2e/shell/theme.spec.js",
+        "boundary":  "restart restores explicit theme but drops window fullscreen",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::shell_state::settings_can_restore_light_after_a_keyboard_change",
+        "path":  "native/tests/contracts/shell_state.rs#L30",
+        "ea":  "EA-107 EA-992 EA-128 EA-521-02",
+        "reference":  "tests/e2e/shell/theme.spec.js",
+        "boundary":  "settings can restore light after a keyboard change",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::shell_state::last_explicit_choice_replaces_an_invalid_saved_value",
+        "path":  "native/tests/contracts/shell_state.rs#L41",
+        "ea":  "EA-107 EA-992 EA-128 EA-521-02",
+        "reference":  "tests/e2e/shell/theme.spec.js",
+        "boundary":  "last explicit choice replaces an invalid saved value",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::shell_state::drawer_blocks_letter_shortcuts_but_allows_f11",
+        "path":  "native/tests/contracts/shell_state.rs#L59",
+        "ea":  "EA-107 EA-992",
+        "reference":  "tests/e2e/shell/topbar.spec.js",
+        "boundary":  "drawer blocks letter shortcuts but allows f11",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::shell_state::closing_artist_panel_restores_fullscreen_keyboard_navigation",
+        "path":  "native/tests/contracts/shell_state.rs#L79",
+        "ea":  "EA-107 EA-992",
+        "reference":  "tests/e2e/shell/topbar.spec.js",
+        "boundary":  "closing artist panel restores fullscreen keyboard navigation",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::shell_state::escape_closes_detail_before_leaving_fullscreen",
+        "path":  "native/tests/contracts/shell_state.rs#L89",
+        "ea":  "EA-107 EA-992",
+        "reference":  "tests/e2e/shell/topbar.spec.js",
+        "boundary":  "escape closes detail before leaving fullscreen",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::shell_state::settings_layout_survives_window_exit_and_theme_toggle",
+        "path":  "native/tests/contracts/shell_state.rs#L102",
+        "ea":  "EA-107 EA-992 EA-128 EA-521-02",
+        "reference":  "tests/e2e/shell/theme.spec.js",
+        "boundary":  "settings layout survives window exit and theme toggle",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::shell_state::page_editor_owns_f11_and_theme_until_cancelled",
+        "path":  "native/tests/contracts/shell_state.rs#L124",
+        "ea":  "EA-107 EA-992",
+        "reference":  "tests/e2e/shell/topbar.spec.js",
+        "boundary":  "page editor owns f11 and theme until cancelled",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::shell_state::fullscreen_and_theme_survive_refresh_on_the_current_page",
+        "path":  "native/tests/contracts/shell_state.rs#L134",
+        "ea":  "EA-107 EA-992",
+        "reference":  "tests/e2e/shell/topbar.spec.js",
+        "boundary":  "fullscreen and theme survive refresh on the current page",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::transfer::copying_twice_reports_the_latest_replacement_only",
+        "path":  "native/tests/contracts/transfer.rs#L5",
+        "ea":  "EA-4-02 EA-4-01",
+        "reference":  "tests/e2e/waterfall/blacklist.spec.js",
+        "boundary":  "copying twice reports the latest replacement only",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::transfer::copy_keeps_internal_spaces_and_trims_line_edges",
+        "path":  "native/tests/contracts/transfer.rs#L26",
+        "ea":  "EA-4-02",
+        "reference":  "tests/e2e/waterfall/blacklist.spec.js",
+        "boundary":  "copy keeps internal spaces and trims line edges",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::transfer::replacing_unicode_selection_does_not_leave_a_partial_character",
+        "path":  "native/tests/contracts/transfer.rs#L43",
+        "ea":  "EA-4-02 EA-4-01",
+        "reference":  "tests/e2e/waterfall/blacklist.spec.js",
+        "boundary":  "replacing unicode selection does not leave a partial character",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::transfer::cancelling_a_second_import_preserves_the_last_saved_list_and_view",
+        "path":  "native/tests/contracts/transfer.rs#L62",
+        "ea":  "EA-4-02 EA-4-01",
+        "reference":  "tests/e2e/waterfall/blacklist.spec.js",
+        "boundary":  "cancelling a second import preserves the last saved list and view",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::transfer::repeated_import_is_idempotent_after_reopening",
+        "path":  "native/tests/contracts/transfer.rs#L75",
+        "ea":  "EA-4-02 EA-4-01",
+        "reference":  "tests/e2e/waterfall/blacklist.spec.js",
+        "boundary":  "repeated import is idempotent after reopening",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::transfer::replacement_followed_by_append_preserves_only_the_new_draft",
+        "path":  "native/tests/contracts/transfer.rs#L94",
+        "ea":  "EA-4-02 EA-4-01",
+        "reference":  "tests/e2e/waterfall/blacklist.spec.js",
+        "boundary":  "replacement followed by append preserves only the new draft",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::transfer::removing_a_tag_by_replacement_restores_the_previously_hidden_work",
+        "path":  "native/tests/contracts/transfer.rs#L112",
+        "ea":  "EA-4-02 EA-4-01",
+        "reference":  "tests/e2e/waterfall/blacklist.spec.js",
+        "boundary":  "removing a tag by replacement restores the previously hidden work",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::transfer::empty_clipboard_event_does_not_poison_the_following_replacement",
+        "path":  "native/tests/contracts/transfer.rs#L124",
+        "ea":  "EA-4-02 EA-4-01",
+        "reference":  "tests/e2e/waterfall/blacklist.spec.js",
+        "boundary":  "empty clipboard event does not poison the following replacement",
+        "status":  "B13 新增，待 Group",
+        "passed":  true
+    }
+]

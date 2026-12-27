@@ -30,6 +30,7 @@ test('907 首次 429 排队保留人工 force，恢复后仍建新任务且原�
     transfer: async () => ({ bytes: Buffer.from([1, 2, 3]) }),
   });
   fixture.db.prepare("INSERT OR IGNORE INTO artist(id,status) VALUES (1,'confirmed')").run();
+  fixture.library.repo.upsertFolder({ artistId: 1, relPath: '画师甲' });
   fixture.db.prepare("INSERT INTO artist_name (artist_id,name,kind,source) VALUES (1,?,'current','manual')").run('画师甲');
   const admit = createAdmission(fixture.db).admitSourceRecord;
   const firstVersion = admit({ source: 'P', sourcePid: '910', pages: [{ resolution: '1800x800' }] }, { now: 1 });

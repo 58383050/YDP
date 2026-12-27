@@ -1,0 +1,50 @@
+[
+  {
+    "file": "tests/integration/b03/perf-step25-red.test.js",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/b03/perf-step25-red.test.js",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16341,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\serial-recheck\\tests__integration__b03__perf-step25-red.test.js\\data",
+    "durationMs": 6333,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\serial-recheck\\tests__integration__b03__perf-step25-red.test.js\\test.log"
+  },
+  {
+    "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/b12/862-no-daily-global-round.test.mjs",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16125,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\data",
+    "durationMs": 1836,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log"
+  },
+  {
+    "file": "tests/integration/backup/762-manual-export-excludes.test.js",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/backup/762-manual-export-excludes.test.js",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16567,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\serial-recheck\\tests__integration__backup__762-manual-export-excludes.test.js\\data",
+    "durationMs": 1910,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\serial-recheck\\tests__integration__backup__762-manual-export-excludes.test.js\\test.log"
+  },
+  {
+    "file": "tests/integration/image/80-static-jxl-chain.test.js",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/image/80-static-jxl-chain.test.js",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16697,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\data",
+    "durationMs": 5269,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r6-r8\\group-l2-evidence\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\test.log"
+  }
+]

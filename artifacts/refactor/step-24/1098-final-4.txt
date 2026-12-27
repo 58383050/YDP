@@ -1,0 +1,60 @@
+﻿TAP version 13
+# Subtest: 594/617/625 source binding and production rescan persist a multi-page Danbooru catalog
+ok 1 - 594/617/625 source binding and production rescan persist a multi-page Danbooru catalog
+  ---
+  duration_ms: 2464.3113
+  type: 'test'
+  ...
+# background artist directory page=1
+# D exit=7907, first full + rescan done, backfill total=21, each round includes PID=121
+# Subtest: 1098 production startup discovers the Pixiv author of a new library folder
+ok 2 - 1098 production startup discovers the Pixiv author of a new library folder
+  ---
+  duration_ms: 11843.6344
+  type: 'test'
+  ...
+# {"completed":1,"pending":0,"catalogRequests":2,"statuses":["running","pending"]}
+# Subtest: 239 distinct exits sharing a leaf qualify at startup and appear on S04
+ok 3 - 239 distinct exits sharing a leaf qualify at startup and appear on S04
+  ---
+  duration_ms: 3894.2559
+  type: 'test'
+  ...
+# {"completed":1,"pending":0,"catalogRequests":2,"statuses":["running","running"]}
+# Subtest: 239 provider-only Pixiv leaf is recorded and qualifies startup
+ok 4 - 239 provider-only Pixiv leaf is recorded and qualifies startup
+  ---
+  duration_ms: 5553.1434
+  type: 'test'
+  ...
+# {"completed":1,"pending":0,"catalogRequests":2,"statuses":["running","pending"]}
+# Subtest: 239 unbound Pixiv port with no verified exit does not block startup on a shared leaf
+ok 5 - 239 unbound Pixiv port with no verified exit does not block startup on a shared leaf
+  ---
+  duration_ms: 5925.6453
+  type: 'test'
+  ...
+# {"completed":1,"pending":0,"catalogRequests":2,"statuses":["running","pending"]}
+# Subtest: 239 unbound Pixiv port with a verified exit does not block startup on a shared leaf
+ok 6 - 239 unbound Pixiv port with a verified exit does not block startup on a shared leaf
+  ---
+  duration_ms: 5629.9656
+  type: 'test'
+  ...
+# {"completed":1,"pending":0,"catalogRequests":2,"statuses":["running","pending"]}
+# Subtest: 239 Pixiv port with previous-key credentials does not block startup on a shared leaf
+ok 7 - 239 Pixiv port with previous-key credentials does not block startup on a shared leaf
+  ---
+  duration_ms: 5251.5893
+  type: 'test'
+  ...
+# {"completed":1,"pending":0,"catalogRequests":2,"statuses":["running","pending"]}
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40875.5674

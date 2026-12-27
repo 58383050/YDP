@@ -19,15 +19,14 @@ function freshDb(t) {
   return db;
 }
 
-test('1090 现状集合种子状态：P/Y/D 默认启用；K 验收前置门控（pending_verification 不冒充可用）', (t) => {
+test('1090 现状集合种子状态：P/Y/D 默认启用', (t) => {
   const db = freshDb(t);
   const registry = createAdapterRegistry(db);
   const states = Object.fromEntries(registry.listStates().map((r) => [r.source, r.state]));
   assert.equal(states.P, 'active');
   assert.equal(states.Y, 'active');
   assert.equal(states.D, 'active');
-  assert.equal(states.K, 'pending_verification');
-  assert.equal(registry.getState('K').target_domain, 'https://konachan.com');
+  assert.equal(states.K, undefined);
 });
 
 test('60 (2)(3) 未来新源单源关闭/启用往返：只动 state，记录不删；基础 P/Y/D 不提供关闭入口', (t) => {
@@ -57,9 +56,9 @@ test('60 (1)/88 (2) 未验收源不进正式可用：pending_verification 源 en
 test('88 (1)(3) 实例登记输入校验：仅 Booru 实例 origin；普通网页/非法 URL 拒绝（非通用爬虫）', (t) => {
   const db = freshDb(t);
   const registry = createAdapterRegistry(db);
-  assert.equal(registry.validateInstanceInput('https://konachan.com'), 'https://konachan.com');
+  assert.equal(registry.validateInstanceInput('https://example.org'), 'https://example.org');
   assert.throws(() => registry.validateInstanceInput('https://example.com/some/page'), /not_booru_protocol/, '带路径网页拒绝');
-  assert.throws(() => registry.validateInstanceInput('ftp://konachan.com'), /not_booru_protocol/, '非 http(s) 拒绝');
+  assert.throws(() => registry.validateInstanceInput('ftp://example.org'), /not_booru_protocol/, '非 http(s) 拒绝');
   assert.throws(() => registry.validateInstanceInput('not a url'), /not_booru_protocol/);
 });
 

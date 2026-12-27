@@ -103,7 +103,7 @@ test('1098 实例验收必须能通过正式下载准入（站点/文件名/目�
   const repo = stubRepo();
   const service = createDownloadUnitService({
     repo,
-    libraryRepo: { listFiles: () => [], listAllFiles: () => [] },
+    libraryRepo: { getFolder: () => null, listFiles: () => [], listAllFiles: () => [] },
     rootOf: () => `${origin}-library`,
     resolveCard: async () => resolved,
     clock: () => 1,
@@ -190,7 +190,7 @@ test('1098 验收与正式卡片链消费适配器交付的同一 URL 事实', a
   const repo = stubRepo();
   const service = createDownloadUnitService({
     repo,
-    libraryRepo: { listFiles: () => [], listAllFiles: () => [] },
+    libraryRepo: { getFolder: () => null, listFiles: () => [], listAllFiles: () => [] },
     rootOf: () => `${origin}-library`,
     resolveCard: async () => resolved,
     clock: () => 1,

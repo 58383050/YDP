@@ -65,9 +65,11 @@ test('685 复用已完成配对：第二轮不重复落账', async () => {
   assert.equal(facts.length, 1);
 });
 
-test('687/688 恢复与重排信号：resume 补齐 running 轮', async () => {
+test('687/688 恢复时跳过暂缺封面，不伪造完成配对', async () => {
   const { repository, runner } = setup({ coverState: 'pending' });
   runner.startForSelection([7]);
-  await runner.runPending({ artistId: 7 });
-  assert.equal(repository.view.getLatestRound(7).status, 'running');
+  runner.resume();
+  await new Promise(setImmediate);
+  assert.equal(repository.view.getLatestRound(7).status, 'completed');
+  assert.deepEqual(repository.pairs.listCompletedPairFacts(7), []);
 });

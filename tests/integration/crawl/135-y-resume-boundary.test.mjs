@@ -6,34 +6,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { setupCrawl, createTestEngine, yRecord } from '../../unit/crawl/_crawl-fixture.js';
-import { createSettlement } from '../../../src/server/crawl/settlement.js';
-import { createVersions } from '../../../src/server/platform/works/versions.js';
-import { createCounters } from '../../../src/server/crawl/counters.js';
-import { createTaskView } from '../../../src/server/crawl/task-view.js';
+import { taskSourceProgress } from './_source-progress-helper.mjs';
 import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 import { createMoebooruClient } from '../../../src/server/platform/adapters/yandere.js';
 import { listenFree } from '../_listen.js';
 
-function viewOf(crawl, accounts) {
-  const counters = createCounters({
-    repository: crawl.repository,
-    settlement: createSettlement({
-      repository: crawl.repository,
-      listVersions: createVersions(crawl.db).listByWork,
-    }),
-  });
-  return createTaskView({
-    db: crawl.db,
-    repository: crawl.repository,
-    counters,
-    artistName: () => 'Artist',
-    clock: crawl.clock,
-    accountsOf: () => accounts,
-  });
-}
-
 function yRowOf(crawl, taskId, accounts) {
-  return viewOf(crawl, accounts).taskDetail(taskId).sourceProgress.find((row) => row.key === 'Y');
+  return taskSourceProgress(crawl, taskId, accounts).find((row) => row.key === 'Y');
 }
 
 test('135 同轮 Y 续跑保留冻结边界：新响应首条 9004 不改写本轮边界 9003', async (t) => {

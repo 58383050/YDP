@@ -1,0 +1,30 @@
+﻿
+> r275-browse@0.1.0 build:desktop
+> npm run build && node tools/build-desktop.mjs
+
+
+> r275-browse@0.1.0 build
+> node tools/build-backend.mjs --if-needed && vite build
+
+Reusing current Rust backend
+vite v5.4.21 building for production...
+transforming...
+✓ 756 modules transformed.
+../../dist/web/index.html                   0.44 kB │ gzip:   0.32 kB
+../../dist/web/assets/index-DIDdOaUQ.css  816.15 kB │ gzip: 102.06 kB
+../../dist/web/assets/index-Q225RUo9.js   664.40 kB │ gzip: 202.36 kB
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 16.64s
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 16.64s
+    Blocking waiting for file lock on build directory
+   Compiling r275-desktop v0.1.0 (D:\program files\tools\codeg-YDP\tmp\step24-astra\final\src\desktop)
+    Finished `release` profile [optimized] target(s) in 5m 52s
+D:\program files\tools\codeg-YDP\tmp\step24-astra\final\dist\desktop\WebView2Loader.dll
+D:\program files\tools\codeg-YDP\tmp\step24-astra\final\dist\desktop\r275-desktop.exe
+
+build:desktop exit=0

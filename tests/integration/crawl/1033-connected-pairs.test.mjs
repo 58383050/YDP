@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import assert from 'node:assert/strict';
+import { assertSingleCompletedPair } from '../../helpers/completed-pairs.mjs';
 import sharp from 'sharp';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -102,7 +103,7 @@ test(`${mode === 'exclude a single animated work' ? 1098 : 1033} connected cover
       }
       assert.equal(repository.getRound(round.id).status, 'closed');
       assert.deepEqual(requested.slice(2), [{ url: '/id:6', published: true }]);
-      assert.equal(db.prepare('SELECT count(*) AS n FROM similarity_pair').get().n, 1);
+      assertSingleCompletedPair(db, 1, [1, 2]);
     } finally {
       endRescan();
       await rescan;
@@ -115,7 +116,7 @@ test(`${mode === 'exclude a single animated work' ? 1098 : 1033} connected cover
   assert.equal(cache.has(1, null), true);
   assert.equal(cache.has(2, null), true);
   assert.ok(repository.listLatestPairReceipts().every(({ coverOk, similarityOk }) => coverOk && similarityOk));
-  assert.equal(db.prepare('SELECT count(*) AS n FROM similarity_pair').get().n, 1);
+  assertSingleCompletedPair(db, 1, [1, 2]);
   assert.deepEqual(repository.listWorksByRound(round.id).map((row) => row.release_state), [recover ? 'partial_released' : 'released', 'released']);
 });
 }

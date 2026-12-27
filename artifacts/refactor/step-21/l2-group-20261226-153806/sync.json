@@ -1,0 +1,85 @@
+{
+  "fixedWorkdir": "D:\\tmp\\r275-l2-runner",
+  "initializedThisRun": false,
+  "reusedExistingDirectory": true,
+  "incremental": {
+    "checked": 11,
+    "copiedCount": 11,
+    "copied": [
+      "src/server/cover/fetcher.js",
+      "src/server/image/format.js",
+      "src/server/similarity/comparator.js",
+      "tests/unit/similarity/681-fingerprint-reuse.test.mjs",
+      "tools/build-similarity-native.mjs",
+      "src/server/image/raster.js",
+      "src/server/similarity/native/dct.rs",
+      "src/server/similarity/native/raster.node",
+      "src/server/similarity/native/raster.rs",
+      "src/server/similarity/native/sampling.rs",
+      "tests/integration/image/step21.test.mjs"
+    ],
+    "unchanged": 0,
+    "fullCopyPerformedThisRun": false
+  },
+  "nodeModules": {
+    "path": "D:\\tmp\\r275-l2-runner\\node_modules",
+    "linkType": "symbolic-link-or-junction",
+    "linkTarget": "D:\\program files\\tools\\codeg-YDP\\node_modules"
+  },
+  "preloadedRules": [
+    {
+      "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\rule-table.md",
+      "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\rule-table.md",
+      "bytes": 157404,
+      "readOnly": true,
+      "sha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+      "sourceSha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+      "copiedThisRun": false
+    },
+    {
+      "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\fill.json",
+      "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\fill.json",
+      "bytes": 120907,
+      "readOnly": true,
+      "sha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+      "sourceSha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+      "copiedThisRun": false
+    },
+    {
+      "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\rule-table.md",
+      "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\rule-table.md",
+      "bytes": 885516,
+      "readOnly": true,
+      "sha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+      "sourceSha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+      "copiedThisRun": false
+    },
+    {
+      "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\fill.json",
+      "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\fill.json",
+      "bytes": 339192,
+      "readOnly": true,
+      "sha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+      "sourceSha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+      "copiedThisRun": false
+    },
+    {
+      "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\rule-table.md",
+      "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\rule-table.md",
+      "bytes": 44138,
+      "readOnly": true,
+      "sha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+      "sourceSha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+      "copiedThisRun": false
+    },
+    {
+      "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\fill.json",
+      "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\fill.json",
+      "bytes": 23314,
+      "readOnly": true,
+      "sha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+      "sourceSha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+      "copiedThisRun": false
+    }
+  ]
+}

@@ -1,3 +1,12 @@
+**当前交接（2026-12-12，本轮结束，终局第二段未收口）**
+
+- 用户本轮裁定：当前轮完成即交接，停止自动推进。本轮交付 S04 独立审核、B04 账目回填和 555 行首轮证据复核。R-14 整改派单已准备，尚未启动。终局独立审核仅有逐行骨架，尚无结论。
+- 本地 HEAD、跟踪分支与远端 refs/heads/main 均实查为 `7b0c4d4d858271f692ed1614250638d1b18668c6`，索引为空。S04 代码、用例、B04 账目和证据在本地工作区。发布席因额度限制在暂存前退出。接手先读 `artifacts/closing-final/dispatch-s04-publish-r1.md`，只发布已独立审核的九个源码/测试文件、B04 四行及其证据。终局矩阵另有早于 S04 的工作树变动，不能整文件暂存。工作区还有其他本地变更，按逐文件指纹保留。
+- S04 独立审核 r2 PASS，关闭正常退出同库重启丢失已证历史数值以及时钟回拨使旧行进入本次两条阻断。执行门禁 3306 tests / 3305 pass / 0 fail / 1 skip、Chrome 32/32、四校验器 PASS、超限 0。逐文件指纹 `artifacts/closing-final/s04-history-rem-r2-candidate.log`，结论 `s04-history-review-r2.md`。06 后发裁决以授权冻结原件及真实新工程替代旧 947 文件步骤；顶栏左侧唯一画师入口保留 R-13。
+- B04 seq 219/220/224/253 的 fill、规则对照表和终局矩阵已同步，B04 与排期机检通过。矩阵工作树 SHA-256 `E542726B0BADC2CBBB89FA8B639AF2BBD35BD32C7FF2B78C373E1B3F6B1D1105`，账面 553 已实现、2 不涉及。G-CAND-266 已登记 S04 实机与独立证据；总账状态仍待终局独立审核。
+- 终局本轮取证 `artifacts/closing-final/matrix-evidence-r1.md` 结论 GAPS。308 个 Node 文件、1243 项全过；64 个浏览器文件首轮 365 项中 353 通过、12 失败，3 条按默认视口复过，余 9 条已逐例分诊。逐行缺口共 109 行，其中 106 行为证据或权威差异，3 行引用仍失败的命令。另有 21 行源码简称或漂移位置，建议锚点 58 处。机读文件 `matrix-evidence-r1-linked.json`、`matrix-evidence-r1-gaps.json`、`matrix-evidence-r1-source-corrections.json`。四处实质坏锚已计入 109 行：G54、G78、G199 源码范围越界；G489 应引已补跑通过的 `tests/unit/b03/468-popover-float-up.test.mjs:22`。
+- 下轮优先次序：① 发布已审 S04。② 按 `artifacts/closing-final/dispatch-source-priority-r14-rem-r1.md` 修复已确认的来源优先级回归。b3664b9 让图片回到 P>Y>D、标签回到 Y>D>P，较新的用户 R-14 已定图片与标签 Y>P>D，画师名称维保持 Y>D>P。先恢复唯一权威，再重放 B10 保存、拖放、偏好导入与冲突；G128 旧文案断言单独复核。③ 逐行补足其余运行证据并核义务拆分，处理 Schedule §6 九个待勾项，再送 `dispatch-stage2-review-r1.md`。当前还有未经审核的修改和证据引用，后续提交需根据各自独立报告分别核入。
+
 **最新（2026-12-02 13:05，B12 M6 与 B12 第一段正式收口 —— `M6_CLOSEOUT: PASS` / `STAGE1_CLOSEOUT: B12 PASS`，DEBT-01—11 清零，工作流切换新链 `6.2-sol medium` + `6.2-sol xhigh`）**
 - **交付**：`835`（`src/server/identity/input-resolve.js` 八种等价输入、`resolveWork` 按显式 `accountUid` 筛选与 `platform` 统一过滤、`failure.js:57` 2xx challenge 判 `http_403`、`source-url.js:229` `workLinkOf`）、`920`（`OperationNotice.vue` / `operation-notice.js` / `operation-labels.js` 视口底部提示条、与 `NewArtistToasts` 隔离、`CardContextMenu` & `DpyAction` 接入）、`946⑤`（`main.js:82-88` 生产 `baseUrl` 注入、`profile.js:8-24` 默认 Pixiv `/users/<uid>`、`page-identity.js:21-205` WHATWG HTML ASCII 空白字符状态机 + `pixivUserVerdict` 双重核验）。
 - **审核链**：r1→一审 r1—r6 `PASS`→二审 r1 `FAIL/6`→r7→一审 r7 `PASS`→二审 r2 `FAIL/3`→r8/r9→一审 r8/r9 `PASS`→二审 r3 `FAIL/2`→r10→一审 r10 `PASS`→二审 r4 `closed=1/2 fail=1`（`F-05` 触发 `REVIEW.md` §4.1 熔断）→r11 字符状态机重设计→一审 r11 `PASS`→**二审 r5 `B12_M6_SECOND_R5: PASS`（`closed=1/1 fail=0 warn=0`）**。
@@ -990,3 +999,18 @@ M2 的 25 行 seq：**13 `in` / 12 `partial` / 0 `out`**（`artifacts/B05/m2-seq
 | 尺寸逼近上限 | `src/server/main.js` 19923 B、`platform/works/repository.js` 19819 B、`tests/integration/waterfall/view.test.js` 19732 B | 已列观察项，不判缺陷；M2 内不预拆，触限时按功能边界拆 |
 | B02/B01 未收口 | 排在 B05/B06 之后 | 属计划内，不是遗漏 |
 | 后发 SUP-01…15、REQ-D019-1…4 | 已逐条有归属，散在 B05—B13 | 收口按两段判据执行，见 `AGENTS.md` 最高要求 1 |
+
+
+## 当前派单通道（2026-12-08 更新）
+- **执行席（编码 / 整改）**：`magpie.com agy run --dangerously-skip-permissions --effort high --print`
+  ```powershell
+  $env:Path = "$env:LOCALAPPDATA\agy\bin;D:\Program Files (x86)\magpie;$env:Path"
+  $prompt = Get-Content -Raw -Encoding UTF8 <派单文件>
+  magpie.com agy run --dangerously-skip-permissions --effort high --print $prompt
+  ```
+- **审核席（独立审核 / 续接会话）**：`Cockpit.Tools` 管理的 `codex.exe`（`gpt-6.2-sol`，`model_reasoning_effort=xhigh`）
+  ```powershell
+  Get-Content -Raw <派单文件> | & "C:\Users\24964\AppData\Roaming\npm\node_modules\@agentclientprotocol\codex-acp\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe" exec [resume <session-id>] -m gpt-6.2-sol -c model_reasoning_effort=xhigh
+  ```
+- **前置校验**：派发前必须通过 `node tools/check-dispatch.mjs <派单文件>`；`run_command` 省略 `NotificationTimeoutSeconds`。
+- **Magpie 自启**：若 `127.0.0.1:3425` 连接被拒，直接启动 `D:\Program Files (x86)\magpie\magpie.exe`（`Start-Process "D:\Program Files (x86)\magpie\magpie.exe"`）。

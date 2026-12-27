@@ -19,7 +19,7 @@ function fail(status, message) {
   throw err;
 }
 
-export function createWaterfallRoutes({ domain, reveal, drive = null, cardStatesOf }) {
+export function createWaterfallRoutes({ domain, reveal, drive = null, cardStatesOf, publishPanel = null }) {
   const { view } = domain;
   const tagCn = JSON.parse(fs.readFileSync(TAG_CN_FILE, 'utf8')); // 装配一次；坏数据立即抛错
   return [
@@ -31,10 +31,22 @@ export function createWaterfallRoutes({ domain, reveal, drive = null, cardStates
         const rawArtist = query.get('artistId');
         const artistId = rawArtist == null ? null : Number(rawArtist);
         if (artistId != null && (!Number.isInteger(artistId) || artistId <= 0)) fail(400, 'invalid_artist');
+        // 479 独立社团作品视图：精确正整数 ID；与 artistId 互斥（同时给出＝请求不明确）。
+        const rawSociety = query.get('societyId');
+        const societyId = rawSociety == null ? null : Number(rawSociety);
+        if (societyId != null && (!Number.isInteger(societyId) || societyId <= 0)) fail(400, 'invalid_society');
+        if (societyId != null && artistId != null) fail(400, 'ambiguous_scope');
+        const newSiteOnly = query.get('newSiteOnly') === '1' || query.get('newSiteOnly') === 'true';
+        const rawPage = query.get('page');
+        const page = rawPage == null ? null : Number(rawPage);
+        if (page != null && (!Number.isInteger(page) || page < 1)) fail(400, 'invalid_page');
         return view.buildView({
           strict: query.get('strict'),
           anchorWorkId: query.get('anchorWorkId') == null ? null : Number(query.get('anchorWorkId')),
           artistId,
+          societyId,
+          newSiteOnly,
+          page,
         });
       },
     },
@@ -56,16 +68,19 @@ export function createWaterfallRoutes({ domain, reveal, drive = null, cardStates
     {
       method: 'POST',
       path: '/api/waterfall/refresh',
-      handler: ({ body }) => {
+      handler: async ({ body }) => {
         // 刷新必须指出所属浏览文档（协议入口的唯一判据；缺省＝GET 首次加载的语义，不适用于刷新）。
         // 缺失与「文档不存在」同一原因码：不静默新建文档——否则调用方被悄悄挪到另一份快照，
         // 还占掉文档配额。文档真假只由 store 判，本层不重复查。
         if (body?.viewId == null) fail(409, 'stale_view');
-        const result = view.buildView({
+        const newSiteOnly = body?.newSiteOnly === true || body?.newSiteOnly === '1' || body?.newSiteOnly === 1;
+        const result = await view.buildView({
           strict: body?.strict ?? null,
           anchorWorkId: body?.anchorWorkId == null ? null : Number(body.anchorWorkId),
           viewId: String(body.viewId),
           artistId: body?.artistId == null ? null : Number(body.artistId),
+          societyId: body?.societyId == null ? null : Number(body.societyId),
+          newSiteOnly,
         });
         if (!result) fail(409, 'stale_view'); // 文档已过期：如实拒绝，客户端保留旧页面并给原因
         return result;
@@ -91,9 +106,12 @@ export function createWaterfallRoutes({ domain, reveal, drive = null, cardStates
         const items = Array.isArray(body?.items) ? body.items : [];
         const taskStates = cardStatesOf?.(items) ?? new Map();
         const artistIds = [...new Set(items.map((i) => Number(i?.artistId)).filter((id) => Number.isInteger(id) && id > 0))];
+        const workIds = new Set(items.map(i => Number(i?.workId)));
+        let inventory;
+        const snapshot = load => inventory ??= load();
         const byKey = new Map();
         for (const artistId of artistIds) {
-          for (const card of domain.repository.cardsOf(artistId)) {
+          for (const card of domain.repository.cardsOf(artistId, { workIds, snapshot })) {
             const key = `${card.workId}#${card.pageKey ?? ''}`;
             byKey.set(key, {
               workId: card.workId,
@@ -153,6 +171,24 @@ export function createWaterfallRoutes({ domain, reveal, drive = null, cardStates
         const limit = limitRaw == null ? 20 : Number(limitRaw);
         if (!Number.isInteger(limit) || limit < 1 || limit > 50) fail(400, 'invalid_limit');
         return similarity.listCompletedRoundsAfter(artistId, { afterCompletedSeq: after, limit });
+      },
+    },
+    {
+      method: 'POST',
+      path: '/api/waterfall/new-site/ack',
+      handler: ({ body }) => {
+        const rawIds = Array.isArray(body?.artistIds) ? body.artistIds : [];
+        const artistIds = rawIds.map(Number);
+        if (artistIds.length === 0 || artistIds.some((id) => !Number.isInteger(id) || id <= 0)) {
+          fail(400, 'invalid_artist');
+        }
+        const upToReleasedAt = Number(body?.upToReleasedAt);
+        if (!Number.isFinite(upToReleasedAt) || upToReleasedAt <= 0) {
+          fail(400, 'invalid_watermark');
+        }
+        domain.newSiteAck.advanceAck({ artistIds, upToReleasedAt });
+        publishPanel?.({ kind: 'new-site-ack', artistIds, upToReleasedAt });
+        return { ok: true, artistIds, upToReleasedAt: Math.trunc(upToReleasedAt) };
       },
     },
   ];

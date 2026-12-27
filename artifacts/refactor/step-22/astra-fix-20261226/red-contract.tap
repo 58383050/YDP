@@ -1,0 +1,310 @@
+﻿TAP version 13
+# Subtest: 689 strict restores only clustered originals at the latest member, including same-byte peers
+not ok 1 - 689 strict restores only clustered originals at the latest member, including same-byte peers
+  ---
+  duration_ms: 1185.3469
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\waterfall\\689-local-cluster.test.mjs:63:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    lenient 与 strict 同序
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        {
+          artistId: 1,
+          association: false,
+          clusterId: null,
+    ...
+          association: false,
+    +     clusterId: 'c2',
+    -     clusterId: 'c1',
+          clusterSize: 2,
+          displayRowIndex: 0,
+          displaySource: 'D',
+          downloadState: 'not_downloaded',
+          firstReleasedAt: null,
+    ...
+          association: false,
+    +     clusterId: 'c2',
+    -     clusterId: 'c1',
+          clusterSize: 2,
+          displayRowIndex: 0,
+          displaySource: 'D',
+          downloadState: 'downloaded',
+          firstReleasedAt: null,
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      workId: 2
+      artistId: 1
+      pageKey: ~
+      resolution: '800x600'
+      versions:
+        0:
+          source: 'D'
+          resolution:
+            width: 800
+            height: 600
+      sources:
+        0:
+          workSourceId: 2
+          source: 'D'
+          sourcePid: '20'
+          status: 'available'
+          originUrl: ~
+          postedAt: 20
+          disputed: false
+          siteOrigin: 'https://danbooru.donmai.us'
+      tags:
+      tagTypes:
+      relPath: ~
+      present: ~
+      owned: ~
+      downloadState: 'not_downloaded'
+      rotAngle: 0
+      initialSite: 0
+      firstReleasedAt: ~
+      association: false
+      postedAt: 20
+      displaySource: 'D'
+      displayRowIndex: 0
+      clusterId: ~
+      clusterSize: ~
+    1:
+      workId: 1
+      artistId: 1
+      pageKey: ~
+      resolution: '800x600'
+      versions:
+        0:
+          source: 'D'
+          resolution:
+            width: 800
+            height: 600
+      sources:
+        0:
+          workSourceId: 1
+          source: 'D'
+          sourcePid: '10'
+          status: 'available'
+          originUrl: ~
+          postedAt: 10
+          disputed: false
+          siteOrigin: 'https://danbooru.donmai.us'
+      tags:
+      tagTypes:
+      relPath: ~
+      present: ~
+      owned: ~
+      downloadState: 'not_downloaded'
+      rotAngle: 0
+      initialSite: 0
+      firstReleasedAt: ~
+      association: false
+      postedAt: 10
+      displaySource: 'D'
+      displayRowIndex: 0
+      clusterId: 'c1'
+      clusterSize: 2
+    2:
+      workId: 3
+      artistId: 1
+      pageKey: ~
+      resolution: '800x600'
+      versions:
+        0:
+          source: 'D'
+          resolution:
+            width: 800
+            height: 600
+      sources:
+        0:
+          workSourceId: 3
+          source: 'D'
+          sourcePid: '30'
+          status: 'available'
+          originUrl: ~
+          postedAt: 30
+          disputed: false
+          siteOrigin: 'https://danbooru.donmai.us'
+      tags:
+      tagTypes:
+      relPath: '3.jpg'
+      present: 1
+      owned: 1
+      downloadState: 'downloaded'
+      rotAngle: 0
+      initialSite: 0
+      firstReleasedAt: ~
+      association: false
+      postedAt: 30
+      displaySource: 'D'
+      displayRowIndex: 0
+      localOriginal: true
+      clusterId: 'c1'
+      clusterSize: 2
+  actual:
+    0:
+      workId: 2
+      artistId: 1
+      pageKey: ~
+      resolution: '800x600'
+      versions:
+        0:
+          source: 'D'
+          resolution:
+            width: 800
+            height: 600
+      sources:
+        0:
+          workSourceId: 2
+          source: 'D'
+          sourcePid: '20'
+          status: 'available'
+          originUrl: ~
+          postedAt: 20
+          disputed: false
+          siteOrigin: 'https://danbooru.donmai.us'
+      tags:
+      tagTypes:
+      relPath: ~
+      present: ~
+      owned: ~
+      downloadState: 'not_downloaded'
+      rotAngle: 0
+      initialSite: 0
+      firstReleasedAt: ~
+      association: false
+      postedAt: 20
+      displaySource: 'D'
+      displayRowIndex: 0
+      clusterId: ~
+      clusterSize: ~
+    1:
+      workId: 1
+      artistId: 1
+      pageKey: ~
+      resolution: '800x600'
+      versions:
+        0:
+          source: 'D'
+          resolution:
+            width: 800
+            height: 600
+      sources:
+        0:
+          workSourceId: 1
+          source: 'D'
+          sourcePid: '10'
+          status: 'available'
+          originUrl: ~
+          postedAt: 10
+          disputed: false
+          siteOrigin: 'https://danbooru.donmai.us'
+      tags:
+      tagTypes:
+      relPath: ~
+      present: ~
+      owned: ~
+      downloadState: 'not_downloaded'
+      rotAngle: 0
+      initialSite: 0
+      firstReleasedAt: ~
+      association: false
+      postedAt: 10
+      displaySource: 'D'
+      displayRowIndex: 0
+      clusterId: 'c2'
+      clusterSize: 2
+    2:
+      workId: 3
+      artistId: 1
+      pageKey: ~
+      resolution: '800x600'
+      versions:
+        0:
+          source: 'D'
+          resolution:
+            width: 800
+            height: 600
+      sources:
+        0:
+          workSourceId: 3
+          source: 'D'
+          sourcePid: '30'
+          status: 'available'
+          originUrl: ~
+          postedAt: 30
+          disputed: false
+          siteOrigin: 'https://danbooru.donmai.us'
+      tags:
+      tagTypes:
+      relPath: '3.jpg'
+      present: 1
+      owned: 1
+      downloadState: 'downloaded'
+      rotAngle: 0
+      initialSite: 0
+      firstReleasedAt: ~
+      association: false
+      postedAt: 30
+      displaySource: 'D'
+      displayRowIndex: 0
+      localOriginal: true
+      clusterId: 'c2'
+      clusterSize: 2
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/waterfall/689-local-cluster.test.mjs:88:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 689 completed rounds keep the same cluster identity only for the same member pages
+not ok 2 - 689 completed rounds keep the same cluster identity only for the same member pages
+  ---
+  duration_ms: 49.3859
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\waterfall\\689-local-cluster.test.mjs:103:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    anchor and newness may change between rounds
+    
+    'c4' !== 'c3'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'c3'
+  actual: 'c4'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/waterfall/689-local-cluster.test.mjs:119:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 112 page boundary keeps a local group together and anchor seeks the same page
+ok 3 - 112 page boundary keeps a local group together and anchor seeks the same page
+  ---
+  duration_ms: 188.42
+  type: 'test'
+  ...
+# Subtest: 649 missing Pixiv date uses dated publication of the same work before pagination
+ok 4 - 649 missing Pixiv date uses dated publication of the same work before pagination
+  ---
+  duration_ms: 32.4109
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 2
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3777.7679

@@ -14,7 +14,8 @@ async function run(t, { url, baseUrl, intercept }) {
   const agent = mockEgress(t);
   intercept(agent);
   const port = await startIdentifyApp(t, { repo, db }, baseUrl);
-  return postJson(port, { url });
+  const { body } = await postJson(port, { url });
+  return { body, agent };
 }
 
 test('831 短链 302→404：不可信终点保留未知且候选为空', async (t) => {
@@ -28,6 +29,7 @@ test('831 短链 302→404：不可信终点保留未知且候选为空', async 
       agent.get(PIXIV).intercept({ path: '/users/901' }).reply(404, '');
     },
   });
+  result.agent.assertNoPendingInterceptors();
   assert.equal(result.body.outcome, 'uncertain');
   assert.deepEqual(result.body.candidates, []);
 });
@@ -45,6 +47,7 @@ test('831 短链 302→403+challenge：不可信终点保留未知且候选为�
       });
     },
   });
+  result.agent.assertNoPendingInterceptors();
   assert.equal(result.body.outcome, 'uncertain');
   assert.deepEqual(result.body.candidates, []);
 });
@@ -62,6 +65,7 @@ test('831 短链 302→同源非 Pixiv host：不得产出 UID（同源例外只
       });
     },
   });
+  result.agent.assertNoPendingInterceptors();
   assert.equal(result.body.outcome, 'uncertain');
   assert.deepEqual(result.body.candidates, []);
 });
@@ -126,3 +130,45 @@ test('831 短链跳转环：如实返回 unreachable 且候选为空', async (t)
   assert.equal(result.body.outcome, 'unreachable');
   assert.deepEqual(result.body.candidates, []);
 });
+
+for (const uid of ['123', '456']) {
+  test('831 画师短链绑定须核对终点 UID 与接口身份 ' + uid, async t => {
+    const { repo, db } = identityFixture(t);
+    const artistId = repo.createArtist();
+    const agent = mockEgress(t);
+    agent.get(SHORT).intercept({ path: '/artist' }).reply(302, '', {
+      headers: { location: PIXIV + '/users/123' },
+    });
+    agent.get(PIXIV).intercept({ path: '/users/123' }).reply(200, '<html>profile</html>');
+    agent.get(PIXIV).intercept({ path: '/ajax/user/123?full=1' }).reply(200,
+      JSON.stringify({ error: false, body: { userId: uid, name: 'sample' } }),
+      { headers: { 'content-type': 'application/json' } });
+    const port = await startIdentifyApp(t, { repo, db }, PIXIV);
+    const { body } = await postJson(port, { artistId, url: SHORT + '/artist' });
+    agent.assertNoPendingInterceptors();
+    if (uid === '123') {
+      assert.equal(body.outcome, 'ok');
+      assert.deepEqual(repo.listAllAccounts().map(a => [a.artist_id, a.platform, a.account_uid, a.binding_origin]),
+        [[artistId, 'P', uid, 'manual']]);
+    } else {
+      assert.equal(body.outcome, 'uncertain');
+      assert.deepEqual(body.candidates, []);
+      assert.deepEqual(repo.listAllAccounts(), []);
+    }
+  });
+}
+
+for (const path of ['/artworks/123', '/profile/P/123']) {
+  test('831 画师短链不能借作品或通用夹具路径确认身份 ' + path, async t => {
+    const { repo, db } = identityFixture(t);
+    const agent = mockEgress(t);
+    agent.get(SHORT).intercept({ path: '/alias' }).reply(302, '', { headers: { location: PIXIV + path } });
+    agent.get(PIXIV).intercept({ path }).reply(200, 'page', { headers: { 'x-account-uid': '123' } });
+    const port = await startIdentifyApp(t, { repo, db }, PIXIV);
+    const { body } = await postJson(port, { artistId: repo.createArtist(), url: SHORT + '/alias' });
+    agent.assertNoPendingInterceptors();
+    assert.equal(body.outcome, 'uncertain');
+    assert.deepEqual(body.candidates, []);
+    assert.deepEqual(repo.listAllAccounts(), []);
+  });
+}

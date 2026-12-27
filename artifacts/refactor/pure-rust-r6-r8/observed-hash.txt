@@ -1,0 +1,12 @@
+﻿
+
+Algorithm : SHA256
+Hash      : 730DA18D5C7B6A3B8270541479C0C5A6FB97D5D5D5476CFC408DC2F5740EFEC1
+Path      : D:\tmp\r275-native\astra-r68-1226\target\release\r275-lab.exe
+
+Algorithm : SHA256
+Hash      : CC73DD3D943D947BD0616EFDFBB98EB43B32BECD6E407084A11DBFDF4D35C35B
+Path      : D:\tmp\r275-native\astra-r68-1226\target\release\examples\observe.exe
+
+
+

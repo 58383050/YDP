@@ -8,9 +8,7 @@ import sharp from 'sharp';
 import { createCoverCache } from '../../../src/server/cover/cache.js';
 import { createCoverGenerator } from '../../../src/server/cover/generator.js';
 import { createCoverRoutes } from '../../../src/server/cover/routes.js';
-import { createPortPool } from '../../../src/server/platform/port-pool.js';
-import { LIMITS } from '../../../src/server/platform/limits.js';
-import { FULL } from '../../unit/platform/port-pool-helpers.js';
+import { imageWindow } from './746-image-window.js';
 
 test('746 F02 后台在途 P 站封面排队时被可见排程或 getCover 命中，原地升档 preview 先于其余后台任务获准', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cover-746-promote-'));
@@ -20,14 +18,8 @@ test('746 F02 后台在途 P 站封面排队时被可见排程或 getCover 命�
     create: { width: 20, height: 20, channels: 3, background: { r: 90, g: 160, b: 220 } },
   }).png().toBuffer();
 
-  const pool = createPortPool();
-  const port = LIMITS.PORT_CANDIDATES[0];
-  pool.setQualification(port, FULL);
-  const held = [];
-  for (let i = 0; i < LIMITS.IMAGE_SLOTS_PER_PORT; i += 1) {
-    held.push(await pool.acquire({ kind: 'image', category: 'preview', tier: 'preview', accountUid: 'u1', batchCount: 0 }).wait);
-  }
-  t.after(() => { for (const g of held) g.release(); });
+  const window = await imageWindow();
+  const { pool } = window;
 
   const initialTiers = [];
   const accepted = [];
@@ -38,6 +30,7 @@ test('746 F02 后台在途 P 站封面排队时被可见排程或 getCover 命�
     cache,
     pool: {
       acquire(task) {
+        if (task.kind === 'ajax') return window.acquire(task);
         initialTiers.push(task.tier);
         const h = pool.acquire(task);
         handles.push(h);
@@ -55,13 +48,16 @@ test('746 F02 后台在途 P 站封面排队时被可见排程或 getCover 命�
     clients: () => ({
       origin: 'https://fixture.invalid',
       fetchIllustPages: async (id) => {
-        accepted.push(Number(id));
         return { ok: true, pages: [{ coverUrl: `https://fixture.invalid/${id}.png` }] };
       },
     }),
     session: () => ({ cookies: 'sid=1', accountUid: 'u1' }),
     readBytes: () => { throw new Error('ENOENT'); },
-    fetchRemote: async () => ({ ok: true, status: 200, errorKind: null, headers: { contentType: 'image/png' }, body: png }),
+    fetchRemote: async url => {
+      window.advance();
+      accepted.push(Number(new URL(url).pathname.slice(1, -4)));
+      return { ok: true, status: 200, headers: {}, body: png };
+    },
     scheduleTimer: (fn) => { timers.push(fn); return fn; },
     concurrency: 2,
   });
@@ -93,7 +89,8 @@ test('746 F02 后台在途 P 站封面排队时被可见排程或 getCover 命�
   assert.equal(handles[1].setTier('preview'), true);
 
   // 释放一个槽位后，升档后的 1 必须严格先于排在其前的 2 获准
-  held.shift().release();
+  window.advance();
+  window.initial.release();
   await getPromise;
   await new Promise((resolve) => {
     const check = () => (cache.has(1, null) && cache.has(2, null) ? resolve() : setTimeout(check, 5));
@@ -111,13 +108,8 @@ test('746 F02 再次滚动后已离开缓冲区的在途封面降回 background�
     create: { width: 20, height: 20, channels: 3, background: { r: 60, g: 140, b: 190 } },
   }).png().toBuffer();
 
-  const pool = createPortPool();
-  pool.setQualification(LIMITS.PORT_CANDIDATES[0], FULL);
-  const held = [];
-  for (let i = 0; i < LIMITS.IMAGE_SLOTS_PER_PORT; i += 1) {
-    held.push(await pool.acquire({ kind: 'image', category: 'preview', tier: 'preview', accountUid: 'u1', batchCount: 0 }).wait);
-  }
-  t.after(() => { for (const g of held) g.release(); });
+  const window = await imageWindow();
+  const { pool } = window;
 
   const initialTiers = [];
   const accepted = [];
@@ -125,6 +117,7 @@ test('746 F02 再次滚动后已离开缓冲区的在途封面降回 background�
     cache: createCoverCache({ dataDir: dir }),
     pool: {
       acquire(task) {
+        if (task.kind === 'ajax') return window.acquire(task);
         initialTiers.push(task.tier);
         return pool.acquire(task);
       },
@@ -140,13 +133,16 @@ test('746 F02 再次滚动后已离开缓冲区的在途封面降回 background�
     clients: () => ({
       origin: 'https://fixture.invalid',
       fetchIllustPages: async (id) => {
-        accepted.push(Number(id));
         return { ok: true, pages: [{ coverUrl: `https://fixture.invalid/${id}.png` }] };
       },
     }),
     session: () => ({ cookies: 'sid=1', accountUid: 'u1' }),
     readBytes: () => { throw new Error('ENOENT'); },
-    fetchRemote: async () => ({ ok: true, status: 200, errorKind: null, headers: { contentType: 'image/png' }, body: png }),
+    fetchRemote: async url => {
+      window.advance();
+      accepted.push(Number(new URL(url).pathname.slice(1, -4)));
+      return { ok: true, status: 200, headers: {}, body: png };
+    },
     concurrency: 2,
   });
 
@@ -162,7 +158,8 @@ test('746 F02 再次滚动后已离开缓冲区的在途封面降回 background�
   generator.schedule({ visible: [{ workId: 2 }], imminent: [], rest: [] });
   generator.schedule({ visible: [{ workId: 1 }], imminent: [], rest: [] });
 
-  held.shift().release();
+  window.advance();
+  window.initial.release();
   await new Promise((resolve) => {
     const check = () => (accepted.length === 2 ? resolve() : setTimeout(check, 5));
     check();
@@ -178,14 +175,8 @@ test('746 F02 端口冷却到期后视口批量改档全部落定再统一仲裁
     create: { width: 20, height: 20, channels: 3, background: { r: 40, g: 180, b: 140 } },
   }).png().toBuffer();
 
-  let now = 100000;
-  const pool = createPortPool({ now: () => now });
-  pool.setQualification(LIMITS.PORT_CANDIDATES[0], FULL);
-  const held = [];
-  for (let i = 0; i < LIMITS.IMAGE_SLOTS_PER_PORT; i += 1) {
-    held.push(await pool.acquire({ kind: 'image', category: 'preview', tier: 'preview', accountUid: 'u1', batchCount: 0 }).wait);
-  }
-  t.after(() => { for (const g of held) g.release(); });
+  const window = await imageWindow();
+  const { pool } = window;
 
   const initialTiers = [];
   const accepted = [];
@@ -193,6 +184,7 @@ test('746 F02 端口冷却到期后视口批量改档全部落定再统一仲裁
     cache: createCoverCache({ dataDir: dir }),
     pool: {
       acquire(task) {
+        if (task.kind === 'ajax') return window.acquire(task);
         initialTiers.push(task.tier);
         return pool.acquire(task);
       },
@@ -208,13 +200,16 @@ test('746 F02 端口冷却到期后视口批量改档全部落定再统一仲裁
     clients: () => ({
       origin: 'https://fixture.invalid',
       fetchIllustPages: async (id) => {
-        accepted.push(Number(id));
         return { ok: true, pages: [{ coverUrl: `https://fixture.invalid/${id}.png` }] };
       },
     }),
     session: () => ({ cookies: 'sid=1', accountUid: 'u1' }),
     readBytes: () => { throw new Error('ENOENT'); },
-    fetchRemote: async () => ({ ok: true, status: 200, errorKind: null, headers: { contentType: 'image/png' }, body: png }),
+    fetchRemote: async url => {
+      window.advance();
+      accepted.push(Number(new URL(url).pathname.slice(1, -4)));
+      return { ok: true, status: 200, headers: {}, body: png };
+    },
     concurrency: 2,
   });
 
@@ -232,9 +227,9 @@ test('746 F02 端口冷却到期后视口批量改档全部落定再统一仲裁
     async () => ({ outcome: 'http_429', retryAfter: 2 }),
   );
   assert.equal(res.outcome, 'http_429');
-  held.shift().release();
+  window.initial.release();
   assert.equal(accepted.length, 0);
-  now += 2001;
+  window.elapse(2001);
 
   // 3) 视口滚到 1 可见、2 离开：同步先降 2 后升 1，微任务统一仲裁必须先授 1 再授 2
   generator.schedule({ visible: [{ workId: 1 }], imminent: [], rest: [] });
@@ -253,19 +248,13 @@ test('746 F02 冷却到期后新视图升档旧等待项并启动新后台项时
     create: { width: 20, height: 20, channels: 3, background: { r: 100, g: 120, b: 210 } },
   }).png().toBuffer();
 
-  let now = 100000;
-  const pool = createPortPool({ now: () => now });
-  pool.setQualification(LIMITS.PORT_CANDIDATES[0], FULL);
-  const held = [];
-  for (let i = 0; i < LIMITS.IMAGE_SLOTS_PER_PORT; i += 1) {
-    held.push(await pool.acquire({ kind: 'image', category: 'preview', tier: 'preview', accountUid: 'u1', batchCount: 0 }).wait);
-  }
-  t.after(() => { for (const g of held) g.release(); });
+  const window = await imageWindow();
+  const { pool } = window;
 
   const accepted = [];
   const generator = createCoverGenerator({
     cache: createCoverCache({ dataDir: dir }),
-    pool,
+    pool: { acquire: window.acquire },
     factsOf: (id) => ({
       workId: id,
       artistId: 1,
@@ -277,13 +266,16 @@ test('746 F02 冷却到期后新视图升档旧等待项并启动新后台项时
     clients: () => ({
       origin: 'https://fixture.invalid',
       fetchIllustPages: async (id) => {
-        accepted.push(Number(id));
         return { ok: true, pages: [{ coverUrl: `https://fixture.invalid/${id}.png` }] };
       },
     }),
     session: () => ({ cookies: 'sid=1', accountUid: 'u1' }),
     readBytes: () => { throw new Error('ENOENT'); },
-    fetchRemote: async () => ({ ok: true, status: 200, errorKind: null, headers: { contentType: 'image/png' }, body: png }),
+    fetchRemote: async url => {
+      window.advance();
+      accepted.push(Number(new URL(url).pathname.slice(1, -4)));
+      return { ok: true, status: 200, headers: {}, body: png };
+    },
     concurrency: 2,
   });
 
@@ -295,16 +287,18 @@ test('746 F02 冷却到期后新视图升档旧等待项并启动新后台项时
 
   // 1) 1 先在后台排队，端口 429 冷却期间释放 1 个图片槽（冷却期内不授予）
   scheduleRoute.handler({ body: { viewId: 'prior', visible: [], imminent: [] } });
+  await t.waitFor(() => assert.equal(generator.busyCount(), 1));
+  await new Promise(resolve => setImmediate(resolve));
   const r = await pool.run(
     { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: 'u1', batchCount: 0 },
     async () => ({ outcome: 'http_429', retryAfter: 2 }),
   );
   assert.equal(r.outcome, 'http_429');
-  held.shift().release();
+  window.initial.release();
   assert.equal(accepted.length, 0);
 
   // 2) 冷却到期后新视口把 1 放 visible 并展开后台 2：新后台 2 入队后须经 arbitrate 先授 1 再授 2
-  now += 2001;
+  window.elapse(2001);
   scheduleRoute.handler({ body: { viewId: 'reopen', visible: [{ workId: 1 }], imminent: [] } });
   await new Promise((resolve) => {
     const check = () => (accepted.length === 2 ? resolve() : setTimeout(check, 5));

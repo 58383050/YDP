@@ -12,7 +12,7 @@
           {{ item.name }} ({{ formatTimestamp(item.createdAt) }})
         </option>
       </select>
-      <button type="button" class="dm__btn" data-testid="check-run-btn" :disabled="!selectedFile || busy" @click="runCheck">
+      <button type="button" class="yd-action dm__btn" data-testid="check-run-btn" :disabled="!selectedFile || busy" @click="runCheck">
         {{ busy ? '校验中…' : '只读校验' }}
       </button>
     </div>

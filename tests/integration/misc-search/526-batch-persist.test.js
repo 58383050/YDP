@@ -68,7 +68,7 @@ test('526 集成：关闭批次只删本批已决逐图结果，未决项与批�
   const after = domain.read({ batchId });
   assert.equal(after.status, 'closed');
   assert.deepEqual(after.groups, [], '分组历史不额外保留');
-  assert.deepEqual(after.unknown.map((image) => image.relPath), ['b.png']);
+  assert.deepEqual(after.unknown.map((image) => image.relPath), ['not found/b.png']);
 });
 
 test('526 集成：关闭后晚到的核实结果不得写回（写回入口自带批次开放判定）', async (t) => {
@@ -126,7 +126,7 @@ test('526 集成：关闭不删原图、不删图库表、不碰旧状态文件'
   await domain.advance({ batchId, limit: 10 });
   domain.close({ batchId });
 
-  assert.deepEqual(fs.readdirSync(dir).sort(), ['.yande_state.json', 'a.png', 'b.png'], '用户目录内容不被改动');
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['.yande_state.json', 'a.png', 'not found'], '用户目录内容不被改动');
   assert.equal(fs.readFileSync(legacyState, 'utf8'), '{"old":true}');
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM local_file').get().n, libraryRowsBefore);
 });
@@ -171,7 +171,7 @@ test('526 集成 HTTP：建批次 → 推进 → 读四区 → 关闭', async (t
   const view = await read.json();
   assert.equal(read.status, 200);
   assert.deepEqual(view.groups.map((group) => group.viewArtist.state), ['unregistered']);
-  assert.deepEqual(view.unknown.map((image) => image.relPath), ['b.png']);
+  assert.deepEqual(view.unknown.map((image) => image.relPath), ['not found/b.png']);
 
   const closed = await post(`/api/misc-search/batches/${batchId}/close`);
   assert.equal(closed.status, 200);

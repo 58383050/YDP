@@ -1,7 +1,36 @@
+import http from 'node:http';
 import { test, expect } from '@playwright/test';
 import { startWaterfallEnv } from '../fixtures/waterfall-env.js';
 import { fakeProxyLine, startPlatformEnv } from '../../integration/platform/_fixture.js';
-import { httpGet } from '../../../src/server/platform/http-get.js';
+
+function proxyHttpGet(targetUrl, { headers = {}, proxyUrl } = {}) {
+  return new Promise((resolve, reject) => {
+    const target = new URL(targetUrl);
+    const proxy = new URL(proxyUrl);
+    const req = http.request({
+      host: proxy.hostname,
+      port: Number(proxy.port),
+      method: 'GET',
+      path: target.href,
+      headers: { host: target.host, ...headers },
+    }, (res) => {
+      const chunks = [];
+      res.on('data', (chunk) => chunks.push(chunk));
+      res.on('end', () => {
+        resolve({
+          status: res.statusCode ?? 0,
+          body: Buffer.concat(chunks).toString('utf8'),
+          headers: {
+            contentType: res.headers['content-type'],
+            'cf-mitigated': res.headers['cf-mitigated'],
+          },
+        });
+      });
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
 
 test('1098 / CLOSING-12: 7911 系统浏览器登录、复制重开、403 后手动重试绑定', async ({ page, context }, info) => {
   const cleanup = [];
@@ -13,10 +42,10 @@ test('1098 / CLOSING-12: 7911 系统浏览器登录、复制重开、403 后手�
     openBrowser: (url) => opened.push(url),
     async request(url, { egress, headers, ...options }) {
       expect(egress).toEqual({ kind: 'port', port: 7911 });
-      const response = await httpGet(url, {
+      const response = await proxyHttpGet(url, {
         ...options,
         headers: { ...headers, 'x-test-client': 'node' },
-        egress: { kind: 'proxy', url: proxy.url },
+        proxyUrl: proxy.url,
       });
       nodeStatuses.push(response.status);
       return response;
@@ -27,9 +56,9 @@ test('1098 / CLOSING-12: 7911 系统浏览器登录、复制重开、403 后手�
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   try {
-    await page.route(/\/api\/platform\/(?:ports\/7911\/account|login\/[^/]+(?:\/reopen)?)$/, async (route) => {
-      const { pathname } = new URL(route.request().url());
-      const response = await route.fetch({ url: new URL(pathname, platform.origin).href });
+    await page.route((url) => /^\/api\/platform\/(?:port-accounts|ports\/7911\/account|login|login\/[^/]+(?:\/reopen)?)$/.test(url.pathname), async (route) => {
+      const { pathname, search } = new URL(route.request().url());
+      const response = await route.fetch({ url: new URL(pathname + search, platform.origin).href });
       await route.fulfill({ response });
     });
     platform.fakeP.state.homeForbidden = true;
@@ -57,7 +86,7 @@ test('1098 / CLOSING-12: 7911 系统浏览器登录、复制重开、403 后手�
     await expect(card).toContainText('pixiv-user');
     expect(nodeStatuses).toEqual([403, 200]);
     await card.screenshot({ path: info.outputPath('7911-browser-session-bound.png') });
-    await card.getByRole('button', { name: '退出', exact: true }).click();
+    await card.getByRole('button', { name: '解绑', exact: true }).click();
     await expect(card).toContainText('尚未登录');
     expect(errors).toEqual([]);
   } finally {

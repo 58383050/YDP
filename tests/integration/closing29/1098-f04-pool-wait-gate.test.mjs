@@ -1,5 +1,5 @@
 // seq 92 / GM-196（CLOSING-29 F-04 r8）：先失败的封面或正式原图已进入共享池等待后，
-// 同口冷却被后到的 429 延长；此时释放另一合格口的槽位也不得提前授槽重发。
+// 同口冷却被后到的 429 延长，此时另一口取得资格也不得提前重发。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -35,7 +35,8 @@ function tagged(options) {
 
 async function runPoolWaitExtension(first) {
   const second = first === 'cover' ? 'original' : 'cover';
-  let now = START;
+  let now = START - 1000;
+  const pool = createPortPool({ now: () => now });
   const png = await sharp({
     create: { width: 1700, height: 770, channels: 3, background: '#8899aa' },
   }).png().toBuffer();
@@ -49,6 +50,10 @@ async function runPoolWaitExtension(first) {
     const kind = req.url.slice(1);
     const requestedBefore = requests.some((entry) => entry.kind === kind);
     requests.push({ kind, port: Number(req.headers['x-fixture-port']), at: now - START });
+    if (requests.length === 1) {
+      now = START;
+      pool.setQualification(7911, { ...FULL, cookies: 'fixture' });
+    }
     if (requests.length === 2) bothRequested.resolve();
     if (!requestedBefore) {
       const seconds = await release[kind].promise;
@@ -78,10 +83,7 @@ async function runPoolWaitExtension(first) {
       runEpoch: 1,
       now,
     });
-    const pool = createPortPool({ now: () => now });
-    for (const port of [7911, 7912]) {
-      pool.setQualification(port, { ...FULL, cookies: 'fixture' });
-    }
+    pool.setQualification(7911, { ...FULL, cookies: 'fixture' });
     const timers = { cover: null, original: null };
     const coverWritten = Promise.withResolvers();
     const cover = createCoverGenerator({
@@ -149,21 +151,13 @@ async function runPoolWaitExtension(first) {
 
     now = START + FIRST_RETRY_MS;
     const acquire = pool.acquire;
-    async function occupy(port, count) {
-      const held = [];
-      for (let i = 0; i < count; i += 1) {
-        held.push(await acquire({
-          kind: 'image', category: 'original', tier: 'download', accountUid: 'u1', batchCount: 0,
-        }, { onlyPort: port }).wait);
-      }
-      return held;
-    }
-    const alt = await occupy(7912, 3);
-    const primary = await occupy(7911, 2);
+    const primary = await acquire({
+      kind: 'image', category: 'original', tier: 'download', accountUid: 'u1', batch: true,
+    }, { onlyPort: 7911 }).wait;
     const entered = Promise.withResolvers();
     pool.acquire = (task, options) => {
       const handle = acquire(task, options);
-      entered.resolve(handle);
+      if (task.kind === 'image') entered.resolve(handle);
       return handle;
     };
 
@@ -178,12 +172,13 @@ async function runPoolWaitExtension(first) {
     await failures[second];
     assert.equal(pool.cooldownRemaining(7911), LATER_RETRY_MS, '后到 429 把同口冷却延长到 67 秒');
 
-    alt[0].release({ ok: true });
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    pool.setQualification(7912, { ...FULL, cookies: 'fixture' });
+    assert.equal(pool.cooldownRemaining(7912), 0);
+    assert.equal(await Promise.race([handle.wait, Promise.resolve('waiting')]), 'waiting');
     assert.equal(requests.length, 2, '同口冷却未到期前不得从另一合格口提前重发');
 
     now = START + EXTENDED_DEADLINE_MS;
-    alt[1].release({ ok: true });
+    primary.release({ ok: true });
     await (first === 'cover' ? coverWritten.promise : originalSettled[1].promise);
     assert.deepEqual(requests.at(-1), { kind: first, port: 7911, at: EXTENDED_DEADLINE_MS },
       '延长后的冷却到期才允许重发');
@@ -191,7 +186,6 @@ async function runPoolWaitExtension(first) {
       assert.equal(repo.getTask(task.id).status, 'completed');
       assert.deepEqual(fs.readFileSync(path.join(root, 'artist', 'original.png')), png);
     }
-    for (const grant of [...primary, ...alt.slice(2)]) grant.release({ ok: true });
   } finally {
     db.close();
     fs.rmSync(root, { recursive: true, force: true });

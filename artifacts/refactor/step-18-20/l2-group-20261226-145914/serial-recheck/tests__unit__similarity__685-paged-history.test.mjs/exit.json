@@ -1,0 +1,12 @@
+{
+  "file": "tests/unit/similarity/685-paged-history.test.mjs",
+  "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/unit/similarity/685-paged-history.test.mjs",
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "port": 16430,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__unit__similarity__685-paged-history.test.mjs\\data",
+  "durationMs": 427,
+  "exitCode": 1,
+  "signal": null,
+  "spawnError": null,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__unit__similarity__685-paged-history.test.mjs\\test.log"
+}

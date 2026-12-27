@@ -1,0 +1,24 @@
+language: "zh-CN"
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  path_filters:
+    - "!_intake/**"
+    - "!artifacts/**"
+    - "!sources/**"
+    - "!node_modules/**"
+  path_instructions:
+    - path: "src/**"
+      instructions: |
+        遵循仓库根目录 AGENTS.md 的五项最高要求：
+        1. 单文件体积严格 ≤ 20000 字节（pre-commit 强门禁）。
+        2. 禁止新增 `extends`（组合优先于继承）。
+        3. 全局/模块级可变状态仅允许代码内 `@state-holder` 登记在案的持有者。
+        4. 依赖单向，消费方不得深引用内部实现或读写内部字段。
+        5. 禁止补丁套补丁、无调用方公开面或重复校验。
+chat:
+  auto_reply: true

@@ -49,10 +49,12 @@ export function commitAction(record, action, { nowMs, hasOpenFault, save }) {
 
 // 159/160/164/168：旧轮次/旧状态下启动的探活结果按状态版本作废，仅作审计，
 // 不改状态、按钮色、显隐、轮询或人工待办。164 T02=A：人工新停用优先于旧轮次自动恢复结果。
+// settled=true：调用方已用同一权威事实确认该账号在请求在途期间被人工处置（例如已确认归档），
+// 即便账号健康版本号未变（归档确认只改身份域账号状态），该结果同样作废、只留审计。
 // 审计输入（result.at / result.version）由调用方完整给出（产品路径 runProbe/deliverResult 恒传），
 // 不为缺字段调用保留回退（SR-M3-B10）。
-export function applyProbeResult(record, result, { nowMs } = {}) {
-  if (result.version !== record.version) {
+export function applyProbeResult(record, result, { nowMs, settled = false } = {}) {
+  if (result.version !== record.version || settled) {
     return {
       voided: true,
       record,
@@ -62,6 +64,7 @@ export function applyProbeResult(record, result, { nowMs } = {}) {
         at: result.at,
         accountId: record.accountId,
         reason: '结果已作废/因人工状态已改变而无效',
+        result: result.verdict,
         fromVersion: result.version,
         currentVersion: record.version,
       },

@@ -6,21 +6,21 @@
     <button
       v-if="kind === 'no-match'"
       type="button"
-      class="empty-state__action"
+      class="yd-action empty-state__action"
       data-testid="empty-clear"
       @click="$emit('clear')"
     >清空搜索</button>
     <button
       v-if="kind === 'error'"
       type="button"
-      class="empty-state__action"
+      class="yd-action empty-state__action"
       data-testid="empty-retry"
       @click="$emit('retry')"
     >重试</button>
     <button
       v-if="kind === 'empty-library'"
       type="button"
-      class="empty-state__action"
+      class="yd-action empty-state__action"
       data-testid="empty-add"
       @click="$emit('focus-search')"
     >用搜索框添加</button>
@@ -48,6 +48,7 @@ export default {
       if (this.state === 'error') return 'error';
       if (!this.hasArtists) return 'empty-library';
       if (this.mode === 'exception') return 'exception-empty';
+      if (this.mode === 'new-site') return 'new-site-empty';
       return 'no-match';
     },
     text() {
@@ -60,6 +61,8 @@ export default {
           return '尚未添加画师';
         case 'exception-empty':
           return '当前没有需要人工确认的画师';
+        case 'new-site-empty':
+          return '当前没有未查看的新站图画师';
         default:
           return this.term ? '没有找到匹配的画师' : '没有可显示的画师';
       }
@@ -92,14 +95,6 @@ export default {
   font-size: var(--ap-control-size);
 }
 .empty-state__action {
-  padding: 2px 8px;
-  font: inherit;
-  font-size: var(--es-control-size);
-  color: inherit;
-  border: 1px solid var(--es-border);
-  border-radius: var(--es-radius);
-  background: transparent;
-  cursor: pointer;
   pointer-events: auto;
 }
 </style>

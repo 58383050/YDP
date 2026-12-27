@@ -24,7 +24,7 @@ test('729 重启保留成功文件，仅恢复未完成任务', async (t) => {
   f.transfers.find((x) => x.task.id === done.task.id).resolve({ bytes: payload });
   await tick();
   await tick();
-  const doneFile = path.join(f.libraryRoot, '画师甲/144510338 p0 画师甲.jpg');
+  const doneFile = path.join(f.libraryRoot, request().targetRelPath);
   assert.equal(f.repo.getTask(done.task.id).status, 'completed');
   assert.deepEqual(fs.readFileSync(doneFile), payload, '成功文件已落盘');
 

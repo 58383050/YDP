@@ -1,0 +1,28 @@
+{
+  "taskType": "astra-remediation",
+  "model": "codex/gpt-6.3-astra",
+  "mode": "consuming",
+  "batch": [
+    "B03",
+    "B10"
+  ],
+  "seq": [
+    "52",
+    "1098",
+    "1099",
+    "822",
+    "824",
+    "839"
+  ],
+  "mutate": [
+    "artifacts/refactor/pure-rust-r9/ui-proposals.md"
+  ],
+  "readOnly": false,
+  "allowTests": false,
+  "allowProductCode": false,
+  "allowBuild": false,
+  "allowProduction": false,
+  "validationLayer": "l0",
+  "releaseCandidate": false,
+  "reportPath": "artifacts/refactor/pure-rust-r9/ui-proposals.md"
+}

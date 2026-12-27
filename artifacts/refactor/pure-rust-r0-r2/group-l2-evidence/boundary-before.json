@@ -1,0 +1,14 @@
+﻿{
+    "capturedAt":  "2026-12-26T11:22:46.6980916Z",
+    "productionPort3001Pid":  null,
+    "productionDb":  {
+                         "exists":  true,
+                         "bytes":  8773267456,
+                         "lastWriteUtc":  "2026-12-26T08:08:23.1377492Z"
+                     },
+    "sourceDist":  {
+                       "exists":  true,
+                       "lastWriteUtc":  "2026-12-26T08:15:01.4885144Z"
+                   },
+    "runnerHasGit":  false
+}

@@ -1,0 +1,102 @@
+{
+  "csv": "artifacts/acceptance/G_需求到新实现_验收矩阵.csv",
+  "rows": 555,
+  "status_counts": {
+    "已实现": 553,
+    "不涉及": 2
+  },
+  "missing_evidence_paths": [],
+  "missing_impl_paths": [],
+  "line_out_of_range": [],
+  "implemented_without_test": [],
+  "not_implemented": [],
+  "pending": [],
+  "not_applicable": [
+    {
+      "id": "G-CAND-131",
+      "loc": "—"
+    },
+    {
+      "id": "G-CAND-132",
+      "loc": "—"
+    }
+  ],
+  "post_issued_rows": [
+    {
+      "id": "SUP-01",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-02",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-03",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-04",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-05",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-06",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-07",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-08",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-09",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-10",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-11",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-12",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-13",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-14",
+      "status": "已实现"
+    },
+    {
+      "id": "SUP-15",
+      "status": "已实现"
+    },
+    {
+      "id": "REQ-D019-1",
+      "status": "已实现"
+    },
+    {
+      "id": "REQ-D019-2",
+      "status": "已实现"
+    },
+    {
+      "id": "REQ-D019-3",
+      "status": "已实现"
+    },
+    {
+      "id": "REQ-D019-4",
+      "status": "已实现"
+    }
+  ]
+}

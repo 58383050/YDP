@@ -33,6 +33,7 @@
 import tokens from '../shell/tokens.json';
 
 const FS = tokens.fastScroll;
+const C = tokens.colors;
 const MOTION_MS = tokens.layout.motionMs;
 
 // 只显示 ASCII 数字/字母（按现有有效显示名称首字符，不做拼音/罗马音/翻译）。
@@ -51,6 +52,11 @@ export default {
     return { dragging: false, pointer: { x: 0, y: 0 } };
   },
   computed: {
+    // G-CAND-129：浅色与暗色两套滑块配色都在 tokens 里表示一次；主题读取点唯一＝
+    // $vuetify.theme.dark（与 SourceButtons.vue 同一既有范式，不另设第二宿主）。
+    dark() {
+      return this.$vuetify.theme.dark === true;
+    },
     maxScroll() {
       return Math.max(0, this.scrollHeight - this.clientHeight);
     },
@@ -69,17 +75,21 @@ export default {
       return (Math.min(this.scrollTop, this.maxScroll) / this.maxScroll) * span;
     },
     trackStyle() {
+      const palette = this.dark ? C.dark : C.light;
       return {
         width: `${FS.hitWidthPx}px`,
         '--fs-thumb-w': `${FS.thumbWidthPx}px`,
         '--fs-thumb-hover-w': `${FS.hoverWidthPx}px`,
-        '--fs-thumb-bg': FS.thumb.light,
-        '--fs-thumb-hover-bg': FS.thumb.lightHover,
+        // 轨道底色＝侧栏 surface（tokens.colors.*.surface，G-CAND-129 已批准），
+        // 与 .artist-panel 同源 token：轨道不引入第二套背景色。
+        '--fs-track-bg': palette.surface,
+        '--fs-thumb-bg': this.dark ? FS.thumb.dark : FS.thumb.light,
+        '--fs-thumb-hover-bg': this.dark ? FS.thumb.darkHover : FS.thumb.lightHover,
         '--fs-radius': `${FS.radiusPx}px`,
         // 过渡时长唯一表示：tokens.layout.motionMs（G-CAND-527/422 锁定 150ms ease-out）。
         '--fs-motion': `${MOTION_MS}ms`,
-        '--fs-tip-bg': tokens.colors.light.text,
-        '--fs-tip-fg': tokens.colors.light.background,
+        '--fs-tip-bg': palette.text,
+        '--fs-tip-fg': palette.background,
       };
     },
     thumbStyle() {
@@ -149,6 +159,7 @@ export default {
   right: 0;
   bottom: 0;
   z-index: 2;
+  background: var(--fs-track-bg);
   cursor: pointer;
   touch-action: none;
 }

@@ -1,0 +1,140 @@
+{
+  "total": {
+    "files": 5,
+    "tests": 17,
+    "pass": 17,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "filesPassed": 5,
+    "filesFailed": 0
+  },
+  "results": [
+    {
+      "file": "tests/integration/b03/146-probe-cadence.test.mjs",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "tests/integration/b03/146-probe-cadence.test.mjs"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "isolationPort": 15255,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\serial-recheck\\1\\node-data",
+      "status": 0,
+      "durationMs": 17738,
+      "summary": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 17605.4155
+      },
+      "timedOut": false,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\logs\\serial-recheck-1.log"
+    },
+    {
+      "file": "tests/integration/b03/perf-step25-red.test.js",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "tests/integration/b03/perf-step25-red.test.js"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "isolationPort": 15247,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\serial-recheck\\2\\node-data",
+      "status": 0,
+      "durationMs": 6572,
+      "summary": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 6450.6297
+      },
+      "timedOut": false,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\logs\\serial-recheck-2.log"
+    },
+    {
+      "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "tests/integration/b12/862-no-daily-global-round.test.mjs"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "isolationPort": 15229,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\serial-recheck\\3\\node-data",
+      "status": 0,
+      "durationMs": 1806,
+      "summary": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 1689.764
+      },
+      "timedOut": false,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\logs\\serial-recheck-3.log"
+    },
+    {
+      "file": "tests/integration/image/80-static-jxl-chain.test.js",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "tests/integration/image/80-static-jxl-chain.test.js"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "isolationPort": 15344,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\serial-recheck\\4\\node-data",
+      "status": 0,
+      "durationMs": 6131,
+      "summary": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 6013.6128
+      },
+      "timedOut": false,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\logs\\serial-recheck-4.log"
+    },
+    {
+      "file": "tests/unit/crawl/631-rescan-queues.test.mjs",
+      "command": [
+        "node",
+        "--test",
+        "--test-concurrency=1",
+        "tests/unit/crawl/631-rescan-queues.test.mjs"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "isolationPort": 15254,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\serial-recheck\\5\\node-data",
+      "status": 0,
+      "durationMs": 398,
+      "summary": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 272.6982
+      },
+      "timedOut": false,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\logs\\serial-recheck-5.log"
+    }
+  ]
+}

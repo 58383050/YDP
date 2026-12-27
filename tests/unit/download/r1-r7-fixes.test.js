@@ -11,6 +11,7 @@ import { readRotationAngle } from '../../../src/server/library/rotations.js';
 import { createCardResolver } from '../../../src/server/download/card-resolver.js';
 import { createDeferredRequests } from '../../../src/server/download/deferred-request.js';
 import { createRunner } from '../../../src/server/download/runner.js';
+import { httpGet } from '../../../src/server/platform/http-get.js';
 import { createHttpTransfer } from '../../../src/server/download/transfer.js';
 import { createDownloadUnitService } from '../../../src/server/download/service.js';
 import { createDownloadRoutes } from '../../../src/server/download/routes.js';
@@ -80,9 +81,9 @@ test('R3 writer 边车与原图原子提交；runner commit 失败调用 staged.
 });
 
 test('R5 DownloadTierMenu 与 RotateIcon 由封面和详情共用', () => {
-  assert.deepEqual(DOWNLOAD_TIERS, [2, 3, 4]);
+  assert.deepEqual(DOWNLOAD_TIERS, [2, 3, 4, 5]);
   const menu = fs.readFileSync(path.join(ROOT, 'src/web/waterfall/DownloadTierMenu.vue'), 'utf8');
-  assert.match(menu, /direction === 'up' \? \[\.\.\.DOWNLOAD_TIERS\]\.reverse\(\) : \[\.\.\.DOWNLOAD_TIERS\]/);
+  assert.match(menu, /placement === 'up' \? \[\.\.\.DOWNLOAD_TIERS\]\.reverse\(\) : DOWNLOAD_TIERS/);
   const toolbar = fs.readFileSync(path.join(ROOT, 'src/web/waterfall/PreviewToolbar.vue'), 'utf8');
   assert.match(toolbar, /<RotateIcon/);
 });
@@ -163,9 +164,10 @@ test('R2 缓冲下载非 2xx 错误正文不计入进度', async (t) => {
     return res;
   };
   const transfer = createHttpTransfer({
+    get: (url, options) => httpGet(url, { ...options, egress: { kind: 'direct' } }),
     onProgress: (id, bytes, total) => progress.push({ id, bytes, total }),
   });
-  await assert.rejects(transfer({ id: 7, url: 'https://yande.re/original/7.jpg', stream: 0 }), /download_http_503/);
+  await assert.rejects(transfer({ id: 7, url: 'https://download.invalid/original/7.jpg', stream: 0 }), /download_http_503/);
   assert.deepEqual(progress, [], '503 错误正文不得触发字节进度回调');
 });
 
@@ -258,7 +260,7 @@ test('R7 旧重试回填不得覆盖更新的用户点击档位与角度', async
 
   await timers.shift()();
   const task = f.repo.listTasks()[0];
-  assert.equal(task.target_rel_path, '画师甲/4/yande.re 33.jpg');
+  assert.equal(task.target_rel_path, '画师甲/4/yande.re 33 画师甲.jpg');
   assert.equal(task.angle, 180);
 });
 
@@ -378,7 +380,7 @@ test('R7 迟到首次点击与重建等待行后的旧 400 重试均不覆盖或
   assert.equal((await pOld).reason, 'source_deferred');
   await timers.shift()();
   const task = f.repo.listTasks()[0];
-  assert.equal(task.target_rel_path, '画师甲/4/yande.re 224.jpg');
+  assert.equal(task.target_rel_path, '画师甲/4/yande.re 224 画师甲.jpg');
   assert.equal(task.angle, 180);
 
   // 行释放再重建时 revision 单调递增，旧 400 重试不得误删新等待行
@@ -458,6 +460,6 @@ test('R7 后台等待自动重试不得凭定时器触发时间抢占在途的�
   assert.equal(f.repo.getDeferred(first), null);
   const tasks = f.repo.listTasks();
   assert.equal(tasks.length, 1);
-  assert.equal(tasks[0].target_rel_path, '画师甲/4/yande.re 225.jpg');
+  assert.equal(tasks[0].target_rel_path, '画师甲/4/yande.re 225 画师甲.jpg');
   assert.equal(tasks[0].angle, 180);
 });

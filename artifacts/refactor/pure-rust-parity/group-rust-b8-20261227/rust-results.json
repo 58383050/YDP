@@ -1,0 +1,248 @@
+{
+    "testCommand":  "cargo test --release --locked --manifest-path native/Cargo.toml --no-fail-fast -- --nocapture",
+    "exitCode":  101,
+    "summary":  {
+                    "suitesWithSummary":  26,
+                    "total":  571,
+                    "passed":  568,
+                    "failed":  3,
+                    "ignored":  0,
+                    "parity":  {
+                                   "total":  416,
+                                   "passed":  413,
+                                   "failed":  3
+                               },
+                    "b8":  {
+                               "total":  62,
+                               "passed":  59,
+                               "failed":  3,
+                               "missing":  0,
+                               "modules":  [
+                                               {
+                                                   "module":  "clipboard",
+                                                   "total":  7,
+                                                   "passed":  7,
+                                                   "failed":  0,
+                                                   "missing":  0
+                                               },
+                                               {
+                                                   "module":  "closure",
+                                                   "total":  15,
+                                                   "passed":  15,
+                                                   "failed":  0,
+                                                   "missing":  0
+                                               },
+                                               {
+                                                   "module":  "dpy",
+                                                   "total":  21,
+                                                   "passed":  21,
+                                                   "failed":  0,
+                                                   "missing":  0
+                                               },
+                                               {
+                                                   "module":  "local_image",
+                                                   "total":  13,
+                                                   "passed":  13,
+                                                   "failed":  0,
+                                                   "missing":  0
+                                               },
+                                               {
+                                                   "module":  "watermark",
+                                                   "total":  6,
+                                                   "passed":  3,
+                                                   "failed":  3,
+                                                   "missing":  0
+                                               }
+                                           ]
+                           },
+                    "failedTests":  [
+                                        "contracts::watermark::a_third_batch_remains_visible_after_out_of_order_confirmations",
+                                        "contracts::watermark::an_older_reader_finishing_last_cannot_move_the_watermark_backwards",
+                                        "contracts::watermark::concurrent_acknowledgements_of_the_same_snapshot_are_idempotent"
+                                    ],
+                    "suites":  [
+                                   {
+                                       "status":  "ok",
+                                       "passed":  0,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  0,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  0,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  3,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  4,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  10,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  6,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  6,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  38,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  15,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  1,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  1,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  3,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  9,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  3,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  8,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "FAILED",
+                                       "passed":  413,
+                                       "failed":  3,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  4,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  6,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  11,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  1,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  2,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  10,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  5,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  9,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   },
+                                   {
+                                       "status":  "ok",
+                                       "passed":  0,
+                                       "failed":  0,
+                                       "ignored":  0,
+                                       "filtered":  0
+                                   }
+                               ]
+                }
+}

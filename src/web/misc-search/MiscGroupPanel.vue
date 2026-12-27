@@ -27,11 +27,12 @@
           v-if="group.action"
           type="button"
           class="panel__action"
-          data-testid="misc-search-view-artist"
           :data-state="group.action.state"
           :title="group.action.hint ?? ''"
           @click="$emit('view-artist', group)"
-        >{{ group.action.label }}</button>
+          data-testid="misc-search-view-artist">
+        {{ group.action.label }}</button>
+        <button v-if="group.artist" type="button" data-testid="misc-search-import-artist" @click="$emit('import-artist', group)">导入到画师列表</button>
         <span v-if="group.action?.hint" class="panel__hint" data-testid="misc-search-view-artist-hint">
           {{ group.action.hint }}
         </span>

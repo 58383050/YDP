@@ -12,7 +12,6 @@ import { createAuthorization } from '../../../src/server/platform/authorization.
 import { createPlatformClientFactory } from '../../../src/server/wiring/platform-clients.js';
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
 import { createCandidateReads } from '../../../src/server/identity/candidate-reads.js';
-import { createTaskServices } from '../../../src/server/crawl/task-routes.js';
 import { createStreamHandlers } from '../../../src/web/shell/stream-wiring.js';
 import { libraryFixture, makeFolder } from '../library/_fixture.js';
 import { listenFree } from '../_listen.js';
@@ -48,13 +47,11 @@ export async function fixture(t, respond, {
   const scheduler = createScheduler({ repository: crawl, isSelected: repo.isSelected, clock });
   const wakeups = [];
   const fetched = [];
-  const taskRoute = createTaskServices({ db, repository: crawl, clock, artistName: repo.currentName })
-    .find(({ path }) => path === '/api/dashboard/tasks');
   const taskReads = [];
   const { 'crawl-changed': publishCrawl } = createStreamHandlers({
     bumpNotificationsRevision() {},
     bumpCrawlRevision() {
-      taskReads.push(taskRoute.handler({ query: new URLSearchParams() }).allTasks.map(({ status }) => status));
+      taskReads.push(crawl.listAllTasks().map(({ status }) => status));
     },
   });
   const engine = createEngine({
@@ -78,7 +75,7 @@ export async function fixture(t, respond, {
   const poolCalls = [];
   for (const [platform, methods] of Object.entries({
     P: ['fetchIllust', 'fetchUser'],
-    D: ['fetchPost', 'fetchArtist', 'fetchArtistLinks'],
+    D: ['fetchPosts', 'fetchPost', 'fetchArtist', 'fetchArtistLinks'],
     Y: ['fetchPostTags', 'fetchPosts', 'fetchArtist', 'fetchArtistLinks'],
   })) {
     const client = platformClient(platform);
@@ -100,11 +97,13 @@ export async function fixture(t, respond, {
     }
   }
   const events = [];
-  const run = () => discoverPendingArtists({
+  const run = artistId => discoverPendingArtists({
+    artistId,
     identityRepo: repo, libraryRepo: services.repo, clientFor: platformClient,
     pool: { run: (task, fn) => { poolCalls.push(task); return pool.run(task, fn); } },
     pixivAuthorization: () => noPixiv ? null : { accountUid: 'fixture' },
-    publish: (event) => events.push(event), searchYandeImages: async () => [], ...options,
+    publish: (event) => events.push(event), searchYandeImages: async () => [],
+    ...(options.records && { fetchGet: async () => ({ status: 404 }) }), ...options,
   });
   const seed = async (folders) => {
     for (const [name, files] of Object.entries(folders)) makeFolder(libraryRoot, name, files);
@@ -114,6 +113,6 @@ export async function fixture(t, respond, {
   const candidates = () => createCandidateReads(db).listPending().map(({ id }) => repo.getCandidate(id));
   return { db, repo, crawl, rounds, startup, history, wakeups, fetched, run, seed, candidates, events, requests, routes,
     libraryRoot, origin, services, clientFor: platformClient,
-    egress, poolCalls, taskReads };
+    egress, poolCalls, taskReads, engine };
 }
 

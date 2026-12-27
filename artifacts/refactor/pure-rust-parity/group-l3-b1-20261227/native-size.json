@@ -1,0 +1,17 @@
+{
+  "limit": 20000,
+  "files": 118,
+  "exempt": [
+    {
+      "rel": "native/Cargo.lock",
+      "expected": 104558,
+      "actual": 104558
+    }
+  ],
+  "violations": [],
+  "max": {
+    "rel": "native/tests/download.rs",
+    "expected": 19593,
+    "actual": 19593
+  }
+}

@@ -8,7 +8,7 @@ import { listSubdirs } from './directory.js';
 import { UndoFailure, applyOperation, undoOperations } from './rename-undo.js';
 import { planPackageLink } from './package-link.js';
 import { groupsOf, groupDir, filePlan, planSource } from './rename-plan.js';
-import { toFolderName, rel } from './naming.js';
+import { replaceArtistName, toFolderName, rel } from './naming.js';
 
 // [选择] notes[3](5)：改名失败重试取内置有界重试，不暴露为用户可配。
 const MAX_RENAME_RETRIES = 3;
@@ -24,6 +24,7 @@ export function createRenamer({
   pathConfig,
   fsOps = fs,
   schedule = (fn) => setTimeout(fn, 0),
+  tagFactsForSource = () => null,
 }) {
   let pendingRename = null;
 
@@ -45,16 +46,48 @@ export function createRenamer({
   }) {
     const oldDir = path.join(root(), folderRelPath);
     const newDir = path.join(root(), newFolderName);
-    if (newFolderName === folderRelPath) return { renamed: false, files: [], from: folderRelPath, to: newFolderName, operations };
-    if (fsOps.existsSync(newDir)) throw new Error('target_folder_exists');
+    if (newFolderName !== folderRelPath && fsOps.existsSync(newDir)) throw new Error('target_folder_exists');
     try {
       const groups = groupsOf(fsOps, oldDir);
-      const galleryMoves = planSource(fsOps, oldDir, { standardName, oldNames }).map((p) => ({
+      const galleryMoves = planSource(fsOps, oldDir, { standardName, oldNames, tagFactsForSource }).map((p) => ({
         from: path.join(groupDir(oldDir, p.group), p.from),
         to: path.join(groupDir(newDir, p.group), p.to),
         oldRel: rel(folderRelPath, p.group, p.from),
         newRel: rel(newFolderName, p.group, p.to),
       }));
+      const renamePackageFiles = new Map();
+      for (const move of galleryMoves.filter((item) => !item.oldRel.endsWith('.rot'))) {
+        const oldRelative = path.posix.relative(folderRelPath, move.oldRel).replace(/\\/g, '/');
+        const newRelative = path.posix.relative(newFolderName, move.newRel).replace(/\\/g, '/');
+        for (const ext of ['.mpkg', '.bin']) {
+          renamePackageFiles.set(oldRelative.replace(/\.[^.]+$/, '') + ext, path.posix.basename(newRelative).replace(/\.[^.]+$/, '') + ext);
+        }
+      }
+      if (newFolderName === folderRelPath) {
+        if (galleryMoves.every((move) => move.oldRel === move.newRel)) {
+          return { renamed: false, files: 0, from: folderRelPath, to: newFolderName, operations };
+        }
+        for (const move of galleryMoves) applyOperation(fsOps, operations, { ...move, kind: 'move' });
+        const packageRoot = pathConfig.packageRoot();
+        if (packageRoot) {
+          for (const move of galleryMoves) {
+            const oldBase = path.join(packageRoot, path.parse(move.oldRel).dir, path.parse(move.oldRel).name);
+            const newBase = path.join(packageRoot, path.parse(move.newRel).dir, path.parse(move.newRel).name);
+            for (const ext of ['.mpkg', '.bin']) {
+              const from = oldBase + ext;
+              if (fsOps.existsSync(from)) applyOperation(fsOps, operations, {
+                from, to: newBase + ext, kind: 'move',
+              });
+            }
+          }
+        }
+        repo.setFolderRelPath(artistId, newFolderName);
+        for (const move of galleryMoves) {
+          const f = repo.getFile(artistId, move.oldRel);
+          if (f) repo.setFileRelPath(f.id, move.newRel);
+        }
+        return { renamed: true, files: galleryMoves.length, from: folderRelPath, to: newFolderName, operations };
+      }
       const galleryFrom = new Set(galleryMoves.map((move) => path.resolve(move.from)));
       // 一层子目录已由 groups 规划（建目录＋删旧目录），残料遍历不再重复登记同一层。
       const groupDirs = new Set(groups.filter((group) => group !== ''));
@@ -74,7 +107,8 @@ export function createRenamer({
       collectResidual('');
       const link = planPackageLink(fsOps, {
         packageRoot: pathConfig.packageRoot(),
-        sourceFolders: [folderRelPath], targetName: newFolderName, standardName, oldNames, exclusive: true,
+        sourceFolders: [folderRelPath], targetName: newFolderName, standardName, oldNames, exclusive: true, tagFactsForSource,
+        renamePackageFiles,
       });
       applyOperation(fsOps, operations, { from: '', to: newDir, kind: 'mkdir' });
       for (const group of groups) {
@@ -126,11 +160,7 @@ export function createRenamer({
 
   function renameArtistFolder(request) {
     const result = renameArtistFolderOnce(request);
-    if (result.ok) return result;
-    const { artistId, standardName, oldNames = [] } = request;
-    pendingRename = { artistId, standardName, oldNames, attempts: 0 };
-    schedule(() => runBackgroundRetry());
-    return { ...result, pending: true };
+    return result.ok ? result : { ...result, pending: true };
   }
 
   function renameArtistFolderOnce({ artistId, standardName, oldNames = [] }) {
@@ -154,6 +184,8 @@ export function createRenamer({
       return { ok: true, ...result };
     } catch (err) {
       if (err instanceof UndoFailure) throw err;
+      pendingRename = { artistId, standardName, oldNames, attempts: 0 };
+      schedule(() => runBackgroundRetry());
       return { ok: false, continueOnOldDir: true, error: err.message };
     } finally {
       gate.resume('rename');
@@ -194,6 +226,8 @@ export function createRenamer({
       return { ok: true, ...result };
     } catch (err) {
       if (err instanceof UndoFailure) throw err;
+      pendingRename = { artistId, standardName, oldNames, attempts: 0 };
+      schedule(() => runBackgroundRetry());
       return { ok: false, continueOnOldDir: true, error: err.message };
     } finally {
       gate.resume('rename');
@@ -211,6 +245,7 @@ export function createRenamer({
         completed.push({ ...rename, oldName, operations: result.operations });
       }
     } catch (err) {
+      pendingRename = null;
       for (const prior of completed.reverse()) {
         undoOperations(fsOps, prior.operations);
         repo.transaction(() => {
@@ -293,7 +328,7 @@ export function createRenamer({
             }
             groupsToCreate.add(group);
           }
-          for (const p of filePlan(fsOps, srcGroup, { standardName, oldNames, taken: takenFor(group) })) {
+          for (const p of filePlan(fsOps, srcGroup, { standardName, oldNames, taken: takenFor(group), tagFactsForSource })) {
             const move = {
               from: path.join(srcGroup, p.from),
               to: path.join(dstGroup, p.to),
@@ -306,7 +341,7 @@ export function createRenamer({
       }
       const link = planPackageLink(fsOps, {
         packageRoot: pathConfig.packageRoot(),
-        sourceFolders: merged, targetName, standardName, oldNames, exclusive: false,
+        sourceFolders: merged, targetName, standardName, oldNames, exclusive: false, tagFactsForSource,
       });
       if (!targetExisted) groupsToCreate.add('');
       for (const group of [...groupsToCreate].reverse()) {

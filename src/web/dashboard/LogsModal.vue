@@ -7,8 +7,8 @@
     <div ref="dialog" class="logs-modal__dialog">
       <div class="logs-modal__head">
         <span id="logs-modal-title" class="logs-modal__title" data-testid="logs-modal-title">日志</span>
-        <button type="button" class="logs-modal__btn" data-testid="logs-export" @click="exportPackage">导出诊断包</button>
-        <button type="button" class="logs-modal__btn" data-testid="logs-close" @click="$emit('close')">关闭</button>
+        <button type="button" class="yd-action logs-modal__btn" data-testid="logs-export" @click="exportPackage">导出诊断包</button>
+        <button type="button" class="yd-action logs-modal__btn" data-testid="logs-close" @click="$emit('close')">关闭</button>
       </div>
 
       <input
@@ -194,15 +194,6 @@ export default {
 .logs-modal__message {
   word-break: break-all;
   flex: 1;
-}
-.logs-modal__btn {
-  padding: 2px 8px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--lg-border);
-  border-radius: var(--lg-radius);
-  background: transparent;
-  cursor: pointer;
 }
 .logs-modal__input {
   padding: 2px 6px;

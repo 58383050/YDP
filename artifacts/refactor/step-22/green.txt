@@ -1,0 +1,40 @@
+﻿TAP version 13
+# Subtest: desktop first request on a fresh directory can open the waterfall without a health probe
+ok 1 - desktop first request on a fresh directory can open the waterfall without a health probe
+  ---
+  duration_ms: 1383.3767
+  type: 'test'
+  ...
+# Subtest: loopback, JSON framing, percent decoding and method boundaries
+ok 2 - loopback, JSON framing, percent decoding and method boundaries
+  ---
+  duration_ms: 1822.7282
+  type: 'test'
+  ...
+# Subtest: a queued preference write leaves panel and waterfall readable under a WAL write lock
+ok 3 - a queued preference write leaves panel and waterfall readable under a WAL write lock
+  ---
+  duration_ms: 2138.6012
+  type: 'test'
+  ...
+# Subtest: selection commits before SSE notification and survives exit and desktop restart
+ok 4 - selection commits before SSE notification and survives exit and desktop restart
+  ---
+  duration_ms: 2492.3174
+  type: 'test'
+  ...
+# Subtest: corrupt startup exposes recovery only, including on an ephemeral port
+ok 5 - corrupt startup exposes recovery only, including on an ephemeral port
+  ---
+  duration_ms: 960.4723
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8968.3508

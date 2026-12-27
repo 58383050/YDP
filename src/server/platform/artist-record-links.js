@@ -120,14 +120,28 @@ export function externalLinksOfHtml(html) {
 
 // Moebooru rows expose urls as objects; Danbooru also has url_string for the same facts.
 export function recordUrlsOf(raw) {
-  if (Array.isArray(raw)) {
-    return raw
-      .map((item) => (typeof item === 'string' ? item : item?.url))
-      .filter((url) => typeof url === 'string' && /^https?:\/\//i.test(url.trim()))
-      .map((url) => url.trim());
-  }
-  if (typeof raw === 'string') {
-    return raw.split(/[\s,]+/).filter((url) => /^https?:\/\//i.test(url));
-  }
-  return [];
+  const values = typeof raw === 'string' ? raw.split(/,\s*(?=https?:\/\/)|\s+/i) : raw;
+  if (!Array.isArray(values)) return [];
+  return values.map(item => typeof item === 'string' ? item : item?.url)
+    .filter(value => typeof value === 'string').map(value => value.trim()).filter(value => {
+      if (!/^https?:\/\//i.test(value) || MALFORMED_PERCENT.test(value)) return false;
+      const url = URL.parse(value);
+      return url && !url.username && !url.password;
+    });
+}
+
+function inactiveStringUrlsOf(raw) {
+  if (typeof raw !== 'string') return [];
+  const tokens = raw.split(/,\s*(?=-?https?:\/\/)|\s+/i).filter(token => /^-\s*https?:\/\//i.test(token));
+  return recordUrlsOf(tokens.map(token => token.replace(/^-\s*/, '')));
+}
+
+export function artistRecordUrls(row) {
+  const entries = Array.isArray(row.urls) ? row.urls : recordUrlsOf(row.urls);
+  const inactive = new Set([
+    ...recordUrlsOf(entries.filter(entry => entry?.is_active === false)),
+    ...inactiveStringUrlsOf(row.url_string),
+  ]);
+  const urls = new Set([...recordUrlsOf(entries), ...recordUrlsOf(row.url_string)]);
+  return { urls: [...urls].filter(url => !inactive.has(url)), ...(inactive.size && { inactiveUrls: [...inactive] }) };
 }

@@ -1,0 +1,10 @@
+﻿pid=37560
+source=screen
+mem 1000 2080768 708608 2084864
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+catalog_us=75805
+dib_us=106536 visible=24 cover_pixels=965254 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=dark layout=masonry panel=None fullscreen=false visible=24 visited=0 
+client_us=1262141
+presentation=flip
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 sampled=true visible=true

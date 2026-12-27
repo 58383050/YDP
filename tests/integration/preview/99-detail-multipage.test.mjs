@@ -2,12 +2,14 @@
 // 未打开页不加入；普通预取不等于打开详情；同一页重复打开不叠加等待项。
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { startServer } from '../../helpers/server-contract.mjs';
 import { createDetailQueue } from '../../../src/server/preview/detail-queue.js';
-import { createPreviewRoutes } from '../../../src/server/preview/routes.js';
 import { controlledFetch, expectPending } from '../../unit/preview/_detail-helpers.js';
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
+// 说明：本用例强依赖 controlledFetch 在途 Promise 栅栏验证多页专属 LIFO 出队顺序，
+// 无法由无注入黑盒进程确定性触发，故保留详情队列夹具验证。
 test('99 只把实际打开的页入队，未打开的其他页不加入', async () => {
   const src = controlledFetch();
   const queue = createDetailQueue({ fetchDetail: src.fetchDetail });
@@ -35,7 +37,7 @@ test('99 只把实际打开的页入队，未打开的其他页不加入', async
   await p0;
 });
 
-test('99 预取不进入详情队列；同一页重复打开不叠加任务', async () => {
+test('99 预取不进入详情队列；同一页重复打开不叠加任务', async (t) => {
   const src = controlledFetch();
   const queue = createDetailQueue({ fetchDetail: src.fetchDetail });
   const opened = queue.open({ workId: 7, pageKey: 'p0' });
@@ -45,13 +47,14 @@ test('99 预取不进入详情队列；同一页重复打开不叠加任务', as
   src.calls[0].resolve({ ok: true });
   assert.equal(await opened, await reopened);
 
-  const prefetched = [];
-  const routes = createPreviewRoutes({
-    cache: { prefetch: (args) => prefetched.push(args), get: () => {} },
-    detail: { open: () => assert.fail('prefetch 不得打开详情'), leave: () => {} },
-    scopeOf: () => 'P:u1',
-  });
-  const prefetch = routes.find((route) => route.method === 'POST' && route.path === '/api/preview/prefetch');
-  prefetch.handler({ body: { workId: 7, pageKey: 'p1' } });
-  assert.deepEqual(prefetched, [{ workId: 7, pageKey: 'p1', scope: 'P:u1' }]);
+  const srv = await startServer(t);
+  assert.equal((await srv.request('GET', '/api/artist-panel')).status, 200);
+  const bad = await srv.request('POST', '/api/preview/prefetch', { workId: 'bad', pageKey: 'p1' });
+  assert.equal(bad.status, 400);
+  const prefetch = await srv.request('POST', '/api/preview/prefetch', { workId: 7, pageKey: 'p1' });
+  assert.equal(prefetch.status, 200);
+  assert.deepEqual(prefetch.body, { ok: true });
+  const status = await srv.request('GET', '/api/preview/detail/status?workId=7&pageKey=p1');
+  assert.equal(status.status, 200);
+  assert.equal(status.body.state, 'idle', '预取不得进入详情队列');
 });

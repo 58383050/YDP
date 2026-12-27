@@ -1,0 +1,111 @@
+{
+  "G-CAND-131": {
+    "disposition": "not_applicable_verified",
+    "authority": "G_CURRENT_EFFECTIVE_CLEAN.json:801–804；06/R275_后发工程决定.md §1.1–1.4",
+    "finding": "V5 专属旧实现范围；R275 唯一授权冻结原件与新工程不恢复 V5 基线。"
+  },
+  "G-CAND-132": {
+    "disposition": "not_applicable_verified",
+    "authority": "G_CURRENT_EFFECTIVE_CLEAN.json:807–810；06/R275_后发工程决定.md §1.1–1.4",
+    "finding": "针对剔除 V5 专属实现与交接旧工程的历史工程要求；R275 使用新工程交付与独立基线，原规则的功能保护义务由新工程归属行核对。"
+  },
+  "G-CAND-269": {
+    "disposition": "non_behavior_verified",
+    "authority": "G_CURRENT_EFFECTIVE_CLEAN.json:1631–1634；R275 后发工程决定 §1.1–1.5",
+    "records": [
+      "artifacts/B04/evidence/m6-closeout.md:102–118",
+      "artifacts/closing-final/s04-acceptance-r1.md",
+      "artifacts/closing-final/s04-history-review-r2.md"
+    ],
+    "finding": "B04 源登记明确三阶段及保留已 Locked 布局；G279 确认内容、G283–285 后发定页，G266 本轮才进入真实整体验收。旧源码取证步骤被覆盖。历史工序登记与当前执行证据合看，此处无产品运行命令。"
+  },
+  "G-CAND-270": {
+    "disposition": "non_behavior_verified",
+    "authority": "G_CURRENT_EFFECTIVE_CLEAN.json:1637–1640",
+    "records": [
+      "artifacts/B04/evidence/m6-closeout.md:119–138",
+      "matrix-evidence-r1-registration.log"
+    ],
+    "finding": "审核约束适用于功能内容 Grill 完成前的交付。B04 M6 登记区分了正式交付与测试截图副产物；Git 当前 B04/evidence 文件枚举 HTML/图像为 0，历史示意按原记录保留历史证据地位。S04 r1/r2 当前实拍发生于已确认内容后。"
+  },
+  "G-CAND-279": {
+    "disposition": "non_behavior_verified",
+    "authority": "G_CURRENT_EFFECTIVE_CLEAN.json:1734–1746",
+    "records": [
+      "artifacts/B04/evidence/m6-closeout.md:139–164",
+      "artifacts/closing-final/s04-history-review-r2.md"
+    ],
+    "finding": "功能内容确认 A，去重登记分组 24+5+17+4+3=53。此裁决只关闭覆盖阶段；具体 17 项与 G266 需各自真实运行证据，未借登记自动判成实现。"
+  },
+  "G-CAND-280": {
+    "disposition": "non_behavior_verified",
+    "authority": "G_CURRENT_EFFECTIVE_CLEAN.json:1748–1760，G283/G284",
+    "records": [
+      "artifacts/B04/evidence/m6-closeout.md:165–179",
+      "s04-history-rem-r2-ui.log"
+    ],
+    "finding": "四组为过渡讨论框架；现行四签最终名称与全序由 G283/G284 锁定。真实壳用例核对无第五页、仅当前内容可见。"
+  },
+  "G-CAND-266": {
+    "disposition": "special_runtime_verified",
+    "records": [
+      "s04-acceptance-r1-live.log",
+      "s04-history-rem-r2-green-real-exit.log",
+      "s04-history-rem-r2-ui.log",
+      "s04-history-review-r2.md"
+    ],
+    "finding": "r1 实机布局与 R13，r2 真实正常退出/同库重启保留历史快照及失败重试，独立复核 s04-history-review-r2.md PASS。"
+  },
+  "G-CAND-54": {
+    "disposition": "anchor_followup",
+    "finding": "实现范围结束行 41 越界（40 行）。真实分类与换线函数分别始于 15、21、31，结束行 40。调用侧 accounts/login.js:73 消费 pickHealthyLine。建议锚点 :15–40。"
+  },
+  "G-CAND-78": {
+    "disposition": "anchor_followup",
+    "finding": "names.js 的结束行 169 越界（168 行）。nameHistory :152–168 投影稳定 ID、改名时间与证伪状态；identity/routes.js:90 调用；NameHistory.vue:12–19 消费。建议 :152–168。"
+  },
+  "G-CAND-199": {
+    "disposition": "anchor_followup",
+    "finding": "exception-notice.js 的结束行 27 越界（26 行）。exceptionNewCard 在 :10–26，以真实新增名单与时间构建普通通知卡。建议 :10–26。"
+  },
+  "G-CAND-489": {
+    "disposition": "evidence_followup",
+    "finding": "The matrix points to an out-of-bounds line in the previous height rule. Current tests/unit/b03/468-popover-float-up.test.mjs:22 passed on this candidate, exit 0. Keep the original evidence-pointer gap.",
+    "log": "matrix-evidence-r1-489-current.log"
+  },
+  "G-CAND-82": {
+    "disposition": "authority_behavior_mismatch",
+    "authority": "artifacts/B12/rulings.md:311–313 (R-14); artifacts/closing-4/ui-align-review.md:42",
+    "log": "matrix-evidence-r1-r14-probe.log",
+    "finding": "Product path uses image P/Y/D, name Y/D/P, tag Y/D/P. Effective R-14 requires image Y/P/D, name Y/D/P, tag Y/P/D. src/server/platform/priority.js:14–29 consumes the same source for fixed subsequences."
+  },
+  "G-CAND-535": {
+    "disposition": "authority_behavior_mismatch",
+    "authority": "artifacts/B12/rulings.md:311–313 (R-14); artifacts/closing-4/ui-align-review.md:42",
+    "log": "matrix-evidence-r1-r14-probe.log",
+    "finding": "Product path uses image P/Y/D, name Y/D/P, tag Y/D/P. Effective R-14 requires image Y/P/D, name Y/D/P, tag Y/P/D. src/server/platform/priority.js:14–29 consumes the same source for fixed subsequences."
+  },
+  "G-CAND-536": {
+    "disposition": "authority_behavior_mismatch",
+    "authority": "artifacts/B12/rulings.md:311–313 (R-14); artifacts/closing-4/ui-align-review.md:42",
+    "log": "matrix-evidence-r1-r14-probe.log",
+    "finding": "Product path uses image P/Y/D, name Y/D/P, tag Y/D/P. Effective R-14 requires image Y/P/D, name Y/D/P, tag Y/P/D. src/server/platform/priority.js:14–29 consumes the same source for fixed subsequences."
+  },
+  "SUP-13": {
+    "disposition": "anchor_followup",
+    "finding": "Current browser test declares on line 82, not 77. It passed in the initial Playwright run; combine with the named Node five-snapshot result.",
+    "log": "matrix-evidence-r1-playwright.json",
+    "replay": "tests/e2e/artist-panel/sup-13-restart-search-empty.spec.js:82"
+  },
+  "REQ-D019-1": {
+    "disposition": "anchor_followup",
+    "finding": "The file-only 1066 reference has four actual passes at :11, :23, :42, :73. :11 and :23 directly cover threshold and same-size selection. :42 and :73 cover the fallback and byte/extension preservation where that obligation is included. Record the specific intended obligation and narrow the anchor.",
+    "log": "matrix-evidence-r1-node.ndjson:1237–1240"
+  },
+  "G-CAND-128": {
+    "disposition": "alternate_behavior_evidence",
+    "authority": "G_CURRENT_EFFECTIVE_CLEAN.json:785–786",
+    "finding": "row-state.spec.js:116 expects shorter obsolete text. Candidate text matches the authority authorized safe feedback and existing RowStatus path. Current Node :95 and :181 test refusing unsafe targets and correct notification destination, but the browser did not reach assertions after its text check.",
+    "log": "matrix-evidence-r1-playwright-run.log:66–92; matrix-evidence-r1-node.ndjson:102"
+  }
+}

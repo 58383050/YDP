@@ -33,6 +33,7 @@ test('262 R-24: port login and logout affect only the selected card', async (t) 
     const imported = await call(env.origin, 'POST', endpoint(port), { flowId: flow.flowId, cookie });
     assert.equal(imported.json.status, 'success');
     assert.deepEqual((await call(env.origin, 'GET', endpoint(port))).json, {
+      ...(platform === 'Y' ? {} : { bound: true, savedLoginState: 'valid' }),
       accountUid: String(port), name: platform + '-' + port, email: platform === 'Y' ? '8377@example.test' : null,
     });
   }
@@ -42,7 +43,7 @@ test('262 R-24: port login and logout affect only the selected card', async (t) 
   ]);
   assert.equal((await call(env.origin, 'POST', endpoint(8377), { cookie: 'user_info=9999%3Bfixture' })).json.reason, 'identity_mismatch');
   assert.equal((await call(env.origin, 'GET', endpoint(8377))).json.accountUid, '8377');
-  assert.equal((await call(env.origin, 'DELETE', endpoint(7911))).status, 200);
+  assert.equal((await call(env.origin, 'DELETE', endpoint(7911), { platform: 'P', accountUid: '7911' })).status, 200);
   assert.equal((await call(env.origin, 'GET', endpoint(7911))).json, null);
   assert.equal((await call(env.origin, 'GET', endpoint(7912))).json.name, 'P-7912');
   assert.equal((await call(env.origin, 'POST', endpoint(9999))).status, 404);

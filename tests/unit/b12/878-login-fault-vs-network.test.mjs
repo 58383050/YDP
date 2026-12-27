@@ -167,7 +167,10 @@ test('878 真实登录失效／上游 403／连接不可达三类响应标签互
   await services.runner.runProbe({ accountId: ACCOUNT_ID, platform: 'P', accountUid: 'restricted' });
   await offlineServices.runner.runProbe({ accountId: ACCOUNT_ID, platform: 'P', accountUid: UID_404 });
   assert.deepEqual(openIssuesFor(services.repo.getFaultState(), ACCOUNT_ID), []);
-  assert.equal(services.repo.countOpenFaults(ACCOUNT_ID, 'homepage_404'), 0);
+  assert.equal(
+    app.db.prepare("SELECT COUNT(*) AS n FROM account_fault WHERE account_id = ? AND kind = ? AND state = 'open'").get(ACCOUNT_ID, 'homepage_404').n,
+    0,
+  );
   assert.deepEqual(await readFaultsViaApp(app), [], '真实进程读面：主待办为空');
 
   // 非可信结果交给唯一归并入口也不建主待办：输入状态取自真实库，trusted 取自真实响应的真实判定。
@@ -197,11 +200,11 @@ test('878 真实可信主页 404 才立账号主待办；登录/403/连接三路
   const services = createAccountHealthServices({ db: app.db, baseUrl: stubBase, publish: () => {} });
   const offlineServices = createAccountHealthServices({ db: app.db, baseUrl: unreachable, publish: () => {} });
 
-  // 真实主页 404 响应（与三类故障互异的第四类标签）。
+  // 真实主页 404 响应（与三类故障互异的第四类标签）。是否主页由请求目标给出，不读响应头。
   const homeObs = await httpGet(`${stubBase}/profile/P/${UID_404}`);
   assert.deepEqual(
-    { status: homeObs.status, isHomepage: homeObs.headers.isHomepage, body: homeObs.body },
-    { status: 404, isHomepage: true, body: 'not found' },
+    { status: homeObs.status, body: homeObs.body },
+    { status: 404, body: 'not found' },
   );
   assert.equal(outcomeFromResponse(homeObs), 'http_404');
 

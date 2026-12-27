@@ -1,0 +1,215 @@
+{
+  "files": 10,
+  "totals": {
+    "tests": 39,
+    "pass": 39,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "passedFiles": [
+    "tests/integration/b03/perf-step25-red.test.js",
+    "tests/integration/b12/862-no-daily-global-round.test.mjs",
+    "tests/integration/db/step16-17.test.mjs",
+    "tests/integration/download/1066-alternate-full-chain.test.js",
+    "tests/integration/image/80-desktop-entry-jxl.test.mjs",
+    "tests/integration/image/80-static-jxl-chain.test.js",
+    "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+    "tests/unit/crawl/631-rescan-queues.test.mjs",
+    "tests/unit/perf/new-site-gate-stall.test.mjs",
+    "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+  ],
+  "failedFiles": [],
+  "records": [
+    {
+      "file": "tests/integration/b03/perf-step25-red.test.js",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15336,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__b03__perf-step25-red.test.js\\node-data",
+      "durationMs": 7320,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__b03__perf-step25-red.test.js\\test.log",
+      "summary": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 7170.1955,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15284,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__b12__862-no-daily-global-round.test.mjs\\node-data",
+      "durationMs": 1993,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log",
+      "summary": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 1851.9934,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/db/step16-17.test.mjs",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15329,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__db__step16-17.test.mjs\\node-data",
+      "durationMs": 4041,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__db__step16-17.test.mjs\\test.log",
+      "summary": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 3892.1978,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/download/1066-alternate-full-chain.test.js",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15240,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__download__1066-alternate-full-chain.test.js\\node-data",
+      "durationMs": 1317,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__download__1066-alternate-full-chain.test.js\\test.log",
+      "summary": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 1176.561,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/image/80-desktop-entry-jxl.test.mjs",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15263,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__image__80-desktop-entry-jxl.test.mjs\\node-data",
+      "durationMs": 3754,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__image__80-desktop-entry-jxl.test.mjs\\test.log",
+      "summary": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 3603.6044,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/image/80-static-jxl-chain.test.js",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15233,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__image__80-static-jxl-chain.test.js\\node-data",
+      "durationMs": 7386,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__image__80-static-jxl-chain.test.js\\test.log",
+      "summary": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 7249.0879,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15353,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__platform__239-clash-probe-kernel.test.mjs\\node-data",
+      "durationMs": 1210,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__integration__platform__239-clash-probe-kernel.test.mjs\\test.log",
+      "summary": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 1073.2426,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/unit/crawl/631-rescan-queues.test.mjs",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15217,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__unit__crawl__631-rescan-queues.test.mjs\\node-data",
+      "durationMs": 448,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__unit__crawl__631-rescan-queues.test.mjs\\test.log",
+      "summary": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 311.7268,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/unit/perf/new-site-gate-stall.test.mjs",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15219,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__unit__perf__new-site-gate-stall.test.mjs\\node-data",
+      "durationMs": 1305,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__unit__perf__new-site-gate-stall.test.mjs\\test.log",
+      "summary": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 1171.8892,
+        "cancelled": 0
+      }
+    },
+    {
+      "file": "tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "port": 15393,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\node-data",
+      "durationMs": 1666,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\serial-recheck-failed-10\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\test.log",
+      "summary": {
+        "tests": 2,
+        "pass": 2,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 1512.3435,
+        "cancelled": 0
+      }
+    }
+  ]
+}

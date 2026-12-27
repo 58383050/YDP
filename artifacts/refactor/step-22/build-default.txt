@@ -1,0 +1,7 @@
+﻿
+> r275-browse@0.1.0 build:backend
+> node tools/build-backend.mjs
+
+    Finished `release` profile [optimized] target(s) in 0.20s
+D:\program files\tools\codeg-YDP\dist\backend\r275_backend.node
+90C2E496D33DF54530DB2CEF01FDA346144468474D911808D8572861EE3AFF58

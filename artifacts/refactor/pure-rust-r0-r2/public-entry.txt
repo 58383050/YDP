@@ -1,0 +1,17 @@
+Y 0 200 text/html; charset=utf-8 2.394062
+P 0 200 text/html; charset=UTF-8 1.175930
+D 0 200 text/html; charset=utf-8 0.684293
+G 0 200 text/html; charset=UTF-8 1.552087
+R34 0 403 text/html; charset=UTF-8 0.810289
+TWITTER 0 200 text/html; charset=utf-8 1.381775
+ARTSTATION 0 403 text/html; charset=UTF-8 1.126755
+DEVIANTART 0 200 text/html; charset=utf-8 1.263018
+NEWGROUNDS 0 403 text/html 2.579521
+BILIBILI 0 200 text/html; charset=utf-8 0.279568
+WEIBO 0 200 text/html 0.367264
+LOFTER 0 302 text/html;charset=UTF-8 0.250809
+TUMBLR 0 302 text/html; charset=utf-8 1.545630
+MISSKEY 0 200 text/html; charset=utf-8 0.968190
+PAWOO 35 000  0.491390
+SKEB 0 429 text/html 1.272794
+BLUESKY 0 404 text/plain; charset=utf-8 1.902479

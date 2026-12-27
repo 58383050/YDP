@@ -11,7 +11,7 @@ test.beforeAll(async () => {
 test.afterAll(async () => env.close());
 
 test('622 / 749 失败占位区仍打开作品详情', async ({ page }) => {
-  await page.route(`**/api/cover/${workId}`, (route) =>
+  await page.route(`**/api/cover/${workId}**`, (route) =>
     route.fulfill({ status: 404, json: { error: 'cover_unavailable' } }));
   await page.goto(env.baseUrl);
   const card = page.getByTestId(`waterfall-item-${workId}`).getByTestId('waterfall-card');
@@ -29,7 +29,7 @@ for (const recovery of ['点击重试', 'cover-ready']) {
       failures.push(dialog.message());
       await dialog.dismiss();
     });
-    await page.route(`**/api/cover/${workId}`, (route) => {
+    await page.route(`**/api/cover/${workId}**`, (route) => {
       reads += 1;
       return available
         ? route.fulfill({ contentType: 'image/png', body: PNG_2PX })

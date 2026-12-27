@@ -1,6 +1,19 @@
 import { expect, test } from '@playwright/test';
-import { buildCards } from '../../../src/server/notifications/cards.js';
 import { seedWaterfall, startWaterfallEnv } from '../fixtures/waterfall-env.js';
+
+function candidateCards(candidates) {
+  return candidates.map(({ id, preview }) => ({
+    code: 'A04',
+    zone: 'normal',
+    label: '账号关联待确认',
+    key: `A04:${id}`,
+    count: 1,
+    lastAt: null,
+    state: null,
+    target: { kind: 'binding-candidate', id, ...(preview && { preview }) },
+    aggregate: false,
+  }));
+}
 
 test('1098 an identity change shows A04 while the similarity reconnect read is still in flight', async ({ page }) => {
   const env = await startWaterfallEnv();
@@ -10,7 +23,7 @@ test('1098 an identity change shows A04 while the similarity reconnect read is s
     await seedWaterfall(env, { count: 1 });
     let candidates = [];
     await page.route('**/api/notifications', (route) => route.fulfill({
-      json: { runId: 'candidate-notices', cards: buildCards({ bindingCandidates: candidates }) },
+      json: { runId: 'candidate-notices', cards: candidateCards(candidates) },
     }));
     await page.addInitScript(() => {
       const NativeEventSource = window.EventSource;

@@ -14,6 +14,7 @@ test('1070 未完成与失败任务重启后恢复，已完成不重下，且无
   });
   const routes = [
     'POST /api/download/request',
+    'POST /api/download/stop',
     'GET /api/download/panel',
     'GET /api/download/history',
   ];

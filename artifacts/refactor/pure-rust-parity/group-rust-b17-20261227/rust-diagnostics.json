@@ -1,0 +1,16 @@
+{
+    "warningCount":  0,
+    "errorCount":  3,
+    "panicCount":  1,
+    "warnings":  [
+
+                 ],
+    "errors":  [
+                   "Error: \"没有可见控件 Batch 005\"",
+                   "error: test failed, to rerun pass `--test parity`",
+                   "error: 1 target failed:"
+               ],
+    "panics":  [
+                   "thread \u0027contracts::range_selection::returning_to_the_top_restores_counts_including_a_distant_owner\u0027 (1104) panicked at tests\\desktop_fixture\\mod.rs:12:5:"
+               ]
+}

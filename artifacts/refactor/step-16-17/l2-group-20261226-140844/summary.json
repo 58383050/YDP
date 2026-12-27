@@ -1,0 +1,471 @@
+{
+  "gate": "L2",
+  "scope": "Step 16-17",
+  "seat": "group/group",
+  "verdict": "FAIL",
+  "verdictBasis": "Mechanical structure gates and the new Step 16-17 contract pass, but stable isolated serial failures remain in crawl scheduling and quick_check/startup tests.",
+  "warnings": [
+    "Full Node all-core run exited non-zero; only the failing files plus the new Step 16-17 contract were serially rechecked."
+  ],
+  "candidate": {
+    "head": "5a95e2839d77b8bd553973fabedd09b49a0c77ba",
+    "worktree": "current uncommitted Step 16-17 workspace"
+  },
+  "fixedRunner": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "initializedThisRun": false,
+    "reusedExistingDirectory": true,
+    "checkedFiles": 21,
+    "copiedFiles": 21,
+    "fullCopyPerformedThisRun": false
+  },
+  "isolation": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "port": 16279,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\node-data",
+    "preloadedRuleInputs": [
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\fill.json"
+    ],
+    "ruleChecks": [
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+        "unchanged": true
+      }
+    ],
+    "rulesAllReadOnly": true,
+    "rulesAllUnchanged": true
+  },
+  "structure": {
+    "exitCode": 0,
+    "checks": 16,
+    "failed": [],
+    "codeSize": {
+      "checked": 2073,
+      "limit": 20000,
+      "violations": []
+    },
+    "verifyReaders": "PASS ZERO-READER keys=2659",
+    "build": {
+      "exitCode": 0,
+      "durationText": "17.65s"
+    }
+  },
+  "fullNode": {
+    "exitCode": 1,
+    "concurrency": "node-default",
+    "availableParallelism": 14,
+    "port": 16279,
+    "tests": 4278,
+    "pass": 4262,
+    "fail": 13,
+    "skipped": 1,
+    "cancelled": 2,
+    "durationMs": 452990.1633,
+    "failures": {
+      "files": [
+        "tests/integration/b03/perf-step25-red.test.js",
+        "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "tests/integration/crawl/independent-sites.test.mjs",
+        "tests/integration/image/80-static-jxl-chain.test.js",
+        "tests/integration/library/640-fast-start.test.mjs",
+        "tests/integration/library/phase6-checking-period-execution.test.mjs",
+        "tests/integration/library/scanner.test.js",
+        "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+        "tests/unit/crawl/615-independent-queues.test.mjs",
+        "tests/unit/crawl/631-rescan-queues.test.mjs",
+        "tests/unit/crawl/engine.test.js",
+        "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+      ],
+      "tests": [
+        "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+        "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+        "619/626 same artist rescan reaches D while incremental Y is held",
+        "628 unavailable P after admission resumes on wake during slow Y",
+        "637 a slow recovery cover cannot swallow a new incremental wake",
+        "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+        "640 failed desktop quick_check takes business routes offline on the same port",
+        "phase6 failed check reports failure and never completes the held click",
+        "571 新建画师文件夹被扫描发现并收录，默认保持勾选不变，身份未确认保持待识别不抓取",
+        "239 隔离内核按 listeners 绑定的通用组名解析 provider（不限于 PX-*）",
+        "615 next catalog on the same site can run while first UID waits for a cover",
+        "631 P rescan in flight does not delay a queued Y rescan or a newly submitted D rescan",
+        "SUP-05/D019-3 一次 runTasks 内完成插队与接续：低档在作品边界让位 → 高档执行完 → 同一调用内低档按持久化进度续跑至 done",
+        "SUP-05/D019-3 高档结束后立即接续让位任务：档3仍在排队时档2让位任务先于档3接续，非零游标续跑不重算",
+        "guardrail: panel and notification polling stay fast across unchanged and unrelated-write polls while reflecting mutations immediately"
+      ]
+    }
+  },
+  "serialRechecks": {
+    "files": 13,
+    "tests": 76,
+    "pass": 67,
+    "fail": 7,
+    "skipped": 0,
+    "cancelled": 2,
+    "failedFiles": [
+      "tests/integration/crawl/independent-sites.test.mjs",
+      "tests/integration/library/640-fast-start.test.mjs",
+      "tests/integration/library/phase6-checking-period-execution.test.mjs",
+      "tests/unit/crawl/615-independent-queues.test.mjs",
+      "tests/unit/crawl/631-rescan-queues.test.mjs",
+      "tests/unit/crawl/engine.test.js"
+    ],
+    "passedFiles": [
+      "tests/integration/db/step16-17.test.mjs",
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/library/scanner.test.js",
+      "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+      "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+    ],
+    "allCoreFailureFiles": [
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/crawl/independent-sites.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/library/640-fast-start.test.mjs",
+      "tests/integration/library/phase6-checking-period-execution.test.mjs",
+      "tests/integration/library/scanner.test.js",
+      "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+      "tests/unit/crawl/615-independent-queues.test.mjs",
+      "tests/unit/crawl/631-rescan-queues.test.mjs",
+      "tests/unit/crawl/engine.test.js",
+      "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+    ],
+    "allCoreFailureFilesSerialPass": false,
+    "records": [
+      {
+        "file": "tests/integration/db/step16-17.test.mjs",
+        "exitCode": 0,
+        "port": 16366,
+        "durationMs": 5995,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__integration__db__step16-17.test.mjs\\test.log",
+        "summary": {
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 5695.6566
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/b03/perf-step25-red.test.js",
+        "exitCode": 0,
+        "port": 16224,
+        "durationMs": 10690,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__integration__b03__perf-step25-red.test.js\\test.log",
+        "summary": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 10540.849
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "exitCode": 0,
+        "port": 16480,
+        "durationMs": 2336,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 2184.4328
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/crawl/independent-sites.test.mjs",
+        "exitCode": 1,
+        "port": 16190,
+        "durationMs": 1257,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__integration__crawl__independent-sites.test.mjs\\test.log",
+        "summary": {
+          "tests": 11,
+          "pass": 8,
+          "fail": 3,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1126.9083
+        },
+        "failures": {
+          "files": [
+            "tests/integration/crawl/independent-sites.test.mjs"
+          ],
+          "tests": [
+            "619/626 same artist rescan reaches D while incremental Y is held",
+            "628 unavailable P after admission resumes on wake during slow Y",
+            "637 a slow recovery cover cannot swallow a new incremental wake"
+          ]
+        }
+      },
+      {
+        "file": "tests/integration/image/80-static-jxl-chain.test.js",
+        "exitCode": 0,
+        "port": 16219,
+        "durationMs": 9329,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 9201.0283
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/library/640-fast-start.test.mjs",
+        "exitCode": 1,
+        "port": 16327,
+        "durationMs": 49701,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__integration__library__640-fast-start.test.mjs\\test.log",
+        "summary": {
+          "tests": 9,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 1,
+          "durationMs": 49575.9559
+        },
+        "failures": {
+          "files": [
+            "tests/integration/library/640-fast-start.test.mjs"
+          ],
+          "tests": [
+            "640 failed desktop quick_check takes business routes offline on the same port"
+          ]
+        }
+      },
+      {
+        "file": "tests/integration/library/phase6-checking-period-execution.test.mjs",
+        "exitCode": 1,
+        "port": 16425,
+        "durationMs": 38557,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__integration__library__phase6-checking-period-execution.test.mjs\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 2,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 1,
+          "durationMs": 38460.032
+        },
+        "failures": {
+          "files": [
+            "tests/integration/library/phase6-checking-period-execution.test.mjs"
+          ],
+          "tests": [
+            "phase6 failed check reports failure and never completes the held click"
+          ]
+        }
+      },
+      {
+        "file": "tests/integration/library/scanner.test.js",
+        "exitCode": 0,
+        "port": 16029,
+        "durationMs": 3374,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__integration__library__scanner.test.js\\test.log",
+        "summary": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 3286.7488
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+        "exitCode": 0,
+        "port": 16056,
+        "durationMs": 1110,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__integration__platform__239-clash-probe-kernel.test.mjs\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1013.8417
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/crawl/615-independent-queues.test.mjs",
+        "exitCode": 1,
+        "port": 16591,
+        "durationMs": 859,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__unit__crawl__615-independent-queues.test.mjs\\test.log",
+        "summary": {
+          "tests": 8,
+          "pass": 7,
+          "fail": 1,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 761.8928
+        },
+        "failures": {
+          "files": [
+            "tests/unit/crawl/615-independent-queues.test.mjs"
+          ],
+          "tests": [
+            "615 next catalog on the same site can run while first UID waits for a cover"
+          ]
+        }
+      },
+      {
+        "file": "tests/unit/crawl/631-rescan-queues.test.mjs",
+        "exitCode": 1,
+        "port": 16541,
+        "durationMs": 456,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__unit__crawl__631-rescan-queues.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 0,
+          "fail": 1,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 342.4938
+        },
+        "failures": {
+          "files": [
+            "tests/unit/crawl/631-rescan-queues.test.mjs"
+          ],
+          "tests": [
+            "631 P rescan in flight does not delay a queued Y rescan or a newly submitted D rescan"
+          ]
+        }
+      },
+      {
+        "file": "tests/unit/crawl/engine.test.js",
+        "exitCode": 1,
+        "port": 16537,
+        "durationMs": 933,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__unit__crawl__engine.test.js\\test.log",
+        "summary": {
+          "tests": 10,
+          "pass": 8,
+          "fail": 2,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 827.8159
+        },
+        "failures": {
+          "files": [
+            "tests/unit/crawl/engine.test.js"
+          ],
+          "tests": [
+            "SUP-05/D019-3 一次 runTasks 内完成插队与接续：低档在作品边界让位 → 高档执行完 → 同一调用内低档按持久化进度续跑至 done",
+            "SUP-05/D019-3 高档结束后立即接续让位任务：档3仍在排队时档2让位任务先于档3接续，非零游标续跑不重算"
+          ]
+        }
+      },
+      {
+        "file": "tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+        "exitCode": 0,
+        "port": 16642,
+        "durationMs": 1576,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\test.log",
+        "summary": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1481.7705
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      }
+    ]
+  },
+  "e2e": {
+    "status": "none",
+    "reason": "Step 16-17 changes SQLite read snapshots, single-writer batching and maintenance wiring; no affected browser spec."
+  },
+  "production": {
+    "port": 3001,
+    "pidBefore": 33508,
+    "pidAfter": 33508,
+    "sameProductionPid": true,
+    "isolatedListenersAfter": [],
+    "sourceDistUnchanged": true,
+    "productionDbMetadataChangedByExistingProcess": true
+  },
+  "productPathsUnchanged": true
+}

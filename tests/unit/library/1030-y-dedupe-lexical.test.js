@@ -12,8 +12,8 @@ test('1030 Y 去重标记与合法 -N 标签词法分离，改名与解析往返
   assert.deepEqual(parseImageName(occupied).tags, ['scene', 'Old']);
   assert.deepEqual(identityOf(parseImageName(occupied)), { source: 'Y', sourcePid: '911', pageIndex: null });
   const renamed = replaceArtistName(occupied, { oldNames: ['Old'], standardName: 'New' });
-  assert.equal(renamed, 'yande.re 911 scene New.png');
-  assert.deepEqual(parseImageName(renamed).tags, ['scene', 'New']);
+  assert.equal(renamed, 'yande.re 911 New scene.png');
+  assert.deepEqual(parseImageName(renamed).tags, ['New', 'scene']);
   assert.deepEqual(
     parseImageName('yande.re 911 scene Old-2.png').tags,
     ['scene', 'Old-2'],

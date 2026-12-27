@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { preferenceLabel, refreshAppliedPreferences } from '../../../src/web/shell/preference-refresh.js';
 import { WATERFALL_PREF_KEYS } from '../../../src/server/platform/ui-pref-catalog.js';
 
-const EFFECTS = ['theme', 'hotkeys', 'columns', 'displayPrefs', 'hdCache', 'blacklist', 'strict', 'sourcePriorities'];
+const EFFECTS = ['theme', 'hotkeys', 'columns', 'displayPrefs', 'hdCache', 'importSelection', 'blacklist', 'strict', 'resolutionFilter', 'sourcePriorities'];
 
 async function calledFor(applied) {
   const called = [];
@@ -20,9 +20,11 @@ test('84 每个已应用项只刷新它自己的消费面', async () => {
     waterfall_justified_base_width: 'displayPrefs',
     waterfall_thumb_sample: 'displayPrefs',
     waterfall_show_reso: 'displayPrefs',
+    waterfall_resolution_filter: 'resolutionFilter',
     waterfall_full_img_preload: 'displayPrefs',
     waterfall_preload_num: 'displayPrefs',
     hd_preview_cache_max_bytes: 'hdCache',
+    import_select_only_new_artist: 'importSelection',
     waterfall_blacklist: 'blacklist',
     waterfall_strict: 'strict',
     sourcePriorities: 'sourcePriorities',
@@ -44,5 +46,6 @@ test('84 服务端可迁移的每一项都有界面名称与消费面，未知�
 
 test('84 同一消费面合并刷新一次，无应用项不刷新', async () => {
   assert.deepEqual(await calledFor(['waterfall_show_reso', 'waterfall_preload_num']), ['displayPrefs']);
+  assert.deepEqual(await calledFor(['waterfall_show_reso', 'waterfall_resolution_filter']), ['displayPrefs', 'resolutionFilter']);
   assert.deepEqual(await calledFor([]), []);
 });

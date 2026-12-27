@@ -1,0 +1,42 @@
+{
+  "command": [
+    "npm.cmd",
+    "run",
+    "build"
+  ],
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "status": 0,
+  "durationMs": 17386,
+  "tail": [
+    "",
+    "WARNING: 192 repetitive deprecation warnings omitted.",
+    "",
+    "WARNING: 215 repetitive deprecation warnings omitted.",
+    "",
+    "WARNING: 219 repetitive deprecation warnings omitted.",
+    "",
+    "WARNING: 199 repetitive deprecation warnings omitted.",
+    "",
+    "WARNING: 210 repetitive deprecation warnings omitted.",
+    "",
+    "WARNING: 199 repetitive deprecation warnings omitted.",
+    "",
+    "WARNING: 208 repetitive deprecation warnings omitted.",
+    "",
+    "WARNING: 193 repetitive deprecation warnings omitted.",
+    "",
+    "WARNING: 195 repetitive deprecation warnings omitted.",
+    "",
+    "WARNING: 194 repetitive deprecation warnings omitted.",
+    "",
+    "WARNING: 197 repetitive deprecation warnings omitted.",
+    "",
+    "WARNING: 256 repetitive deprecation warnings omitted.",
+    "",
+    "",
+    "(!) Some chunks are larger than 500 kB after minification. Consider:",
+    "- Using dynamic import() to code-split the application",
+    "- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks",
+    "- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit."
+  ]
+}

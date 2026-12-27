@@ -36,6 +36,7 @@ export function classifyOutcome(outcome) {
     // 946/R-05 第 1 点：同批／同运行没有真实成功请求，确认前置条件不成立——按暂时失败等复查。
     'no_batch_success',
     'requires_login',
+    'gallery_unavailable',
     'scan_missing', // 607：重扫缺项 ≠ 永久删除
   ]);
   if (outcome === 'source_confirmed_deleted' || outcome === 'artist_confirmed_absent') return 'permanent';
@@ -63,6 +64,10 @@ export function outcomeFromResponse(res, { verifyEndpoint = true } = {}) {
 }
 
 // Retry-After 接受秒数或 HTTP 日期。调用方以自己的退避下限调度。
+export function retryDelayFor429(raw, now) {
+  return parseRetryAfterMs(raw, now) || 60000;
+}
+
 export function parseRetryAfterMs(raw, nowMs) {
   if (!raw) return 0;
   const text = String(raw).trim();

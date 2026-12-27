@@ -50,10 +50,10 @@ async function runRoundWithCardCount(cardCount, { coversReady = () => true } = {
   const domain = createSimilarityDomain({
     db,
     crawlRepo: {
-      countUnsettledTasksForArtist: () => 0,
+      countUnsettledTasksForArtist: () => coversReady() ? 0 : 1,
       countPendingWorksForArtist: () => 0,
       hasUnsettledRescanForArtistRound: () => false,
-      latestTaskRoundForArtist: () => null,
+      latestTaskRoundForArtist: () => 101,
       artistOfWork: () => 7,
     },
     waterfallFoundation: {
@@ -115,7 +115,7 @@ for (const cardCount of [4, 5]) {
   });
 }
 
-// GM-320：重启补跑只推进 running 轮。进程在封面未就位时中断，轮留 running；
+// GM-320：重启补跑只推进 running 轮。进程在抓取未结算时中断，轮留 running；
 // 恢复后 resume() 补跑，落账同样会同步回调 runPending——重启路径不得二次完成。
 test('686 重启路径：resume() 补跑同一轮只完成一次', async () => {
   let ready = false;

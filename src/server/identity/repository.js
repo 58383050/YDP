@@ -1,7 +1,13 @@
+import { createFirstFullState } from './first-full.js';
+import { createImportSelection } from './import-selection.js';
 // 身份域仓储入口。画师、名称、账号、候选与勾选在此写入，事件读写由 identity-events 装配。
+import { createStatements } from '../db/statements.js';
 import { withTransaction } from '../db.js';
 import { createPriorityResolver } from '../platform/priority.js';
-import { createCandidateReads } from './candidate-reads.js';
+import { firstPartyOrigin } from '../platform/firstparty.js';
+import { createSourceNames } from './source-names.js';
+import { createCandidateReads, REVIEW_READY } from './candidate-reads.js';
+import { createProfileCache, createProfilePages, createProfileExternalLinks } from './profile-cache.js';
 import { createFetchScopeRepository } from './fetch-scope.js';
 import { createIdentityEvents } from './identity-events.js';
 
@@ -14,40 +20,47 @@ const IDENTIFICATION_STARTED = 'artist_identification_started';
 const SEARCH_IDENTIFICATION = `EXISTS (SELECT 1 FROM identity_event e
   WHERE e.kind = '${IDENTIFICATION_STARTED}' AND e.subject = 'artist:' || a.id)`;
 
-function catalogTagOf(evidence) {
-  return evidence.find((item) => item?.kind === 'catalog_tag')?.tag;
+function catalogTagOf(evidence, platform, uid, name) {
+  const tag = evidence.find((item) => item?.kind === 'catalog_tag')?.tag;
+  if (tag || !name || !/^\d+$/.test(uid) || ['P','D','Y'].includes(platform) || firstPartyOrigin(platform)) return tag;
+  return name;
 }
 
 function toAccount(row) {
   if (!row) return null;
   const bindingEvidence = JSON.parse(row.bindingEvidence);
-  return { ...row, accountUid: row.account_uid, bindingEvidence, catalogTag: catalogTagOf(bindingEvidence) };
+  const catalogTag = catalogTagOf(bindingEvidence, row.platform, row.account_uid, row.display_name);
+  return { ...row, accountUid: row.account_uid, bindingEvidence, catalogTag };
 }
 
 export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded } = {}) {
-  const one = (sql, ...args) => db.prepare(sql).get(...args);
-  const all = (sql, ...args) => db.prepare(sql).all(...args);
-  const run = (sql, ...args) => db.prepare(sql).run(...args);
+  const { one, all, run } = createStatements(db);
   const priority = createPriorityResolver(db);
-  const { getCandidate, listArtistCandidates } = createCandidateReads(db);
+  const { getCandidate, listArtistCandidates, managedFolderName, candidateEvidence } = createCandidateReads(db);
   const { recordArtistRemoval, artistRemovalBoundary, ...events } = createIdentityEvents(db);
 
-  // 来源名 id 映射，键统一小写；存量大小写共存时取小写键（现行写法的键）。读写两侧同经此处。
-  function sourceNameIds(artistId) {
-    const stored = JSON.parse(one('SELECT source_names FROM artist WHERE id = ?', artistId).source_names);
-    const ids = {};
-    for (const [key, id] of Object.entries(stored)) {
-      const lower = key.toLowerCase();
-      if (key === lower || !Object.hasOwn(stored, lower)) ids[lower] = id;
-    }
-    return ids;
+  function notifyBinding(id, artistId) {
+    if (!onAccountAdded) return;
+    const row = repository.getAccount(id);
+    if (row?.artist_id !== artistId) return;
+    const { platform, accountUid, catalogTag, display_name: displayName } = row;
+    onAccountAdded({ platform, accountUid, artistId, displayName, ...(catalogTag ? { catalogTag } : {}) });
   }
 
   const repository = {
+    classifiedSources: priority.classifiedSources,
+    profiles: createProfileCache(db),
+    profilePages: createProfilePages(db),
+    profileExternalLinks: createProfileExternalLinks(db),
     ...createFetchScopeRepository(db, onFetchScopeAdded),
     ...events,
     getCandidate,
     listArtistCandidates,
+    pendingArtistIds() {
+      return new Set(all(`SELECT DISTINCT artist_id FROM binding_candidate WHERE status = 'pending'
+        ORDER BY artist_id IN artist_selection DESC, artist_id`)
+        .map(row => row.artist_id));
+    },
     // R06：复合写入的原子边界，复用 db.js 的唯一 withTransaction 实现。
     transaction(fn) {
       return withTransaction(db, fn);
@@ -116,30 +129,10 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       if (existing) return existing.id;
       return repository.addName({ artistId, name, source });
     },
-    // 来源名键一律小写（绑定入口提交的平台值是大写）；别名行的 source 出处保持原值。
-    // [选择] U2：apply 路径 REPLACE 全部键，快照缺席的键即清空为「该来源当前名为空」。
-    setSourceNames(artistId, snapshot) {
-      const next = {};
-      for (const [key, name] of Object.entries(snapshot)) {
-        next[key.toLowerCase()] = repository.ensureName(artistId, name, key);
-      }
-      run('UPDATE artist SET source_names = ? WHERE id = ?', JSON.stringify(next), artistId);
-    },
-    // rename / writeBinding 共用：单键 MERGE，只覆盖该来源，其余键保持不变。
-    setSourceName(artistId, source, name) {
-      const current = sourceNameIds(artistId);
-      current[source.toLowerCase()] = repository.ensureName(artistId, name, source);
-      run('UPDATE artist SET source_names = ? WHERE id = ?', JSON.stringify(current), artistId);
-    },
-    // [选择] U2：唯一权威读取；排除证伪行、不排除 former；缺失/证伪为 null。
-    currentSourceNames(artistId) {
-      const out = { ywiki: null, y: null, d: null, p: null };
-      for (const [key, id] of Object.entries(sourceNameIds(artistId))) {
-        const row = repository.getName(id);
-        if (row && !row.is_falsified) out[key] = row.name;
-      }
-      return out;
-    },
+    managedFolderName,
+    ...createSourceNames({ one, all, run, nameSourceOrder: () => repository.nameSourceOrder(),
+      ensureName: (...args) => repository.ensureName(...args), getName: id => repository.getName(id),
+    }),
     // 515/541：标准名取名所依的名称来源序。
     nameSourceOrder() {
       return priority.orderFor('name');
@@ -171,6 +164,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
     // ---- account（537/538 绑定权限 / 542 解绑 / 551 多账号 / 556 账号 ID 判定 / 557—559 归档）----
     // 58/539：证据数组的编解码只在仓储发生，四条读路径返回同一形状（§7）。
     addAccount({ artistId, platform, accountUid, displayName = '', origin = 'manual', evidence = [] }) {
+      if (firstPartyOrigin(platform)) priority.registerNewSource(platform);
       const info = run(
         `INSERT INTO account (artist_id, platform, account_uid, display_name, binding_origin, binding_evidence)
          VALUES (?, ?, ?, ?, ?, ?)`,
@@ -184,10 +178,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       // 绑定写入事实外泄位（二审 r4 D4：594 补捞触发＝identity 域真实绑定写入，不是登录 onBound）。
       // 组合根注入；绑定语义唯一实现点 identity/binding.js 的 writeBinding 是本函数唯一调用方，
       // 故触发面＝绑定写入面，无第二事实表示。回调只读事实、不得同步写库（事务内只调度异步作业）。
-      if (onAccountAdded) {
-        const catalogTag = catalogTagOf(evidence);
-        onAccountAdded({ platform, accountUid, artistId, displayName, ...(catalogTag ? { catalogTag } : {}) });
-      }
+      notifyBinding(Number(info.lastInsertRowid), artistId);
       return Number(info.lastInsertRowid);
     },
     getAccount(id) {
@@ -196,8 +187,9 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
     listAccounts(artistId) {
       return all(`SELECT ${ACCOUNT_FIELDS} FROM account WHERE artist_id = ? ORDER BY id`, artistId).map(toAccount);
     },
-    listAllAccounts() {
-      return all(`SELECT ${ACCOUNT_FIELDS} FROM account ORDER BY id`).map(toAccount);
+    listAllAccounts(status) {
+      const where = status ? ' WHERE status = ?' : '';
+      return all(`SELECT ${ACCOUNT_FIELDS} FROM account${where} ORDER BY id`, ...(status ? [status] : [])).map(toAccount);
     },
     listAccountsByPlatformUid(platform, accountUid) {
       return all(
@@ -241,16 +233,17 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       if (status !== undefined) run('UPDATE account SET status = ? WHERE id = ?', status, id);
     },
     // 537 人工绑定优先：人工确认把已存在的自动绑定改判到人工指定的画师。
-    reassignAccount(id, artistId, origin) {
-      run('UPDATE account SET artist_id = ?, binding_origin = ? WHERE id = ?', artistId, origin, id);
+    reassignAccount(id, artistId, origin, evidence) {
+      run(`UPDATE account SET artist_id = ?, binding_origin = ?, binding_evidence = COALESCE(?, binding_evidence)
+        WHERE id = ?`, artistId, origin, evidence ? JSON.stringify(evidence) : null, id);
+      if (evidence) queueMicrotask(() => notifyBinding(id, artistId));
     },
     deleteAccount(id) {
       run('DELETE FROM account WHERE id = ?', id);
     },
 
-    setAccountFirstFullDone(id, done) {
-      run('UPDATE account SET first_full_done = ? WHERE id = ?', done ? 1 : 0, id);
-    },
+    ...createFirstFullState(db),
+    ...createImportSelection(db),
 
     // ---- artist_selection（543 勾选集合与抓取集合独立 / 12 单选与多选）----
     setSelection(artistId, selected) {
@@ -268,7 +261,8 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
     // 571：新文件夹收录 → 待识别（不抓取）、初始勾选；546：重新添加生成新画师记录。
     ensureArtistFromFolder(folderName) {
       return repository.transaction(() => {
-        const artistId = repository.createArtist({ selected: true });
+        const artistId = repository.createArtist();
+        repository.applyImportSelection(artistId);
         repository.setCurrentName(artistId, folderName, 'manual');
         return artistId;
       });
@@ -279,6 +273,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       run('DELETE FROM identity_event WHERE kind = ? AND subject = ?', IDENTIFICATION_STARTED, `artist:${artistId}`);
       run('DELETE FROM artist_selection WHERE artist_id = ?', artistId);
       repository.removeFetchScope(artistId);
+      run('DELETE FROM identity_event WHERE kind = ? AND detail = ?', REVIEW_READY, String(artistId));
       run('DELETE FROM binding_candidate WHERE artist_id = ?', artistId);
       run('DELETE FROM account WHERE artist_id = ?', artistId);
       run('DELETE FROM artist_name WHERE artist_id = ?', artistId);
@@ -331,7 +326,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
         platform,
         accountUid,
         displayName,
-        JSON.stringify(evidence),
+        JSON.stringify(candidateEvidence(artistId, evidence)),
       );
       return Number(info.lastInsertRowid);
     },
@@ -339,7 +334,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       run(
         'UPDATE binding_candidate SET display_name = ?, evidence = ? WHERE id = ?',
         displayName,
-        JSON.stringify(evidence),
+        JSON.stringify(candidateEvidence(getCandidate(id).artist_id, evidence)),
         id,
       );
     },
@@ -349,6 +344,15 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
 
     // ---- society / society_relation / society_account（472/474/476/477；M4 增）----
     // identity 域表唯一写者纪律：三张社团表也只由本文件写（societies.js 只做语义）。
+    localArtistsNamed(names) {
+      const matches = all(
+        `WITH wanted AS (SELECT value FROM json_each(?))
+         SELECT name, artist_id FROM artist_name WHERE name IN wanted AND is_falsified = 0
+         UNION SELECT rel_path, artist_id FROM artist_folder WHERE rel_path IN wanted`,
+        JSON.stringify(names),
+      );
+      return Map.groupBy(matches, row => row.name);
+    },
     createSociety({ name, sourceUrl, evidence, status }) {
       const info = run(
         'INSERT INTO society (name, source_url, status) VALUES (?, ?, ?)',
@@ -416,9 +420,16 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
         ...args,
       ).map((row) => ({ ...row, evidence: JSON.parse(row.evidence) }));
     },
-    // 退出＝置 status='ended'（唯一允许的行级变更）；ended_at 已知则同置，未知保持 NULL。
-    setRelationEnded(id, endedAt) {
-      run("UPDATE society_relation SET status = 'ended', ended_at = ? WHERE id = ?", endedAt, id);
+    // 476/477：退出＝置 status='ended'（唯一允许的行级变更）；ended_at 已知则同置，未知保持 NULL。
+    // evidence 传退出后的完整证据数组（追加与标记语义在 societies.js，本文件只写表）。
+    setRelationEnded(id, endedAt, evidence) {
+      run(
+        "UPDATE society_relation SET status = 'ended', ended_at = ?, evidence = ? WHERE id = ?",
+        endedAt,
+        JSON.stringify(evidence),
+        id,
+      );
+      return repository.getSocietyRelation(id);
     },
   };
 

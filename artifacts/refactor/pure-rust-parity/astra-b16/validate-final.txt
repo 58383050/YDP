@@ -1,0 +1,5 @@
+﻿PASS git-diff-check (163 ms)
+PASS git-diff-cached-check (82 ms)
+PASS code-size — checked=0 limit=20000
+EVIDENCE artifacts/refactor/pure-rust-parity/astra-b16/l0-final/validation.json
+PASS L0

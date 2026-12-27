@@ -5,7 +5,7 @@ import { downloadFixture, request } from './_fixture.js';
 
 test('710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变', async (t) => {
   const f = downloadFixture(t);
-  const relPath = '画师甲/144510338 p0 画师甲.jpg';
+  const relPath = request().targetRelPath;
   f.seedLocal(relPath, Buffer.from([0xff, 0xd8, 0xff, 0x01]));
   const before = f.libraryRepo.getFile(1, relPath);
 

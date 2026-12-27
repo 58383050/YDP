@@ -15,11 +15,11 @@ test('92 四类流量都调用同一端口池；详情通道用尽 8 口', async
   const pool = recordingPool();
   const session = () => ({ cookies: 'cookie-u1', accountUid: 'u1' });
   const clients = () => ({
-    fetchIllustPages: async () => ({ ok: false, outcome: 'http_403' }),
+    fetchIllustPages: async () => ({ ok: true, pages: [{ coverUrl: 'https://fixture.invalid/a.png' }] }),
     fetchPosts: async () => ({ ok: false, outcome: 'http_403' }),
   });
 
-  const cover = createCoverFetcher({
+  const cover = createCoverFetcher({ fetchRemote: async () => ({ status: 403, headers: {} }),
     priority: { pick: () => 'P' },
     clients,
     session,
@@ -80,7 +80,7 @@ test('92 四类流量都调用同一端口池；详情通道用尽 8 口', async
   assert.deepEqual(result.tried, [7911, 7912, 7913, 7914, 7915, 7916, 7917, 7918]);
   assert.deepEqual(
     pool.tasks.filter((task) => task.kind === 'ajax').map((task) => [task.category, task.tier]),
-    Array.from({ length: 8 }, () => ['detail', 'preview']),
+    [['detail', 'preview'], ...Array.from({ length: 8 }, () => ['detail', 'detail'])],
     '详情元数据经同一 Ajax 准入边界逐口申请',
   );
 });

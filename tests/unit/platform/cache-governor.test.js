@@ -29,36 +29,36 @@ test('91 条目读写往返：kind/key/storedAt/value 一致；键写入无临�
   assert.equal(gov.readResponse('other-kind', 'pixiv-profile-all-777'), null); // kind 不符视同无缓存
 });
 
-test('91(2) 失效已证实：不可解析条目 readResponse 返回 null，sweep 在托管账号下回收', (t) => {
+test('91(2) 失效已证实：不可解析条目 readResponse 返回 null，sweep 在托管账号下回收', async (t) => {
   const { dir, gov } = governor(t);
   fs.mkdirSync(path.join(dir, 'cache', 'responses'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'cache', 'responses', 'pixiv-profile-all-777.json'), '{broken', 'utf8');
   assert.equal(gov.readResponse('pixiv-profile-all', 'pixiv-profile-all-777'), null);
-  const r = gov.sweep({ managedUids: ['777'], inFlightKeys: () => [] });
+  const r = await gov.sweep({ managedUids: ['777'], inFlightKeys: () => [] });
   assert.deepEqual(r.removed, ['pixiv-profile-all-777']);
 });
 
-test('91(2) 前置 (b) 在途依赖：回收候选在在途集合中→保留', (t) => {
+test('91(2) 前置 (b) 在途依赖：回收候选在在途集合中→保留', async (t) => {
   const { dir, gov } = governor(t);
   fs.mkdirSync(path.join(dir, 'cache', 'responses'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'cache', 'responses', 'pixiv-profile-all-777.json'), '{broken', 'utf8');
-  const r = gov.sweep({ managedUids: ['777'], inFlightKeys: () => ['pixiv-profile-all-777'] });
+  const r = await gov.sweep({ managedUids: ['777'], inFlightKeys: () => ['pixiv-profile-all-777'] });
   assert.deepEqual(r.removed, []);
 });
 
-test('91(2) 前置 (c) 可重建：未托管账号的条目不可可靠重建——一律保留', (t) => {
+test('91(2) 前置 (c) 可重建：未托管账号的条目不可可靠重建——一律保留', async (t) => {
   const { dir, gov } = governor(t);
   fs.mkdirSync(path.join(dir, 'cache', 'responses'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'cache', 'responses', 'pixiv-profile-all-999.json'), '{broken', 'utf8');
-  const r = gov.sweep({ managedUids: ['777'], inFlightKeys: () => [] });
+  const r = await gov.sweep({ managedUids: ['777'], inFlightKeys: () => [] });
   assert.deepEqual(r.removed, []);
   assert.equal(fs.existsSync(path.join(dir, 'cache', 'responses', 'pixiv-profile-all-999.json')), true);
 });
 
-test('91(1) 保护集负向：有效条目无论多旧多大一律保留，无按「较旧/占空间」的整体删除路径', (t) => {
+test('91(1) 保护集负向：有效条目无论多旧多大一律保留，无按「较旧/占空间」的整体删除路径', async (t) => {
   const { gov } = governor(t, { now: () => 1 });
   gov.writeResponse('pixiv-profile-all', 'pixiv-profile-all-777', { illustIds: Array.from({ length: 5000 }, (_, i) => String(i)) });
-  const r = gov.sweep({ managedUids: ['777'], inFlightKeys: () => [] });
+  const r = await gov.sweep({ managedUids: ['777'], inFlightKeys: () => [] });
   assert.deepEqual(r.removed, []);
   assert.equal(gov.readResponse('pixiv-profile-all', 'pixiv-profile-all-777').value.illustIds.length, 5000);
   // 调度面枚举：只有读写/回收/压缩四动作，无按龄/按量删除入口、无磁盘预警。
@@ -67,7 +67,7 @@ test('91(1) 保护集负向：有效条目无论多旧多大一律保留，无�
   assert.deepEqual(Object.keys(gov).sort(), ['compress', 'readResponse', 'stats', 'sweep', 'writeResponse']);
 });
 
-test('91(3) 压缩原子执行：VACUUM 后数据库完整可用（账实相符）', (t) => {
+test('91(3) 压缩原子执行：VACUUM 后数据库完整可用（账实相符）', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b02-gov-'));
   const db = openDatabase(path.join(dir, 't.db'));
   t.after(() => db.close());
@@ -75,7 +75,12 @@ test('91(3) 压缩原子执行：VACUUM 后数据库完整可用（账实相符�
   db.exec('CREATE TABLE probe (id INTEGER PRIMARY KEY, v TEXT)');
   db.prepare('INSERT INTO probe (v) VALUES (?)').run('x');
   const gov = createCacheGovernor({ db, dataDir: dir, now: () => 1 });
-  gov.compress();
+  db.exec('CREATE TABLE waste AS SELECT zeroblob(5000000); DROP TABLE waste');
+  assert.ok(db.prepare('PRAGMA freelist_count').get().freelist_count > 0);
+  const job = gov.compress();
+  assert.ok(job instanceof Promise);
+  await job;
+  assert.equal(db.prepare('PRAGMA freelist_count').get().freelist_count, 0);
   assert.equal(db.prepare('SELECT count(*) AS n FROM probe').get().n, 1);
   assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
 });

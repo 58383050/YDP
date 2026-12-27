@@ -43,6 +43,7 @@
         <span class="pcd__field" data-testid="port-card-event-time">{{ EVENT_TIME }} {{ formatTime(event.ts) }}</span>
         <span class="pcd__field" data-testid="port-card-event-kind">{{ kindText(event) }}</span>
         <span class="pcd__field" data-testid="port-card-event-outcome">{{ OUTCOME_STATE[event.outcome] ?? event.outcome }}</span>
+        <span v-if="event.elapsedMs != null" class="pcd__field">{{ event.elapsedMs }} ms</span>
         <span v-if="event.status != null" class="pcd__field" data-testid="port-card-event-status">HTTP {{ event.status }}</span>
         <span v-if="event.error != null" class="pcd__field pcd__error" data-testid="port-card-event-error">{{ event.error }}</span>
         <!-- 222(3) 出口观测行：登记结果与冲突证据（verified/conflictWith）。 -->
@@ -66,6 +67,7 @@ import {
   EVENT_FILTER_ALL,
   EVENT_EMPTY,
   EVENT_KIND_REQUEST,
+  REQUEST_KIND,
   EVENT_KIND_EXIT_CHECK,
   OUTCOME_STATE,
   EXIT_NOTE,
@@ -109,7 +111,7 @@ export default {
   methods: {
     kindText(event) {
       if (event.kind === 'exit-check') return EVENT_KIND_EXIT_CHECK;
-      return event.reqKind ?? EVENT_KIND_REQUEST;
+      return REQUEST_KIND[event.reqKind] ?? EVENT_KIND_REQUEST;
     },
   },
 };

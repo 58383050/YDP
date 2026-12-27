@@ -160,16 +160,12 @@ test('920 DPY 标记提交按结果触发成功/失败提示', async () => {
   assert.deepEqual(throwing.shown, ['dpyMarkFailed']);
 });
 
-test('920 与 NewArtistToasts 隔离：不同组件、不同挂载点、不同状态', () => {
+test('920 全局操作提示条挂载在主内容之外且不依赖已退场组件', () => {
   const app = readWeb('App.vue');
-  const results = readWeb('dashboard/ResultsPage.vue');
   const notice = readWeb('shell/OperationNotice.vue');
-  const toasts = readWeb('dashboard/NewArtistToasts.vue');
   assert.match(app, /<OperationNotice \/>/);
   assert.match(app, /import OperationNotice from '\.\/shell\/OperationNotice\.vue'/);
-  assert.match(results, /<NewArtistToasts :toasts="toasts"/);
   assert.doesNotMatch(notice, /import .*NewArtistToasts/);
-  assert.doesNotMatch(toasts, /operation-notice|OperationNotice/);
-  // 提示条挂在 v-main 之外（全局覆盖层），不占结果页内容槽。
+  // 提示条挂在 v-main 之外（全局覆盖层），不占业务页面内容槽。
   assert.ok(app.indexOf('<OperationNotice />') > app.indexOf('</v-main>'));
 });

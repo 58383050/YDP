@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attributionServerFixture, call, startServer } from '../../integration/attribution/_fixture.js';
+import { attributionServerFixture, call, startServer } from '../attribution/_fixture.js';
 import { registerArtist } from '../../../src/server/identity/binding.js';
 
 async function openCorrection(t, kind, subject) {

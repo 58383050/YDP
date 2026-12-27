@@ -1,0 +1,116 @@
+﻿src\server\account-health\page-notice.js:47: // 告示词尾必须同时排除账号标识延续字符（审核 r20 缺口 2、r21）：`unavailablealice`、
+src\server\account-health\page-notice.js:48: // `unavailable_alice`、`unavailable-alice` 都是账号名的一部分，不是告示。字母、数字与下划线
+src\server\account-health\page-notice.js:49: // 由 `\b` 排除；连字符只在紧接标识符字符时才算标识延续（审核 r22）——`Unavailable- please
+tests\e2e\review-workbench-decide.spec.js:60: if (c.status !== 200) throw new Error(`seed unavailable-case failed: ${JSON.stringify(c.body)}`); // 种子失败即失败
+tests\integration\b03\155-saved-homepage-maintenance.test.mjs:220: '<main><h1>db-3</h1><p>Unavailable- please try again later.</p></main>',
+tests\integration\b03\155-saved-homepage-maintenance.test.mjs:223: '<main><h1>db-3</h1><p>This page is unavailable- please try again later.</p></main>',
+tests\integration\closing29\1098-f01-instance-download-chain.test.mjs:35: tags: 'artist:alice',
+tests\integration\closing29\1098-f01-instance-download-chain.test.mjs:42: .end(JSON.stringify([{ id: 1, name: 'alice' }]));
+tests\integration\closing29\1098-f01-instance-download-chain.test.mjs:47: .end(JSON.stringify([{ id: 1, name: 'alice' }]));
+tests\integration\closing29\1098-f01-instance-download-chain.test.mjs:99: artistNameOf: () => 'alice',
+tests\integration\closing29\1098-f01-instance-download-chain.test.mjs:116: assert.match(target, /alice/, '目标路径经正式命名与画师目录');
+tests\integration\closing29\1098-f01-instance-download-chain.test.mjs:144: for (const body of [[{ id: null, md5: 'a', file_url: '/data/1.jpg', tags: 'artist:alice' }], [null]]) {
+tests\integration\closing29\1098-f01-instance-download-chain.test.mjs:186: artistNameOf: () => 'alice',
+tests\integration\migration\262-gallery-switch-import.test.mjs:10: makeFolder(fx.target, 'alice', { '101 alice.jpg': A, '102 alice.jpg': B });
+tests\integration\migration\503-cached-thumbnail-only.test.js:62: artistNameOf: (artistId) => (artistId === 7 ? 'alice' : null),
+tests\integration\migration\503-cached-thumbnail-only.test.js:70: [[1, 'alice', ['sample'], false], [2, 'alice', [], false]],
+tests\integration\migration\517-offline-startup-presence.test.js:26: fs.rmSync(path.join(fx.libraryRoot, 'alice', '102 alice.jpg'));
+tests\integration\migration\518-source-change-invalidates-check.test.js:32: makeFolder(sourceA, 'alice', { '101 alice.mpkg': A });
+tests\integration\migration\518-source-change-invalidates-check.test.js:33: makeFolder(sourceB, 'alice', { '101 alice.mpkg': C });
+tests\integration\migration\518-source-change-invalidates-check.test.js:34: makeFolder(target, 'alice', { '101 alice.mpkg': A });
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:15: fs.mkdirSync(path.join(fx.libraryRoot, 'alice', 'empty'));
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:16: fs.mkdirSync(path.join(fx.target, 'alice'), { recursive: true });
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:17: fs.writeFileSync(path.join(fx.target, 'alice', '101 alice.jpg'), A);
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:28: assert.equal(fs.existsSync(path.join(fx.target, 'alice', '102 alice.jpg')), false, '预检不复制');
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:39: assert.ok(fs.statSync(path.join(fx.target, 'alice', 'empty')).isDirectory(), '空目录保留');
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:46: const clash = path.join(fx.target, 'alice', '101 alice.jpg');
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:56: assert.deepEqual(res.body.report.checks.conflicts, ['alice/101 alice.jpg']);
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:64: fs.mkdirSync(path.join(fx.target, 'alice'), { recursive: true });
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:65: fs.writeFileSync(path.join(fx.target, 'alice', '101 alice.jpg'), A);
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:71: fs.writeFileSync(path.join(fx.target, 'alice', '102 alice.jpg'), B);
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:81: const moved = path.join(fx.target, 'alice', '102 alice.jpg');
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:102: fs.rmSync(path.join(fx.libraryRoot, 'alice', '102 alice.jpg'));
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:137: assert.equal(fs.existsSync(path.join(fx.target, 'alice', '101 alice.jpg')), false, '在写任务未结束不动文件');
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:142: const artistId = fx.services.repo.findFolderByRelPath('alice').artist_id;
+tests\integration\migration\519-controlled-copy-and-manual-switch.test.js:144: () => fx.services.renamer.renameArtistFolder({ artistId, standardName: 'alicia', oldNames: ['alice'] }),
+tests\integration\migration\519-manual-target-junction.test.js:14: makeFolder(other, 'alice', { '101 alice.jpg': A, '102 alice.jpg': B });
+tests\integration\migration\519-manual-target-junction.test.js:18: fs.symlinkSync(path.join(other, 'alice'), path.join(fx.target, 'alice'), 'junction');
+tests\integration\migration\519-package-linkage.test.js:12: makeFolder(packageRoot, 'alice', {
+tests\integration\migration\519-package-linkage.test.js:13: '101 alice.mpkg': Buffer.from([0, 255, 1, 254]),
+tests\integration\migration\519-package-linkage.test.js:14: '102 alice.bin': Buffer.from([2, 0, 0, 3]),
+tests\integration\migration\519-package-linkage.test.js:58: assert.equal((await set(path.join(fx.libraryRoot, 'alice'))).status, 400);
+tests\integration\migration\519-package-rename-link.test.js:16: makeFolder(original, 'alice', { '101 alice.mpkg': A, '102 alice.bin': B, 'note.txt': C });
+tests\integration\migration\519-package-rename-link.test.js:17: makeFolder(original, 'alice/sub', { '103 alice.mpkg': C });
+tests\integration\migration\519-package-rename-link.test.js:22: const artistId = fx.services.repo.findFolderByRelPath('alice').artist_id;
+tests\integration\migration\519-package-rename-link.test.js:24: fx.services.renamer.renameArtistFolder({ artistId, standardName: 'alicia', oldNames: ['alice'] });
+tests\integration\migration\519-package-rename-link.test.js:39: 'alicia/101 alicia.mpkg', 'alicia/102 alicia.bin', 'alicia/note.txt', 'alicia/sub/103 alice.mpkg',
+tests\integration\migration\519-package-rename-link.test.js:42: assert.equal(fs.existsSync(path.join(fx.packageRoot, 'alice')), false);
+tests\integration\migration\519-package-rename-link.test.js:49: ['同目录已有改名后的同名包文件', (fx) => makeFolder(fx.packageRoot, 'alice', { '101 alicia.mpkg': C })],
+tests\integration\migration\519-package-rename-link.test.js:70: makeFolder(fx.libraryRoot, 'alice_old', { '104 alice_old.jpg': C });
+tests\integration\migration\519-package-rename-link.test.js:71: makeFolder(fx.packageRoot, 'alice_old', { '104 alice_old.mpkg': C });
+tests\integration\migration\519-package-rename-link.test.js:74: artistId: fx.artistId, sourceFolders: ['alice', 'alice_old'], standardName: 'alice', oldNames: ['alice_old'],
+tests\integration\migration\519-package-rename-link.test.js:78: assert.ok(fs.existsSync(path.join(fx.packageRoot, 'alice', '104 alice.mpkg')));
+tests\integration\migration\519-package-rename-link.test.js:79: assert.equal(fs.existsSync(path.join(fx.packageRoot, 'alice_old')), false);
+tests\integration\migration\519-root-alias-and-index-type.test.js:15: makeFolder(packageRoot, 'alice', { '101 alice.mpkg': A });
+tests\integration\migration\519-root-alias-and-index-type.test.js:40: link(path.join(fx.packageRoot, 'alice'), path.join(fx.target, 'alice'));
+tests\integration\migration\519-root-alias-and-index-type.test.js:61: link(path.join(fx.libraryRoot, 'alice'), inner);
+tests\integration\migration\519-root-alias-and-index-type.test.js:71: const artistId = fx.services.repo.findFolderByRelPath('alice').artist_id;
+tests\integration\migration\519-root-alias-and-index-type.test.js:72: const relPath = 'alice/200 alice.jpg';
+tests\integration\migration\520-restart-auto-resume.test.js:11: const second = (fx) => path.join(fx.target, 'alice', '102 alice.jpg');
+tests\integration\migration\520-restart-auto-resume.test.js:38: (fx) => fs.rmSync(path.join(fx.target, 'alice', '101 alice.jpg'))],
+tests\integration\migration\520-restart-auto-resume.test.js:91: makeFolder(packageRoot, 'alice', {
+tests\integration\migration\520-restart-auto-resume.test.js:92: '101 alice.mpkg': Buffer.from([0, 255, 1]),
+tests\integration\migration\520-restart-auto-resume.test.js:93: '102 alice.bin': Buffer.from([2, 0, 3]),
+tests\integration\migration\520-restart-auto-resume.test.js:114: const artistId = fx.services.repo.findFolderByRelPath('alice').artist_id;
+tests\integration\migration\520-restart-auto-resume.test.js:116: const renamed = fx.services.renamer.renameArtistFolder({ artistId, standardName: 'alicia', oldNames: ['alice'] });
+tests\integration\migration\520-restart-auto-resume.test.js:130: fs.writeFileSync(path.join(fx.libraryRoot, 'alice', '103 alice.jpg'), C);
+tests\integration\migration\520-restart-auto-resume.test.js:133: assert.equal(fs.existsSync(path.join(fx.target, 'alice', '103 alice.jpg')), false);
+tests\integration\migration\520-resume-all-roots.test.js:13: fs.writeFileSync(path.join(fx.target, 'alice', '101 alice.jpg'), C);
+tests\integration\migration\520-resume-all-roots.test.js:19: assert.equal(fs.existsSync(path.join(fx.packageTarget, 'alice', '102 alice.bin')), false);
+tests\integration\migration\520-resume-all-roots.test.js:22: assert.ok(fs.existsSync(path.join(fx.packageTarget, 'alice', '101 alice.mpkg')), '已验证文件保留');
+tests\integration\migration\520-resume-all-roots.test.js:39: fs.writeFileSync(path.join(fx.target, 'alice', '101 alice.jpg'), C);
+tests\integration\migration\520-resume-all-roots.test.js:45: assert.equal(fs.existsSync(path.join(fx.packageTarget, 'alice', '102 alice.bin')), false);
+tests\integration\migration\520-resume-all-roots.test.js:72: const inside = path.join(fx.target, 'alice');
+tests\integration\migration\520-resume-all-roots.test.js:73: fs.renameSync(inside, path.join(fx.dir, 'alice-aside'));
+tests\integration\migration\520-resume-all-roots.test.js:74: fs.symlinkSync(path.join(outside(fx), 'alice'), inside, 'junction');
+tests\integration\migration\520-resume-all-roots.test.js:76: fs.readFileSync(path.join(inside, '101 alice.jpg')),
+tests\integration\migration\520-resume-all-roots.test.js:77: fs.readFileSync(path.join(fx.dir, 'alice-aside', '101 alice.jpg')),
+tests\integration\migration\520-resume-all-roots.test.js:84: assert.equal(fs.existsSync(path.join(fx.packageTarget, 'alice', '102 alice.bin')), false);
+tests\integration\migration\520-resume-all-roots.test.js:95: fs.writeFileSync(path.join(fx.packageTarget, 'alice', '101 alice.mpkg'), C);
+tests\integration\migration\520-resume-all-roots.test.js:101: assert.equal(fs.existsSync(path.join(fx.target, 'alice', '102 alice.jpg')), false);
+tests\integration\migration\520-switch-state-resume.test.js:25: makeFolder(libraryRoot, 'alice', { '101 alice.jpg': A });
+tests\integration\migration\520-switch-state-resume.test.js:45: fs.rmSync(path.join(target, 'alice', '101 alice.jpg'));
+tests\integration\migration\520-switch-state-resume.test.js:62: assert.deepEqual(library.listFolders().map(({ rel_path }) => rel_path), ['alice']);
+tests\integration\migration\520-switch-state-resume.test.js:63: const [alice] = library.listFolders();
+tests\integration\migration\520-switch-state-resume.test.js:64: assert.deepEqual(library.listFiles(alice.artist_id).map(({ rel_path, present }) => [rel_path, present]), [
+tests\integration\migration\520-switch-state-resume.test.js:65: ['alice/101 alice.jpg', 1],
+tests\integration\migration\_fixture.js:15: makeFolder(lib.libraryRoot, 'alice', { '101 alice.jpg': A, '102 alice.jpg': B });
+tests\integration\migration\_fixture.js:25: makeFolder(packageRoot, 'alice', {
+tests\integration\migration\_fixture.js:26: '101 alice.mpkg': Buffer.from([0, 255, 1]),
+tests\integration\migration\_fixture.js:27: '102 alice.bin': Buffer.from([2, 0, 3]),
+tests\integration\platform\88-adapter-work-identity.test.mjs:39: posts: [{ md5: 'a', file_url: `http://${req.headers.host}/data/1.jpg`, tags: 'artist:alice' }],
+tests\integration\platform\88-adapter-work-identity.test.mjs:49: tags: 'artist:alice',
+tests\integration\platform\88-adapter-work-identity.test.mjs:54: res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([{ id: 1, name: 'alice' }]));
+tests\integration\platform\88-adapter-work-identity.test.mjs:58: res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([{ id: 1, name: 'alice' }]));
+tests\integration\platform\88-instance-real-verification.test.mjs:19: artistBody: JSON.stringify([{ id: 1, name: 'alice' }]),
+tests\integration\platform\88-instance-real-verification.test.mjs:39: tags: 'artist:alice',
+tests\integration\platform\88-instance-real-verification.test.mjs:48: res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([{ id: 1, name: 'alice' }]));
+tests\unit\account-health\155-page-failure-notice.test.mjs:273: // 只是告示词的排版分隔——`Unavailable- please try again later.` 仍是页面告示（审核 r22 四个失败样本
+tests\unit\account-health\155-page-failure-notice.test.mjs:277: subjectlessDashSpace: '<main><h1>db-3</h1><p>Unavailable- please try again later.</p></main>',
+tests\unit\account-health\155-page-failure-notice.test.mjs:278: documentSubjectDashSpace: '<main><h1>db-3</h1><p>This page is unavailable- please try again later.</p></main>',
+tests\unit\account-health\155-page-failure-notice.test.mjs:279: temporarilyDashSpace: '<main><h1>db-3</h1><p>Temporarily unavailable- please try again later.</p></main>',
+tests\unit\account-health\155-page-failure-notice.test.mjs:280: subjectlessDashEnd: '<main><h1>db-3</h1><p>Unavailable-</p></main>',
+tests\unit\account-health\155-page-failure-notice.test.mjs:289: // F-12（审核 r20 缺口 2、r21）：告示词必须独立成词。账号名以 `unavailable` 开头（`unavailablealice`、
+tests\unit\account-health\155-page-failure-notice.test.mjs:290: // 下划线连接的 `unavailable_alice` 或连字符连接的 `unavailable-alice`）时，行首出现的只是名字
+tests\unit\account-health\155-page-failure-notice.test.mjs:291: // 前缀，不是页面告示；同样的正常资料结构用 `availablealice` 作对照，照旧恢复。
+tests\unit\account-health\155-page-failure-notice.test.mjs:293: const names = ['unavailablealice', 'unavailable_alice', 'unavailable-alice', 'availablealice'];
+tests\unit\account-health\155-pixiv-homepage-notice.test.mjs:68: // F-12（审核 r22 回归）：连字符后接空白是排版分隔——`Unavailable- please try again later.`
+tests\unit\account-health\155-pixiv-homepage-notice.test.mjs:72: '<p>Unavailable- please try again later.</p>',
+tests\unit\account-health\155-pixiv-homepage-notice.test.mjs:73: '<p>This page is unavailable- please try again later.</p>',
+tests\unit\account-health\155-trusted-404-notice.test.mjs:42: dashSpace404: [404, '<p>Unavailable- please try again later.</p>'],
+tests\unit\account-health\155-trusted-404-notice.test.mjs:43: dashSpace410: [410, '<p>This page is unavailable- please try again later.</p>'],
+tests\unit\migration\55-no-single-image-integrity-check.test.js:17: const dir = makeFolder(libraryRoot, 'alice', { '101 alice.jpg': A });
+tests\unit\migration\55-no-single-image-integrity-check.test.js:19: fs.rmSync(path.join(dir, '101 alice.jpg'));
+tests\unit\migration\59-no-single-image-relink.test.js:17: makeFolder(libraryRoot, 'alice', { '101 alice.jpg': A });
+tests\unit\migration\59-no-single-image-relink.test.js:18: makeFolder(path.join(dir, 'outside'), 'alice', { '999 alice.jpg': A });
+tests\unit\migration\59-no-single-image-relink.test.js:22: assert.deepEqual(services.repo.listAllFiles().map((f) => f.rel_path), ['alice/101 alice.jpg']);

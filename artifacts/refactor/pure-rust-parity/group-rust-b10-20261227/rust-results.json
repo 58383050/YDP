@@ -1,0 +1,532 @@
+﻿{
+    "exitCode":  0,
+    "namedTests":  655,
+    "passed":  655,
+    "failed":  0,
+    "ignored":  0,
+    "summaryCount":  26,
+    "summaryPassed":  655,
+    "summaryFailed":  0,
+    "summaryIgnored":  0,
+    "paritySuite":  {
+                        "named":  500,
+                        "passed":  500,
+                        "failed":  0
+                    },
+    "contractModules":  [
+                            {
+                                "module":  "accounts",
+                                "total":  5,
+                                "passed":  5,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "albums",
+                                "total":  17,
+                                "passed":  17,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "arrivals",
+                                "total":  12,
+                                "passed":  12,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "artists",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "backup",
+                                "total":  8,
+                                "passed":  8,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "barrier",
+                                "total":  9,
+                                "passed":  9,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "blocklist",
+                                "total":  12,
+                                "passed":  12,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "catalog",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "chronology",
+                                "total":  9,
+                                "passed":  9,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "clipboard",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "closure",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "columns",
+                                "total":  13,
+                                "passed":  13,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "continuations",
+                                "total":  12,
+                                "passed":  12,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "decisions",
+                                "total":  9,
+                                "passed":  9,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "diagnostics",
+                                "total":  8,
+                                "passed":  8,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "dimensions",
+                                "total":  12,
+                                "passed":  12,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "display",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "dpy",
+                                "total":  21,
+                                "passed":  21,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "feed",
+                                "total":  9,
+                                "passed":  9,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "focus",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "gestures",
+                                "total":  10,
+                                "passed":  10,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "groups",
+                                "total":  12,
+                                "passed":  12,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "hd",
+                                "total":  10,
+                                "passed":  10,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "identity",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "layout",
+                                "total":  20,
+                                "passed":  20,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "links",
+                                "total":  9,
+                                "passed":  9,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "local_image",
+                                "total":  13,
+                                "passed":  13,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "lookup",
+                                "total":  13,
+                                "passed":  13,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "notices",
+                                "total":  6,
+                                "passed":  6,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "packages",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "page_input",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "paging",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "placement",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "preview",
+                                "total":  6,
+                                "passed":  6,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "progress",
+                                "total":  11,
+                                "passed":  11,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "reader",
+                                "total":  14,
+                                "passed":  14,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "receipts",
+                                "total":  11,
+                                "passed":  11,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "reminders",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "reviews",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "selection",
+                                "total":  13,
+                                "passed":  13,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "settings",
+                                "total":  10,
+                                "passed":  10,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "similarity",
+                                "total":  13,
+                                "passed":  13,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "sources",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "viewer",
+                                "total":  10,
+                                "passed":  10,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "watermark",
+                                "total":  9,
+                                "passed":  9,
+                                "failed":  0
+                            }
+                        ],
+    "b10Added":  {
+                     "expected":  40,
+                     "present":  40,
+                     "passed":  40,
+                     "checks":  [
+                                    {
+                                        "testId":  "contracts::columns::automatic_breakpoints_include_the_first_pixel_of_each_wider_band",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::columns::manual_count_survives_crossing_multiple_breakpoints_in_both_directions",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::columns::automatic_reflow_keeps_the_second_page_members",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::layout::proportional_height_uses_the_inner_grid_and_rounds_up",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::layout::malformed_and_zero_dimensions_use_the_same_placeholder_as_missing_metadata",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::layout::masonry_gaps_are_eight_pixels_on_both_axes_even_with_fractional_tracks",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::layout::a_justified_row_that_exactly_fits_does_not_wrap_early",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::layout::a_single_oversize_last_row_shrinks_to_the_available_width",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::layout::a_sparse_last_row_does_not_stretch_to_fill_a_wide_window",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::layout::switching_back_to_masonry_restores_every_card_rectangle",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::empty_publication_has_no_navigation_target",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::one_published_work_is_both_boundaries",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::exactly_forty_works_have_no_empty_successor",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::forty_first_work_is_the_only_tail_even_after_repeated_next",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::three_disjoint_pages_reconstruct_the_published_sequence",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::back_from_a_partial_tail_restores_the_entire_previous_page",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::unpublished_holes_do_not_consume_slots_or_create_empty_pages",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::a_hidden_middle_page_is_replaced_by_the_next_eligible_run",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::late_timestamp_moves_a_single_across_the_cut_before_pagination",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::equal_dates_keep_stable_ids_across_the_cut",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::layout_change_and_resize_preserve_the_partial_tail",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::load_more_appends_the_tail_and_removes_the_terminal_button",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::consecutive_appends_preserve_the_first_page_and_do_not_duplicate_the_seam",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::keyboard_seek_after_append_replaces_the_loaded_interval",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::paging::previous_after_append_returns_to_an_isolated_first_page",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::editing_a_valid_target_does_not_commit_it",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::leading_zeroes_do_not_turn_a_small_value_into_a_last_page_request",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::oversized_target_commits_the_actual_short_tail_and_its_number_together",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::a_valid_target_after_zero_clears_the_error_and_moves_once",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::signs_decimal_points_and_exponents_are_not_page_syntax",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::unicode_digits_and_invisible_separators_cannot_replace_the_selection",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::whitespace_and_group_separators_are_not_silently_removed",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::invalid_suffix_past_the_numeric_limit_rejects_the_entire_paste",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::previous_uses_the_draft_instead_of_the_displayed_page",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::next_uses_the_draft_instead_of_the_displayed_page",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::previous_at_first_never_creates_page_zero",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::next_on_a_confirmed_last_page_never_wraps",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::horizontal_caret_keys_keep_the_draft_uncommitted",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::escaping_a_second_draft_restores_the_clamped_target",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    },
+                                    {
+                                        "testId":  "contracts::page_input::arrow_keys_after_blur_cannot_reuse_a_discarded_draft",
+                                        "present":  true,
+                                        "status":  "ok"
+                                    }
+                                ]
+                 },
+    "b9Fixes":  {
+                    "expected":  6,
+                    "present":  6,
+                    "passed":  6,
+                    "checks":  [
+                                   {
+                                       "testId":  "contracts::columns::automatic_tracks_follow_the_viewport_across_breakpoints",
+                                       "present":  true,
+                                       "status":  "ok"
+                                   },
+                                   {
+                                       "testId":  "contracts::columns::resizing_back_to_a_narrow_window_reflows_the_existing_page",
+                                       "present":  true,
+                                       "status":  "ok"
+                                   },
+                                   {
+                                       "testId":  "contracts::layout::shortest_column_wins_and_equal_heights_choose_the_leftmost",
+                                       "present":  true,
+                                       "status":  "ok"
+                                   },
+                                   {
+                                       "testId":  "contracts::layout::tall_cover_stays_visible_while_following_cards_are_below_the_viewport",
+                                       "present":  true,
+                                       "status":  "ok"
+                                   },
+                                   {
+                                       "testId":  "contracts::layout::completed_row_fills_width_and_last_portrait_keeps_base_scale",
+                                       "present":  true,
+                                       "status":  "ok"
+                                   },
+                                   {
+                                       "testId":  "contracts::layout::missing_dimensions_have_positive_equal_placeholders",
+                                       "present":  true,
+                                       "status":  "ok"
+                                   }
+                               ]
+                }
+}

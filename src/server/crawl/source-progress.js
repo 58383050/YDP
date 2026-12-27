@@ -181,6 +181,7 @@ function sourceRow({ key, main, accounts, facts, stats, anomalies }) {
     row.uidStates = uidStatesOf(uids, facts, key);
     row.validDetail = stats?.validDetail ?? null;
     row.basicDetail = stats?.basicDetail ?? null;
+    row.pidPages = stats?.pidPages ?? [];
     row.pageInfo = stats?.pageInfo ?? null;
   }
   return row;

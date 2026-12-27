@@ -1,0 +1,12 @@
+{
+  "file": "tests/integration/server/db.test.js",
+  "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/server/db.test.js",
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "port": 16198,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__integration__server__db.test.js\\data",
+  "durationMs": 2649,
+  "exitCode": 1,
+  "signal": null,
+  "spawnError": null,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__integration__server__db.test.js\\test.log"
+}

@@ -1,8 +1,31 @@
 #!/usr/bin/env node
 // 校验施工排期覆盖性：ledger/SCHEDULE.md 的勾选项 seq 与 ledger/BATCH_PLAN.json 逐条对齐。
-// 用法：node tools/verify-schedule.mjs
-// 末行必须为 PASS SCHEDULE
+// 用法：
+//   node tools/verify-schedule.mjs
+//       默认＝历史过渡模式：S1–S5 + 旧 555 行矩阵的历史 S6；明确标历史，不宣称新有效矩阵通过。
+//   node tools/verify-schedule.mjs --effective <effective-acceptance.csv> --coverage <source-coverage.csv>
+//       候选模式：S1–S5 + 有效验收矩阵结构校验；旧 555 行 S6 仅历史，不再作新矩阵判据。
+// 末行必须为 PASS SCHEDULE（失败为 FAIL SCHEDULE）
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { csvRecords } from './lib/csv.mjs';
+import { loadLedgerRecords, validateEffectiveAcceptance } from './lib/effective-acceptance.mjs';
+
+const argv = process.argv.slice(2);
+const getArg = (name) => {
+  const i = argv.indexOf(name);
+  return i >= 0 ? argv[i + 1] : null;
+};
+const effectivePath = getArg('--effective');
+const coveragePath = getArg('--coverage');
+const candidateMode = Boolean(effectivePath || coveragePath);
+if (candidateMode && (!effectivePath || !coveragePath)) {
+  console.error('usage: node tools/verify-schedule.mjs [--effective <effective-acceptance.csv> --coverage <source-coverage.csv>]');
+  process.exit(2);
+}
+console.log(candidateMode
+  ? 'MODE 候选模式（S1–S5 + 有效矩阵结构校验；历史 555 行 S6 不参与新矩阵判定）'
+  : 'MODE 历史过渡（旧 555 行矩阵仅作历史 S6；未验证有效矩阵，不宣称新矩阵通过）');
 
 const plan = JSON.parse(readFileSync('ledger/BATCH_PLAN.json', 'utf8'));
 const md = readFileSync('ledger/SCHEDULE.md', 'utf8').split('\n');
@@ -94,34 +117,63 @@ for (const [b, n] of planCount) {
 }
 check('S5 批次表与项数', badBatch.length === 0, badBatch.slice(0, 3).join('; '));
 
-// S6 后发需求：§6 的条目与勾选表工作副本的非 G 行一一对应，@批次与「需求模块」列一致。
-// 后发需求不入 1120，但同样是收口判据；漏登记或批次漂移即失败。
-const accPath = 'artifacts/acceptance/G_需求到新实现_验收矩阵.csv';
-const supLines = md.filter((l) => /^- \[[ x]\] (?:SUP|REQ-D019)-\d+ @B\d{2}(?:\/B\d{2})* /.test(l));
-const sup = [];
-const supBad = [];
-for (const line of supLines) {
-  const m = /^- \[[ x]\] ((?:SUP|REQ-D019)-\d+) @(B\d{2}(?:\/B\d{2})*) /.exec(line);
-  if (!m) { supBad.push(line.slice(0, 40)); continue; }
-  sup.push({ id: m[1], batches: m[2] });
+let supCount = 0;
+if (candidateMode) {
+  console.log('SKIP S6 后发需求对应（历史过渡） — 候选模式改用有效矩阵 source-coverage 校验；旧 555 行仅历史');
+} else {
+  // S6（历史过渡）：§6 的条目与旧 555 行勾选表工作副本的非 G 行一一对应，@批次与「需求模块」列一致。
+  // 后发需求不入 1120；旧 555 行矩阵只是历史过渡证据，新有效矩阵由 --effective/--coverage 校验。
+  const accPath = 'artifacts/acceptance/G_需求到新实现_验收矩阵.csv';
+  const supLines = md.filter((l) => /^- \[[ x]\] (?:SUP|REQ-D019)-\d+ @B\d{2}(?:\/B\d{2})* /.test(l));
+  const sup = [];
+  const supBad = [];
+  for (const line of supLines) {
+    const m = /^- \[[ x]\] ((?:SUP|REQ-D019)-\d+) @(B\d{2}(?:\/B\d{2})*) /.exec(line);
+    if (!m) { supBad.push(line.slice(0, 40)); continue; }
+    sup.push({ id: m[1], batches: m[2] });
+  }
+  const csv = csvRecords(readFileSync(accPath, 'utf8'));
+  const csvSup = new Map();
+  for (const row of csv.records) {
+    const c = row.cells;
+    if (String(c[0] ?? '').startsWith('G-CAND-')) continue;
+    csvSup.set(c[0], c[1]);
+  }
+  const supIdDup = sup.map((s) => s.id).filter((id, i, a) => a.indexOf(id) !== i);
+  const onlyMd = [...sup.map((s) => s.id)].filter((id) => !csvSup.has(id));
+  const onlyCsv = [...csvSup.keys()].filter((id) => !sup.some((s) => s.id === id));
+  const supDrift = sup.filter((s) => csvSup.has(s.id) && csvSup.get(s.id) !== s.batches)
+    .map((s) => `${s.id} §6=${s.batches} 勾选表=${csvSup.get(s.id)}`);
+  const supProblem = [...supBad, ...supIdDup.map((x) => `重复 ${x}`), ...onlyMd.map((x) => `§6 多 ${x}`), ...onlyCsv.map((x) => `§6 漏 ${x}`), ...supDrift];
+  supCount = sup.length;
+  check('S6 后发需求对应（历史过渡）', supProblem.length === 0, `${sup.length} 条${supProblem.length ? '；' + supProblem.slice(0, 3).join('; ') : ''}`);
 }
-const csv = readFileSync(accPath, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean).slice(1);
-const csvSup = new Map();
-for (const row of csv) {
-  const c = row.split(',');
-  if (c[0].startsWith('G-CAND-')) continue;
-  csvSup.set(c[0], c[1]);
+
+if (candidateMode) {
+  let result;
+  try {
+    const effectiveText = readFileSync(resolve(effectivePath), 'utf8');
+    const coverageText = readFileSync(resolve(coveragePath), 'utf8');
+    const ledgerRecords = loadLedgerRecords(resolve('ledger/rules.jsonl'));
+    result = validateEffectiveAcceptance({ effectiveText, coverageText, ledgerRecords });
+  } catch (err) {
+    fail.push(`EFFECTIVE 读取输入：${err.message}`);
+    console.log(`FAIL EFFECTIVE 读取输入 — ${err.message}`);
+    result = null;
+  }
+  if (result) {
+    for (const c of result.checks) check(`E${c.id.slice(1)} ${c.name}`, c.ok, c.detail);
+    console.log(`STATS 有效条款 ${result.stats.effectiveClauses} / 来源覆盖 ${result.stats.coverageRows} 行 / 原始 ${result.stats.originalCovered}/1120 / 历史后发 ${result.stats.postCovered}/19 / 最新裁决 ${result.stats.latestRulingRows} 行`);
+    if (result.problems.length) {
+      for (const p of result.problems.slice(0, 10)) console.log(`  - ${p}`);
+    }
+  }
 }
-const supIdDup = sup.map((s) => s.id).filter((id, i, a) => a.indexOf(id) !== i);
-const onlyMd = [...sup.map((s) => s.id)].filter((id) => !csvSup.has(id));
-const onlyCsv = [...csvSup.keys()].filter((id) => !sup.some((s) => s.id === id));
-const supDrift = sup.filter((s) => csvSup.has(s.id) && csvSup.get(s.id) !== s.batches)
-  .map((s) => `${s.id} §6=${s.batches} 勾选表=${csvSup.get(s.id)}`);
-const supProblem = [...supBad, ...supIdDup.map((x) => `重复 ${x}`), ...onlyMd.map((x) => `§6 多 ${x}`), ...onlyCsv.map((x) => `§6 漏 ${x}`), ...supDrift];
-check('S6 后发需求对应', supProblem.length === 0, `${sup.length} 条${supProblem.length ? '；' + supProblem.slice(0, 3).join('; ') : ''}`);
 
 if (fail.length) {
   console.log(`FAIL SCHEDULE（${fail.length} 项）`);
   process.exit(1);
 }
-console.log(`PASS SCHEDULE（${parsed.length} 项 / ${got.size} 条 / 后发 ${sup.length}）`);
+console.log(candidateMode
+  ? `PASS SCHEDULE（${parsed.length} 项 / ${got.size} 条；候选模式 + 有效矩阵结构校验通过，非语义审核）`
+  : `PASS SCHEDULE（${parsed.length} 项 / ${got.size} 条 / 历史后发 ${supCount}；历史过渡模式，未验证有效矩阵）`);

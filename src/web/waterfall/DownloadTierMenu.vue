@@ -1,8 +1,5 @@
 <template>
-  <!-- REQ-D019-1 / R5：封面与详情共用的 2/3/4 悬停下载菜单。
-       菜单列表包裹区紧贴按钮（以 padding 取代外边距空隙），鼠标从按钮移入菜单不会触发 mouseleave；
-       向上展开时项序为 4→3→2，保证离按钮由近到远恒为 2→3→4。 -->
-  <div class="dl-menu-host" @mouseenter="open = true" @mouseleave="open = false"
+  <div class="dl-menu-host" :style="menuColors" @mouseenter="show" @mouseleave="open = false"
     @focusout="onFocusOut" @keydown.esc.stop="close">
     <button
       type="button"
@@ -12,14 +9,17 @@
       title="下载"
       :aria-expanded="String(open)"
       :data-testid="testidPrefix"
-      @click.stop="open = !open"
+      @contextmenu.prevent.stop="show"
+      @keydown.down.prevent.stop="show"
+      @click.stop="pick(null)"
     ><slot>下载</slot></button>
-    <div v-if="open" class="dl-menu-bridge" :class="'dl-menu-bridge--' + direction">
+    <div v-if="open" ref="bridge" class="dl-menu-bridge" :class="'dl-menu-bridge--' + placement" :style="bridgeStyle">
       <ul class="dl-menu" :data-testid="testidPrefix + '-menu'">
         <li v-for="tier in orderedTiers" :key="tier">
           <button
             type="button"
-            class="dl-menu__item"
+            :class="buttonClass"
+            :title="`${tier} 分下载`"
             :data-testid="testidPrefix + '-' + tier"
             @click.stop="pick(tier)"
           >
@@ -33,23 +33,56 @@
 
 <script>
 import { DOWNLOAD_TIERS } from '../../shared/download-tiers.js';
+import tokens from '../shell/tokens.json';
 
 export default {
   name: 'DownloadTierMenu',
   props: {
     direction: { type: String, required: true }, // 'up' | 'down'
     testidPrefix: { type: String, required: true },
-    buttonClass: { type: String, default: '' },
+    buttonClass: { type: String, required: true },
   },
   data() {
-    return { open: false };
+    return { open: false, placement: this.direction, bridgeStyle: {} };
   },
   computed: {
+    menuColors() {
+      return {
+        '--tier-bg': tokens.colors.light.background,
+        '--tier-hover': tokens.waterfall.downloadTierHover,
+        '--tier-shadow': tokens.waterfall.downloadMenuShadow,
+        '--tier-radius': `${tokens.layout.pillRadiusPx}px`,
+      };
+    },
     orderedTiers() {
-      return this.direction === 'up' ? [...DOWNLOAD_TIERS].reverse() : [...DOWNLOAD_TIERS];
+      return this.placement === 'up' ? [...DOWNLOAD_TIERS].reverse() : DOWNLOAD_TIERS;
     },
   },
   methods: {
+    show() {
+      if (this.open) return;
+      this.open = true;
+      this.$nextTick(() => {
+        if (!this.open) return;
+        const trigger = this.$refs.trigger.getBoundingClientRect();
+        const bridge = this.$refs.bridge;
+        const preferUp = this.direction === 'up';
+        const above = trigger.top - (preferUp ? tokens.layout.appBarHeightPx : 0);
+        const below = window.innerHeight - trigger.bottom;
+        const menuHeight = bridge.scrollHeight;
+        const fits = (preferUp ? above : below) >= menuHeight;
+        const useAbove = fits ? preferUp : above > below;
+        const available = useAbove ? above : below;
+        this.placement = useAbove ? 'up' : 'down';
+        const center = trigger.left + trigger.width / 2;
+        const half = bridge.offsetWidth / 2;
+        this.bridgeStyle = {
+          maxHeight: `${available}px`,
+          overflowY: menuHeight > available ? 'auto' : 'visible',
+          marginLeft: `${Math.max(half - center, Math.min(0, document.documentElement.clientWidth - center - half))}px`,
+        };
+      });
+    },
     onFocusOut(event) {
       if (!this.$el.contains(event.relatedTarget)) this.open = false;
     },
@@ -72,60 +105,27 @@ export default {
 }
 .dl-menu-bridge {
   position: absolute;
-  left: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  scrollbar-width: none;
+  padding: 4px;
   z-index: 20;
 }
 .dl-menu-bridge--up {
   bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding-bottom: 4px;
 }
 .dl-menu-bridge--down {
   top: 100%;
-  right: 0;
-  left: auto;
-  padding-top: 4px;
 }
-.dl-menu {
-  min-width: 3.2em;
-  margin: 0;
-  padding: 2px;
-  list-style: none;
-  border: 1px solid var(--dl-menu-border, transparent);
-  border-radius: var(--dl-menu-radius, 4px);
-  background: var(--dl-menu-bg);
-}
-.dl-menu__item {
-  display: block;
-  width: 100%;
-  border-radius: inherit;
-  padding: 3px 8px;
-  border: 0;
-  background: transparent;
-  color: var(--dl-menu-text);
-  font: inherit;
-  font-size: 12px;
-  text-align: center;
-  cursor: pointer;
-}
-.dl-menu-bridge--up .dl-menu {
+.dl-menu-bridge .dl-menu {
   display: grid;
-  gap: 4px;
-  min-width: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.dl-menu-bridge--up .dl-menu__item {
-  min-width: 28px;
-  border-radius: var(--dl-menu-radius);
-  background: var(--dl-menu-bg);
-}
-.dl-menu-bridge--up .dl-menu__item:hover {
-  box-shadow: inset 0 0 0 1px currentColor;
-}
-.dl-menu__item:hover {
-  background: var(--dl-menu-hover);
+  gap: 10px;
+  margin: 0;
+  padding: 10px 7px;
+  list-style: none;
+  border-radius: var(--tier-radius);
+  background: var(--menu-background, var(--tier-bg));
+  backdrop-filter: var(--menu-filter, none);
+  box-shadow: var(--tier-shadow);
 }
 </style>

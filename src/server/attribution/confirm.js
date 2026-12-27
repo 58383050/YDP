@@ -5,6 +5,7 @@
 // 绑定唯一写路径 binding.js#writeBinding（§3.3 登记）。
 import crypto from 'node:crypto';
 import { badRequest, conflict } from '../errors.js';
+import { authorUidField, sourceHref } from './source-links.js';
 import { writeBinding } from '../identity/binding.js';
 import * as ownership from './ownership.js';
 
@@ -44,10 +45,15 @@ export function hasExplicitCorrectionEvidence(item) {
 // PF-005 的修正对象是来源账号 P UID 与其 D 标签；两条路径共用这一识别面。
 // account_ownership 的 P UID 修正用 p:<id>／u-(p|d)-；artist_label 的 D 标签修正用 u-d-。
 // 作品 PID 上的 artist_label 是普通建关联，不属于人工修正，不能误拦。
-export function isCorrectionItem(item) {
-  if (item.kind === 'artist_label') return /^u-d-/i.test(item.subjectKey);
-  if (item.kind !== 'account_ownership') return false;
-  return /^p:\d+$/.test(item.subjectKey) || /^u-(p|d)-/i.test(item.subjectKey);
+export function correctionAccount({ kind, subjectKey }) {
+  if (kind === 'account_ownership' && /^p:\d+$/.test(subjectKey)) {
+    return { platform: 'p', accountUid: subjectKey.slice(2) };
+  }
+  const match = /^u-([pd])-(.*)$/i.exec(subjectKey);
+  if (!match) return null;
+  const platform = match[1].toLowerCase();
+  if (kind !== 'account_ownership' && !(kind === 'artist_label' && platform === 'd')) return null;
+  return { platform, accountUid: match[2] };
 }
 
 // 495/G516 闸门唯一口径：只拦「新增可信归属」的 confirm；人工解除/裁决（unlink、dispute、
@@ -76,7 +82,7 @@ function makeSnaps(attributionRepo) {
 // 473/481/487：确认主作者（整 PID 范围＝attribution 行本身按 pid 存取）＋参与关联。
 // 缺主作者＝缺少实际确认对象：拒绝虚假结项，未知主作者保持待核（B01/G494/G496）。
 // payload.page 若有则留痕（原始一页依据可审计，481(2)/487(3)）。
-export function confirmWorkOwner({ attributionRepo, identityRepo }, item, payload) {
+export function confirmWorkOwner({ attributionRepo, identityRepo }, item, payload, requireProof) {
   const { snap, taken } = makeSnaps(attributionRepo);
   const { mainArtistId, participants = [], page } = payload;
   if (!Number.isInteger(mainArtistId)) throw badRequest('missing_main_artist');
@@ -87,6 +93,11 @@ export function confirmWorkOwner({ attributionRepo, identityRepo }, item, payloa
   }
   const pid = numericSubjectPid(item);
   assertNotGated(attributionRepo, pid); // 495：闸门拦新增可信归属
+  if (requireProof && !authorUidField(item).value
+      && !item.evidence.some(entry => correctionSourceFacts(entry)
+        || (entry?.type === 'source' && sourceHref(entry)))) {
+    throw badRequest('evidence_required');
+  }
   snap(pid);
   const before = { ownership: taken(), itemStatus: item.status };
   const effect = ownership.applyOwnerDecision(attributionRepo, {
@@ -103,14 +114,14 @@ export function confirmWorkOwner({ attributionRepo, identityRepo }, item, payloa
 export function confirmArtistLabel({ attributionRepo, identityRepo }, item, payload) {
   const { snap, taken } = makeSnaps(attributionRepo);
   const { action, correctArtistId, wrongArtistId } = payload;
-  const correction = isCorrectionItem(item);
+  const correction = correctionAccount(item);
   const pid = numericSubjectPid(item);
   let before;
   let effect;
   if (action === 'confirm_artist') {
     if (!identityRepo.getArtist(correctArtistId)) throw badRequest('unknown_artist');
     if (correction) {
-      const accountUid = item.subjectKey.slice('u-d-'.length);
+      const { accountUid } = correction;
       const accounts = identityRepo.listAccountsByPlatformUid('d', accountUid)
         .map((account) => ({ id: account.id, artistId: account.artist_id }));
       before = { accounts, itemStatus: item.status };

@@ -265,3 +265,45 @@ test('184 未找到的共享标识显示精确反馈并可回审核列表', asyn
   await page.getByTestId('review-notfound-back').click();
   expect(new URL(page.url()).hash).toBe('#/review');
 });
+
+test('184 菜单点击外部关闭：不跳转、不改账号状态、不误发写请求', async ({ page }) => {
+  await page.goto(env.baseUrl);
+  await openPanel(page);
+  const btn = page.getByTestId(tid('fault'));
+  await btn.click({ button: 'right' });
+  const menu = page.getByTestId('account-menu');
+  await expect(menu).toBeVisible();
+  const list = page.getByTestId('panel-list');
+  const before = {
+    url: page.url(),
+    scroll: await list.evaluate((el) => el.scrollTop),
+    state: env.services.repo.getRecord(ids.fault).state,
+  };
+  const writes = [];
+  page.on('request', (request) => {
+    if (request.method() !== 'GET' && request.url().includes('/api/')) writes.push(`${request.method()} ${request.url()}`);
+  });
+  await page.getByTestId('panel-title').click();
+  await expect(menu).toHaveCount(0);
+  await expect(page.getByTestId('artist-panel')).toBeVisible();
+  expect(page.url()).toBe(before.url);
+  expect(await list.evaluate((el) => el.scrollTop)).toBe(before.scroll);
+  expect(env.services.repo.getRecord(ids.fault).state).toBe(before.state);
+  expect(writes).toEqual([]);
+});
+
+test('184 真实鼠标悬停另一账号即关闭菜单，随后该账号可正常右键打开', async ({ page }) => {
+  await page.goto(env.baseUrl);
+  await openPanel(page);
+  const first = page.getByTestId(tid('fault'));
+  const second = page.getByTestId(tid('identity'));
+  await first.click({ button: 'right' });
+  const menu = page.getByTestId('account-menu');
+  await expect(menu).toBeVisible();
+  const box = await second.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 5 });
+  await expect(menu).toHaveCount(0);
+  await second.click({ button: 'right' });
+  await expect(page.getByTestId('account-menu')).toBeVisible();
+});

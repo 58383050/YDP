@@ -1,14 +1,15 @@
+import { matrixTables } from '../similarity/matrix.js';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { badRequest } from '../errors.js';
 import { latestSchemaVersion, migrate } from '../db.js';
 import { checkBackup, withUpgradedBackupCopy } from '../backup/check.js';
-import { hashManagedData, MANAGED_TABLES, selectManagedRows } from '../backup/format.js';
+import { hashManagedData, storageTables, selectManagedRows } from '../backup/format.js';
 import { insertImportRow, mergeImport } from './merge.js';
 import { importTables } from './tables.js';
 
 function managedRows(db) {
-  return Object.fromEntries(MANAGED_TABLES.map(table => [table, selectManagedRows(db, table)]));
+  return Object.fromEntries(storageTables.map(table => [table, selectManagedRows(db, table)]));
 }
 
 function loadSource(file, schemaVersion) {
@@ -31,7 +32,7 @@ function previewAgainstCopy(db, rows) {
     let previewHash;
     try {
       previewHash = hashManagedData(managedRows(db));
-      for (const table of Object.keys(importTables)) {
+      for (const table of [...Object.keys(importTables), ...matrixTables]) {
         for (const row of db.prepare(`SELECT * FROM "${table}"`).all()) insertImportRow(copy, table, row);
       }
     } finally {

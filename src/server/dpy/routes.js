@@ -6,7 +6,7 @@ function fail(status, message) {
   throw err;
 }
 
-export function createDpyRoutes({ computation }) {
+export function createDpyRoutes({ computation, publishPanel }) {
   return [
     {
       method: 'POST',
@@ -15,7 +15,11 @@ export function createDpyRoutes({ computation }) {
         if (body?.confirmed !== true) fail(400, 'confirmation_required');
         const retryOf = body?.retryOf;
         if (retryOf != null && !Number.isInteger(retryOf)) fail(400, 'invalid_retry');
-        return computation.mark({ anchorWorkId: body?.anchorWorkId, retryOf });
+        const result = computation.mark({ anchorWorkId: body?.anchorWorkId, retryOf });
+        if (result?.results?.some((row) => row.status === 'completed')) {
+          publishPanel?.({ kind: 'dpy-marked' });
+        }
+        return result;
       },
     },
   ];

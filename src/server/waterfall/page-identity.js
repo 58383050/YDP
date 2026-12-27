@@ -10,11 +10,12 @@ export function createPageIdentity({ db }) {
 
   // 页事实行集只由 versions.js 投影（含 row id，供「当前版本行」判定），本文件不重映射列名。
   const versionRowsOf = (workId) => versionsRepo.versionRows(workId);
+  const versionRowsByWorkIds = (workIds) => versionsRepo.versionRowsByWorkIds(workIds);
 
   // distinct page_key（NULL＝单页卡）；已发布卡片与候选行共用，页身份不得有第二套算法。
   function pageKeysOf(versionRows) {
     return [...new Set(versionRows.map((v) => v.pageKey))];
   }
 
-  return { versionRowsOf, pageKeysOf };
+  return { versionRowsOf, versionRowsByWorkIds, pageKeysOf };
 }

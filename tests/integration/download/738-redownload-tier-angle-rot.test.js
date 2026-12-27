@@ -10,6 +10,15 @@ async function until(done) {
   for (let i = 0; i < 500 && !done(); i += 1) await tick();
 }
 
+test('738 五分下载进入画师的 5 子目录', async (context) => {
+  const fixture = downloadIntegrationFixture(context, { transfer: async () => ({ bytes: Buffer.from('five') }) });
+  fixture.service.start();
+  const result = await fixture.service.requestCard({ workId: 8001, pageKey: 'p0', tier: 5, angle: 0 });
+  assert.equal(result.task.target_rel_path, '画师甲/5/8001 p0 画师甲.jpg');
+  await until(() => fixture.repo.getTask(result.task.id).status === 'completed');
+  assert.equal(fs.readFileSync(path.join(fixture.libraryRoot, result.task.target_rel_path), 'utf8'), 'five');
+});
+
 test('REQ-D019-1/4 + 738 带 tier 与 angle 请求落盘至画师/<tier>/ 并写 .rot 边车，原图字节不变', async (t) => {
   const bytes = Buffer.from([10, 20, 30, 40, 50]);
   const f = downloadIntegrationFixture(t, {

@@ -212,7 +212,8 @@ test('182 紫点直径 6px 且位于按钮边框内侧、不外溢（G-CAND-190�
   expect(box.y + box.height).toBeLessThanOrEqual(btn.y + btn.height);
   // 不外溢遮盖邻近账号按钮（row 面＝侧栏行纵排，邻位在下方）
   const next = await page.getByTestId(tid('transient')).boundingBox();
-  expect(box.y + box.height).toBeLessThanOrEqual(next.y);
+  const separated = box.y + box.height <= next.y || next.y + next.height <= box.y;
+  expect(separated).toBe(true);
   const s = await css(dual);
   expect(s.borderTopWidth).toBe('2px');
   expect(s.borderTopColor).toBe(FAULT);
@@ -265,4 +266,19 @@ test('184 悬停提示含故障类型/原因/是否需人工、详细记录走�
   // G-CAND-181 同批：暂态阶段不误标为已确认故障或人工待办
   await page.getByTestId(tid('transient')).hover();
   await expect(page.getByTestId('account-tooltip')).toHaveCount(0);
+});
+
+test('184 菜单打开后不遮挡下一账号按钮的真实指针路径（第四阶段基准）', async ({ page }) => {
+  await page.goto(env.baseUrl);
+  await openPanel(page);
+  await page.getByTestId(tid('fault')).click({ button: 'right' });
+  const menu = page.getByTestId('account-menu');
+  await expect(menu).toBeVisible();
+  const box = await page.getByTestId(tid('identity')).boundingBox();
+  expect(box).not.toBeNull();
+  const hit = await page.evaluate(({ x, y }) => {
+    const element = document.elementFromPoint(x, y);
+    return element?.closest('[data-testid^="account-button-"]')?.getAttribute('data-testid') ?? null;
+  }, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
+  expect(hit).toBe(tid('identity'));
 });

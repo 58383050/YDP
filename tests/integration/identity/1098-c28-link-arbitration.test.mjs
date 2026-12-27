@@ -65,7 +65,7 @@ function station({
   };
 }
 
-test('1098 C28-01 work-backlink consensus waits for the Y record link arbitration', async (t) => {
+test('1098 C28-01 two works bind independently of another homepage-only UID', async (t) => {
   const f = await fixture(t, station({
     posts: {
       71: { tag: 'y_artist', source: 'https://www.pixiv.net/artworks/61' },
@@ -78,8 +78,8 @@ test('1098 C28-01 work-backlink consensus waits for the Y record link arbitratio
   }));
   const { artist } = await f.seed({ artist: { 'yande.re 71 artist.jpg': A, 'yande.re 72 artist.jpg': B } });
   await f.run();
-  assert.deepEqual(accounts(f, artist), [['Y', '710', 'auto']]);
-  assert.deepEqual(pixivCandidates(f), ['610', '611']);
+  assert.deepEqual(accounts(f, artist), [['P', '611', 'auto'], ['Y', '710', 'auto']]);
+  assert.deepEqual(pixivCandidates(f), ['610']);
   assert.ok(f.requests.includes('/artist/show/710'));
   assert.ok(f.requests.includes('/ajax/user/610?full=1'));
 });
@@ -213,9 +213,9 @@ test('1098 C28-07 a bound Y record without local samples still discovers its Pix
     .find(({ path }) => path === '/api/identify');
   const created = await identify.handler({ body: { yTag: 'sample_artist', createArtist: true } });
   const artist = created.candidates[0].account.artist_id;
-  assert.deepEqual(accounts(f, artist), [['Y', '710', 'auto']]);
+  assert.deepEqual(accounts(f, artist), [['Y', '710', 'manual']]);
   await f.run();
-  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['Y', '710', 'auto']]);
+  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['Y', '710', 'manual']]);
   assert.deepEqual(f.candidates(), []);
   assert.ok(f.requests.includes('/ajax/user/610?full=1'));
 });
@@ -241,7 +241,7 @@ test('1098 C28-07 record links do not auto-bind a denied P candidate without loc
 
   await f.run();
 
-  assert.deepEqual(accounts(f, artist), [['Y', '710', 'auto']]);
+  assert.deepEqual(accounts(f, artist), [['Y', '710', 'manual']]);
   assert.deepEqual(f.repo.listArtistCandidates(artist)
     .filter(({ platform }) => platform === 'P')
     .map(({ account_uid, status }) => [account_uid, status]), [['610', 'denied']]);
@@ -266,7 +266,7 @@ test('1098 C28-07 record links do not auto-bind after a manual P unbind without 
 
   await f.run();
 
-  assert.deepEqual(accounts(f, artist), [['Y', '710', 'auto']]);
+  assert.deepEqual(accounts(f, artist), [['Y', '710', 'manual']]);
   assert.deepEqual(f.repo.listArtistCandidates(artist)
     .filter(({ platform }) => platform === 'P')
     .map(({ account_uid, status }) => [account_uid, status]), [['610', 'pending']]);
@@ -323,7 +323,7 @@ test('1098 C28-08 a pending same-account candidate keeps its evidence when auto-
 
   await f.run();
 
-  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['Y', '710', 'auto']]);
+  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['Y', '710', 'manual']]);
   assert.deepEqual(f.repo.listAccounts(artist).find(({ platform }) => platform === 'P')
     .bindingEvidence.map(({ kind, url }) => [kind, url]).sort(), [
     ['cross_link', 'https://www.pixiv.net/artworks/61'],
@@ -355,7 +355,7 @@ test('1098 C28-09 a denied other account does not block the only verified accoun
 
   await f.run();
 
-  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['Y', '710', 'auto']]);
+  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['Y', '710', 'manual']]);
   assert.deepEqual(f.repo.listArtistCandidates(artist)
     .filter(({ platform }) => platform === 'P')
     .map(({ account_uid, status }) => [account_uid, status]), [['611', 'denied']]);

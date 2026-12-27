@@ -1,0 +1,12 @@
+{
+  "file": "tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+  "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "port": 16642,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\data",
+  "durationMs": 1576,
+  "exitCode": 0,
+  "signal": null,
+  "spawnError": null,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-20261226-140844\\serial-recheck\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\test.log"
+}

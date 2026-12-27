@@ -1,0 +1,11 @@
+{
+  "workdir": "D:\\tmp\\r275-l2-runner",
+  "port": 8653,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\node-data",
+  "libraryRoot": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\node-data\\library",
+  "buildOutput": "D:\\tmp\\r275-l2-runner\\dist\\backend\\r275_backend.node",
+  "targetDir": "D:\\tmp\\r275-l2-runner\\tmp\\step24-group-target",
+  "toolchain": "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra",
+  "node": "v24.21.0",
+  "availableParallelism": 14
+}

@@ -1,0 +1,11 @@
+﻿LOC47>>>
+page-notice.js:47-52`（词尾边界：字母、数字、下划线由 `\b` 排除；连字符只在紧接标识符字符时才算标识延续（`unavailable-alice`），后接空白/标点/行尾仍是告示（`Unavailable- please try again later.`）；句号仍是句末标点，紧凑告示照旧拦截）、`
+<<<
+PLAN>>>
+、告示词词尾边界）、r21 两个缺口：noscript 文本范围与连字符账号名、r22 一个回归：词尾只在连字符后紧接标识符字符时排除）。账号本人作主语的句子（`I am currently unavailable for commissi
+<<<
+EVTAIL>>>
+vailable-alice` 账号名不判告示，`Unavailable.<a>Retry</a>` 紧凑告示照旧拦截）；审核 r22 增补用例：`tests/unit/account-health/155-page-failure-notice.test.mjs`（连字符后接空白或行尾的不可用告示不判恢复）、`tests/unit/account-health/155-trusted-404-notice.test.mjs`（可信 404/410 的连字符分隔告示保持不确定）、`tests/unit/account-health/155-pixiv-homepage-notice.test.mjs`（P 站主页的连字符分隔告示不判恢复、不调画师接口）、`tests/integration/b03/155-saved-homepage-maintenance.test.mjs`（真实停用链：连字符分隔告示保持停用并按不确定复检）
+<<<
+LOC20>>>
+src/server/platform/profile.js:10-31（P→`/users/<uid>`；真实域下 Y

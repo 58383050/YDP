@@ -2,9 +2,7 @@
 // 夹具＝方案卷三 §11 行 13 原文：fake-pixiv illust 777 两页（_p0/_p1 原 URL）；fake-yandere
 // Y-A（source=pximg _p1 页形态）/Y-B（仅 artworks 作品链接）/负向 Y-C（无 source）；fake-danbooru
 // 一帖 md5=Y-A。全部经真实 recordFetcher→backfill→admission 准入（无直插 DB）。
-// 「两准入方向结果一致」口径：P 先方向页级归同全成立（断言 1—4）；Y 先方向 work 聚簇不对称——
-// 准入时点上无 work 级证据即不猜（D015），该差异如实呈现并落在已登记残余 U-B02-1（卷三 §9.4）
-// ＋M2 单测断言 3 同一口径，本文件不放宽也不虚报（方向面用例显式断言残余形态）。
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -318,38 +316,26 @@ test('§11 行 13 断言 5+6：failed_temporary 与预览许可路径、确认�
   assert.equal(env.db.prepare('SELECT meta_source FROM work_meta WHERE work_id = ?').get(pWork)?.meta_source, 'Y');
 });
 
-// 断言 3 方向面（Y 先 P 后）：准入时点上无 work 级证据即不猜（D015）；方向差异如实呈现，
-// 落在已登记残余 U-B02-1（卷三 §9.4）——本用例断言残余形态（不放宽为「一致」、不虚报归同）。
-test('§11 行 13 断言 3 方向面（Y 先 P 后）：独立建行不回溯归同（残余 U-B02-1 形态断言）', async (t) => {
+test('§11 行 13 Y 先 P 后同一 PID 共用作品，页依据独立保留', async (t) => {
   const env = await setup(t);
   await loginAndWait(env.login);
-
-  // Y 先：无 P 反链可指认 → 三帖各自独立（Y-A 页形态也不在独立分支猜页号）
-  const yRun = await env.backfill.runBackfill('Y', () => env.records.fetchAccountRecords('Y'));
-  assert.deepEqual(yRun.results.map((r) => r.result), ['independent', 'independent', 'independent']);
-
-  // P 后：P 不与 Y 对碰（md5 是 Y/D 原生事实）→ 独立建 work（两页 pages_response）
-  const pRun = await env.backfill.runBackfill('P', () => env.records.fetchAccountRecords('P', '777', '777'));
-  assert.equal(pRun.results[0].result, 'independent');
-  const pWork = pRun.results[0].workId;
-  assert.notEqual(pWork, yRun.results[0].workId);
-
-  // D：md5=Y-A → 入 Y-A 的 work（md5_equal），页号取对碰行（独立分支为 NULL——如实呈现）
-  const dRun = await env.backfill.runBackfill('D', () => env.records.fetchAccountRecords('D'));
-  assert.equal(dRun.results[0].workId, yRun.results[0].workId);
-  assert.equal(dRun.results[0].result, 'merged_page');
-
-  // 残余形态：4 个 work（Y-A+D 簇、P 簇、Y-B、Y-C），无跨 work 合并、无回溯改写
-  assert.equal(env.db.prepare('SELECT COUNT(*) AS n FROM work').get().n, 4);
-  assert.deepEqual(versionsOf(env.db, yRun.results[0].workId).map((r) => [r.source, r.page_key, r.page_basis]), [
+  const run = (source, uid) => env.backfill.runBackfill(source, () => env.records.fetchAccountRecords(source, uid, uid));
+  const first = await run('Y');
+  assert.deepEqual(first.results.map(row => row.result), ['independent', 'work_linked_page_pending', 'independent']);
+  const [page, pending, separate] = first.results;
+  assert.equal(page.workId, pending.workId);
+  assert.notEqual(page.workId, separate.workId);
+  for (const source of ['P', 'D']) {
+    const { results } = await run(source, source === 'P' ? '777' : undefined);
+    assert.equal(results[0].result, 'merged_page');
+    assert.equal(results[0].workId, page.workId);
+  }
+  assert.equal(env.db.prepare('SELECT COUNT(*) AS n FROM work').get().n, 2);
+  assert.deepEqual(versionsOf(env.db, page.workId).map(row => [row.source, row.page_key, row.page_basis]), [
+    ['Y', 'p1', 'pximg_p_url'],
     ['Y', null, null],
-    ['D', null, 'md5_equal'],
+    ['P', 'p0', 'pages_response'],
+    ['P', 'p1', 'pages_response'],
+    ['D', 'p1', 'md5_equal'],
   ]);
-  assert.deepEqual(
-    versionsOf(env.db, pWork).map((r) => [r.page_key, r.page_basis]),
-    [
-      ['p0', 'pages_response'],
-      ['p1', 'pages_response'],
-    ]
-  );
 });

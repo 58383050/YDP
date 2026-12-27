@@ -1,0 +1,266 @@
+{
+  "toolchain": {
+    "cargo": "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+    "rustc": "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\rustc.exe",
+    "cargoHome": "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\cache",
+    "targetDir": "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r0-r2-target",
+    "jobs": 4
+  },
+  "results": [
+    {
+      "id": "rust-fmt",
+      "command": [
+        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+        "fmt",
+        "--manifest-path",
+        "native/Cargo.toml",
+        "--",
+        "--check"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "status": 0,
+      "durationMs": 309,
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "tail": [
+        ""
+      ],
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\logs\\rust-fmt.log"
+    },
+    {
+      "id": "rust-build",
+      "command": [
+        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+        "build",
+        "--release",
+        "--locked",
+        "--manifest-path",
+        "native/Cargo.toml",
+        "--bins",
+        "--example",
+        "observe"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "status": 0,
+      "durationMs": 149746,
+      "stdoutBytes": 0,
+      "stderrBytes": 5644,
+      "tail": [
+        "   Compiling winapi-x86_64-pc-windows-gnu v0.4.0",
+        "   Compiling cursor-icon v1.2.0",
+        "   Compiling vcpkg v0.2.15",
+        "   Compiling dpi v0.1.2",
+        "   Compiling libsqlite3-sys v0.35.0",
+        "   Compiling clipboard-win v5.5.1",
+        "   Compiling url v2.5.9",
+        "   Compiling image v0.25.10",
+        "   Compiling egui v0.31.1",
+        "   Compiling static_assertions v1.1.0",
+        "   Compiling web-time v1.1.0",
+        "   Compiling winapi v0.3.9",
+        "   Compiling rustc-hash v2.1.5",
+        "   Compiling type-map v0.5.1",
+        "   Compiling arboard v3.7.0",
+        "   Compiling webbrowser v1.2.9",
+        "   Compiling egui-winit v0.31.1",
+        "   Compiling egui-wgpu v0.31.1",
+        "   Compiling hashlink v0.10.0",
+        "   Compiling windows-sys v0.59.0",
+        "   Compiling pollster v0.4.0",
+        "   Compiling fallible-streaming-iterator v0.1.9",
+        "   Compiling fallible-iterator v0.3.0",
+        "   Compiling eframe v0.31.1",
+        "   Compiling rusqlite v0.37.0",
+        "   Compiling getrandom v0.4.4",
+        "   Compiling r275-lab v0.1.0 (D:\\tmp\\r275-l2-runner\\native)",
+        "   Compiling fastrand v2.5.0",
+        "   Compiling tempfile v3.27.0",
+        "    Finished `release` profile [optimized] target(s) in 2m 29s"
+      ],
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\logs\\rust-build.log"
+    },
+    {
+      "id": "rust-test",
+      "command": [
+        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+        "test",
+        "--release",
+        "--locked",
+        "--manifest-path",
+        "native/Cargo.toml",
+        "--",
+        "--nocapture"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "status": 0,
+      "durationMs": 8068,
+      "stdoutBytes": 1520,
+      "stderrBytes": 969,
+      "tail": [
+        "test missing_snapshot_is_never_created ... ok",
+        "test all_supported_shapes_survive_a_process_restart ... ok",
+        "test a_cluster_straddling_the_boundary_moves_as_one_unit ... ok",
+        "test headless_navigation_paints_real_textures_and_keeps_clusters_together ... ok",
+        "traversal idle=449.4822ms pressure=390.862ms blocks=591",
+        "test full_traversal_and_reverse_stay_bounded_during_background_io ... ok",
+        "",
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s",
+        "",
+        "",
+        "running 1 test",
+        "test manifest_rejects_overflow_unknown_owner_and_escapes ... ok",
+        "",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s",
+        "",
+        "",
+        "running 0 tests",
+        "",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "",
+        "",
+        "   Compiling r275-lab v0.1.0 (D:\\tmp\\r275-l2-runner\\native)",
+        "    Finished `release` profile [optimized] target(s) in 2.40s",
+        "     Running unittests src\\lib.rs (tmp\\pure-rust-r0-r2-target\\release\\build\\r275-lab/8509a2b70a05e0fc\\out\\r275_lab-8509a2b70a05e0fc.exe)",
+        "     Running unittests src\\bin\\native-l0.rs (tmp\\pure-rust-r0-r2-target\\release\\build\\r275-lab/d470744167a5114f\\out\\native_l0-d470744167a5114f.exe)",
+        "     Running unittests src\\main.rs (tmp\\pure-rust-r0-r2-target\\release\\build\\r275-lab/f2965d372626cbba\\out\\r275_lab-f2965d372626cbba.exe)",
+        "     Running tests\\authorization.rs (tmp\\pure-rust-r0-r2-target\\release\\build\\r275-lab/2d9b4225cd6e55ff\\out\\authorization-2d9b4225cd6e55ff.exe)",
+        "     Running tests\\desktop.rs (tmp\\pure-rust-r0-r2-target\\release\\build\\r275-lab/35752ad2c4a637c0\\out\\desktop-35752ad2c4a637c0.exe)",
+        "     Running tests\\gate.rs (tmp\\pure-rust-r0-r2-target\\release\\build\\r275-lab/c64960c8193254d5\\out\\gate-c64960c8193254d5.exe)",
+        "   Doc-tests r275_lab"
+      ],
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\logs\\rust-test.log",
+      "testSummary": [
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filteredOut": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filteredOut": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filteredOut": 0
+        },
+        {
+          "status": "ok",
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filteredOut": 0
+        },
+        {
+          "status": "ok",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filteredOut": 0
+        },
+        {
+          "status": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filteredOut": 0
+        },
+        {
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0,
+          "measured": 0,
+          "filteredOut": 0
+        }
+      ],
+      "testNames": [
+        {
+          "name": "cookies_cannot_substitute_for_a_key_or_delegated_grant",
+          "status": "ok"
+        },
+        {
+          "name": "anonymous_or_wrong_identity_offline_and_commit_failure_preserve_old_binding",
+          "status": "ok"
+        },
+        {
+          "name": "every_adapter_rejects_crossed_sessions_replays_and_late_results",
+          "status": "ok"
+        },
+        {
+          "name": "site_contracts_are_explicit_and_fail_closed",
+          "status": "ok"
+        },
+        {
+          "name": "missing_snapshot_is_never_created",
+          "status": "ok"
+        },
+        {
+          "name": "all_supported_shapes_survive_a_process_restart",
+          "status": "ok"
+        },
+        {
+          "name": "a_cluster_straddling_the_boundary_moves_as_one_unit",
+          "status": "ok"
+        },
+        {
+          "name": "headless_navigation_paints_real_textures_and_keeps_clusters_together",
+          "status": "ok"
+        },
+        {
+          "name": "full_traversal_and_reverse_stay_bounded_during_background_io",
+          "status": "ok"
+        },
+        {
+          "name": "manifest_rejects_overflow_unknown_owner_and_escapes",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "id": "rust-native-l0",
+      "command": [
+        "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r0-r2-target\\release\\native-l0.exe",
+        "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\scope.txt"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "status": 0,
+      "durationMs": 46,
+      "stdoutBytes": 508,
+      "stderrBytes": 0,
+      "tail": [
+        "native/Cargo.lock 79269 OK",
+        "native/Cargo.toml 619 OK",
+        "native/examples/observe.rs 4906 OK",
+        "native/sites.tsv 1373 OK",
+        "native/src/bin/native-l0.rs 3738 OK",
+        "native/src/cache.rs 3843 OK",
+        "native/src/desktop.rs 6215 OK",
+        "native/src/gallery.rs 10289 OK",
+        "native/src/lib.rs 3859 OK",
+        "native/src/main.rs 868 OK",
+        "native/src/sample.rs 5296 OK",
+        "native/src/simulation.rs 2088 OK",
+        "native/src/vault.rs 2719 OK",
+        "native/src/windows.rs 6277 OK",
+        "native/tests/authorization.rs 5295 OK",
+        "native/tests/desktop.rs 6434 OK",
+        "native/tests/gate.rs 1226 OK"
+      ],
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\logs\\rust-native-l0.log"
+    }
+  ]
+}

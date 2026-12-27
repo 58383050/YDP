@@ -1,0 +1,4 @@
+﻿   Compiling r275-desktop v0.1.0 (D:\program files\tools\codeg-YDP\tmp\step24-astra\control\src\desktop)
+    Finished `release` profile [unoptimized] target(s) in 18.00s
+D:\program files\tools\codeg-YDP\tmp\step24-astra\control\dist\desktop\WebView2Loader.dll
+D:\program files\tools\codeg-YDP\tmp\step24-astra\control\dist\desktop\r275-desktop.exe

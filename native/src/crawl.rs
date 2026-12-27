@@ -1,0 +1,266 @@
+//! Public directory drain for the isolated 065 sample. No credential input.
+pub(crate) mod clock;
+mod feeds;
+mod protocol;
+mod store;
+pub(crate) use store::public_port;
+
+use crate::{Result, storage::Writer};
+use rusqlite::{Connection, OpenFlags};
+use serde_json::{Value, json};
+use std::{
+    collections::HashMap,
+    path::Path,
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+use tokio::{
+    sync::watch,
+    task::JoinSet,
+    time::{Instant, sleep},
+};
+
+fn now() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as i64
+}
+
+#[derive(Clone)]
+struct Options {
+    batch: String,
+    rescan: bool,
+    fixture: Option<u16>,
+    accounts: Vec<(i64, u16)>,
+    limit: usize,
+}
+
+#[derive(Clone)]
+struct Job {
+    task: i64,
+    round: i64,
+    artist: i64,
+    site: String,
+    uid: String,
+    selected: bool,
+    progress: Value,
+    fails: u32,
+    lane: String,
+    spacing: i64,
+    port: u16,
+}
+
+fn options(args: &[String]) -> Result<Options> {
+    let [verb, batch, route, count, accounts @ ..] = args else {
+        return Err(
+            "crawl run|rescan batch local:PORT|public:PROXY maxRequests accountId...".into(),
+        );
+    };
+    let (mode, num) = route.split_once(':').ok_or("explicit route required")?;
+    let port = num.parse::<u16>()?;
+    let limit = count.parse()?;
+    if !matches!(verb.as_str(), "run" | "rescan")
+        || !matches!(mode, "public" | "local")
+        || matches!(port, 0 | 3001)
+        || limit == 0
+        || accounts.is_empty()
+        || batch.is_empty()
+        || batch.len() > 80
+    {
+        return Err("invalid catalog arguments".into());
+    }
+    let fixture = (mode == "local").then_some(port);
+    Ok(Options {
+        batch: format!("native/{batch}"),
+        rescan: verb == "rescan",
+        fixture,
+        limit,
+        accounts: accounts
+            .iter()
+            .map(|id| -> Result<_> {
+                match id.split_once('@') {
+                    Some((account, p)) if fixture.is_none() => Ok((account.parse()?, p.parse()?)),
+                    _ => Ok((id.parse()?, if fixture.is_some() { 1 } else { port })),
+                }
+            })
+            .collect::<Result<_>>()?,
+    })
+}
+
+fn monitor(path: &Path, batch: &str) -> Result<()> {
+    let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let mut q = db.prepare(
+        "SELECT t.id,t.artist_id,json_extract(t.progress_json,'$.site'),t.status,t.fail_count,
+        t.updated_at,(SELECT detail_json FROM crawl_task_event e WHERE e.task_id=t.id
+        AND kind='native_http' ORDER BY e.id DESC LIMIT 1),r.status,
+        (SELECT count(*) FROM crawl_task_event e WHERE e.task_id=t.id AND e.kind='native_http')
+        FROM crawl_round r JOIN crawl_task t ON r.id=t.round_id WHERE r.batch_id=? ORDER BY t.id",
+    )?;
+    let mut rows = q.query([batch])?;
+    let mut tasks = vec![];
+    while let Some(r) = rows.next()? {
+        let last = r
+            .get::<_, Option<String>>(6)?
+            .map(|s| serde_json::from_str::<Value>(&s))
+            .transpose()?;
+        tasks.push(json!({"task":r.get::<_,i64>(0)?,"artist":r.get::<_,i64>(1)?,
+            "site":r.get::<_,String>(2)?,"status":r.get::<_,String>(3)?,"failures":r.get::<_,i64>(4)?,
+            "updated":r.get::<_,i64>(5)?,"last":last,"round":r.get::<_,String>(7)?,"requests":r.get::<_,i64>(8)?}));
+    }
+    println!("{}", json!({"batch":batch,"tasks":tasks}));
+    Ok(())
+}
+
+async fn drain(
+    writer: &Writer,
+    opt: &Options,
+    mut foreground: watch::Receiver<bool>,
+) -> Result<()> {
+    let deadline = Instant::now() + Duration::from_secs(420);
+    let config = opt.clone();
+    let (mut pending, mut clocks) = store::write(writer, move |db| store::prepare(db, &config))?;
+    let mut clients = HashMap::new();
+    for job in &pending {
+        let key = (job.site.clone(), job.port, job.uid.clone());
+        if let std::collections::hash_map::Entry::Vacant(slot) = clients.entry(key) {
+            slot.insert(protocol::client(opt.fixture.is_none().then_some(job.port))?);
+        }
+    }
+    let mut active = HashMap::<String, usize>::new();
+    let mut workers = JoinSet::new();
+    let mut remaining = opt.limit;
+    let reader = Connection::open_with_flags(&writer.path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let mut selection = reader.prepare("SELECT artist_id FROM artist_selection")?;
+    loop {
+        let at = now();
+        let held = *foreground.borrow_and_update() && !pending.is_empty() && remaining > 0;
+        let allowed = !held && remaining > 0 && Instant::now() < deadline;
+        let mut delay = i64::MAX;
+        let mut choice = None;
+        if allowed {
+            let selected = selection
+                .query_map([], |r| r.get::<_, i64>(0))?
+                .collect::<rusqlite::Result<std::collections::HashSet<_>>>()?;
+            for (index, j) in pending.iter_mut().enumerate() {
+                j.selected = selected.contains(&j.artist);
+                let lane = &clocks[&j.lane];
+                // A cooling lane yields back to the caller. Other lanes continue independently.
+                if lane.cool > at || j.progress["retryAt"].as_i64().is_some_and(|v| v > at) {
+                    continue;
+                }
+                let capacity = if j.site == "P" {
+                    usize::MAX
+                } else if j.site == "BILIBILI" {
+                    2
+                } else {
+                    ((3000 + j.spacing - 1) / j.spacing).max(3) as usize
+                };
+                if active.get(&j.lane).copied().unwrap_or_default() >= capacity {
+                    continue;
+                }
+                if lane.next > at {
+                    delay = delay.min(lane.next - at);
+                    continue;
+                }
+                if choice.is_none() || j.selected {
+                    choice = Some(index);
+                    if j.selected {
+                        break;
+                    }
+                }
+            }
+        }
+        if let Some(index) = choice {
+            let job = pending.remove(index);
+            if opt.fixture.is_none()
+                && let Err(until) = clock::try_admit(&job.lane, job.spacing)
+            {
+                clocks.get_mut(&job.lane).unwrap().next = until;
+                pending.push(job);
+                continue;
+            }
+            let claim = job.clone();
+            let public = opt.fixture.is_none();
+            store::write(writer, move |db| store::claim(db, &claim, public))?;
+            remaining -= 1;
+            *active.entry(job.lane.clone()).or_default() += 1;
+            let fixture = opt.fixture;
+            let lane = job.lane.clone();
+            let spacing = job.spacing;
+            let client = clients[&(job.site.clone(), job.port, job.uid.clone())].clone();
+            let (signal, started) = tokio::sync::oneshot::channel();
+            workers.spawn(async move {
+                let start = now();
+                if public {
+                    clock::cooldown(&job.lane, start + spacing);
+                }
+                let _ = signal.send(start);
+                let reply = protocol::fetch(&client, &job, fixture).await;
+                (job, start, now(), reply)
+            });
+            clocks.get_mut(&lane).unwrap().next = started.await? + spacing;
+            continue;
+        }
+        if !held && workers.is_empty() && delay == i64::MAX {
+            break;
+        }
+        let wait = Duration::from_millis(delay.min(420000) as u64);
+        let wait = if allowed {
+            wait.min(deadline.saturating_duration_since(Instant::now()))
+        } else {
+            wait
+        };
+        let completed = tokio::select! {
+            biased;
+            done=workers.join_next(),if !workers.is_empty()=>done.unwrap()?,
+            change=foreground.changed()=>{ change.map_err(|_|"scheduler closed")?; continue; }
+            _=sleep(wait)=>continue,
+        };
+        let (job, start, end, reply) = completed;
+        let reply = reply?;
+        *active.get_mut(&job.lane).unwrap() -= 1;
+        let lane = clocks.get_mut(&job.lane).unwrap();
+        lane.finish(job.port, &reply.code, reply.retry.as_deref(), end);
+        if opt.fixture.is_none() {
+            clock::cooldown(&job.lane, lane.cool);
+        }
+        let event = json!({"lane":job.lane,"start":start,"end":end,"result":reply.code,"clock":lane.snapshot()});
+        if let Some(job) =
+            store::write(writer, move |db| store::finish(db, job, reply, event, end))?
+        {
+            pending.push(job)
+        }
+    }
+    Ok(())
+}
+
+pub fn command(args: &[String]) -> Result<()> {
+    let path = Path::new("sample.db");
+    if let [verb, raw] = args {
+        match verb.as_str() {
+            "monitor" => return monitor(path, &format!("native/{raw}")),
+            "timeline" => return clock::replay(raw),
+            _ => (),
+        }
+    }
+    let (_keep, rx) = watch::channel(false);
+    let writer = Writer::open(path)?;
+    let result = run(&writer, args, rx);
+    writer.shutdown()?;
+    result
+}
+
+pub fn run(writer: &Writer, args: &[String], mut foreground: watch::Receiver<bool>) -> Result<()> {
+    let opt = options(args)?;
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?
+        .block_on(async {
+            foreground
+                .wait_for(|busy| !busy)
+                .await
+                .map_err(|_| "scheduler closed")?;
+            drain(writer, &opt, foreground).await
+        })?;
+    monitor(&writer.path, &opt.batch)
+}

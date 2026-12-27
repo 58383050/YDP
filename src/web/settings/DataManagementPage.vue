@@ -4,7 +4,7 @@
     <div ref="dialog" class="dm-modal__dialog">
       <div class="dm-modal__head">
         <span id="dm-title" class="dm-modal__title">数据管理</span>
-        <button type="button" class="dm__btn" data-testid="data-management-close" @click="$emit('close')">关闭</button>
+        <button type="button" class="yd-action dm__btn" data-testid="data-management-close" @click="$emit('close')">关闭</button>
       </div>
       <div v-if="loadError" class="dm__message" role="alert">{{ loadError }}</div>
       <BackupPanel :key="rootRevision" :items="items" @updated="loadList" />
@@ -160,15 +160,6 @@ export default {
 }
 .dm__input--wide {
   flex: 1 1 18em;
-}
-.dm__btn {
-  padding: 2px 8px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--dm-border);
-  border-radius: var(--dm-radius);
-  background: transparent;
-  cursor: pointer;
 }
 .dm__list {
   margin: 0;

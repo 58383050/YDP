@@ -61,9 +61,9 @@ test('1030 正式 Y 名取所选站方响应标签而非卡片旧展示元数据
       fileSize: bytes.length, width: 2000, height: 900, contentKey: key(bytes),
       tags: ['banana_oekaki', 'blue_archive', 'halo'],
     }] }) }),
-    artistNameOf: () => 'Audit',
+    artistNameOf: () => 'Y_Authority',
   });
   f.service.start();
   const task = await complete(f, await f.service.requestCard({ workId: admitted.workId, pageKey: null }));
-  assert.equal(task.target_rel_path, 'Audit/yande.re 910 banana_oekaki blue_archive halo.jpg');
+  assert.equal(task.target_rel_path, 'Audit/yande.re 910 Y_Authority banana_oekaki blue_archive halo.jpg');
 });

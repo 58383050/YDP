@@ -1,16 +1,15 @@
 // seq 88 / G-CAND-94：实例验收必须走真实适配器协议与正式下载字节/落盘验证；
 // 图片端点返回 text/plain、画师端点不可解析都不得把实例置为 active。
-import test from 'node:test';
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
 import sharp from 'sharp';
-import { openDatabase, migrate } from '../../../src/server/db.js';
-import { createAdapterRegistry } from '../../../src/server/platform/adapters/registry.js';
-import { listenFree } from '../_listen.js';
+import { createSharedServer, startMockHttp } from '../../helpers/server-contract.mjs';
 
 const REAL_PNG = await sharp({
   create: { width: 1700, height: 770, channels: 3, background: { r: 255, g: 255, b: 255 } },
 }).png().toBuffer();
+
+const getApp = createSharedServer(before, after, { prefix: 'r275-88-real-verify-' });
 
 async function startBooru(t, over = {}) {
   const state = {
@@ -20,7 +19,7 @@ async function startBooru(t, over = {}) {
     artistType: 'application/json',
     ...over,
   };
-  const server = http.createServer((req, res) => {
+  const mock = await startMockHttp(t, (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     if (url.pathname === '/data/1.jpg') {
       res.writeHead(200, { 'Content-Type': state.imageType }).end(state.image);
@@ -50,42 +49,40 @@ async function startBooru(t, over = {}) {
     }
     res.writeHead(404).end();
   });
-  const port = await listenFree(server);
-  t.after(() => new Promise((resolve) => server.close(resolve)));
-  return `http://127.0.0.1:${port}`;
-}
-
-function registryIn(t) {
-  const db = openDatabase(':memory:');
-  migrate(db);
-  t.after(() => db.close());
-  return { db, registry: createAdapterRegistry(db) };
+  return mock.baseUrl;
 }
 
 test('88 真实适配器协议与可解码原图都通过后才 active', async (t) => {
+  const app = getApp();
   const origin = await startBooru(t);
-  const { registry } = registryIn(t);
-  const result = await registry.runVerification('X', origin);
-  assert.equal(result.passed, true);
-  assert.equal(result.failedStage, null);
-  assert.equal(registry.getState('X').state, 'active');
+  const res = await app.request('POST', '/api/sources/instances', { source: 'X1', origin });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.passed, true);
+  assert.equal(res.body.failedStage, null);
+  assert.equal(res.body.adapter?.state, 'active');
 });
 
 test('88 原图端点返回 text/plain 不得通过原图阶段', async (t) => {
+  const app = getApp();
   const origin = await startBooru(t, { image: Buffer.from('not an image'), imageType: 'text/plain' });
-  const { registry } = registryIn(t);
-  const result = await registry.runVerification('X', origin);
-  assert.equal(result.passed, false);
-  assert.equal(result.failedStage, 'original_image');
-  assert.equal(result.failed.at(-1).outcome, 'invalid_image_bytes');
-  assert.equal(registry.getState('X'), undefined);
+  const res = await app.request('POST', '/api/sources/instances', { source: 'X2', origin });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.passed, false);
+  assert.equal(res.body.failedStage, 'original_image');
+  assert.equal(res.body.failed.at(-1).outcome, 'invalid_image_bytes');
+  assert.equal(res.body.adapter, null);
+  const list = await app.request('GET', '/api/sources');
+  assert.equal(list.body.sources.find((s) => s.source === 'X2'), undefined);
 });
 
 test('88 画师端点不可解析正文不得通过全流程阶段', async (t) => {
+  const app = getApp();
   const origin = await startBooru(t, { artistBody: 'not json', artistType: 'text/plain' });
-  const { registry } = registryIn(t);
-  const result = await registry.runVerification('X', origin);
-  assert.equal(result.passed, false);
-  assert.equal(result.failedStage, 'full_pipeline');
-  assert.equal(registry.getState('X'), undefined);
+  const res = await app.request('POST', '/api/sources/instances', { source: 'X3', origin });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.passed, false);
+  assert.equal(res.body.failedStage, 'full_pipeline');
+  assert.equal(res.body.adapter, null);
+  const list = await app.request('GET', '/api/sources');
+  assert.equal(list.body.sources.find((s) => s.source === 'X3'), undefined);
 });

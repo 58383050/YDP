@@ -1,0 +1,51 @@
+﻿TAP version 13
+# Subtest: 594/617/625 source binding and production rescan persist a multi-page Danbooru catalog
+ok 1 - 594/617/625 source binding and production rescan persist a multi-page Danbooru catalog
+  ---
+  duration_ms: 2347.8245
+  type: 'test'
+  ...
+# before binding
+# GET /artists/41.json
+# GET /artists/41.json
+# GET /posts.json?tags=fixture_artist&limit=20
+# GET /posts.json?tags=fixture_artist&limit=20
+# GET /posts.json?tags=fixture_artist&limit=20&page=b122
+# GET /posts.json?tags=fixture_artist&limit=20&page=b122
+# GET /posts.json?tags=id%3A141&limit=1
+# GET /posts.json?tags=id%3A140&limit=1
+# GET /posts.json?tags=id%3A139&limit=1
+# GET /posts.json?tags=id%3A138&limit=1
+# GET /posts.json?tags=id%3A137&limit=1
+# GET /posts.json?tags=id%3A136&limit=1
+# GET /posts.json?tags=id%3A135&limit=1
+# GET /posts.json?tags=id%3A134&limit=1
+# GET /posts.json?tags=id%3A133&limit=1
+# GET /posts.json?tags=id%3A132&limit=1
+# GET /posts.json?tags=id%3A131&limit=1
+# GET /posts.json?tags=id%3A130&limit=1
+# GET /posts.json?tags=id%3A129&limit=1
+# GET /posts.json?tags=id%3A128&limit=1
+# GET /posts.json?tags=id%3A127&limit=1
+# GET /posts.json?tags=id%3A126&limit=1
+# GET /posts.json?tags=id%3A125&limit=1
+# GET /posts.json?tags=id%3A124&limit=1
+# GET /posts.json?tags=id%3A123&limit=1
+# GET /posts.json?tags=id%3A122&limit=1
+# GET /posts.json?tags=id%3A121&limit=1
+# GET /artists/41.json
+# GET /posts.json?tags=fixture_artist&limit=20
+# GET /posts.json?tags=fixture_artist&limit=20&page=b122
+# D exit=7907, first full + rescan done, backfill total=21, each round includes PID=121
+# GET /artists/42.json
+# GET /artists/42.json
+# GET /artists/42.json
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2655.0391

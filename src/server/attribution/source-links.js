@@ -17,10 +17,10 @@ const WORK_URL = Object.freeze({
 // 入参契约＝调用方保证（review.js listView 仅在 e.type==='source' 分支调用，B09：
 // 不重复检查上层已保证的不变量）；本函数只对真实可能缺失的平台/作品 ID 负责判定。
 export function sourceHref(entry) {
+  if (!Object.hasOwn(WORK_URL, entry.platform)) return undefined;
   const build = WORK_URL[entry.platform];
-  if (!build) return undefined;
   const id = entry.sourceWorkId;
-  if (typeof id !== 'string' || id === '') return undefined;
+  if (typeof id !== 'string' || id.trim() === '') return undefined;
   return build(id);
 }
 
@@ -29,6 +29,6 @@ export function sourceHref(entry) {
 export function authorUidField(item) {
   const coop = (item?.evidence ?? []).filter((e) => e && e.type === 'coop');
   if (coop.length === 0) return { present: false, value: null };
-  const hit = coop.find((e) => typeof e.authorUid === 'string' && e.authorUid !== '');
+  const hit = coop.find((e) => typeof e.authorUid === 'string' && e.authorUid.trim() !== '');
   return { present: true, value: hit ? hit.authorUid : null };
 }

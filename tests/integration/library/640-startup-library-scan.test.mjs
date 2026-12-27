@@ -1,18 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { once } from 'node:events';
+import { EventEmitter, once } from 'node:events';
+import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
+import { setImmediate as flushEvents } from 'node:timers/promises';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { openDatabase } from '../../../src/server/db.js';
-import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createLibraryRepository } from '../../../src/server/library/repository.js';
+import { DatabaseSync } from 'node:sqlite';
 import { createStartupArtistRename } from '../../../src/server/wiring/artist-rename.js';
-import { startApp } from '../settings/_app-process.mjs';
+import { startServer } from '../../helpers/server-contract.mjs';
 import { A, B, libraryFixture, makeFolder } from './_fixture.js';
 
 const cases = [
@@ -47,7 +48,7 @@ function slowReadPreload() {
     fs.promises.readFile = async function (file, ...args) {
       if (!matches(file)) return asyncRead.call(this, file, ...args);
       console.log('[slow-read] started');
-      await delay(31_000);
+      await delay(5_000);
       const bytes = await asyncRead.call(this, file, ...args);
       console.log('[slow-read] finished');
       return bytes;
@@ -56,6 +57,143 @@ function slowReadPreload() {
   `;
   return `--import=data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
 }
+
+function desktopLauncher(request) {
+  const batch = fs.readFileSync(new URL('../../../启动R275.bat', import.meta.url), 'ascii');
+  const source = batch.split(/\r?\n:launcher_js\r?\n/)[1];
+  const require = createRequire(import.meta.url);
+  const server = new EventEmitter();
+  const runtime = { execPath: process.execPath, env: { ComSpec: 'cmd.exe' } };
+  const opened = [];
+  const errors = [];
+  const deadlines = [];
+  let elapsed = 0;
+  server.kill = () => { server.killed = true; };
+  const commands = {
+    spawn: () => server,
+    execFile(command, args, options, callback) {
+      opened.push(args.at(-1));
+      callback(null);
+    },
+  };
+  const httpStub = {
+    get(address, options, callback) {
+      if (typeof options === 'function') {
+        callback = options;
+        options = {};
+      }
+      const req = new EventEmitter();
+      const signal = options?.signal;
+      let settled = false;
+      const fail = (err) => {
+        if (settled) return;
+        settled = true;
+        req.emit('error', err);
+      };
+      if (signal?.aborted) {
+        queueMicrotask(() => fail(signal.reason));
+        return req;
+      }
+      signal?.addEventListener('abort', () => fail(signal.reason), { once: true });
+      Promise.resolve()
+        .then(() => request(address, { redirect: 'manual', signal }))
+        .then((response) => {
+          if (settled) return;
+          const res = new EventEmitter();
+          res.statusCode = response.status;
+          res.resume = () => {};
+          callback(res);
+          return Promise.resolve(response.arrayBuffer ? response.arrayBuffer() : undefined).then(() => {
+            if (!settled) {
+              settled = true;
+              res.emit('end');
+            }
+          });
+        })
+        .catch(fail);
+      return req;
+    },
+  };
+  runInNewContext(source, {
+    require: name => name === 'node:child_process' ? commands : name === 'node:http' ? httpStub : require(name),
+    process: runtime,
+    console: { log() {}, error: (...parts) => errors.push(parts.join(' ')) },
+    fetch: request,
+    queueMicrotask,
+    AbortController,
+    AbortSignal: {
+      any: signals => AbortSignal.any(signals),
+      timeout(ms) {
+        const controller = new AbortController();
+        deadlines.push({ at: elapsed + ms, controller });
+        return controller.signal;
+      },
+    },
+  });
+  async function advance(ms) {
+    elapsed += ms;
+    for (const { at, controller } of deadlines) {
+      if (at <= elapsed) controller.abort(new DOMException('timeout', 'TimeoutError'));
+    }
+    await flushEvents();
+  }
+  return { server, runtime, opened, errors, advance };
+}
+
+test('640 desktop launcher waits through slow initialization and opens only after the homepage body', async () => {
+  const url = 'http://127.0.0.1:43210/';
+  const body = Promise.withResolvers();
+  const requests = [];
+  const { server, runtime, opened, errors, advance } = desktopLauncher(async (address, options) => {
+    requests.push([address, options.redirect]);
+    return { status: 200, arrayBuffer: () => body.promise };
+  });
+  await advance(95_000);
+  assert.ok(!server.killed, errors.join('\n'));
+  assert.deepEqual(requests, []);
+  server.emit('message', url);
+  await flushEvents();
+  assert.deepEqual(requests, [[url, 'manual']]);
+  assert.deepEqual(opened, []);
+  body.resolve(new ArrayBuffer(0));
+  await flushEvents();
+  assert.deepEqual(opened, [url]);
+  server.emit('exit', 0, null);
+  assert.equal(runtime.exitCode, 0);
+});
+
+test('640 desktop launcher gives HTTP its full 30 seconds after IPC', async () => {
+  const { server, runtime, opened, errors, advance } = desktopLauncher((url, { signal }) =>
+    new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason))));
+  await advance(20_000);
+  server.emit('message', 'http://127.0.0.1:43210/');
+  await flushEvents();
+  await advance(29_999);
+  assert.ok(!server.killed, errors.join('\n'));
+  await advance(1);
+  assert.equal(server.killed, true);
+  assert.equal(runtime.exitCode, 1);
+  assert.match(errors.join('\n'), /30 seconds/);
+  assert.deepEqual(opened, []);
+});
+
+test('640 desktop launcher rejects non-200 and preserves child failures before IPC', async () => {
+  const failed = desktopLauncher(async () => ({ status: 503 }));
+  failed.server.emit('message', 'http://127.0.0.1:43210/');
+  await flushEvents();
+  assert.equal(failed.server.killed, true);
+  assert.equal(failed.runtime.exitCode, 1);
+  assert.match(failed.errors.join('\n'), /HTTP 503/);
+  assert.deepEqual(failed.opened, []);
+  for (const [event, value, expected] of [['exit', 7, 7], ['error', new Error('spawn failed'), 1]]) {
+    const child = desktopLauncher(assert.fail);
+    child.server.emit(event, value);
+    await child.advance(95_000);
+    assert.equal(child.runtime.exitCode, expected);
+    assert.ok(!child.server.killed);
+    assert.deepEqual(child.opened, []);
+  }
+});
 
 async function fetchPage(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(3000) });
@@ -146,9 +284,9 @@ async function checkSlowStartup(t, batch) {
   assert.equal(finished, false, 'both responses must finish during the slow original read');
   t.diagnostic(`GET / HTTP 200 ${homepageMs} ms, GET ${asset} HTTP 200 ${assetMs} ms during original read`);
 
-  db = openDatabase(path.join(dir, 'r275.db'));
-  const library = createLibraryRepository(db);
-  assert.equal(library.countFiles(), 0);
+  db = new DatabaseSync(path.join(dir, 'r275.db'));
+  const countFiles = () => db.prepare('SELECT COUNT(*) AS cnt FROM local_file').get().cnt;
+  assert.equal(countFiles(), 0);
   const stream = await fetch(new URL('/api/artist-panel/stream', url), { signal: AbortSignal.timeout(35_000) });
   assert.equal(stream.status, 200);
   const reader = stream.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -160,7 +298,7 @@ async function checkSlowStartup(t, batch) {
       frames += value;
     }
     assert.equal(finished, true);
-    assert.equal(library.countFiles(), 1);
+    assert.equal(countFiles(), 1);
   } finally {
     await reader.cancel();
   }
@@ -171,23 +309,24 @@ async function checkSlowStartup(t, batch) {
   assert.deepEqual(await exited, [0, null]);
 }
 
-test('640 real server startup imports disk artists and images and selects new artists', async (t) => {
-  const { db } = await startApp(t, { prepare: seed });
-  const identity = createIdentityRepository(db);
-  const library = createLibraryRepository(db);
-  const deadline = Date.now() + 2000;
-  while (library.countFiles() < cases.length * 2 && Date.now() < deadline) {
+test('640 real server startup imports disk artists and images without auto-selecting by default', async (t) => {
+  const srv = await startServer(t, {
+    prefix: 'r275-640-startup-',
+    prepare: ({ libraryRoot }) => seed(libraryRoot),
+  });
+  const db = srv.openDb();
+  const deadline = Date.now() + 10_000;
+  while (db.prepare('SELECT COUNT(*) AS cnt FROM local_file').get().cnt < cases.length * 2 && Date.now() < deadline) {
     await delay(20);
   }
+  assert.deepEqual(db.prepare('SELECT artist_id FROM artist_selection').all(), []);
   for (const { folder, first, later } of cases) {
-    const artist = library.findFolderByRelPath(folder);
+    const artist = db.prepare('SELECT artist_id FROM artist_folder WHERE rel_path = ?').get(folder);
     assert.ok(artist, `startup must import ${folder}`);
-    assert.equal(identity.currentName(artist.artist_id), folder);
-    assert.ok(identity.listSelection().includes(artist.artist_id));
-    assert.deepEqual(library.listFiles(artist.artist_id).map(({ rel_path }) => rel_path), [
-      `${folder}/${first}`,
-      `${folder}/${later}`,
-    ]);
+    const current = db.prepare("SELECT name FROM artist_name WHERE artist_id = ? AND kind = 'current' AND is_falsified = 0 ORDER BY id DESC LIMIT 1").get(artist.artist_id)?.name;
+    assert.equal(current, folder);
+    const files = db.prepare('SELECT rel_path FROM local_file WHERE artist_id = ? ORDER BY rel_path').all(artist.artist_id).map(({ rel_path }) => rel_path);
+    assert.deepEqual(files, [`${folder}/${first}`, `${folder}/${later}`]);
   }
 });
 
@@ -230,6 +369,7 @@ test('640 startup scan still imports and verifies presence when an entry disappe
       if (!folderRemoved) makeFolder(libraryRoot, artist, { [survivingOriginal]: B });
 
       const targetPath = path.join(libraryRoot, operation === 'readFile' ? relPath : removed);
+      if (operation === 'readFile') fs.appendFileSync(targetPath, 'changed');
       move = (target) => {
         if (target !== targetPath) return;
         move = undefined;
@@ -285,11 +425,16 @@ test('640 an earlier nonmatch does not suppress a later verified folder match', 
   });
   await services.rescan();
   const requests = [];
+  const danbooru = [];
   const job = createStartupArtistRename({
     identityRepo,
     library: services,
     exists: async ({ name }) => ({ verdict: 'present', name }),
-    resolveNames: async ({ workId }) => {
+    resolveNames: async ({ source, workId }) => {
+      if (source === 'D') {
+        danbooru.push(workId);
+        return { ok: true, names: [{ source, name: 'correct-artist' }] };
+      }
       requests.push(workId);
       return {
         ok: true,
@@ -301,4 +446,5 @@ test('640 an earlier nonmatch does not suppress a later verified folder match', 
 
   assert.deepEqual(await job.run(), { renamed: 0, skipped: [] });
   assert.deepEqual(requests, ['101', '102']);
+  assert.deepEqual(danbooru, ['103']);
 });

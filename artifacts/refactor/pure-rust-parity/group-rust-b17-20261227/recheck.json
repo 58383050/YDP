@@ -1,0 +1,131 @@
+{
+    "capturedAtUtc":  "2026-12-27T10:25:02.1756421Z",
+    "steps":  [
+                  {
+                      "command":  [
+                                      "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                      "test",
+                                      "--release",
+                                      "--locked",
+                                      "--manifest-path",
+                                      "native/Cargo.toml",
+                                      "--test",
+                                      "parity",
+                                      "contracts::range_selection::"
+                                  ],
+                      "cwd":  "D:\\tmp\\r275-l2-runner",
+                      "exitCode":  101,
+                      "durationMs":  4192,
+                      "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-range-selection-module.stdout.log",
+                      "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-range-selection-module.stderr.log"
+                  },
+                  {
+                      "command":  [
+                                      "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                      "test",
+                                      "--release",
+                                      "--locked",
+                                      "--manifest-path",
+                                      "native/Cargo.toml",
+                                      "--test",
+                                      "parity",
+                                      "contracts::range_selection::returning_to_the_top_restores_counts_including_a_distant_owner"
+                                  ],
+                      "cwd":  "D:\\tmp\\r275-l2-runner",
+                      "exitCode":  101,
+                      "durationMs":  3113,
+                      "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-failed-1.stdout.log",
+                      "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-failed-1.stderr.log"
+                  },
+                  {
+                      "command":  [
+                                      "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                      "test",
+                                      "--release",
+                                      "--locked",
+                                      "--manifest-path",
+                                      "native/Cargo.toml",
+                                      "--test",
+                                      "parity",
+                                      "contracts::range_selection::returning_to_the_top_restores_counts_including_a_distant_owner"
+                                  ],
+                      "cwd":  "D:\\tmp\\r275-l2-runner",
+                      "exitCode":  101,
+                      "durationMs":  3076,
+                      "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-failed-2.stdout.log",
+                      "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-failed-2.stderr.log"
+                  },
+                  {
+                      "command":  [
+                                      "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                      "test",
+                                      "--release",
+                                      "--locked",
+                                      "--manifest-path",
+                                      "native/Cargo.toml",
+                                      "--test",
+                                      "parity",
+                                      "contracts::filtered_counts::"
+                                  ],
+                      "cwd":  "D:\\tmp\\r275-l2-runner",
+                      "exitCode":  0,
+                      "durationMs":  3102,
+                      "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-filtered-counts-module.stdout.log",
+                      "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-filtered-counts-module.stderr.log"
+                  },
+                  {
+                      "command":  [
+                                      "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                      "test",
+                                      "--release",
+                                      "--locked",
+                                      "--manifest-path",
+                                      "native/Cargo.toml",
+                                      "--test",
+                                      "parity",
+                                      "contracts::live_search::"
+                                  ],
+                      "cwd":  "D:\\tmp\\r275-l2-runner",
+                      "exitCode":  0,
+                      "durationMs":  3099,
+                      "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-live-search-module.stdout.log",
+                      "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-live-search-module.stderr.log"
+                  },
+                  {
+                      "command":  [
+                                      "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                      "test",
+                                      "--release",
+                                      "--locked",
+                                      "--manifest-path",
+                                      "native/Cargo.toml",
+                                      "--test",
+                                      "parity",
+                                      "contracts::scope_changes::"
+                                  ],
+                      "cwd":  "D:\\tmp\\r275-l2-runner",
+                      "exitCode":  0,
+                      "durationMs":  3095,
+                      "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-scope-changes-module.stdout.log",
+                      "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-scope-changes-module.stderr.log"
+                  },
+                  {
+                      "command":  [
+                                      "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                      "test",
+                                      "--release",
+                                      "--locked",
+                                      "--manifest-path",
+                                      "native/Cargo.toml",
+                                      "--test",
+                                      "parity",
+                                      "contracts::post_owners::"
+                                  ],
+                      "cwd":  "D:\\tmp\\r275-l2-runner",
+                      "exitCode":  0,
+                      "durationMs":  4132,
+                      "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-post-owners-module.stdout.log",
+                      "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b17-20261227\\logs\\recheck-post-owners-module.stderr.log"
+                  }
+              ]
+}

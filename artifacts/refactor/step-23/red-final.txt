@@ -1,0 +1,104 @@
+﻿✖ 664/746 masonry · 海量作品双向滚动，卡片和占位节点总量有界 (25247.5617ms)
+ℹ {"children":2400,"descendants":2521,"height":240900,"jsHeapBytes":10563768}
+ℹ 16 scroll frames (ms) 6174
+ℹ {"children":2400,"descendants":2554,"height":240900,"jsHeapBytes":11438920}
+✖ 664/746 justified · 海量作品双向滚动，卡片和占位节点总量有界 (9535.7297ms)
+ℹ {"children":2400,"descendants":2576,"height":239928,"jsHeapBytes":10792548}
+ℹ 16 scroll frames (ms) 6200.100000143051
+ℹ {"children":2400,"descendants":2554,"height":239928,"jsHeapBytes":11599068}
+✖ 85/122/506 画师轨道、跨窗口 Shift 连选和勾选回显 (2354.0375ms)
+ℹ {"children":2000,"descendants":20000,"height":106000,"jsHeapBytes":69464516}
+ℹ {"children":2000,"descendants":20000,"height":106000,"jsHeapBytes":75211324}
+✔ 650/651 屏外锚点恢复，调整窗口后仍能浏览同一件作品 (3834.1879ms)
+✔ 646/690/707/750 单独查看画师、封面、详情和连续翻页 (1060.0605ms)
+ℹ {"coverMs":101.10169999999925,"detailMs":52.62980000000243,"appendMs":160.09459999999672}
+✔ 72/508 变高行展开、滚出、返回和收起均保留正确高度和状态 (792.5608ms)
+✔ 646/701/746 同作品不同页独立旋转，滚回后恢复，缓冲卡不抢读 (646.5518ms)
+ℹ {"reads":["/api/cover/1?variant=thumb","/api/cover/2?pageKey=p0&variant=thumb","/api/cover/2?pageKey=p1&variant=thumb","/api/cover/4?variant=thumb","/api/cover/5?variant=thumb","/api/cover/6?variant=thumb","/api/cover/7?variant=thumb"],"groups":[[7,4]]}
+✖ 122/1007 快速定位轨道仅改变列表位置，回到顶部仍是原顺序 (5789.5167ms)
+✔ 746/750 前一个画师的封面请求挂起时仍可切换、出图和打开详情 (449.9315ms)
+✔ 532/656 masonry · 分页追加与整批输入的末行尺寸、间距和总高度一致 (902.1669ms)
+✔ 532/656 justified · 分页追加与整批输入的末行尺寸、间距和总高度一致 (895.376ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 7
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52836.871
+
+✖ failing tests:
+
+test at ..\tests\integration\web\step23-virtual-scroll.test.mjs:121:3
+✖ 664/746 masonry · 海量作品双向滚动，卡片和占位节点总量有界 (25247.5617ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.max(first.children, last.children) < 100)
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/web/step23-virtual-scroll.test.mjs:146:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ..\tests\integration\web\step23-virtual-scroll.test.mjs:121:3
+✖ 664/746 justified · 海量作品双向滚动，卡片和占位节点总量有界 (9535.7297ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.max(first.children, last.children) < 100)
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/web/step23-virtual-scroll.test.mjs:146:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ..\tests\integration\web\step23-virtual-scroll.test.mjs:151:1
+✖ 85/122/506 画师轨道、跨窗口 Shift 连选和勾选回显 (2354.0375ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.max(before.children, end.children) < 100)
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/web/step23-virtual-scroll.test.mjs:163:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ..\tests\integration\web\step23-virtual-scroll.test.mjs:266:1
+✖ 122/1007 快速定位轨道仅改变列表位置，回到顶部仍是原顺序 (5789.5167ms)
+  Error: expect(locator).toHaveCount(expected) failed
+  
+  Locator:  getByTestId('artist-row-a1')
+  Expected: 0
+  Received: 1
+  Timeout:  5000ms
+  
+  Call log:
+    - Expect "toHaveCount" getByTestId('artist-row-a1') with timeout 5000ms
+    - waiting for getByTestId('artist-row-a1')
+      14 × locator resolved to 1 element
+         - unexpected value "1"
+  
+      at captureRawStack (D:\program files\tools\codeg-YDP\node_modules\playwright-core\lib\coreBundle.js:9282:17)
+      at callMatcherAsStep (D:\program files\tools\codeg-YDP\node_modules\playwright\lib\matchers\expect.js:13316:57)
+      at Object.toHaveCount (D:\program files\tools\codeg-YDP\node_modules\playwright\lib\matchers\expect.js:13308:23)
+      at TestContext.<anonymous> (D:\program files\tools\codeg-YDP\tests\integration\web\step23-virtual-scroll.test.mjs:275:37) {
+    matcherResult: { actual: 1, expected: 0, message: `expect(locator).toHaveCount(expected) failed\n\nLocator:  getByTestId('artist-row-a1')\nExpected: 0\nReceived: 1\nTimeout:  5000ms\n\nCall log:\n  - Expect "toHaveCount" getByTestId('artist-row-a1') with timeout 5000ms\n  - waiting for getByTestId('artist-row-a1')\n    14 × locator resolved to 1 element\n       - unexpected value "1"\n`, name: 'toHaveCount', pass: false, log: [ `  - Expect "toHaveCount" getByTestId('artist-row-a1') with timeout 5000ms`, "  - waiting for getByTestId('artist-row-a1')", '    14 × locator resolved to 1 element', '       - unexpected value "1"' ], timeout: 5000, ariaSnapshot: undefined }
+  }

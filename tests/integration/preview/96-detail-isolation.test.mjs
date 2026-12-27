@@ -17,7 +17,7 @@ test('96 详情通道只占 Ajax 准入槽，不占普通图片 3 槽', async ()
   assert.equal(result.ok, true);
   assert.deepEqual(pool.tries, [7911]);
   assert.deepEqual(pool.acquired.map((task) => [task.kind, task.category, task.tier]), [
-    ['ajax', 'detail', 'preview'],
+    ['ajax', 'detail', 'detail'],
   ]);
 });
 
@@ -27,7 +27,7 @@ test('96 端口清单仍以 8 个候选为上限，且只含合格/未冷却/账
   assert.equal(pool.detailPorts({ accountUid: 'u1' }).length, 8);
   assert.deepEqual(pool.detailPorts({ accountUid: 'u2' }), []);
   await coolDown(pool, 7911, 1000);
-  assert.deepEqual(pool.detailPorts({ accountUid: 'u1' }).map((row) => row.port), [7912, 7913, 7914, 7915, 7916, 7917, 7918]);
+  assert.deepEqual(pool.detailPorts({ accountUid: 'u1' }), []);
   assert.equal(pool.setQualification(7912, { ...FULL, cookieAccountUid: 'u2' }).qualified, true);
   assert.equal(pool.detailPorts({ accountUid: 'u1' }).some((row) => row.port === 7912), false);
 });

@@ -1,9 +1,13 @@
 import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
 
 // The browser consumes ranks from the server so every sort mode uses the same host ordering.
-const windowsSort = `
+// Keep one lazy persistent PowerShell worker per process so C# StrCmpLogicalW P/Invoke compiles once
+// instead of spawning powershell.exe + csc.exe (1-5s) on every artist add/rename.
+const windowsSortLoop = `
 $ErrorActionPreference = 'Stop'
 [Console]::InputEncoding = [Text.Encoding]::UTF8
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
 Add-Type -TypeDefinition @'
 using System;
 using System.Linq;
@@ -21,27 +25,91 @@ public static class FileNameOrder {
     }
 }
 '@
-$names = [string[]](ConvertFrom-Json -InputObject ([Console]::In.ReadToEnd()))
-[Console]::WriteLine([FileNameOrder]::Sort($names))
+while (($line = [Console]::In.ReadLine()) -ne $null) {
+    if ($line.Length -eq 0) { continue }
+    $names = [string[]](ConvertFrom-Json -InputObject $line)
+    [Console]::WriteLine([FileNameOrder]::Sort($names))
+    [Console]::Out.Flush()
+}
 `;
+
+const WORKER_TIMEOUT_MS = 15_000;
+const WORKER_IDLE_MS = 30_000;
+
+// @state-holder windows-name-order-worker — lazy persistent PowerShell StrCmpLogicalW process, keyed by PATH.
+let hostWorker = null;
+
+function destroyWorker(worker, reason) {
+  if (!worker || worker.dead) return;
+  worker.dead = true;
+  clearTimeout(worker.idleTimer);
+  if (hostWorker === worker) hostWorker = null;
+  for (const job of worker.pending.splice(0)) {
+    clearTimeout(job.timer);
+    job.reject(reason);
+  }
+  try { worker.rl.close(); } catch { /* ignore */ }
+  try { worker.proc.kill(); } catch { /* ignore */ }
+}
+
+function armIdle(worker) {
+  clearTimeout(worker.idleTimer);
+  if (worker.pending.length > 0 || worker.dead) return;
+  worker.idleTimer = setTimeout(() => destroyWorker(worker, new Error('Windows filename sort idle close')), WORKER_IDLE_MS);
+  worker.idleTimer.unref?.();
+}
+
+function getWindowsWorker() {
+  const pathEnv = process.env.PATH ?? '';
+  if (hostWorker && !hostWorker.dead && hostWorker.pathEnv === pathEnv) return hostWorker;
+  if (hostWorker) destroyWorker(hostWorker, new Error('Windows filename sort PATH changed'));
+  const proc = spawn('powershell.exe', [
+    '-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand',
+    Buffer.from(windowsSortLoop, 'utf16le').toString('base64'),
+  ], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+  for (const handle of [proc, proc.stdin, proc.stdout, proc.stderr]) handle?.unref?.();
+  const rl = createInterface({ input: proc.stdout, crlfDelay: Infinity });
+  const worker = { proc, rl, pathEnv, pending: [], errors: '', dead: false, idleTimer: null };
+  hostWorker = worker;
+  proc.stderr.setEncoding('utf8').on('data', (chunk) => { worker.errors += chunk; });
+  rl.on('line', (line) => {
+    const job = worker.pending.shift();
+    if (!job) return;
+    clearTimeout(job.timer);
+    const trimmed = line.trim();
+    if (!trimmed) job.reject(new Error('Windows filename sort empty output'));
+    else job.resolve(trimmed.split(',').map(Number));
+    armIdle(worker);
+  });
+  const failAll = (err) => destroyWorker(worker, err);
+  proc.on('error', failAll);
+  proc.stdin.on('error', failAll);
+  proc.on('close', (code) => failAll(new Error(`Windows filename sort exited (${code}): ${worker.errors.trim()}`)));
+  process.once('exit', () => { try { proc.kill(); } catch { /* ignore */ } });
+  return worker;
+}
 
 function windowsIndices(names) {
   return new Promise((resolve, reject) => {
-    const proc = spawn('powershell.exe', [
-      '-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand',
-      Buffer.from(windowsSort, 'utf16le').toString('base64'),
-    ], { windowsHide: true, timeout: 15000 });
-    let output = '';
-    let errors = '';
-    proc.stdout.setEncoding('utf8').on('data', (chunk) => { output += chunk; });
-    proc.stderr.setEncoding('utf8').on('data', (chunk) => { errors += chunk; });
-    proc.on('error', reject);
-    proc.stdin.on('error', reject);
-    proc.on('close', (code) => {
-      if (code !== 0) reject(new Error(`Windows filename sort failed (${code}): ${errors.trim()}`));
-      else resolve(output.trim().split(',').map(Number));
-    });
-    proc.stdin.end(JSON.stringify(names), 'utf8');
+    let worker;
+    try {
+      worker = getWindowsWorker();
+    } catch (error) {
+      reject(error);
+      return;
+    }
+    clearTimeout(worker.idleTimer);
+    const job = { resolve, reject, timer: null };
+    job.timer = setTimeout(() => {
+      destroyWorker(worker, new Error('Windows filename sort timed out'));
+    }, WORKER_TIMEOUT_MS);
+    job.timer.unref?.();
+    worker.pending.push(job);
+    try {
+      worker.proc.stdin.write(`${JSON.stringify(names)}\n`, 'utf8');
+    } catch (error) {
+      destroyWorker(worker, error);
+    }
   });
 }
 

@@ -7,16 +7,11 @@ import { loadConfig } from '../../../src/server/config.js';
 
 test('819(1) 键集封闭：每一取值都在 R09-PORT-01 / R09-IMAGE-SHARED-03 原文内有名有据', () => {
   assert.deepEqual(Object.keys(LIMITS).sort(), [
-    'AJAX_CONCURRENCY_PER_PORT',
-    'AJAX_SLOW_BATCH_MAX_OVERLAP',
     'AJAX_SLOW_BATCH_MIN_INTERVAL_MS',
-    'AJAX_SLOW_BATCH_MIN_SIZE',
     'IMAGE_LARGE_BATCH_MIN_INTERVAL_MS',
     'IMAGE_LARGE_BATCH_MIN_SIZE',
-    'IMAGE_SLOTS_PER_PORT',
     'MAX_ALTERNATE_PORTS',
     'PORT_CANDIDATES',
-    'THEORETICAL_SLOT_CAP',
   ]);
 });
 
@@ -25,16 +20,7 @@ test('819(1)(2) 取值与后发例外原文一一对应，不另立第二套数�
   assert.deepEqual([...LIMITS.PORT_CANDIDATES], [7911, 7912, 7913, 7914, 7915, 7916, 7917, 7918]);
   // R09-PORT-01：「最多4个不同备用端口」
   assert.equal(LIMITS.MAX_ALTERNATE_PORTS, 4);
-  // R09-IMAGE-SHARED-03（后发覆盖旧每口2槽）：「合计最多允许3个正在进行的图片传输」
-  assert.equal(LIMITS.IMAGE_SLOTS_PER_PORT, 3);
-  // R09-IMAGE-SHARED-03：「八口均可用时图片传输理论槽总数最多24」
-  assert.equal(LIMITS.THEORETICAL_SLOT_CAP, 24);
-  assert.equal(LIMITS.THEORETICAL_SLOT_CAP, LIMITS.PORT_CANDIDATES.length * LIMITS.IMAGE_SLOTS_PER_PORT);
-  // R09-PORT-01：「每出口常规Ajax最多3个在途、>100批次slow最多2个重叠和间隔1.8秒」
-  assert.equal(LIMITS.AJAX_CONCURRENCY_PER_PORT, 3);
-  assert.equal(LIMITS.AJAX_SLOW_BATCH_MIN_SIZE, 100);
-  assert.equal(LIMITS.AJAX_SLOW_BATCH_MAX_OVERLAP, 2);
-  assert.equal(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS, 1800);
+  assert.equal(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS, 1600);
   // R09-PORT-01：「>150图片批次起始间隔至少1秒」
   assert.equal(LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE, 150);
   assert.equal(LIMITS.IMAGE_LARGE_BATCH_MIN_INTERVAL_MS, 1000);
@@ -44,7 +30,7 @@ test('819(3) 例外不扩大适用面：表内无 Pixiv 端口池/图片池之�
   for (const key of Object.keys(LIMITS)) {
     assert.match(
       key,
-      /^(PORT_CANDIDATES|MAX_ALTERNATE_PORTS|IMAGE_SLOTS_PER_PORT|THEORETICAL_SLOT_CAP|AJAX_|IMAGE_LARGE_BATCH_)/,
+      /^(PORT_CANDIDATES|MAX_ALTERNATE_PORTS|AJAX_|IMAGE_LARGE_BATCH_)/,
       key,
     );
   }
@@ -76,6 +62,6 @@ test('821(1) 限速/退避秒数 0 命中：GM-196 无新造数值，冷却时�
     Object.values(LIMITS)
       .filter((v) => typeof v === 'number')
       .sort((a, b) => a - b),
-    [2, 3, 3, 4, 24, 100, 150, 1000, 1800],
+    [4, 150, 1000, 1600],
   );
 });

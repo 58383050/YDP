@@ -2,7 +2,7 @@
 // 498 导入语义。判据对原件：G-CAND-513/515/516/519。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attributionFixture } from '../../integration/attribution/_fixture.js';
+import { attributionFixture } from './_fixture.js';
 import { registerArtist } from '../../../src/server/identity/binding.js';
 import { KINDS, VERDICTS } from '../../../src/server/attribution/review.js';
 
@@ -36,7 +36,7 @@ test('495 冲突闸门（单元面）：open source_conflict 存在即拒绝同 
     (e) => e.status === 409 && e.message === 'conflict_paused',
   );
   // 无冲突 pid 不受累（确认需携带真实确认对象：主作者，G494）
-  const { item: other } = review.receiveItem({ kind: 'work_owner_pending', subjectKey: '7002' });
+  const { item: other } = review.receiveItem({ kind: 'work_owner_pending', subjectKey: '7002', evidence: [{ type: 'source', sourceId: 'y:7002' }] });
   const result = review.applyDecision(other.id, { verdict: 'confirm', payload: { mainArtistId: artist } });
   assert.equal(result.item.status, 'resolved');
   void attributionRepo;
@@ -83,7 +83,7 @@ test('494 暂不处理：留待办并计数、无授权副作用', (t) => {
 test('492 结论链：supersedes 只追加、撤销真实恢复、二次撤销 409 not_undoable', (t) => {
   const { review, attributionRepo, identityRepo } = attributionFixture(t);
   const artist = registerArtist(identityRepo);
-  const { item } = review.receiveItem({ kind: 'work_owner_pending', subjectKey: '10001' });
+  const { item } = review.receiveItem({ kind: 'work_owner_pending', subjectKey: '10001', evidence: [{ type: 'source', sourceId: 'y:10001' }] });
   const first = review.applyDecision(item.id, { verdict: 'confirm', payload: { mainArtistId: artist, participants: [artist] } });
   assert.equal(attributionRepo.getAttribution(10001).mainArtistId, artist);
   // 新结论覆盖：链上 supersedes 指向前一条

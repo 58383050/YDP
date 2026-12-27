@@ -52,6 +52,7 @@ test('1098 #715 two Y works promote the existing candidate before either P work 
   }));
   f.startup.register();
   await f.run();
+  await Promise.all(f.wakeups);
   assert.deepEqual(accounts(f, artist), [['Y', '710', 'auto'], ['P', '610', 'auto']]);
   assert.deepEqual(f.candidates(), []);
   assert.equal(f.requests.filter((url) => url.startsWith('/post.json')).length, 2);

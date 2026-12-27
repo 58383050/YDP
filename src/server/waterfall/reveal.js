@@ -10,12 +10,16 @@ import path from 'node:path';
 export function createReveal({ libraryRoot, spawn = nodeSpawn } = {}) {
   // relPath 来自 WF/REPO#previewFacts／revealTarget（库内记录，非用户原文拼接）；libraryRoot 由
   // 组合根注入（pathConfig.root() 唯一事实源）。resolve 在构造点一次完成，后续只消费结果。
-  function absolutePathOf(relPath) {
-    return path.resolve(libraryRoot(), relPath);
+  function absolutePathOf(relPath, root = libraryRoot()) {
+    return path.resolve(root, relPath);
   }
 
   return {
     absolutePathOf,
+    folderPaths(rows) {
+      const root = libraryRoot();
+      return new Map(rows.map(row => [row.artist_id, absolutePathOf(row.rel_path, root)]));
+    },
     revealByRelPath(relPath) {
       const absolutePath = absolutePathOf(relPath);
       // Windows 资源管理器定位：explorer /select,"<path>"（/select 与路径分列数组参数，

@@ -23,9 +23,7 @@ test('crawl and rescan stop before claim and leave failed work in its existing s
     scheduler: { claimNext: () => { calls.push('increment'); return null; } },
     repository: {
       listTasksByStatus: () => { calls.push('increment-retry'); return []; },
-      countActiveIncrementalTasks: () => 0,
       claimNextRescan: () => { calls.push('rescan'); return null; },
-      promoteFailedRescan: () => { calls.push('rescan-retry'); return null; },
       listActiveRounds: () => [],
       listPublishableRounds: () => [],
     },
@@ -36,7 +34,7 @@ test('crawl and rescan stop before claim and leave failed work in its existing s
   pending = false;
   await engine.runTasks();
   await engine.enqueueRescan();
-  assert.deepEqual(calls, ['increment', 'increment-retry', 'rescan', 'rescan-retry']);
+  assert.deepEqual(calls, ['increment', 'increment-retry', 'rescan']);
 });
 
 test('a similarity page entry during import is serviced on the first resume', () => {

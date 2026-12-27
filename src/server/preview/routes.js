@@ -23,7 +23,7 @@ function workIdOf(value) {
 }
 
 export function createPreviewRoutes({
-  cache, detail = null, scopeOf = () => null, versionOf = null,
+  cache, detail = null, scopeOf = () => null, versionOf = null, fetchPreview,
 }) {
   function argsOf({ workId, pageKey }) {
     const base = { workId, pageKey, scope: scopeOf(workId) };
@@ -37,9 +37,11 @@ export function createPreviewRoutes({
       raw: true, // 二进制正文由本处理器自写，不经 sendJson
       handler: async ({ params, query, res }) => {
         const workId = workIdOf(params.workId);
-        const args = argsOf({ workId, pageKey: pageKeyOf(query) });
+        const page = { workId, pageKey: pageKeyOf(query) };
         // seq 95/96：当前打开的详情走独立直通调度（最高优先、不排普通业务队列）。
-        const result = detail ? await detail.open(args) : await cache.get(args);
+        const result = query.get('local') === '1'
+          ? await fetchPreview({ ...page, localOnly: true })
+          : detail ? await detail.open(argsOf(page)) : await cache.get(argsOf(page));
         if (!result.ok) {
           if (result.reason === 'animatable_excluded') fail(415, { error: 'animatable_excluded' });
           if (result.reason === 'fetch_failed') {
@@ -53,7 +55,7 @@ export function createPreviewRoutes({
           'Content-Length': result.body.byteLength,
           'Cache-Control': 'no-store',
         });
-        res.end(Buffer.from(result.body));
+        res.end(result.body);
       },
     },
     {

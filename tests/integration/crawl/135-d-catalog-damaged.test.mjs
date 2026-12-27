@@ -4,31 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { setupCrawl, createTestEngine } from '../../unit/crawl/_crawl-fixture.js';
-import { createSettlement } from '../../../src/server/crawl/settlement.js';
-import { createVersions } from '../../../src/server/platform/works/versions.js';
-import { createCounters } from '../../../src/server/crawl/counters.js';
-import { createTaskView } from '../../../src/server/crawl/task-view.js';
+import { taskSourceProgress } from './_source-progress-helper.mjs';
 import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 import { createDanbooruClient } from '../../../src/server/platform/adapters/danbooru.js';
 import { listenFree } from '../_listen.js';
 
 function dRowOf(crawl, taskId, accounts) {
-  const counters = createCounters({
-    repository: crawl.repository,
-    settlement: createSettlement({
-      repository: crawl.repository,
-      listVersions: createVersions(crawl.db).listByWork,
-    }),
-  });
-  const view = createTaskView({
-    db: crawl.db,
-    repository: crawl.repository,
-    counters,
-    artistName: () => 'Artist',
-    clock: crawl.clock,
-    accountsOf: () => accounts,
-  });
-  return view.taskDetail(taskId).sourceProgress.find((row) => row.key === 'D');
+  return taskSourceProgress(crawl, taskId, accounts).find((row) => row.key === 'D');
 }
 
 test('135 D 目录条目 id 不是正整数：非作品 ID 不得写入库，损坏页不得报遍历结束', async (t) => {

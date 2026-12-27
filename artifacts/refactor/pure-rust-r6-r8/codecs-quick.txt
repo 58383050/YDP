@@ -1,0 +1,4 @@
+﻿pid=34168
+source=screen
+window=PhysicalSize { width: 1438, height: 893 } at=Ok(PhysicalPosition { x: 109, y: 112 }) scale=1.2395833333333333 refresh_mhz=Some(144000)
+exit=exit code: 1 sampled=false visible=false

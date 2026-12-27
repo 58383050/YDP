@@ -1,0 +1,44 @@
+{
+    "fixedWorkdir":  "D:\\tmp\\r275-l2-runner",
+    "scopeFile":  "artifacts/refactor/pure-rust-parity/scope-b7.txt",
+    "reusedExistingDirectory":  true,
+    "fullCopyPerformed":  false,
+    "incremental":  {
+                        "checked":  152,
+                        "copiedCount":  11,
+                        "copied":  [
+                                       "native/src/gallery/manage/artists.rs",
+                                       "native/src/sample.rs",
+                                       "native/src/sample/new_site.rs",
+                                       "native/tests/contracts/arrivals.rs",
+                                       "native/tests/contracts/artists.rs",
+                                       "native/tests/contracts/blocklist.rs",
+                                       "native/tests/contracts/groups.rs",
+                                       "native/tests/contracts/lookup.rs",
+                                       "native/tests/contracts/mod.rs",
+                                       "native/tests/contracts/placement.rs",
+                                       "native/tests/contracts/selection.rs"
+                                   ],
+                        "unchangedCount":  141,
+                        "scopeOnly":  true
+                    },
+    "runnerNativeFilesBefore":  148,
+    "runnerNativeFilesAfter":  152,
+    "runnerNativeExtrasAfter":  [
+
+                                ],
+    "runnerNativeMissingAfter":  [
+
+                                 ],
+    "allRunnerHashesEqualSource":  true,
+    "sizeGate":  {
+                     "checkedNonLockFiles":  151,
+                     "limitBytes":  20000,
+                     "overLimitCount":  0,
+                     "largest":  {
+                                     "path":  "native/tests/contracts/diagnostics.rs",
+                                     "bytes":  6504,
+                                     "over20000":  false
+                                 }
+                 }
+}

@@ -1,0 +1,35 @@
+﻿TAP version 13
+# Subtest: WebView2 renders the supplied loopback home, blocks cross-origin navigation and exits on owner EOF
+not ok 1 - WebView2 renders the supplied loopback home, blocks cross-origin navigation and exits on owner EOF
+  ---
+  duration_ms: 1669.5746
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tmp\\step24-astra\\control\\tests\\integration\\desktop\\step24-tauri-shell.test.mjs:66:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'foreign document'
+    - 'original document'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'original document'
+  actual: 'foreign document'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tmp/step24-astra/control/tests/integration/desktop/step24-tauri-shell.test.mjs:97:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1986.9668

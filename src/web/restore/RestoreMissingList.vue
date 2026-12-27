@@ -8,16 +8,16 @@
         v-for="f in filters"
         :key="f.value"
         type="button"
-        class="rs-btn"
+        class="yd-action rs-btn"
         :class="{ 'rs-btn--on': filter === f.value }"
         :data-testid="`restore-filter-${f.value}`"
         @click="filter = f.value"
       >{{ f.label }}</button>
       <span class="rs-badge" data-testid="restore-selected-count">{{ selectionBadge }}</span>
-      <button type="button" class="rs-btn" data-testid="restore-select-visible" @click="pick(selectVisible)">全选当前筛选</button>
-      <button type="button" class="rs-btn" data-testid="restore-deselect-visible" @click="pick(deselectVisible)">取消当前筛选已选</button>
-      <button type="button" class="rs-btn" data-testid="restore-clear-all" @click="clearAll">清空所有选择</button>
-      <button type="button" class="rs-btn" data-testid="restore-download" :disabled="busy || summary.total === 0" @click="downloadSelected">
+      <button type="button" class="yd-action rs-btn" data-testid="restore-select-visible" @click="pick(selectVisible)">全选当前筛选</button>
+      <button type="button" class="yd-action rs-btn" data-testid="restore-deselect-visible" @click="pick(deselectVisible)">取消当前筛选已选</button>
+      <button type="button" class="yd-action rs-btn" data-testid="restore-clear-all" @click="clearAll">清空所有选择</button>
+      <button type="button" class="yd-action rs-btn" data-testid="restore-download" :disabled="busy || summary.total === 0" @click="downloadSelected">
         下载已勾选（{{ summary.total }}）
       </button>
     </div>
@@ -113,15 +113,6 @@ export default {
 }
 .rs-badge {
   opacity: 0.85;
-}
-.rs-btn {
-  padding: 2px 8px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--rs-border);
-  border-radius: var(--rs-radius);
-  background: transparent;
-  cursor: pointer;
 }
 .rs-btn--on {
   font-weight: 600;

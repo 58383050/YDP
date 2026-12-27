@@ -39,7 +39,7 @@ export function detailPool({ ports = [7911, 7912, 7913, 7914, 7915, 7916, 7917, 
       cooled.push({ port, ms });
     },
     acquire(task, { onlyPort = null } = {}) {
-      const port = onlyPort ?? ports[0];
+      const port = onlyPort ?? ports.find(p => !task.excludePorts?.includes(p));
       acquired.push({ ...task, onlyPort });
       return {
         wait: Promise.resolve({
@@ -60,7 +60,7 @@ export function detailPool({ ports = [7911, 7912, 7913, 7914, 7915, 7916, 7917, 
             };
           },
         }),
-        hasEligible: true,
+        hasEligible: port != null,
         cancel() {},
         setTier() {
           return true;

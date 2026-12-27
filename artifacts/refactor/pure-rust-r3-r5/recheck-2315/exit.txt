@@ -1,0 +1,2 @@
+﻿flash_failures=0
+bench_exit=0

@@ -1,0 +1,190 @@
+use super::*;
+
+fn pixiv() -> TempDir {
+    let dir = seed();
+    db(&dir)
+        .execute(
+            "UPDATE work_source SET source='P',image_count=3 WHERE work_id=1",
+            [],
+        )
+        .unwrap();
+    dir
+}
+
+#[test]
+fn only_clicked_page_is_written_and_rotation_never_changes_its_bytes() {
+    let dir = pixiv();
+    let bytes = image_bytes(image::ImageFormat::Png);
+    let (host, server) = serve(vec![bytes.clone()]);
+    let mut app = Session::open(&dir);
+    let task = app.send(json!([
+        "add",
+        "1",
+        format!("{host}/p2.png"),
+        "page=2",
+        "angle=270",
+        "tier=4"
+    ]));
+    let panel = app.until(|v| v["badge"]["completed"] == 1);
+    server.join().unwrap();
+    assert_eq!(panel["running"], json!([]));
+    let row = &panel["history"][0];
+    assert_eq!(row["id"], task["id"]);
+    assert_eq!(row["pageIndex"], 2);
+    assert_eq!(row["source"], "P");
+    assert_eq!(row["lossy"], false);
+    assert_eq!(row["fileRelPath"], "Studio 01/4/1 p2 Studio 01.png");
+    let path = dir.path().join("originals/Studio 01/4/1 p2 Studio 01.png");
+    assert_eq!(fs::read(&path).unwrap(), bytes);
+    assert_eq!(
+        fs::read_to_string(path.with_added_extension("rot")).unwrap(),
+        "270"
+    );
+    assert_eq!(fs::read_dir(path.parent().unwrap()).unwrap().count(), 2);
+    app.close();
+    let mut restarted = Session::open(&dir);
+    assert_eq!(restarted.send(json!(["panel"]))["history"], json!([]));
+    let saved = restarted.send(json!(["history"]));
+    assert_eq!(saved["history"].as_array().unwrap().len(), 1);
+    assert_eq!(saved["history"][0]["pageIndex"], 2);
+    assert_eq!(saved["history"][0]["present"], true);
+    restarted.close();
+}
+
+#[test]
+fn page_zero_address_cannot_be_used_as_a_sibling_original() {
+    let dir = pixiv();
+    let socket = loopback::listen().unwrap();
+    let origin = format!("http://{}/p0.png", socket.local_addr().unwrap());
+    db(&dir)
+        .execute(
+            "UPDATE work_source SET origin_url=? WHERE work_id=1",
+            [&origin],
+        )
+        .unwrap();
+    let mut app = Session::open(&dir);
+    for args in [
+        json!(["add", "1", "page=1"]),
+        json!(["add", "1", origin, "page=2"]),
+    ] {
+        assert_eq!(app.send(args)["error"], "explicit page URL required");
+    }
+    assert_eq!(app.send(json!(["panel"]))["running"], json!([]));
+    app.close();
+    socket.set_nonblocking(true).unwrap();
+    assert_eq!(
+        socket.accept().unwrap_err().kind(),
+        std::io::ErrorKind::WouldBlock
+    );
+}
+
+#[test]
+fn invalid_pages_and_batch_requests_never_create_tasks() {
+    let dir = pixiv();
+    let mut app = Session::open(&dir);
+    for args in [
+        json!(["add", "1", "page=3"]),
+        json!(["add", "1", "page=-1"]),
+        json!(["add", "2", "page=1"]),
+        json!(["add", "1,2"]),
+        json!(["add", "161"]),
+    ] {
+        assert!(app.send(args.clone())["error"].is_string(), "{args}");
+    }
+    assert_eq!(app.send(json!(["panel"]))["running"], json!([]));
+    assert_eq!(app.send(json!(["history"]))["history"], json!([]));
+    app.close();
+}
+
+#[test]
+fn repeated_click_coalesces_but_canceling_p1_keeps_p0_waiting_across_restart() {
+    let dir = pixiv();
+    let listener = loopback::listen().unwrap();
+    let url = format!("http://{}/p1.png", listener.local_addr().unwrap());
+    let mut app = Session::open(&dir);
+    let waiting = app.send(json!(["add", "1", "page=0", "angle=90"]));
+    assert_eq!(waiting["error"], "waiting_for_source");
+    let args = json!(["add", "1", url, "page=1"]);
+    let first = app.send(args.clone());
+    let id = first["id"].as_i64().unwrap();
+    assert_eq!(app.send(args)["id"], id);
+    let panel = app.send(json!(["panel"]));
+    assert_eq!(panel["badge"]["running"], 2);
+    assert_eq!(panel["running"][0]["pageIndex"], 1);
+    assert_eq!(
+        app.send(json!(["cancel", id.to_string()]))["status"],
+        "aborted"
+    );
+    app.close();
+    let mut restarted = Session::open(&dir);
+    let panel = restarted.send(json!(["panel"]));
+    assert_eq!(panel["running"].as_array().unwrap().len(), 1);
+    let row = &panel["running"][0];
+    assert_eq!(row["id"], waiting["id"]);
+    assert_eq!(row["pageIndex"], 0);
+    assert_eq!(row["angle"], 90);
+    assert_eq!(row["error"], "waiting_for_source");
+    restarted.close();
+}
+
+#[test]
+fn corrupt_page_does_not_block_or_replace_a_good_sibling() {
+    let dir = pixiv();
+    let png = image_bytes(image::ImageFormat::Png);
+    let (bad, failed) = serve(vec![b"not an image".to_vec()]);
+    let (good, completed) = serve(vec![png.clone()]);
+    let mut app = Session::open(&dir);
+    let broken = app.send(json!(["add", "1", format!("{bad}/p1.png"), "page=1"]));
+    let valid = json!(["add", "1", format!("{good}/p2.png"), "page=2"]);
+    let accepted = app.send(valid.clone());
+    assert_ne!(broken["id"], accepted["id"]);
+    let panel = app.until(|v| v["badge"]["failed"] == 1 && v["badge"]["completed"] == 1);
+    completed.join().unwrap();
+    failed.join().unwrap();
+    assert_eq!(panel["running"][0]["pageIndex"], 1);
+    assert_eq!(panel["history"][0]["pageIndex"], 2);
+    assert!(
+        !dir.path()
+            .join("originals/Studio 01/1 p1 Studio 01.png")
+            .exists()
+    );
+    assert_eq!(app.send(valid)["id"], accepted["id"]);
+    assert_eq!(
+        fs::read(dir.path().join("originals/Studio 01/1 p2 Studio 01.png")).unwrap(),
+        png
+    );
+    app.close();
+}
+
+#[test]
+fn deleting_one_saved_page_only_marks_that_history_entry_missing() {
+    let dir = pixiv();
+    let mut app = Session::open(&dir);
+    for (page, format, ext) in [
+        (0, image::ImageFormat::Png, "png"),
+        (1, image::ImageFormat::Jpeg, "jpg"),
+    ] {
+        let (host, server) = serve(vec![image_bytes(format)]);
+        app.send(json!([
+            "add",
+            "1",
+            format!("{host}/p{page}.{ext}"),
+            format!("page={page}")
+        ]));
+        app.until(|v| v["badge"]["completed"] == page + 1);
+        server.join().unwrap();
+    }
+    let root = dir.path().join("originals/Studio 01");
+    fs::remove_file(root.join("1 p0 Studio 01.png")).unwrap();
+    assert_eq!(app.send(json!(["sync"]))["missing"], 1);
+    app.close();
+    let mut app = Session::open(&dir);
+    let records = app.send(json!(["history"]));
+    let rows = records["history"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    for (page, row) in rows.iter().enumerate() {
+        assert_eq!(row["pageIndex"], page);
+        assert_eq!(row["present"], page == 1);
+    }
+    app.close();
+}

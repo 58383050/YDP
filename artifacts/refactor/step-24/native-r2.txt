@@ -1,0 +1,37 @@
+﻿
+> r275-browse@0.1.0 test:desktop
+> set R275_REQUIRE_DESKTOP=1&& node --test tests/integration/desktop/step24-tauri-shell.test.mjs
+
+✔ desktop rejects remote, credentialed and non-home launch URLs before navigation (224.0572ms)
+✖ WebView2 renders the supplied loopback home, blocks cross-origin navigation and exits on owner EOF (15474.0175ms)
+✔ shortcut renders a cached waterfall on the assigned port and S12 releases the entire session (5322.0644ms)
+ℹ [["desktop.listening",392],["desktop.waterfall",2010],["desktop.frame",2362]]
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21311.1921
+
+✖ failing tests:
+
+test at tests\integration\desktop\step24-tauri-shell.test.mjs:51:1
+✖ WebView2 renders the supplied loopback home, blocks cross-origin navigation and exits on owner EOF (15474.0175ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'no navigation result'
+  - 'original document'
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tmp/step24-astra/desk/tests/integration/desktop/step24-tauri-shell.test.mjs:81:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'no navigation result',
+    expected: 'original document',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

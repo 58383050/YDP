@@ -1,0 +1,18 @@
+{
+    "limitBytes":  20000,
+    "exempt":  [
+                   "native/Cargo.lock"
+               ],
+    "checked":  167,
+    "oversize":  [
+
+                 ],
+    "declaredSizeMismatches":  [
+
+                               ],
+    "max":  {
+                "path":  "native/tests/download.rs",
+                "declaredBytes":  19635,
+                "bytes":  19635
+            }
+}

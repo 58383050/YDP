@@ -1,29 +1,19 @@
-import test from 'node:test';
+// seq 846：不提供单画师手动补源按钮，真实审核面与抓取面无补源端点（进程/HTTP 黑盒契约测试）。
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
-import { createHandler } from '../../../src/server/http.js';
-import { createAttributionRoutes } from '../../../src/server/attribution/routes.js';
-import { listenFree } from '../_listen.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-test('846 不提供单画师手动补源按钮：真实审核面无补源端点', async (t) => {
-  const routes = createAttributionRoutes({
-    review: { listView: () => [], receiveItem: () => ({}) },
-    ai: null,
-    societies: null,
-  });
-  const server = http.createServer(createHandler({ routes, staticRoot: null }));
-  const port = await listenFree(server);
-  t.after(() => {
-    server.closeAllConnections();
-    server.close();
-  });
-  const base = `http://127.0.0.1:${port}`;
+const getServer = createSharedServer(before, after);
 
-  const probe = await fetch(`${base}/api/review/supplement?artistId=1`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: '{}',
-  });
+test('846 不提供单画师手动补源按钮：真实审核面与画师面无补源端点', async () => {
+  const srv = getServer();
+
+  const probe = await srv.request('POST', '/api/review/supplement?artistId=1', {});
   assert.equal(probe.status, 404);
-  assert.deepEqual(routes.filter((r) => /supplement|u-supp/i.test(r.path)), []);
+  assert.equal((await srv.request('POST', '/api/artists/1/supplement', {})).status, 404);
+  assert.equal((await srv.request('POST', '/api/crawl/supplement', { artistId: 1 })).status, 404);
+
+  // 真实审核列表端点仍正常工作。
+  const review = await srv.request('GET', '/api/review/items');
+  assert.equal(review.status, 200);
 });

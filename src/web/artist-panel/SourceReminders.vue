@@ -6,7 +6,7 @@
       <span>{{ item.platform }}：暂无来源</span>
       <button
         type="button"
-        class="source-reminders__btn"
+        class="yd-action source-reminders__btn"
         data-testid="source-reminder-snooze"
         :disabled="busy"
         @click="snooze(item.platform)"
@@ -103,12 +103,5 @@ export default {
 }
 .source-reminders__btn {
   margin-left: auto;
-  padding: 2px 8px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--sm-border);
-  border-radius: var(--sm-radius);
-  background: transparent;
-  cursor: pointer;
 }
 </style>

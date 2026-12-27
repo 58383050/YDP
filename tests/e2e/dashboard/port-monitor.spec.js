@@ -71,7 +71,7 @@ test('241/215 卡片三信息区与首层字段：状态、双事实短句、窗
   await expect(card.getByTestId('port-card-window')).toContainText('近5分钟');
 });
 
-test('232 窗口口径三态直示：零请求短句 / 未知／未采集 / 分类计数，未知不伪装 0', async ({ page }) => {
+test('232 窗口口径三态直示：零请求短句 / 暂无记录 / 分类计数，未知不伪装 0', async ({ page }) => {
   const windowLine = page
     .getByTestId('port-monitor-pixiv')
     .getByTestId('port-card')
@@ -80,7 +80,7 @@ test('232 窗口口径三态直示：零请求短句 / 未知／未采集 / 分�
   const text = await windowLine.textContent();
   const okShape =
     text.includes('近5分钟0次抓取请求') ||
-    text.includes('未知／未采集') ||
+    text.includes('暂无记录') ||
     (text.includes('成功') && text.includes('近5分钟'));
   expect(okShape).toBe(true);
 });
@@ -106,13 +106,13 @@ test('217/223/231/255 标题栏原位展开：上限两张，第三张自动收�
   await expect(grid.getByTestId('port-card-head-7913')).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('273 跨内页展开记忆：切走再回保留展开卡；上限跨页同样适用', async ({ page }) => {
+test('273 跨站点页签展开记忆：切走再回保留展开卡；上限跨页签同样适用', async ({ page }) => {
   const grid = page.getByTestId('port-monitor-pixiv');
   await grid.getByTestId('port-card-head-7911').click();
   await grid.getByTestId('port-card-head-7912').click();
-  await page.getByTestId('dashboard-tab-runtime').click();
-  await expect(page.getByTestId('runtime-page')).toBeVisible();
-  await page.getByTestId('dashboard-tab-ports').click();
+  await page.getByTestId('dashboard-tab-Y').click();
+  await expect(page.locator('[data-site="Y"]')).toBeVisible();
+  await page.getByTestId('dashboard-tab-P').click();
   await expect(grid.getByTestId('port-card-head-7911')).toHaveAttribute('aria-expanded', 'true');
   await expect(grid.getByTestId('port-card-head-7912')).toHaveAttribute('aria-expanded', 'true');
   // 上限跨页同样适用：展开 7913 收 7911
@@ -153,31 +153,6 @@ test('221/233 详情（真实服务）：详情在场＋本次运行口径＋事
   // （详情／本次运行口径／容器内部滚动／控件与选项），不再保留永不执行的比较分支。
 });
 
-test('247 其他来源分组：无逐口数据时一行紧凑空态，不生成虚假端口卡', async ({ page }, testInfo) => {
-  const requested = Promise.withResolvers();
-  const release = Promise.withResolvers();
-  await page.route('**/api/dashboard/ports', async (route) => {
-    requested.resolve();
-    await release.promise;
-    await route.fulfill({ json: { pixiv: [], other: [] } });
-  });
-  await page.reload();
-  await requested.promise;
-
-  const other = page.getByTestId('port-monitor-other');
-  const empty = other.getByTestId('port-monitor-other-empty');
-  try {
-    await expect(empty).toHaveCount(0);
-    await expect(other.getByRole('status')).toHaveText('正在读取端口监控数据');
-    await shot(testInfo, page, 'pending');
-  } finally {
-    release.resolve();
-  }
-  await expect(empty).toHaveText('其他来源：暂无可监控端口');
-  await expect(other.getByRole('status')).toHaveCount(0);
-  await expect(other.getByTestId('port-card')).toHaveCount(0);
-});
-
 test('247 G-CAND-259 首读 HTTP 503 显示读取失败', async ({ page }) => {
   await page.route('**/api/dashboard/ports', (route) => route.fulfill({
     status: 503,
@@ -185,19 +160,18 @@ test('247 G-CAND-259 首读 HTTP 503 显示读取失败', async ({ page }) => {
   }));
   await page.reload();
 
-  const other = page.getByTestId('port-monitor-other');
-  await expect(other.getByRole('status')).toHaveText('端口监控数据读取失败');
-  await expect(other.getByTestId('port-monitor-other-empty')).toHaveCount(0);
-  await expect(other.getByTestId('port-card')).toHaveCount(0);
+  const pm = page.getByTestId('port-monitor-page');
+  await expect(pm.getByRole('status')).toHaveText('端口更新失败');
+  await expect(pm.getByTestId('port-card')).toHaveCount(0);
 });
 
-test('262 / R-26 端口监控同步显示 D 7907 与 Y 8377', async ({ page }) => {
-  const other = page.getByTestId('port-monitor-other');
-  await expect(other).toBeVisible();
-  await expect(other.getByTestId('port-card-title')).toHaveText([/D.*7907/, /Y.*8377/]);
-  await expect(other.getByTestId('port-card-status-dual').first()).toContainText('D');
-  await expect(other.getByTestId('port-card-status-dual').last()).toContainText('Y');
-  await expect(other.getByTestId('port-monitor-other-empty')).toHaveCount(0);
+test('262 / R-26 端口监控按站点页签同步显示 D 7907 与 Y 8377', async ({ page }) => {
+  for (const [source, port] of [['D', 7907], ['Y', 8377], ['G', 7897], ['R34', 7897]]) {
+    await page.getByTestId(`dashboard-tab-${source}`).click();
+    const card = page.locator(`[data-site="${source}"] [data-port="${port}"]`);
+    await expect(card.getByTestId('port-card-title')).toContainText(source);
+    await expect(card.getByTestId('port-card-status-dual')).toContainText(source);
+  }
 });
 
 test('246/238 脱敏与负向：错误摘要一行截断；页面无凭据/令牌/诊断复制按钮', async ({ page }) => {

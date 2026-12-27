@@ -1,0 +1,12 @@
+{
+  "file": "tests/integration/settings/532-display-prefs.test.mjs",
+  "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/settings/532-display-prefs.test.mjs",
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "port": 16463,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__settings__532-display-prefs.test.mjs\\data",
+  "durationMs": 4904,
+  "exitCode": 0,
+  "signal": null,
+  "spawnError": null,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__settings__532-display-prefs.test.mjs\\test.log"
+}

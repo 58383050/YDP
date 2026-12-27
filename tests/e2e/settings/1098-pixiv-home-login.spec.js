@@ -9,11 +9,13 @@ test('1098 Pixiv 与 Danbooru 可分别等待导入，Pixiv 在线核验失败�
     await page.getByTestId('login-P').click();
     const pixivLink = page.getByText(`${env.fakeP.origin}/login.php`, { exact: true });
     await expect(pixivLink).toBeVisible();
+    await page.getByLabel('导入平台').selectOption('D');
     await page.getByTestId('login-D').click();
     const danbooruLink = page.getByText(`${env.fakeD.origin}/login`, { exact: true });
     await expect(danbooruLink).toBeVisible();
     await shot(info, page, 'both-awaiting');
 
+    await page.getByLabel('导入平台').selectOption('P');
     const pixiv = page.getByRole('form', { name: 'Pixiv Cookie 导入' });
     await pixiv.getByLabel('Pixiv Cookie 文件').setInputFiles({
       name: 'pixiv.txt', mimeType: 'text/plain', buffer: Buffer.from('Cookie: PHPSESSID=777_sid-ok-1\n'),
@@ -27,6 +29,7 @@ test('1098 Pixiv 与 Danbooru 可分别等待导入，Pixiv 在线核验失败�
     await pixiv.getByRole('button', { name: '导入并校验' }).click();
     await expect(page.getByTestId('account-uid-P')).toHaveText('777');
     await expect(pixivLink).toHaveCount(0);
+    await page.getByLabel('导入平台').selectOption('D');
     await expect(danbooruLink).toBeVisible();
     await shot(info, page, 'pixiv-saved');
 

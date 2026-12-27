@@ -51,7 +51,7 @@ test('1098 binds a saved account to a matching port and unbinds only the selecte
   assert.equal((await send('GET', pixivPort)).json, null);
 });
 
-test('1098 port card opens the system browser and imports only the verified port session', async (t) => {
+test('1098 port card opens the system browser and binds the verified platform session', async (t) => {
   const opened = [];
   const env = await startPlatformEnv(t, {
     openBrowser: (url) => opened.push(url),
@@ -65,19 +65,20 @@ test('1098 port card opens the system browser and imports only the verified port
   assert.deepEqual(opened, [url, url]);
   assert.equal((await send('POST', portPath, { flowId: flow.flowId, cookie: 'DSESS=d-ok-1' })).json.status, 'success');
   assert.equal((await send('GET', portPath)).json.accountUid, 'd1');
-  assert.deepEqual((await send('GET', '/api/platform/accounts')).json, []);
+  assert.equal((await send('GET', '/api/platform/accounts')).json[0].loginState, 'valid');
 });
 
-test('1098 settings cannot overwrite or unlink an independent port session of the same UID', async (t) => {
+test('1098 settings update and unlink the same UID imported on the card', async (t) => {
   const env = await startPlatformEnv(t, { request: (url, { egress, ...options }) => httpGet(url, options) });
   const send = (method, path, body) => call(env.origin, method, path, body);
   await send('POST', portPath, { cookie: 'DSESS=d-ok-1; scope=port' });
   await send('POST', loginPath, { platform: 'D', cookie: 'DSESS=d-ok-1' });
   const entry = (await send('GET', '/api/platform/ports')).json.find(({ port }) => port === 7907);
-  assert.equal(entry.savedAccountUid, null);
-  assert.equal((await send('DELETE', portPath, danbooru)).status, 409);
-  assert.equal((await send('PUT', portPath, danbooru)).status, 409);
-  assert.equal((await send('GET', portPath)).json.accountUid, 'd1');
+  assert.equal(entry.savedAccountUid, 'd1');
+  assert.equal(env.login.portCredentials(7907).cookies, 'DSESS=d-ok-1');
+  assert.equal((await send('DELETE', portPath, danbooru)).status, 200);
+  assert.equal((await send('GET', portPath)).json, null);
+  assert.equal((await send('PUT', portPath, danbooru)).status, 200);
 });
 
 test('1098 Pixiv qualification uses the credential of the displayed port account', async (t) => {
@@ -160,4 +161,59 @@ test('1098 keeps the link if the system browser fails and discards verification 
   }
   assert.equal((await pending).json.status, 'failed');
   assert.deepEqual((await send('GET', '/api/platform/accounts')).json, []);
+});
+
+test('1098 bound port rejects card import and unscoped logout until explicit unbind', async (t) => {
+  const env = await startPlatformEnv(t, { request: (url, { egress, ...options }) => httpGet(url, options) });
+  const send = (method, body) => call(env.origin, method, portPath, body);
+  await call(env.origin, 'POST', loginPath, { platform: 'D', cookie: 'DSESS=d-ok-1' });
+  assert.equal((await send('PUT', danbooru)).status, 200);
+  for (const body of [{ cookie: 'DSESS=d-ok-1' }, { cookie: 'DSESS=d-ok-2' }, undefined]) {
+    assert.equal((await send('POST', body)).status, 409);
+  }
+  assert.equal((await send('DELETE')).status, 409);
+  await assert.rejects(env.login.importCookie('D', 'DSESS=d-ok-2', 7907), /port_account_occupied/);
+  assert.equal(env.repo.readPortAccount(7907).savedAccountId, env.repo.findActiveAccount('D', 'd1').id);
+  assert.equal((await send('DELETE', danbooru)).status, 200);
+  assert.equal((await send('POST', { cookie: 'DSESS=d-ok-2' })).json.status, 'success');
+});
+
+test('1098 7912 updates the shared Pixiv credential and 7911–7914 all bind saved UIDs', async (t) => {
+  const env = await startPlatformEnv(t, { request: async (_url, { headers }) => {
+    const id = /PHPSESSID=([0-9]+)_/.exec(headers.cookie)[1];
+    return { status: 200, body: pixivHomepage({ id, name: id }) };
+  } });
+  const path = (port) => '/api/platform/ports/' + port + '/account';
+  const send = (method, url, body) => call(env.origin, method, url, body);
+  await send('POST', loginPath, { platform: 'P', cookie: 'PHPSESSID=777_settings' });
+  await send('PUT', path(7911), { platform: 'P', accountUid: '777' });
+  for (const [port, uid] of [[7912, '777'], [7913, '888'], [7914, '999']]) {
+    assert.equal((await send('POST', path(port), { cookie: 'PHPSESSID=' + uid + '_local' })).json.status, 'success');
+  }
+  const summary = (await send('GET', '/api/platform/ports')).json.filter(p => p.port >= 7911 && p.port <= 7915);
+  assert.deepEqual(summary.map(p => [p.port, p.savedAccountUid]), [
+    [7911, '777'], [7912, '777'], [7913, '888'], [7914, '999'], [7915, null],
+  ]);
+  const accounts = (await send('GET', '/api/platform/accounts')).json;
+  assert.deepEqual(accounts.map(a => [a.accountUid, a.loginState]), [['777', 'valid'], ['888', 'valid'], ['999', 'valid']]);
+  for (const port of [7911, 7912, 7913, 7914]) {
+    assert.equal((await send('GET', path(port))).json.savedLoginState, 'valid');
+  }
+  assert.equal(env.login.cookiesFor('P', '777'), 'PHPSESSID=777_local');
+  assert.equal(env.login.portCredentials(7911).cookies, 'PHPSESSID=777_local');
+  assert.equal(env.db.prepare('SELECT count(*) n FROM port_account WHERE cipher IS NOT NULL OR iv IS NOT NULL').get().n, 0);
+  await send('POST', '/api/platform/accounts/P/777/disable', { confirm: true });
+  assert.equal((await send('GET', path(7911))).json, null);
+  assert.equal((await send('GET', path(7912))).json, null);
+  assert.equal(env.login.portCredentials(7913).accountUid, '888');
+});
+
+test('1098 a failed 7912 binding rolls back UID, credential and verified state together', async t => {
+  const env = await startPlatformEnv(t, { request: (url, { egress, ...options }) => httpGet(url, options) });
+  env.db.exec("CREATE TRIGGER abort_bind BEFORE INSERT ON port_account BEGIN SELECT RAISE(ABORT, 'blocked'); END");
+  const result = await call(env.origin, 'POST', '/api/platform/ports/7912/account', { cookie: 'PHPSESSID=777_sid-ok-1' });
+  assert.equal(result.json.status, 'failed');
+  assert.deepEqual(env.repo.listAccounts(), []);
+  assert.equal(env.db.prepare('SELECT COUNT(*) n FROM platform_credential').get().n, 0);
+  assert.equal(env.login.portCredentials(7912), null);
 });

@@ -1,0 +1,12 @@
+{
+  "file": "tests/integration/library/640-fast-start.test.mjs",
+  "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/library/640-fast-start.test.mjs",
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "port": 16195,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__integration__library__640-fast-start.test.mjs\\data",
+  "durationMs": 22409,
+  "exitCode": 0,
+  "signal": null,
+  "spawnError": null,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__integration__library__640-fast-start.test.mjs\\test.log"
+}

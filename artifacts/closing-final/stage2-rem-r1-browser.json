@@ -1,0 +1,958 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "D:\\program files\\tools\\codeg-YDP\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "self.mjs",
+      "--reporter=line,json",
+      "tests/e2e/settings/84-preference-overlap.spec.js",
+      "tests/e2e/settings/84-preference-refresh.spec.js",
+      "tests/e2e/settings/516-priority-input.spec.js",
+      "tests/e2e/settings/515-priority-save.spec.js",
+      "tests/e2e/artist-panel/row-state.spec.js:100",
+      "tests/e2e/artist-panel/sup-13-restart-search-empty.spec.js:82"
+    ],
+    "configFile": "D:\\program files\\tools\\codeg-YDP\\.stage2-r1-local\\self.mjs",
+    "rootDir": "D:/program files/tools/codeg-YDP/.stage2-r1-local/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/program files/tools/codeg-YDP/.stage2-r1-local/self-output",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "D:/program files/tools/codeg-YDP/.stage2-r1-local/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "D:\\program files\\tools\\codeg-YDP\\.stage2-r1-local\\self-output",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "D:\\program files\\tools\\codeg-YDP\\.stage2-r1-local\\tests\\e2e",
+        "snapshotDir": "D:\\program files\\tools\\codeg-YDP\\.stage2-r1-local\\tests\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:15199",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "launchOptions": {
+            "executablePath": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+            "args": [
+              "--disable-background-networking",
+              "--proxy-server=http://127.0.0.1:7140",
+              "--proxy-bypass-list=<-loopback>",
+              "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"
+            ]
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "artist-panel\\row-state.spec.js",
+      "file": "artist-panel/row-state.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "121/1006 多条真实状态全部直显；错误/进度文字可聚焦可点，报错未注册如实提示、任务目标（B04 §5.4）真实导航、不假跳转",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2194,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:00.430Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e118211f0995140d2fcf-63413c2b924d77247967",
+          "file": "artist-panel/row-state.spec.js",
+          "line": 100,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "artist-panel\\sup-13-restart-search-empty.spec.js",
+      "file": "artist-panel/sup-13-restart-search-empty.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "SUP-13 同源同库重启保留五类持久数据并清空搜索",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7629,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:03.635Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "519d2d19f9eb92c24f4b-d7becc30b6131c661bbe",
+          "file": "artist-panel/sup-13-restart-search-empty.spec.js",
+          "line": 82,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "settings\\515-priority-save.spec.js",
+      "file": "settings/515-priority-save.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "515 draft survives guarded exit, a real failure rolls back all groups, and retry saves once",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1642,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:11.689Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cef5fe1d06d199c6d1ae-1a2c43e4559a00fff09a",
+          "file": "settings/515-priority-save.spec.js",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "settings\\516-priority-input.spec.js",
+      "file": "settings/516-priority-input.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "514/516 three orders stack vertically, dragging and keyboard move only accepted new sources",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1217,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:13.363Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ae9cb37479d76bbe5018-1ba749dfe74d5ee35bec",
+          "file": "settings/516-priority-input.spec.js",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "settings\\84-preference-overlap.spec.js",
+      "file": "settings/84-preference-overlap.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "84 键位保存在途时导入落库，后到的保存只改用户动过的动作",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1579,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:14.634Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51fab59dd4a8fadf205b-860cb205c55fe779da34",
+          "file": "settings/84-preference-overlap.spec.js",
+          "line": 43,
+          "column": 1
+        },
+        {
+          "title": "84 导入在途时先保存键位：随后到达的导入按所选整项覆盖，界面一致",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1261,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:16.230Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51fab59dd4a8fadf205b-6325b14d9561bca63ccc",
+          "file": "settings/84-preference-overlap.spec.js",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "84 键位保存在途时继续编辑另一动作，返回后该草稿仍在",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1043,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:17.508Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51fab59dd4a8fadf205b-45e92fe98bf737032eff",
+          "file": "settings/84-preference-overlap.spec.js",
+          "line": 83,
+          "column": 1
+        },
+        {
+          "title": "84 键位重读失败一次后，服务端当前值允许的改动可以保存",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1170,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:18.572Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51fab59dd4a8fadf205b-bb5635cc3b7e20d0f9d3",
+          "file": "settings/84-preference-overlap.spec.js",
+          "line": 100,
+          "column": 1
+        },
+        {
+          "title": "84 真实重键仍被拒绝，草稿保留、库不变",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 855,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:19.754Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51fab59dd4a8fadf205b-ef175f068f33b1e8b2f2",
+          "file": "settings/84-preference-overlap.spec.js",
+          "line": 130,
+          "column": 1
+        },
+        {
+          "title": "84 设置抽屉载入旧名单后导入落库，添加只作用于该词",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 918,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:20.621Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51fab59dd4a8fadf205b-2558c2b1265cfaf4764c",
+          "file": "settings/84-preference-overlap.spec.js",
+          "line": 161,
+          "column": 3
+        },
+        {
+          "title": "84 设置抽屉载入旧名单后导入落库，删除只作用于该词",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 888,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:21.549Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51fab59dd4a8fadf205b-7eab3985353b401db55e",
+          "file": "settings/84-preference-overlap.spec.js",
+          "line": 161,
+          "column": 3
+        },
+        {
+          "title": "84 来源排序保存在途时导入落库，未编辑组保持导入值",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1097,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:22.448Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51fab59dd4a8fadf205b-42a70c221d31ab95b5a5",
+          "file": "settings/84-preference-overlap.spec.js",
+          "line": 177,
+          "column": 1
+        },
+        {
+          "title": "84 导入在途时点保存未改过的列数与缓存上限：不发请求，导入值保留",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 995,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:23.557Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "51fab59dd4a8fadf205b-1f12e0c72a418ad0c47d",
+          "file": "settings/84-preference-overlap.spec.js",
+          "line": 203,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "settings\\84-preference-refresh.spec.js",
+      "file": "settings/84-preference-refresh.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "84 应用后主题、抽屉字段、键位、图库与已打开过的来源优先级就地刷新",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1520,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:24.580Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ede813e47ffb689ef93c-ef9834345a45224431ba",
+          "file": "settings/84-preference-refresh.spec.js",
+          "line": 26,
+          "column": 1
+        },
+        {
+          "title": "84 刷新只触及已应用项：未保存的抽屉字段与来源优先级草稿保留",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1315,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:26.112Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ede813e47ffb689ef93c-66f9777fa9aa3ce3b6e0",
+          "file": "settings/84-preference-refresh.spec.js",
+          "line": 75,
+          "column": 1
+        },
+        {
+          "title": "84 导入后保存单组草稿，未编辑组保持导入值",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1258,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:27.439Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ede813e47ffb689ef93c-37f7bb8f2f40ba1e9a9c",
+          "file": "settings/84-preference-refresh.spec.js",
+          "line": 101,
+          "column": 1
+        },
+        {
+          "title": "84 导入后重读来源排序失败时，保存只交改过的组，导入组保持",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1271,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:28.716Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ede813e47ffb689ef93c-ede7490a2b5b991f969d",
+          "file": "settings/84-preference-refresh.spec.js",
+          "line": 115,
+          "column": 1
+        },
+        {
+          "title": "84 导入一条键位变化保留另一条未保存草稿，保存后两者都在",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 932,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:30.000Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ede813e47ffb689ef93c-e0aec4826aec9a8132da",
+          "file": "settings/84-preference-refresh.spec.js",
+          "line": 142,
+          "column": 1
+        },
+        {
+          "title": "84 导入项正好有未保存草稿时保留草稿，同批无草稿项照常刷新",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1045,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:30.943Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ede813e47ffb689ef93c-6afe057c8896126c9d1d",
+          "file": "settings/84-preference-refresh.spec.js",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "84 连续两次导入时迟到的旧读取不回写，保存后保持最新导入值",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1517,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:32.002Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ede813e47ffb689ef93c-bd378556aba4fcffc04f",
+          "file": "settings/84-preference-refresh.spec.js",
+          "line": 215,
+          "column": 1
+        },
+        {
+          "title": "84 键位重读失败后保存另一动作：只交改过的动作，导入值保持",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1110,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:33.530Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ede813e47ffb689ef93c-67d6a0116da3deca90c2",
+          "file": "settings/84-preference-refresh.spec.js",
+          "line": 241,
+          "column": 1
+        },
+        {
+          "title": "84 缓存上限：迟到旧读取不回写，重读失败时保存不把旧值写回",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1472,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:34.652Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ede813e47ffb689ef93c-4df993eabe76095d1bde",
+          "file": "settings/84-preference-refresh.spec.js",
+          "line": 273,
+          "column": 1
+        },
+        {
+          "title": "84 应用在途关闭抽屉，已写入项仍然生效",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1099,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T00:32:36.135Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ede813e47ffb689ef93c-c9f8feab7e1c40c6fe76",
+          "file": "settings/84-preference-refresh.spec.js",
+          "line": 310,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-13T00:31:56.566Z",
+    "duration": 40899.906,
+    "expected": 23,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

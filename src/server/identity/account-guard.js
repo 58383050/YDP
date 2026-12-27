@@ -1,4 +1,5 @@
 // 身份域存在性守卫：唯一实现，供 binding.js 与 names.js 复用，消除二者循环依赖。
+import { onlyParticipation } from './candidate-reads.js';
 import { notFound } from '../errors.js';
 
 export function requireAccount(repo, accountId) {
@@ -21,6 +22,6 @@ export function requireName(repo, nameId) {
 
 export function requireCandidate(repo, candidateId) {
   const candidate = repo.getCandidate(candidateId);
-  if (!candidate) throw notFound('candidate_not_found');
+  if (!candidate || onlyParticipation(candidate.evidence)) throw notFound('candidate_not_found');
   return candidate;
 }

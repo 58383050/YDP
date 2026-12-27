@@ -1,0 +1,4 @@
+[
+  "tests/integration/b12/862-no-daily-global-round.test.mjs",
+  "tests/integration/image/80-static-jxl-chain.test.js"
+]

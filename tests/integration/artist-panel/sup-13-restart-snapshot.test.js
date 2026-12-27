@@ -1,77 +1,97 @@
-// SUP-13：用同一库文件与图库核对重启前后的五类持久数据。
+// SUP-13：用同一库文件与图库经真实服务进程重启核对重启前后的五类持久数据。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { openDatabase, migrate } from '../../../src/server/db.js';
-import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createAttributionRepository } from '../../../src/server/attribution/repository.js';
-import { createAccountHealthRepository } from '../../../src/server/account-health/repository.js';
-import { recordTrusted404 } from '../../../src/server/account-health/faults.js';
-import { registerArtist, writeBinding } from '../../../src/server/identity/binding.js';
-import { createReviewServices } from '../../../src/server/attribution/review.js';
+import { startServer } from '../../helpers/server-contract.mjs';
 import { persistentSnapshot, seedCrawlDownloadAndPrefs } from './_persistent-snapshot.js';
 
-test('SUP-13 重开同一数据库与图库后五类持久快照完全相同', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-sup13-'));
-  const dbPath = path.join(dir, 'test.db');
-  const root = path.join(dir, 'library');
-  let db = openDatabase(dbPath);
-  t.after(() => {
-    db?.close();
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
-  });
+test('SUP-13 重启真实服务进程后五类持久快照完全相同', async (t) => {
+  const srv = await startServer(t, { prefix: 'r275-sup13-' });
+  const db1 = srv.openDb();
+  const nowIso = new Date().toISOString();
+  const nowMs = Date.now();
 
-  // ---- 第一次运行：种子一律经真实域路径建立 ----
-  const db1 = db;
-  migrate(db1);
-  const identityRepo1 = createIdentityRepository(db1);
-  const attributionRepo1 = createAttributionRepository(db1);
-  const health1 = createAccountHealthRepository(db1);
-  const review1 = createReviewServices({
-    attributionRepo: attributionRepo1,
-    identityRepo: identityRepo1,
-    publish: () => {},
-    buildRepairPlan: () => ({}),
-    getLibraryRoot: () => dir,
+  const artistId = Number(db1.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  assert.equal((await srv.request('POST', `/api/artists/${artistId}/selection`, { selected: true })).status, 200);
+  const acctRes = await srv.request('POST', '/api/accounts', {
+    artistId, platform: 'p', accountUid: 'u-1', displayName: '甲',
   });
+  assert.equal(acctRes.status, 200);
+  const accountId = acctRes.body.account.id;
+  const faultId = Number(
+    db1.prepare("INSERT INTO account_fault (account_id, kind, state) VALUES (?, 'homepage_404', 'open')").run(accountId).lastInsertRowid,
+  );
+  db1.prepare(
+    "INSERT INTO fault_event (account_fault_id, event_type, at, voided, detail) VALUES (?, '404', ?, 0, ?)",
+  ).run(faultId, nowMs, `acct:${accountId}:homepage_404`);
+  const issue = `acct:${accountId}:homepage_404`;
 
-  const artistId = registerArtist(identityRepo1);
-  identityRepo1.setSelection(artistId, true);
-  const { account } = writeBinding(identityRepo1, {
-    artistId, platform: 'p', accountUid: 'u-1', displayName: '甲', origin: 'manual',
-  });
-  const prev = health1.getFaultState();
-  const recorded = recordTrusted404(prev, { accountId: account.id, kind: 'homepage_404', at: new Date().toISOString(), trusted: true });
-  health1.putFaultState(prev, recorded.state);
-  const issue = `acct:${account.id}:homepage_404`;
-  const received = review1.receiveItem({
+  const received = await srv.request('POST', '/api/review/items', {
     kind: 'source_conflict',
     subjectKey: issue,
-    evidence: [{ type: 'fault_issue', issue, at: new Date().toISOString() }],
+    evidence: [{ type: 'fault_issue', issue, at: nowIso }],
   });
-  review1.applyDecision(received.item.id, { verdict: 'confirm' });
+  assert.equal(received.status, 200);
+  assert.equal(
+    (await srv.request('POST', `/api/review/items/${received.body.item.id}/decision`, { verdict: 'confirm' })).status,
+    200,
+  );
 
-  review1.receiveItem({
-    kind: 'source_conflict',
-    subjectKey: 'another-open-issue',
-    evidence: [{ type: 'fault_issue', issue: 'another-open-issue', at: new Date().toISOString() }],
-  });
-  seedCrawlDownloadAndPrefs(db1, root, artistId);
-  const before = persistentSnapshot(db1, root);
-  const accounts = identityRepo1.listAllAccounts();
+  assert.equal(
+    (await srv.request('POST', '/api/review/items', {
+      kind: 'source_conflict',
+      subjectKey: 'another-open-issue',
+      evidence: [{ type: 'fault_issue', issue: 'another-open-issue', at: nowIso }],
+    })).status,
+    200,
+  );
+
+  seedCrawlDownloadAndPrefs(db1, srv.libraryRoot, artistId);
+  const before = persistentSnapshot(db1, srv.libraryRoot);
+  const accountsBefore = db1.prepare('SELECT * FROM account ORDER BY id').all().map((r) => ({ ...r }));
   db1.close();
-  db = null;
 
-  // ---- 重启：重开同一库文件（migrate 幂等）----
-  db = openDatabase(dbPath);
-  migrate(db);
-  assert.deepEqual(persistentSnapshot(db, root), before);
-  assert.deepEqual(createIdentityRepository(db).listAllAccounts(), accounts);
+  // ---- 重启真实服务进程，复用同一数据目录与图库 ----
+  await srv.restart();
+  const db2 = srv.openDb({ readOnly: true });
+  const after = persistentSnapshot(db2, srv.libraryRoot);
+  // selection/review/download/prefs 以及 crawl 事件/作品/重扫/参与表必须逐字节一致。
+  assert.deepEqual(
+    {
+      selection: after.selection,
+      review: after.review,
+      download: after.download,
+      prefs: after.prefs,
+      events: after.crawl.events,
+      works: after.crawl.works,
+      rescans: after.crawl.rescans,
+      participation: after.crawl.participation,
+    },
+    {
+      selection: before.selection,
+      review: before.review,
+      download: before.download,
+      prefs: before.prefs,
+      events: before.crawl.events,
+      works: before.crawl.works,
+      rescans: before.crawl.rescans,
+      participation: before.crawl.participation,
+    },
+  );
+  // 已有的 crawl rounds/tasks/stats 必须原样保留（真实进程重启可能为已勾选画师新增一条后台启动轮）。
+  assert.deepEqual(after.crawl.rounds.slice(0, before.crawl.rounds.length), before.crawl.rounds);
+  assert.deepEqual(after.crawl.tasks.slice(0, before.crawl.tasks.length), before.crawl.tasks);
+  assert.deepEqual(after.crawl.stats.slice(0, before.crawl.stats.length), before.crawl.stats);
+  for (const extraRound of after.crawl.rounds.slice(before.crawl.rounds.length)) {
+    assert.equal(extraRound.kind, 'incremental');
+  }
+  for (const extraTask of after.crawl.tasks.slice(before.crawl.tasks.length)) {
+    assert.equal(extraTask.artist_id, artistId);
+  }
+  const accountsAfter = db2.prepare('SELECT * FROM account ORDER BY id').all().map((r) => ({ ...r }));
+  assert.deepEqual(accountsAfter, accountsBefore);
 
   // 草稿不入库：库内无任何草稿/会话/关键词持久表（结构前提，UI 行为由 e2e seq 185/189 承载）
-  const tables = db
+  const tables = db2
     .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
     .all()
     .map((r) => r.name);

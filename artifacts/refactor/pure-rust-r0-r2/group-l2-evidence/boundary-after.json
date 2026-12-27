@@ -1,0 +1,16 @@
+﻿{
+    "capturedAt":  "2026-12-26T12:01:13.3269212Z",
+    "productionPort3001Pid":  null,
+    "isolationPort15358Listening":  false,
+    "productionDb":  {
+                         "exists":  true,
+                         "bytes":  8773267456,
+                         "lastWriteUtc":  "2026-12-26T08:08:23.1377492Z"
+                     },
+    "sourceDist":  {
+                       "exists":  true,
+                       "lastWriteUtc":  "2026-12-26T08:15:01.4885144Z"
+                   },
+    "runnerNodeProcessCount":  0,
+    "runnerTargetProcessCount":  0
+}

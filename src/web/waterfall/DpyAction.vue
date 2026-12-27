@@ -3,6 +3,7 @@
     :open="open"
     :anchor="anchor"
     :results="results"
+    :has-pending-new-site="hasPendingNewSite"
     @confirm="confirm"
     @retry="confirm"
     @cancel="cancel"
@@ -17,6 +18,7 @@ import { showOperationNotice } from '../shell/operation-notice.js';
 export default {
   name: 'DpyAction',
   components: { DpyConfirmDialog },
+  props: { hasPendingNewSite: { type: Boolean, default: false } },
   data() {
     return { open: false, anchor: null, results: [], retryOf: null };
   },

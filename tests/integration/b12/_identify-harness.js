@@ -6,14 +6,20 @@ import { listenFree } from '../_listen.js';
 import { createIdentifyRoutes } from '../../../src/server/identity/identify.js';
 import { createPlatformClientFactory } from '../../../src/server/wiring/platform-clients.js';
 import { createHandler } from '../../../src/server/http.js';
+import { httpGet } from '../../../src/server/platform/http-get.js';
 
 export function mockEgress(t) {
   const agent = new MockAgent();
   agent.disableNetConnect();
   const previous = getGlobalDispatcher();
+  // 环境代理会给请求指定独立 dispatcher，导致请求越过 MockAgent 到达真实站点。
+  const previousBypass = process.env.no_proxy;
+  process.env.no_proxy = '*';
   setGlobalDispatcher(agent);
   t.after(async () => {
     setGlobalDispatcher(previous);
+    if (previousBypass === undefined) delete process.env.no_proxy;
+    else process.env.no_proxy = previousBypass;
     await agent.close();
   });
   return agent;
@@ -46,7 +52,7 @@ export function postJson(port, body) {
 
 // db 用于平台客户端工厂：P 的站点事实取自 source_adapter.target_domain（迁移默认 pixiv）。
 export async function startIdentifyApp(t, { repo, db }, baseUrl) {
-  const clientFor = createPlatformClientFactory(db);
+  const clientFor = createPlatformClientFactory(db, undefined, undefined, { request: httpGet });
   const server = http.createServer(
     createHandler({
       routes: createIdentifyRoutes({ repo, baseUrl, clientFor }),

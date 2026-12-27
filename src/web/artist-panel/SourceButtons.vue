@@ -7,8 +7,8 @@
     :data-mode="mode"
   >
     <!-- 账号记录经 props 从既有本地读取面取得；界面只读这份本地数据，不抓取（裁定三）。
-         左键（B12 已登记移交）：账号记录无权威主页字段，不渲染为链接、不发明 URL，
-         悬停提示说明「主页地址待平台核实」；右键 = 人工「正常 / 停用」两项动作（seq 144）。
+         左键：读取面提供已核实主页或画师档案 URL 时渲染真实链接；缺少地址时
+         悬停提示说明「主页地址待平台核实」（seq 5/8/144/461/463/464）。右键 = 人工「正常 / 停用」两项动作。
          两种显示面共用本组件（不复制第二份实现）：list＝M3 独立账号按钮面（标签取记录显示名），
          row＝画师行内 P/Y/D（同平台多账号 P1/P2，seq 119）。 -->
     <div class="source-buttons__row" :data-testid="mode === 'list' ? 'artist-row' : 'artist-row-sources'">
@@ -19,8 +19,11 @@
         :data-testid="'account-button-' + item.id"
         class="account-button"
         :class="'account-button--' + item.kind"
+        :href="item.homepageUrl || undefined"
+        :target="item.homepageUrl ? '_blank' : undefined"
+        :rel="item.homepageUrl ? 'noopener' : undefined"
         :style="buttonStyle(item)"
-        @mouseenter="hoverId = item.id"
+        @mouseenter="onAccountEnter(item)"
         @mouseleave="hoverId = null"
         @contextmenu.stop.prevent="openMenu(item)"
       >
@@ -47,8 +50,8 @@
         class="account-menu__item"
         data-testid="account-menu-item"
       >{{ issue }}</div>
-      <button class="account-menu__action" data-testid="account-menu-normal" @click="act('normal')">正常</button>
-      <button class="account-menu__action" data-testid="account-menu-disable" @click="act('disable')">停用</button>
+      <button class="yd-action account-menu__action" data-testid="account-menu-normal" @click="act('normal')">正常</button>
+      <button class="yd-action account-menu__action" data-testid="account-menu-disable" @click="act('disable')">停用</button>
       <button
         class="account-menu__entry"
         data-testid="account-menu-entry"
@@ -62,6 +65,7 @@
 
 <script>
 import tokens from '../shell/tokens.json';
+import { pixivArtworksUrl } from '../../shared/artist-profile.js';
 
 const AB = tokens.accountButtons;
 const C = tokens.colors;
@@ -80,20 +84,22 @@ const TYPE_LABEL = {
 
 const HOME_TITLE = '主页地址待平台核实';
 
+// G126/G529：画师行的按钮次序独立于图片、标签和名称的来源优先级。
+const letterOf = account => account.badge ?? account.platform.trim().toUpperCase();
+
 // seq 119：同一画师同一平台多个已确认独立账号，用平台字母＋稳定顺序编号（P1/P2、Y1/Y2、D1/D2），
 // 单账号保持原字母（不强加 1）。顺序＝读取面给出的账号记录顺序（身份域 ORDER BY id，稳定）。
 // 本函数是这条显示规则的唯一实现：画师行内主来源与「其他来源」浮层都只调用它。
 export function sourceLabels(accounts) {
   const counts = new Map();
-  const letterOf = (platform) => String(platform).trim().charAt(0).toUpperCase();
   for (const account of accounts) {
-    const letter = letterOf(account.platform);
+    const letter = letterOf(account);
     counts.set(letter, (counts.get(letter) ?? 0) + 1);
   }
   const seen = new Map();
   const labels = new Map();
   for (const account of accounts) {
-    const letter = letterOf(account.platform);
+    const letter = letterOf(account);
     if (counts.get(letter) > 1) {
       const n = (seen.get(letter) ?? 0) + 1;
       seen.set(letter, n);
@@ -116,6 +122,14 @@ export default {
   },
   data() {
     return { hoverId: null, menu: null, actionError: null };
+  },
+  mounted() {
+    document.addEventListener('mousedown', this.onDocumentDown);
+    document.addEventListener('mousemove', this.onDocumentMove);
+  },
+  beforeDestroy() {
+    document.removeEventListener('mousedown', this.onDocumentDown);
+    document.removeEventListener('mousemove', this.onDocumentMove);
   },
   computed: {
     // 主题读取点唯一＝$vuetify.theme.dark（与 DashboardPage.vue:76 同一既有范式）；
@@ -144,7 +158,11 @@ export default {
       return this.mode === 'row' ? sourceLabels(this.accounts) : null;
     },
     viewModels() {
-      return this.accounts.map((a) => this.toViewModel(a));
+      // 稳定排序保留同平台的读取顺序，与 sourceLabels 的编号一致。
+      const accounts = this.mode === 'row'
+        ? this.accounts.slice().sort((left, right) => left.rank - right.rank)
+        : this.accounts;
+      return accounts.map((a) => this.toViewModel(a));
     },
     visibleAccounts() {
       return this.viewModels.filter((v) => v.state !== 'disabled'); // G152 停用账号隐藏
@@ -168,7 +186,10 @@ export default {
         kind: isFault ? 'homepage_fault' : isIdentity ? KIND.identityPending : 'normal',
         // 行内标签只有字母/编号，可核实文字（显示名、待核实说明）进悬停提示。
         label,
-        title: this.mode === 'row' && a.displayName ? `${a.displayName} · ${HOME_TITLE}` : HOME_TITLE,
+        homepageUrl: pixivArtworksUrl(a.homepageUrl ?? null),
+        title: a.homepageUrl
+          ? (a.displayName ? `${a.displayName} · 主页` : '主页')
+          : (this.mode === 'row' && a.displayName ? `${a.displayName} · ${HOME_TITLE}` : HOME_TITLE),
         secondary: isFault && isIdentity,
         tooltip:
           primary === null
@@ -204,6 +225,18 @@ export default {
     openMenu(item) {
       this.menu = item;
       this.actionError = null;
+    },
+    onDocumentDown(event) {
+      if (this.menu && !this.$el.contains(event.target)) this.menu = null;
+    },
+    onDocumentMove(event) {
+      if (!this.menu) return;
+      const button = event.target.closest?.('[data-testid^="account-button-"]');
+      if (button && button.dataset.testid !== `account-button-${this.menu.id}`) this.menu = null;
+    },
+    onAccountEnter(item) {
+      this.hoverId = item.id;
+      if (this.menu && this.menu.id !== item.id) this.menu = null;
     },
     // seq 184 接收（方案卷 1 §141）：入口改为路由跳转，携带同一故障对象标识（sharedIssueId），
     // 打开审核工作台（#/review/?issue= 精确形态）；定位与未找到退路由工作台承担（499）。
@@ -256,6 +289,7 @@ export default {
 }
 .source-buttons[data-mode='row'] {
   padding: 0;
+  max-width: 100%;
 }
 .source-buttons[data-mode='row'] .source-buttons__row {
   padding: 0;
@@ -266,7 +300,8 @@ export default {
   align-items: center;
   padding: 4px 10px;
   font: inherit;
-  border-radius: 3px;
+  min-height: 36px;
+  border-radius: 10px;
   background: transparent;
   cursor: default;
   text-decoration: none;
@@ -318,16 +353,16 @@ export default {
   border-radius: var(--sb-radius);
   background: var(--sb-light-surface);
   color: var(--sb-light-text);
+  pointer-events: none;
+}
+.account-menu > * {
+  pointer-events: none;
+}
+.account-menu button {
+  pointer-events: auto;
 }
 .account-menu__action {
   margin: 4px 4px 0 0;
-  padding: 2px 8px;
-  font: inherit;
-  border: 1px solid var(--sb-border-light);
-  border-radius: 3px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
 }
 .account-menu__entry {
   display: block;

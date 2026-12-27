@@ -1,0 +1,110 @@
+[
+    {
+        "root":  "workspace",
+        "path":  "artifacts/B02/rule-table.md",
+        "bytes":  157404,
+        "sha256":  "161e6f362457c7346725f45b852e88022a63d7d92e9d3fc30411326ffadf05d8",
+        "attributesBefore":  "Archive",
+        "attributes":  "ReadOnly, Archive",
+        "readOnly":  true
+    },
+    {
+        "root":  "workspace",
+        "path":  "artifacts/B02/fill.json",
+        "bytes":  120907,
+        "sha256":  "e44c7500f9f259c262dcf172450b71fb529d34ca377e09a230bfc70b4a35cc1d",
+        "attributesBefore":  "Archive",
+        "attributes":  "ReadOnly, Archive",
+        "readOnly":  true
+    },
+    {
+        "root":  "workspace",
+        "path":  "artifacts/B04/rule-table.md",
+        "bytes":  885516,
+        "sha256":  "b27eebc6feb21d28d3bbe2e8b11dfe7c1036beb73ac0455845078991d1e55249",
+        "attributesBefore":  "Archive",
+        "attributes":  "ReadOnly, Archive",
+        "readOnly":  true
+    },
+    {
+        "root":  "workspace",
+        "path":  "artifacts/B04/fill.json",
+        "bytes":  339192,
+        "sha256":  "9428fb96366391d95654eb5b35756082ed0a6f465297414f3fb87267de1da053",
+        "attributesBefore":  "Archive",
+        "attributes":  "ReadOnly, Archive",
+        "readOnly":  true
+    },
+    {
+        "root":  "workspace",
+        "path":  "artifacts/B07/rule-table.md",
+        "bytes":  44138,
+        "sha256":  "91cadb4eb9c4a41ef63d2521f66a9ea9c2575b49f6a20c3016aa0bda6d4ed08b",
+        "attributesBefore":  "Archive",
+        "attributes":  "ReadOnly, Archive",
+        "readOnly":  true
+    },
+    {
+        "root":  "workspace",
+        "path":  "artifacts/B07/fill.json",
+        "bytes":  23314,
+        "sha256":  "e1008c1f31dbb8093fb1908e274f87c9856710f4364964058e52617abd021384",
+        "attributesBefore":  "Archive",
+        "attributes":  "ReadOnly, Archive",
+        "readOnly":  true
+    },
+    {
+        "root":  "runner",
+        "path":  "artifacts/B02/rule-table.md",
+        "bytes":  157404,
+        "sha256":  "161e6f362457c7346725f45b852e88022a63d7d92e9d3fc30411326ffadf05d8",
+        "attributesBefore":  "ReadOnly, Archive",
+        "attributes":  "ReadOnly, Archive",
+        "readOnly":  true
+    },
+    {
+        "root":  "runner",
+        "path":  "artifacts/B02/fill.json",
+        "bytes":  120907,
+        "sha256":  "e44c7500f9f259c262dcf172450b71fb529d34ca377e09a230bfc70b4a35cc1d",
+        "attributesBefore":  "ReadOnly, Archive",
+        "attributes":  "ReadOnly, Archive",
+        "readOnly":  true
+    },
+    {
+        "root":  "runner",
+        "path":  "artifacts/B04/rule-table.md",
+        "bytes":  885516,
+        "sha256":  "b27eebc6feb21d28d3bbe2e8b11dfe7c1036beb73ac0455845078991d1e55249",
+        "attributesBefore":  "ReadOnly, Archive",
+        "attributes":  "ReadOnly, Archive",
+        "readOnly":  true
+    },
+    {
+        "root":  "runner",
+        "path":  "artifacts/B04/fill.json",
+        "bytes":  339192,
+        "sha256":  "9428fb96366391d95654eb5b35756082ed0a6f465297414f3fb87267de1da053",
+        "attributesBefore":  "ReadOnly, Archive",
+        "attributes":  "ReadOnly, Archive",
+        "readOnly":  true
+    },
+    {
+        "root":  "runner",
+        "path":  "artifacts/B07/rule-table.md",
+        "bytes":  44138,
+        "sha256":  "91cadb4eb9c4a41ef63d2521f66a9ea9c2575b49f6a20c3016aa0bda6d4ed08b",
+        "attributesBefore":  "ReadOnly, Archive",
+        "attributes":  "ReadOnly, Archive",
+        "readOnly":  true
+    },
+    {
+        "root":  "runner",
+        "path":  "artifacts/B07/fill.json",
+        "bytes":  23314,
+        "sha256":  "e1008c1f31dbb8093fb1908e274f87c9856710f4364964058e52617abd021384",
+        "attributesBefore":  "ReadOnly, Archive",
+        "attributes":  "ReadOnly, Archive",
+        "readOnly":  true
+    }
+]

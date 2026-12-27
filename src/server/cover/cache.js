@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const native = createRequire(import.meta.url)('../native/kernel.node');
 // B06 M3 普通封面长期缓存（seq 741/743/745）：
 // 磁盘布局＝dataDir/cover/<workId>_<safePageKey>.bin + .meta.json（私有实现，不对外暴露路径）。
 // 原子写 .part- ＋ 写盘失败立即 safeUnlink，绝不残留半成品；仅提供按画师清理（无全站清空入口）；
@@ -11,9 +13,10 @@ function safeKey(key) {
   return String(key).replace(KEY_SAFE_RE, '_');
 }
 
-function coverId(workId, pageKey) {
+// 变体是缓存身份的一部分：缩略图与样本图来自不同远端资源，不得互相顶替命中。
+function coverId(workId, pageKey, variant = 'sample') {
   const pk = pageKey == null || pageKey === '' ? 'single' : `p_${safeKey(pageKey)}`;
-  return `${workId}_${pk}`;
+  return `${workId}_${pk}${variant === 'thumb' ? '_thumb' : ''}`;
 }
 
 function safeUnlink(file) {
@@ -33,8 +36,8 @@ export function createCoverCache({ dataDir }) {
   const dir = path.join(dataDir, 'cover');
   fs.mkdirSync(dir, { recursive: true });
 
-  // 工厂闭包内索引（支持重启后直接按 artistId 清理，不驻模块级全局变量）。
   const entries = new Map();
+  const reads = new Map();
 
   function pathsOf(id) {
     return {
@@ -43,29 +46,33 @@ export function createCoverCache({ dataDir }) {
     };
   }
 
-  for (const name of fs.readdirSync(dir)) {
-    if (!name.endsWith('.meta.json')) continue;
-    const id = name.slice(0, -'.meta.json'.length);
+  function parseMeta(id, text) {
+    const meta = JSON.parse(text);
+    if (!Number.isInteger(meta?.workId) || !Number.isInteger(meta.artistId) ||
+        coverId(meta.workId, meta.pageKey, meta.variant) !== id) return null;
+    return meta;
+  }
+
+  function lookup(id) {
+    return native.lookup(entries, id, loadMeta);
+  }
+
+  function loadMeta(id) {
+    const { binPath, metaPath } = pathsOf(id);
+    if (!fs.existsSync(binPath)) return null;
     try {
-      const meta = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
-      if (meta && Number.isInteger(meta.workId) && Number.isInteger(meta.artistId)) {
-        entries.set(id, {
-          workId: meta.workId,
-          pageKey: meta.pageKey ?? null,
-          artistId: meta.artistId,
-          contentType: meta.contentType || 'image/webp',
-        });
-      }
+      const meta = parseMeta(id, fs.readFileSync(metaPath, 'utf8'));
+      return meta;
     } catch {
-      /* 不可解析元信息忽略，视同未缓存 */
+      return null;
     }
   }
 
-  function write({ workId, pageKey = null, artistId, contentType, bytes }) {
+  function write({ workId, pageKey = null, artistId, contentType, bytes, variant = 'sample' }) {
     if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0) {
       throw new Error('cover_bytes_required');
     }
-    const id = coverId(workId, pageKey);
+    const id = coverId(workId, pageKey, variant);
     const { binPath, metaPath } = pathsOf(id);
     const suffix = tempSuffix();
     const tmpBin = `${binPath}.part-${suffix}`;
@@ -75,6 +82,7 @@ export function createCoverCache({ dataDir }) {
       workId,
       pageKey: normPageKey,
       artistId,
+      variant,
       contentType: contentType || 'image/webp',
     };
     let binRenamed = false;
@@ -82,57 +90,71 @@ export function createCoverCache({ dataDir }) {
       fs.writeFileSync(tmpBin, bytes);
       fs.writeFileSync(tmpMeta, JSON.stringify(meta), 'utf8');
       fs.renameSync(tmpBin, binPath);
+      reads.delete(id);
       binRenamed = true;
       fs.renameSync(tmpMeta, metaPath);
-      entries.set(id, {
-        workId,
-        pageKey: normPageKey,
-        artistId,
-        contentType: meta.contentType,
-      });
+      entries.set(id, meta);
+      const stat = fs.statSync(binPath);
+      return { revision: stat.size + '-' + stat.mtimeMs };
     } catch (err) {
       safeUnlink(tmpBin);
       safeUnlink(tmpMeta);
-      if (binRenamed) safeUnlink(binPath);
+      if (binRenamed) {
+        entries.delete(id);
+        safeUnlink(binPath);
+      }
       throw err;
     }
   }
 
-  function read(workId, pageKey = null) {
-    const id = coverId(workId, pageKey);
+  // 内容身份：同一档位名被重新写入（修复）后必须变。用文件 stat 而非摘要——read 在瀑布流热路径上，
+  // 不能为标识多算一遍哈希；重写即产生新的 size 或 mtime。
+  async function read(workId, pageKey = null, variant = 'sample') {
+    const id = coverId(workId, pageKey, variant);
     const { binPath, metaPath } = pathsOf(id);
+    if (!entries.has(id) && !fs.existsSync(binPath)) return null;
+    const pending = reads.get(id) ?? { count: 0 };
+    pending.count++;
+    reads.set(id, pending);
     try {
-      const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-      const bytes = fs.readFileSync(binPath);
-      if (!meta || bytes.byteLength === 0) return null;
+      const [metadata, bytes, stat] = await Promise.all([
+        fs.promises.readFile(metaPath, 'utf8'), fs.promises.readFile(binPath), fs.promises.stat(binPath),
+      ]);
+      if (reads.get(id) !== pending) return null;
+      const meta = parseMeta(id, metadata);
+      if (!meta || !bytes.byteLength) {
+        entries.delete(id);
+        return null;
+      }
+      entries.set(id, meta);
       return {
         bytes,
         contentType: meta.contentType || 'image/webp',
+        revision: stat.size + '-' + stat.mtimeMs,
+        artistId: meta.artistId,
       };
     } catch {
-      entries.delete(id);
+      if (reads.get(id) === pending) entries.delete(id);
       return null;
+    } finally {
+      if (--pending.count === 0 && reads.get(id) === pending) reads.delete(id);
     }
   }
 
-  function has(workId, pageKey = null) {
-    const id = coverId(workId, pageKey);
-    if (!entries.has(id)) return false;
-    const { binPath } = pathsOf(id);
-    if (!fs.existsSync(binPath)) {
-      entries.delete(id);
-      return false;
-    }
-    return true;
+  function has(workId, pageKey = null, variant = 'sample') {
+    return Boolean(lookup(coverId(workId, pageKey, variant)));
   }
 
   // 743：只清理指定画师的普通封面缓存，绝不提供全站清空入口。
   function purgeArtist(artistId) {
-    for (const [id, entry] of [...entries.entries()]) {
-      if (entry.artistId !== artistId) continue;
+    for (const name of fs.readdirSync(dir)) {
+      if (!name.endsWith('.meta.json')) continue;
+      const id = name.slice(0, -'.meta.json'.length);
+      if (lookup(id)?.artistId !== artistId) continue;
       const { binPath, metaPath } = pathsOf(id);
       safeUnlink(binPath);
       safeUnlink(metaPath);
+      reads.delete(id);
       entries.delete(id);
     }
   }

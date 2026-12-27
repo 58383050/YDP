@@ -19,6 +19,7 @@ export function createAdvance({
   saveUndecided,
   resetForNewContent,
   countsOf,
+  onNoMatch = () => {},
 }) {
   return async function advance({ batchId, limit = DEFAULT_LIMIT }) {
     if (!Number.isInteger(limit) || limit <= 0) throw badRequest('invalid_limit');
@@ -77,10 +78,18 @@ export function createAdvance({
           notQueried: result.notQueried,
           failureReason,
         });
+        if (result.status === 'no_match') {
+          onNoMatch({ batch, image });
+        }
       }
       touchedImageIds.push(image.imageId);
       processed += 1;
     }
-    return { batchId: batch.id, processed, counts: countsOf(batch.id), touchedImageIds };
+    return {
+      batchId: batch.id,
+      processed,
+      counts: countsOf(batch.id),
+      touchedImageIds,
+    };
   };
 }

@@ -17,6 +17,9 @@ export function createSimilarityDrive({ runner, listSelection, isImportPending =
     for (const artistId of artistIds) runner.runPending({ artistId }).catch(() => {});
   }
   return {
+    onArtistProgress(artistId) {
+      runner?.runPending({ artistId }).catch(() => {});
+    },
     // 进页：当前勾选开轮并立即推进（不只「预热」等后续事件）。
     onEntry,
     // 抓取结算：关轮是抓取侧唯一的可信终止时刻（crawl/rounds.js#closeIfIdle 回调）。

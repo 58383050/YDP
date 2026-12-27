@@ -4,10 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setupCrawl, createTestEngine, yRecord } from '../../unit/crawl/_crawl-fixture.js';
-import { createSettlement } from '../../../src/server/crawl/settlement.js';
-import { createVersions } from '../../../src/server/platform/works/versions.js';
-import { createCounters } from '../../../src/server/crawl/counters.js';
-import { createTaskView } from '../../../src/server/crawl/task-view.js';
+import { taskSourceProgress } from './_source-progress-helper.mjs';
 
 test('136 Y 第二轮复查同一作品：实际检查 1、筛选后保留 0，两项均已知', async (t) => {
   const crawl = setupCrawl(t);
@@ -29,22 +26,7 @@ test('136 Y 第二轮复查同一作品：实际检查 1、筛选后保留 0，�
   const secondTask = await run();
   assert.notEqual(secondTask.id, firstTask.id);
 
-  const counters = createCounters({
-    repository: crawl.repository,
-    settlement: createSettlement({
-      repository: crawl.repository,
-      listVersions: createVersions(crawl.db).listByWork,
-    }),
-  });
-  const view = createTaskView({
-    db: crawl.db,
-    repository: crawl.repository,
-    counters,
-    artistName: () => 'Artist',
-    clock: crawl.clock,
-    accountsOf: () => accounts,
-  });
-  const y = view.taskDetail(secondTask.id).sourceProgress.find((row) => row.key === 'Y');
+  const y = taskSourceProgress(crawl, secondTask.id, accounts).find((row) => row.key === 'Y');
   assert.equal(y.checked, 1, '复查也是实际检查，不得退化为未知');
   assert.equal(y.retained, 0, '既有作品不重复计入新增');
   assert.equal(y.done, 'finished');

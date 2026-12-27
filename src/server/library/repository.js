@@ -2,13 +2,15 @@
 // 只读写 004_library.sql / 005_library_columns.sql 建立的 library 域表；
 // 身份域表由 identity/repository.js 写，本文件不碰。
 import { withTransaction } from '../db.js';
+import { createStatements } from '../db/statements.js';
 import path from 'node:path';
 import { parseFileIdentity } from './naming.js';
+import { createVersions, versionFacts } from '../platform/works/versions.js';
+import { pageIndexOf } from '../platform/page-key.js';
 
 export function createLibraryRepository(db) {
-  const one = (sql, ...args) => db.prepare(sql).get(...args);
-  const all = (sql, ...args) => db.prepare(sql).all(...args);
-  const run = (sql, ...args) => db.prepare(sql).run(...args);
+  const versions = createVersions(db);
+  const { one, all, run } = createStatements(db);
 
   const repository = {
     transaction(fn) {
@@ -70,27 +72,36 @@ export function createLibraryRepository(db) {
     },
 
     // ---- local_file（569/572/573/585/586/587/588/593）----
-    upsertFile({ artistId, relPath, present = 1, owned = 0, contentKey = null, versionId = null }) {
+    upsertFile({ artistId, relPath, present = 1, owned = 0, contentKey = null, versionId = null, stamp = null }) {
       run(
-        `INSERT INTO local_file (artist_id, rel_path, present, owned, content_key, version_id)
-         VALUES (?, ?, ?, ?, ?, ?)
+        `INSERT INTO local_file (artist_id, rel_path, present, owned, content_key, version_id, scan_stamp)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(artist_id, rel_path) DO UPDATE SET
            present = excluded.present, owned = excluded.owned,
            content_key = COALESCE(excluded.content_key, local_file.content_key),
-           version_id = excluded.version_id`,
+           version_id = excluded.version_id, scan_stamp = excluded.scan_stamp`,
         artistId,
         relPath,
         present,
         owned,
         contentKey,
         versionId,
+        stamp,
       );
+    },
+    rememberStamps(rows) {
+      withTransaction(db, () => {
+        for (const { id, contentKey, stamp } of rows) {
+          run('UPDATE local_file SET scan_stamp = ? WHERE id = ? AND content_key = ? AND scan_stamp IS NULL',
+            stamp, id, contentKey);
+        }
+      });
     },
     getFile(artistId, relPath) {
       return (
         one(
           `SELECT id, artist_id, rel_path, present, owned, content_key AS contentKey,
-                  version_id AS versionId
+                  version_id AS versionId, scan_stamp AS stamp
              FROM local_file WHERE artist_id = ? AND rel_path = ?`,
           artistId,
           relPath,
@@ -112,6 +123,12 @@ export function createLibraryRepository(db) {
            FROM local_file ORDER BY id`,
       );
     },
+    versionIdentity(versionId) {
+      const version = versions.getVersion(versionId);
+      if (!version) return null;
+      const { source, sourcePid, pageKey } = versionFacts(version);
+      return { source, sourcePid, pageIndex: pageIndexOf(pageKey) };
+    },
     artistIdsForWork({ source, id }) {
       const rows = db.prepare(
         'SELECT artist_id, rel_path FROM local_file WHERE present = 1 AND instr(rel_path, ?) > 0',
@@ -128,6 +145,9 @@ export function createLibraryRepository(db) {
     },
     setFileRelPath(id, relPath) {
       run('UPDATE local_file SET rel_path = ? WHERE id = ?', relPath, id);
+    },
+    transferFile(id, artistId, relPath) {
+      run('UPDATE local_file SET artist_id = ?, rel_path = ? WHERE id = ?', artistId, relPath, id);
     },
     deleteFilesForArtist(artistId) {
       run('DELETE FROM local_file WHERE artist_id = ?', artistId);

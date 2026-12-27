@@ -4,13 +4,9 @@
 // 不用测试手工赋 type 冒充生产分派；本批无原图下载路径，断言 failureLabel('original') 为未知。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { setupCrawl, createTestEngine, yRecord } from '../../unit/crawl/_crawl-fixture.js';
 import { failureLabel, TASK_UNKNOWN } from '../../../src/web/dashboard/labels.js';
 
-const CRAWL_SRC = fileURLToPath(new URL('../../../src/server/crawl', import.meta.url));
 const fail = async () => { throw new Error('injected_failure'); };
 
 // R4-B01 / 二审 r4 同一手法：真库 TEMP TRIGGER 拒绝 work 插入 → 准入事务内
@@ -47,6 +43,7 @@ async function persistedTypeOf(injectedStage) {
   await engine.enqueueRescan();
   const task = crawl.db.prepare('SELECT * FROM crawl_task ORDER BY id LIMIT 1').get();
   const events = crawl.repository.listTaskEvents(task.id).filter((e) => e.kind === 'failure');
+  assert.equal(events[0].detail.source, 'Y', '330/342 真实账号执行失败须保留来源');
   const type = events[0]?.detail?.type ?? null;
   crawl.db.close();
   return type;
@@ -103,14 +100,18 @@ test('261-09/261-10 真实失败阶段分类：取数/封面/落库三类注入�
   );
 });
 
-test('261-09/261-10 分类只由代码位置/阶段决定：crawl 域源码无按 reason 字符串猜类型', () => {
-  const BANNED = /reason.*match|RegExp\(reason\)/;
-  const files = fs.readdirSync(CRAWL_SRC).filter((f) => f.endsWith('.js'));
-  assert.ok(files.length > 0, '扫描非空');
-  for (const f of files) {
-    const text = fs.readFileSync(path.join(CRAWL_SRC, f), 'utf8');
-    assert.equal(BANNED.test(text), false, `crawl/${f} 不得按 reason 字符串猜失败类型（分类只由阶段决定）`);
-  }
+test('261-09/261-10 分类只由代码位置/阶段决定：真实无阶段异常不被 reason 字符串猜成 crawl/cover/save', async (t) => {
+  const crawl = setupCrawl(t);
+  crawl.scheduler.atBoundary = () => { throw new Error('cover_timeout_fake_save_crawl'); };
+  crawl.queue.submit(1);
+  await createTestEngine(crawl, {
+    accountsOf: () => [{ platform: 'Y', accountUid: 'u1', firstFullDone: 1 }],
+    fetchRecords: async () => [yRecord(902)],
+  }).enqueueRescan();
+  const events = persistedFailures(crawl);
+  assert.ok(events.length > 0);
+  assert.ok(events.every((e) => e.type === null), '即便 reason 含阶段关键词也不得猜类型');
+  assert.ok(events.every((e) => e.label === TASK_UNKNOWN));
 });
 
 test('261-10 / R4-B01 准入事务真实保存失败：TEMP TRIGGER 拒绝 work 插入仍落 save / 写盘保存失败，不丢类型', async (t) => {

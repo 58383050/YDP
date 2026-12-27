@@ -19,6 +19,7 @@ export const HD_PREVIEW_CACHE_MAX_BYTES = 'hd_preview_cache_max_bytes'; // seq 6
 const DEFAULT_HD_PREVIEW_CACHE_MAX_BYTES = 128 * 1024 * 1024;
 export const MANAGED_BACKUP_KEEP_DAILY = 'managed_backup_keep_daily'; // seq 53：每日自动备份保留份数（1–365，默认 7）
 const DEFAULT_MANAGED_BACKUP_KEEP_DAILY = 7;
+export const IMPORT_SELECT_ONLY_NEW_ARTIST = 'import_select_only_new_artist';
 
 function integerPref(defaultValue, { min, max }) {
   return {
@@ -48,6 +49,8 @@ const DISPLAY_PREFS = Object.freeze({
   waterfall_preload_num: integerPref(1, PRELOAD_COUNT_RANGE),
 });
 
+const MISC_SEARCH_ROOT = 'misc_search_root';
+const WATERFALL_RESOLUTION_FILTER = 'waterfall_resolution_filter';
 export const WATERFALL_PREF_KEYS = Object.freeze([
   WATERFALL_THEME,
   WATERFALL_STRICT,
@@ -55,8 +58,11 @@ export const WATERFALL_PREF_KEYS = Object.freeze([
   WATERFALL_BLACKLIST,
   WATERFALL_ANCHOR,
   WATERFALL_HOTKEYS,
+  MISC_SEARCH_ROOT,
+  WATERFALL_RESOLUTION_FILTER,
   HD_PREVIEW_CACHE_MAX_BYTES,
   MANAGED_BACKUP_KEEP_DAILY,
+  IMPORT_SELECT_ONLY_NEW_ARTIST,
   ...Object.keys(DISPLAY_PREFS),
 ]);
 
@@ -77,6 +83,11 @@ export function validatePrefValue(key, value) {
     if (!display.accepts(value)) throw invalid('invalid_pref_value');
     return String(value);
   }
+  if (key === MISC_SEARCH_ROOT) {
+    if (typeof value !== 'string' || !value.trim()) throw invalid('invalid_pref_value');
+    return value;
+  }
+  if (key === WATERFALL_RESOLUTION_FILTER) return validateResolutionFilterPref(value);
   switch (key) {
     case WATERFALL_THEME:
       if (!THEME_VALUES.includes(value)) throw invalid('invalid_pref_value');
@@ -120,6 +131,9 @@ export function validatePrefValue(key, value) {
       return String(value);
     case MANAGED_BACKUP_KEEP_DAILY:
       if (!Number.isInteger(value) || value < 1 || value > 365) throw invalid('invalid_pref_value');
+      return String(value);
+    case IMPORT_SELECT_ONLY_NEW_ARTIST:
+      if (!BOOLEAN_PREF.accepts(value)) throw invalid('invalid_pref_value');
       return String(value);
     // 无 default 分支（R04）：键域由调用链上游 checkKey 白名单唯一保证（未知键已拦为 404），
     // 此处不再重复键域判定、不为未来键预建回退。
@@ -170,13 +184,40 @@ export function parseBlacklistPref(stored) {
 
 export function readPrefValue(key, stored) {
   if (DISPLAY_PREFS[key]) return parseDisplayPrefValue(key, stored);
+  if (key === IMPORT_SELECT_ONLY_NEW_ARTIST) {
+    return stored == null ? BOOLEAN_PREF.defaultValue : BOOLEAN_PREF.decode(stored);
+  }
   if (key === HD_PREVIEW_CACHE_MAX_BYTES && stored == null) {
     return String(DEFAULT_HD_PREVIEW_CACHE_MAX_BYTES);
   }
   if (key === MANAGED_BACKUP_KEEP_DAILY && stored == null) {
     return String(DEFAULT_MANAGED_BACKUP_KEEP_DAILY);
   }
+  if (key === MISC_SEARCH_ROOT && stored == null) return 'D:\\1uid备份\\新建文件夹';
   return stored;
+}
+
+function validateResolutionFilterPref(value) {
+  if (typeof value === 'string') {
+    try {
+      value = JSON.parse(value);
+    } catch {
+      throw invalid('invalid_pref_value');
+    }
+  }
+  if (!value || typeof value !== 'object' || typeof value.enabled !== 'boolean' || !value.root) throw invalid('invalid_pref_value');
+  const check = (node) => {
+    if (!node || typeof node !== 'object') throw invalid('invalid_pref_value');
+    if (node.kind === 'cmp') {
+      if (!['width', 'height'].includes(node.axis) || !['gte', 'lte', 'eq'].includes(node.op) || !Number.isInteger(node.value) || node.value < 0) throw invalid('invalid_pref_value');
+    } else if (node.kind === 'not') check(node.child);
+    else if (node.kind === 'group') {
+      if (!['and', 'or'].includes(node.op) || !Array.isArray(node.children) || typeof node.enabled !== 'boolean') throw invalid('invalid_pref_value');
+      node.children.forEach(check);
+    } else throw invalid('invalid_pref_value');
+  };
+  check(value.root);
+  return JSON.stringify(value);
 }
 
 // 六项显示偏好在接口与偏好包中共用同一组类型与缺省值。

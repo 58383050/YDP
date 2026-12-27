@@ -1,0 +1,292 @@
+﻿    Checking r275-lab v0.1.0 (D:\program files\tools\codeg-YDP\native)
+error[E0433]: too many leading `super` keywords within `crate`
+ --> tests\interrupted.rs:1:5
+  |
+1 | use super::*;
+  |     ^^^^^ this `super` would go above the crate root
+System.Management.Automation.RemoteException
+error: cannot find macro `json` in this scope
+  --> tests\interrupted.rs:29:34
+   |
+29 |     assert_eq!(board["running"], json!([]));
+   |                                  ^^^^
+System.Management.Automation.RemoteException
+error: cannot find macro `json` in this scope
+  --> tests\interrupted.rs:42:27
+   |
+42 |     assert_eq!(again.send(json!(["panel"]))["history"], json!([]));
+   |                           ^^^^
+System.Management.Automation.RemoteException
+error: cannot find macro `json` in this scope
+  --> tests\interrupted.rs:42:57
+   |
+42 |     assert_eq!(again.send(json!(["panel"]))["history"], json!([]));
+   |                                                         ^^^^
+System.Management.Automation.RemoteException
+error: cannot find macro `json` in this scope
+  --> tests\interrupted.rs:44:20
+   |
+44 |         again.send(json!(["history"]))["history"]
+   |                    ^^^^
+System.Management.Automation.RemoteException
+error: cannot find macro `json` in this scope
+  --> tests\interrupted.rs:83:34
+   |
+83 |     assert_eq!(board["running"], json!([]));
+   |                                  ^^^^
+System.Management.Automation.RemoteException
+error: cannot find macro `json` in this scope
+   --> tests\interrupted.rs:117:34
+    |
+117 |     assert_eq!(board["history"], json!([]));
+    |                                  ^^^^
+System.Management.Automation.RemoteException
+error[E0425]: cannot find type `TempDir` in this scope
+ --> tests\interrupted.rs:3:14
+  |
+3 | fn prior(d: &TempDir, id: i64, status: &str, url: &str, attempts: i64) {
+  |              ^^^^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0433]: cannot find module or crate `fs` in this scope
+  --> tests\interrupted.rs:35:13
+   |
+35 |             fs::read(d.path().join(format!("originals/Studio 01/{id}.png"))).unwrap(),
+   |             ^^ use of unresolved module or unlinked crate `fs`
+   |
+   = help: if you wanted to use a crate named `fs`, use `cargo add fs` to add it to your `Cargo.toml`
+help: consider importing this module
+   |
+ 1 + use std::fs;
+   |
+System.Management.Automation.RemoteException
+error[E0433]: cannot find module or crate `fs` in this scope
+  --> tests\interrupted.rs:60:5
+   |
+60 |     fs::create_dir_all(&stage).unwrap();
+   |     ^^ use of unresolved module or unlinked crate `fs`
+   |
+   = help: if you wanted to use a crate named `fs`, use `cargo add fs` to add it to your `Cargo.toml`
+help: consider importing this module
+   |
+ 1 + use std::fs;
+   |
+System.Management.Automation.RemoteException
+error[E0433]: cannot find module or crate `fs` in this scope
+  --> tests\interrupted.rs:61:5
+   |
+61 |     fs::write(stage.join("1.part"), b"stale prefix").unwrap();
+   |     ^^ use of unresolved module or unlinked crate `fs`
+   |
+   = help: if you wanted to use a crate named `fs`, use `cargo add fs` to add it to your `Cargo.toml`
+help: consider importing this module
+   |
+ 1 + use std::fs;
+   |
+System.Management.Automation.RemoteException
+error[E0433]: cannot find module or crate `fs` in this scope
+  --> tests\interrupted.rs:69:9
+   |
+69 |         fs::read(d.path().join("originals/Studio 01/1.png")).unwrap(),
+   |         ^^ use of unresolved module or unlinked crate `fs`
+   |
+   = help: if you wanted to use a crate named `fs`, use `cargo add fs` to add it to your `Cargo.toml`
+help: consider importing this module
+   |
+ 1 + use std::fs;
+   |
+System.Management.Automation.RemoteException
+error[E0433]: cannot find module or crate `fs` in this scope
+   --> tests\interrupted.rs:112:5
+    |
+112 |     fs::create_dir_all(&folder).unwrap();
+    |     ^^ use of unresolved module or unlinked crate `fs`
+    |
+    = help: if you wanted to use a crate named `fs`, use `cargo add fs` to add it to your `Cargo.toml`
+help: consider importing this module
+    |
+  1 + use std::fs;
+    |
+System.Management.Automation.RemoteException
+error[E0433]: cannot find module or crate `fs` in this scope
+   --> tests\interrupted.rs:113:5
+    |
+113 |     fs::write(folder.join("1.png"), b"external").unwrap();
+    |     ^^ use of unresolved module or unlinked crate `fs`
+    |
+    = help: if you wanted to use a crate named `fs`, use `cargo add fs` to add it to your `Cargo.toml`
+help: consider importing this module
+    |
+  1 + use std::fs;
+    |
+System.Management.Automation.RemoteException
+error[E0433]: cannot find module or crate `fs` in this scope
+   --> tests\interrupted.rs:120:16
+    |
+120 |     assert_eq!(fs::read(folder.join("1.png")).unwrap(), b"external");
+    |                ^^ use of unresolved module or unlinked crate `fs`
+    |
+    = help: if you wanted to use a crate named `fs`, use `cargo add fs` to add it to your `Cargo.toml`
+help: consider importing this module
+    |
+  1 + use std::fs;
+    |
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `db` in this scope
+ --> tests\interrupted.rs:4:5
+  |
+4 |     db(d)
+  |     ^^ not found in this scope
+  |
+help: a local variable with a similar name exists
+  |
+4 -     db(d)
+4 +     d(d)
+  |
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `seed` in this scope
+  --> tests\interrupted.rs:22:13
+   |
+22 |     let d = seed();
+   |             ^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `image_bytes` in this scope
+  --> tests\interrupted.rs:23:15
+   |
+23 |     let png = image_bytes(image::ImageFormat::Png);
+   |               ^^^^^^^^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `serve` in this scope
+  --> tests\interrupted.rs:24:25
+   |
+24 |     let (url, worker) = serve(vec![png.clone(), png.clone()]);
+   |                         ^^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0433]: cannot find type `Session` in this scope
+  --> tests\interrupted.rs:27:19
+   |
+27 |     let mut app = Session::open(&d);
+   |                   ^^^^^^^ use of undeclared type `Session`
+System.Management.Automation.RemoteException
+error[E0433]: cannot find type `Session` in this scope
+  --> tests\interrupted.rs:41:21
+   |
+41 |     let mut again = Session::open(&d);
+   |                     ^^^^^^^ use of undeclared type `Session`
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `seed` in this scope
+  --> tests\interrupted.rs:55:13
+   |
+55 |     let d = seed();
+   |             ^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `image_bytes` in this scope
+  --> tests\interrupted.rs:56:15
+   |
+56 |     let png = image_bytes(image::ImageFormat::Png);
+   |               ^^^^^^^^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `serve` in this scope
+  --> tests\interrupted.rs:57:25
+   |
+57 |     let (url, worker) = serve(vec![png.clone()]);
+   |                         ^^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0433]: cannot find type `Session` in this scope
+  --> tests\interrupted.rs:62:19
+   |
+62 |     let mut app = Session::open(&d);
+   |                   ^^^^^^^ use of undeclared type `Session`
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `assert_empty_stage` in this scope
+  --> tests\interrupted.rs:67:5
+   |
+67 |     assert_empty_stage(&d);
+   |     ^^^^^^^^^^^^^^^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `seed` in this scope
+  --> tests\interrupted.rs:76:13
+   |
+76 |     let d = seed();
+   |             ^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `image_bytes` in this scope
+  --> tests\interrupted.rs:77:36
+   |
+77 |     let (url, worker) = serve(vec![image_bytes(image::ImageFormat::Png)]);
+   |                                    ^^^^^^^^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `serve` in this scope
+  --> tests\interrupted.rs:77:25
+   |
+77 |     let (url, worker) = serve(vec![image_bytes(image::ImageFormat::Png)]);
+   |                         ^^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0433]: cannot find type `Session` in this scope
+  --> tests\interrupted.rs:80:19
+   |
+80 |     let mut app = Session::open(&d);
+   |                   ^^^^^^^ use of undeclared type `Session`
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `seed` in this scope
+  --> tests\interrupted.rs:91:13
+   |
+91 |     let d = seed();
+   |             ^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `image_bytes` in this scope
+  --> tests\interrupted.rs:92:36
+   |
+92 |     let (url, worker) = serve(vec![image_bytes(image::ImageFormat::Png)]);
+   |                                    ^^^^^^^^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `serve` in this scope
+  --> tests\interrupted.rs:92:25
+   |
+92 |     let (url, worker) = serve(vec![image_bytes(image::ImageFormat::Png)]);
+   |                         ^^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `db` in this scope
+  --> tests\interrupted.rs:95:5
+   |
+95 |     db(&d).execute_batch("UPDATE download_task SET updated_at=4102444800000,last_error='http_429:90' WHERE id=1;").unwrap();
+   |     ^^ not found in this scope
+   |
+help: a local variable with a similar name exists
+   |
+95 -     db(&d).execute_batch("UPDATE download_task SET updated_at=4102444800000,last_error='http_429:90' WHERE id=1;").unwrap();
+95 +     d(&d).execute_batch("UPDATE download_task SET updated_at=4102444800000,last_error='http_429:90' WHERE id=1;").unwrap();
+   |
+System.Management.Automation.RemoteException
+error[E0433]: cannot find type `Session` in this scope
+  --> tests\interrupted.rs:96:19
+   |
+96 |     let mut app = Session::open(&d);
+   |                   ^^^^^^^ use of undeclared type `Session`
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `seed` in this scope
+   --> tests\interrupted.rs:108:13
+    |
+108 |     let d = seed();
+    |             ^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `image_bytes` in this scope
+   --> tests\interrupted.rs:109:36
+    |
+109 |     let (url, worker) = serve(vec![image_bytes(image::ImageFormat::Png)]);
+    |                                    ^^^^^^^^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0425]: cannot find function `serve` in this scope
+   --> tests\interrupted.rs:109:25
+    |
+109 |     let (url, worker) = serve(vec![image_bytes(image::ImageFormat::Png)]);
+    |                         ^^^^^ not found in this scope
+System.Management.Automation.RemoteException
+error[E0433]: cannot find type `Session` in this scope
+   --> tests\interrupted.rs:114:19
+    |
+114 |     let mut app = Session::open(&d);
+    |                   ^^^^^^^ use of undeclared type `Session`
+System.Management.Automation.RemoteException
+Some errors have detailed explanations: E0425, E0433.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `r275-lab` (test "interrupted") due to 39 previous errors

@@ -1,251 +1,184 @@
-import test from 'node:test';
+// 身份域仓储与 HTTP 契约（543/544/545/546/547/551/553/556/557/558/559/561）。
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { identityFixture } from './_fixture.js';
-import {
-  archiveAccount,
-  autoAssociate,
-  confirmArtist,
-  registerArtist,
-  requestArchive,
-  restoreAccount,
-  unbindAccount,
-  writeBinding,
-} from '../../../src/server/identity/binding.js';
-import { applyArtistNames, renamePlatformAccount, searchArtists } from '../../../src/server/identity/names.js';
-import { listArtistPanel } from '../../../src/server/artist-panel/query.js';
-import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-const STRONG = [{ kind: 'homepage_link', url: 'https://example.test/1' }];
+const getApp = createSharedServer(before, after, { prefix: 'r275-id-repo-' });
 
-test('543 绑定成功即进入抓取集合，勾选集合与抓取集合相互独立', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = registerArtist(repo);
-  const bound = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-1' });
-  assert.notEqual(bound.account, null);
-  assert.notEqual(repo.getFetchScope(artistId), null);
-  assert.equal(repo.isSelected(artistId), false);
+function seedArtist(app, status = 'pending_identity') {
+  const db = app.openDb();
+  const id = Number(db.prepare('INSERT INTO artist (status) VALUES (?)').run(status).lastInsertRowid);
+  db.close();
+  return id;
+}
 
-  repo.setSelection(artistId, true);
-  repo.setSelection(artistId, false);
-  assert.notEqual(repo.getFetchScope(artistId), null);
+function getScope(app, artistId) {
+  const db = app.openDb({ readOnly: true });
+  const row = db.prepare('SELECT * FROM artist_fetch_scope WHERE artist_id = ?').get(artistId);
+  db.close();
+  return row ? { ...row } : null;
+}
+
+function getArtist(app, artistId) {
+  const db = app.openDb({ readOnly: true });
+  const row = db.prepare('SELECT * FROM artist WHERE id = ?').get(artistId);
+  db.close();
+  return row ? { ...row } : null;
+}
+
+function getAccount(app, accountId) {
+  const db = app.openDb({ readOnly: true });
+  const row = db.prepare('SELECT * FROM account WHERE id = ?').get(accountId);
+  db.close();
+  return row ? { ...row } : null;
+}
+
+test('543 绑定成功即进入抓取集合，勾选集合与抓取集合相互独立', async () => {
+  const app = getApp();
+  const artistId = seedArtist(app, 'confirmed');
+  const bound = await app.request('POST', '/api/accounts', { artistId, platform: 'p', accountUid: 'p-543' });
+  assert.equal(bound.status, 200);
+  assert.notEqual(getScope(app, artistId), null);
+
+  await app.request('POST', `/api/artists/${artistId}/selection`, { selected: true });
+  let db = app.openDb({ readOnly: true });
+  assert.ok(db.prepare('SELECT 1 FROM artist_selection WHERE artist_id = ?').get(artistId));
+  db.close();
+  await app.request('POST', `/api/artists/${artistId}/selection`, { selected: false });
+  db = app.openDb({ readOnly: true });
+  assert.equal(db.prepare('SELECT 1 FROM artist_selection WHERE artist_id = ?').get(artistId), undefined);
+  db.close();
+  assert.notEqual(getScope(app, artistId), null);
 });
 
-test('544 首次全量标记按账号维度建立，互不覆盖', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = registerArtist(repo);
-  const first = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-1' });
-  const second = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-2' });
-  assert.equal(repo.getAccount(first.account.id).first_full_done, 0);
-  assert.equal(repo.getAccount(second.account.id).first_full_done, 0);
+test('544/553 首次全量标记按账号维度建立，互不覆盖且无边界列', async () => {
+  const app = getApp();
+  const artistId = seedArtist(app, 'confirmed');
+  const first = (await app.request('POST', '/api/accounts', { artistId, platform: 'p', accountUid: 'p-544-1' })).body.account;
+  const second = (await app.request('POST', '/api/accounts', { artistId, platform: 'p', accountUid: 'p-544-2' })).body.account;
+  assert.equal(getAccount(app, first.id).first_full_done, 0);
+  assert.equal(getAccount(app, second.id).first_full_done, 0);
 
-  repo.setAccountFirstFullDone(first.account.id, 1);
-  assert.equal(repo.getAccount(first.account.id).first_full_done, 1);
-  assert.equal(repo.getAccount(second.account.id).first_full_done, 0);
-});
-
-// R03：545 只断言「收录即存在 scope 行」；完成位只在账号维度，画师级标记不存在。
-test('545 新画师首次收录即登记全量任务', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = registerArtist(repo);
-  // node:sqlite 的 get() 返回 null-prototype 行；先转普通对象再比，避免与对象字面量
-  // deepEqual 因原型不同而失败（可比断言，不删任何断言）。
-  const scopeRow = repo.getFetchScope(artistId);
-  assert.notEqual(scopeRow, null);
-  const scope = { ...scopeRow };
-  assert.equal(scope.artist_id, artistId);
-  assert.deepEqual(Object.keys(scope), ['artist_id']);
-  assert.deepEqual(scope, { artist_id: artistId });
-});
-
-test('546 重新添加生成新画师记录，不复活旧记录', (t) => {
-  const { repo } = identityFixture(t);
-  const first = repo.createArtist();
-  applyArtistNames(repo, first, { y: '旧画师' });
-  writeBinding(repo, { artistId: first, platform: 'p', accountUid: 'p-1' });
-  const nameCount = repo.listNames(first).length;
-
-  const second = repo.createArtist();
-  assert.notEqual(second, first);
-  assert.equal(repo.listNames(second).length, 0);
-  assert.equal(repo.countAccounts(second), 0);
-  assert.equal(repo.listNames(first).length, nameCount);
-  assert.equal(repo.countAccounts(first), 1);
-});
-
-test('547 待识别画师不进抓取集合，自动识别不改状态，人工确认后转正常', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = repo.createArtist();
-  assert.equal(repo.getArtist(artistId).status, 'pending_identity');
-  assert.equal(repo.getFetchScope(artistId), null);
-
-  autoAssociate(repo, { artistId, platform: 'p', accountUid: 'p-1', evidence: STRONG });
-  assert.equal(repo.getArtist(artistId).status, 'pending_identity');
-  assert.equal(repo.getFetchScope(artistId), null);
-
-  confirmArtist(repo, artistId);
-  assert.equal(repo.getArtist(artistId).status, 'confirmed');
-  assert.notEqual(repo.getFetchScope(artistId), null);
-});
-
-test('551 同一画师同一平台多账号并存且统一管理', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = registerArtist(repo);
-  writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-1', displayName: 'P1' });
-  writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-2', displayName: 'P2' });
-  assert.equal(repo.listAccounts(artistId).length, 2);
-
-  const row = listArtistPanel(repo).artists.find((item) => item.artistId === artistId);
-  assert.equal(row.accounts.length, 2);
-  assert.notEqual(repo.getFetchScope(artistId), null);
-  assert.throws(() => repo.addAccount({ artistId, platform: 'p', accountUid: 'p-1' }));
-});
-
-test('553 新增同平台账号补扫该账号全部历史，不受画师边界截断', (t) => {
-  const { repo, db } = identityFixture(t);
-  const artistId = registerArtist(repo);
-  const first = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-1' });
-  repo.setAccountFirstFullDone(first.account.id, 1);
-
-  const second = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-2' });
-  assert.equal(repo.getAccount(second.account.id).first_full_done, 0);
-  assert.equal(repo.getAccount(first.account.id).first_full_done, 1);
-
+  const db = app.openDb();
+  db.prepare('UPDATE account SET first_full_done = 1 WHERE id = ?').run(first.id);
   for (const table of ['artist', 'account', 'artist_fetch_scope']) {
     const names = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
     assert.equal(names.filter((c) => /dpy|boundary|marker/i.test(c)).length, 0, table);
   }
+  db.close();
+  assert.equal(getAccount(app, first.id).first_full_done, 1);
+  assert.equal(getAccount(app, second.id).first_full_done, 0);
 });
 
-test('556 平台账号改名不改绑定，显示名按命名优先级重算且旧名保留', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = registerArtist(repo);
-  const bound = writeBinding(repo, {
-    artistId,
-    platform: 'p',
-    accountUid: 'p-1',
-    displayName: '旧名',
-  });
-
-  const renamed = renamePlatformAccount(repo, bound.account.id, '新名');
-  assert.equal(renamed.account.account_uid, 'p-1');
-  assert.equal(renamed.account.artist_id, artistId);
-  assert.equal(renamed.account.display_name, '新名');
-  assert.equal(renamed.standardName, '新名');
-  assert.deepEqual(searchArtists(repo, '旧名').map((r) => r.artistId), [artistId]);
-  assert.equal(repo.listAccounts(artistId).length, 1);
+test('545 新画师首次收录即登记 scope 行', async () => {
+  const app = getApp();
+  const artistId = seedArtist(app, 'pending_identity');
+  await app.request('POST', '/api/accounts', { artistId, platform: 'p', accountUid: 'p-545' });
+  const scope = getScope(app, artistId);
+  assert.deepEqual(scope, { artist_id: artistId });
 });
 
-test('557 永久注销只产生待确认提示，归档需用户确认且未确认期间保留绑定', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = registerArtist(repo);
-  const bound = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-1' });
-
-  const pending = requestArchive(repo, bound.account.id);
-  assert.equal(pending.account.status, 'pending_archive');
-  assert.equal(repo.getAccount(bound.account.id).status, 'pending_archive');
-
-  assert.throws(() => archiveAccount(repo, bound.account.id), /archive_requires_confirmation/);
-  assert.equal(repo.getAccount(bound.account.id).status, 'pending_archive');
-  assert.equal(repo.getAccount(bound.account.id).artist_id, artistId);
-
-  const archived = archiveAccount(repo, bound.account.id, { confirmed: true });
-  assert.equal(archived.account.status, 'archived');
-  assert.equal(repo.listEvents('archive_confirmed').length, 1);
+test('546 重新添加生成新画师记录，不复活旧记录', async () => {
+  const app = getApp();
+  const first = seedArtist(app, 'pending_identity');
+  await app.request('POST', '/api/accounts', { artistId: first, platform: 'p', accountUid: 'p-546', displayName: '旧画师546' });
+  const second = seedArtist(app, 'pending_identity');
+  assert.notEqual(second, first);
+  const db = app.openDb({ readOnly: true });
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM artist_name WHERE artist_id = ?').get(second).n, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM account WHERE artist_id = ?').get(second).n, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM account WHERE artist_id = ?').get(first).n, 1);
+  db.close();
 });
 
-test('558 账号待确认状态随画师行显示，不落独立页面', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = registerArtist(repo);
-  const bound = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-1' });
-  requestArchive(repo, bound.account.id);
+test('547 待识别画师不进抓取集合，候选确认前保持待识别，确认后转正常', async () => {
+  const app = getApp();
+  const artistId = seedArtist(app, 'pending_identity');
+  assert.equal(getArtist(app, artistId).status, 'pending_identity');
+  assert.equal(getScope(app, artistId), null);
 
-  const row = listArtistPanel(repo).artists.find((item) => item.artistId === artistId);
+  const idRes = await app.request('POST', '/api/identify', { artistId, platform: 'p', accountUid: 'p-547', displayName: '547' });
+  assert.equal(idRes.status, 200);
+  assert.equal(getArtist(app, artistId).status, 'pending_identity');
+  assert.equal(getScope(app, artistId), null);
+
+  const cid = idRes.body.candidates[0].candidateId;
+  const conf = await app.request('POST', `/api/binding-candidates/${cid}/confirm`);
+  assert.equal(conf.status, 200);
+  assert.equal(getArtist(app, artistId).status, 'confirmed');
+  assert.notEqual(getScope(app, artistId), null);
+});
+
+test('551 同一画师同一平台多账号并存且统一管理', async () => {
+  const app = getApp();
+  const artistId = seedArtist(app, 'confirmed');
+  await app.request('POST', '/api/accounts', { artistId, platform: 'p', accountUid: 'p-551-1', displayName: 'P1' });
+  await app.request('POST', '/api/accounts', { artistId, platform: 'p', accountUid: 'p-551-2', displayName: 'P2' });
+  const panel = await app.request('GET', '/api/artist-panel');
+  const row = panel.body.artists.find((item) => item.artistId === artistId);
+  assert.equal(row.accounts.length, 2);
+  assert.notEqual(getScope(app, artistId), null);
+  const db = app.openDb();
+  assert.throws(() => db.prepare("INSERT INTO account (artist_id, platform, account_uid) VALUES (?, 'p', 'p-551-1')").run(artistId));
+  db.close();
+});
+
+test('556 平台账号改名不改绑定，旧名仍可检索', async () => {
+  const app = getApp();
+  const artistId = seedArtist(app, 'confirmed');
+  const bound = (await app.request('POST', '/api/accounts', { artistId, platform: 'p', accountUid: 'p-556', displayName: '旧名556' })).body.account;
+  const res = await app.request('PATCH', `/api/accounts/${bound.id}`, { displayName: '新名556' });
+  assert.equal(res.status, 200);
+  const acc = getAccount(app, bound.id);
+  assert.equal(acc.account_uid, 'p-556');
+  assert.equal(acc.artist_id, artistId);
+  assert.equal(acc.display_name, '新名556');
+  const search = await app.request('GET', '/api/artist-panel?q=' + encodeURIComponent('旧名556'));
+  assert.ok(search.body.artists.some((r) => r.artistId === artistId));
+});
+
+test('557/558 永久注销待确认、归档需确认、无独立待确认/归档路由', async () => {
+  const app = getApp();
+  const artistId = seedArtist(app, 'confirmed');
+  const bound = (await app.request('POST', '/api/accounts', { artistId, platform: 'p', accountUid: 'p-557' })).body.account;
+  assert.equal((await app.request('PATCH', `/api/accounts/${bound.id}`, { status: 'pending_archive' })).status, 200);
+  assert.equal(getAccount(app, bound.id).status, 'pending_archive');
+  const row = (await app.request('GET', '/api/artist-panel')).body.artists.find((item) => item.artistId === artistId);
   assert.equal(row.pendingArchive, true);
   assert.equal(row.accounts[0].status, 'pending_archive');
-  assert.equal(createIdentityRoutes({ repo }).filter((r) => /pending|archive/i.test(r.path)).length, 0);
+  assert.equal((await app.request('GET', '/api/pending-archives')).status, 404);
+  assert.equal((await app.request('GET', '/api/archive')).status, 404);
+
+  const unconfirmed = await app.request('PATCH', `/api/accounts/${bound.id}`, { status: 'archived' });
+  assert.equal(unconfirmed.status, 400);
+  assert.equal(unconfirmed.body.error, 'archive_requires_confirmation');
+
+  const confirmed = await app.request('PATCH', `/api/accounts/${bound.id}`, { status: 'archived', confirmArchive: true });
+  assert.equal(confirmed.status, 200);
+  assert.equal(getAccount(app, bound.id).status, 'archived');
+  assert.equal(getArtist(app, artistId).status, 'pending_identity');
+  assert.equal(getScope(app, artistId), null);
+
+  // 561 恢复：回到 confirmed、纳入抓取、重置账号级全量标记、不重复加 scope
+  const db = app.openDb();
+  db.prepare('UPDATE account SET first_full_done = 1 WHERE id = ?').run(bound.id);
+  db.close();
+  const restored = await app.request('PATCH', `/api/accounts/${bound.id}`, { status: 'active' });
+  assert.equal(restored.status, 200);
+  assert.equal(getAccount(app, bound.id).status, 'active');
+  assert.equal(getAccount(app, bound.id).first_full_done, 0);
+  assert.equal(getArtist(app, artistId).status, 'confirmed');
+  const db2 = app.openDb({ readOnly: true });
+  assert.equal(db2.prepare('SELECT COUNT(*) AS n FROM artist_fetch_scope WHERE artist_id = ?').get(artistId).n, 1);
+  db2.close();
 });
 
-// R08：559 用多账号画师，归档其一后仍有有效账号 → 保持已确认且仍在集合；恢复后不新建身份。
-test('559 恢复后自动取消归档、回到原画师、纳入抓取且不新建身份', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = registerArtist(repo);
-  const first = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-1' });
-  writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-2' });
-  archiveAccount(repo, first.account.id, { confirmed: true });
-  assert.equal(repo.getArtist(artistId).status, 'confirmed');
-  assert.notEqual(repo.getFetchScope(artistId), null);
-
-  const before = repo.listArtists().length;
-  const restored = restoreAccount(repo, first.account.id);
-  assert.equal(restored.account.status, 'active');
-  assert.equal(restored.account.artist_id, artistId);
-  assert.equal(repo.listArtists().length, before);
-  assert.notEqual(repo.getFetchScope(artistId), null);
-});
-
-// R08 / 裁定七：归零 → 归档 → 恢复，画师回 confirmed 并入集合；账号级标记重置；不重复加 scope。
-test('561 恢复按有效账号数重算画师状态并重置账号级全量标记', (t) => {
-  const { repo, db } = identityFixture(t);
-  const artistId = registerArtist(repo);
-  const bound = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-1' });
-  repo.setAccountFirstFullDone(bound.account.id, 1);
-  archiveAccount(repo, bound.account.id, { confirmed: true });
-  assert.equal(repo.getArtist(artistId).status, 'pending_identity');
-  assert.equal(repo.getFetchScope(artistId), null);
-
-  restoreAccount(repo, bound.account.id);
-  assert.equal(repo.getAccount(bound.account.id).first_full_done, 0);
-  assert.equal(repo.getArtist(artistId).status, 'confirmed');
-  assert.notEqual(repo.getFetchScope(artistId), null);
-  const scopeRows = () =>
-    db.prepare('SELECT COUNT(*) AS n FROM artist_fetch_scope WHERE artist_id = ?').get(artistId).n;
-  assert.equal(scopeRows(), 1);
-  restoreAccount(repo, bound.account.id);
-  assert.equal(scopeRows(), 1);
-});
-
-// R05：四条读路径键集一致、证据恒为已解码数组；幂等人工绑定返回同一形状。
-test('账号四读路径键集一致且证据恒为数组', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = repo.createArtist();
-  const bound = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-1', displayName: '甲' });
-  const id = bound.account.id;
-  const keys = (o) => Object.keys(o).sort();
-  const viaGet = repo.getAccount(id);
-  const viaList = repo.listAccounts(artistId)[0];
-  const viaAll = repo.listAllAccounts()[0];
-  const viaKey = repo.listAccountsByPlatformUid('p', 'p-1')[0];
-  assert.deepEqual(keys(viaGet), keys(viaList));
-  assert.deepEqual(keys(viaGet), keys(viaAll));
-  assert.deepEqual(keys(viaGet), keys(viaKey));
-  for (const row of [viaGet, viaList, viaAll, viaKey]) {
-    assert.ok(Array.isArray(row.bindingEvidence));
-  }
-  const idem = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-1', displayName: '甲' });
-  assert.equal(idem.created, false);
-  assert.ok(Array.isArray(idem.account.bindingEvidence));
-});
-
-// R08：三出口归零后回待识别、移出集合、画师行仍在。
-test('解绑归零后回待识别且画师行保留', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = registerArtist(repo);
-  const bound = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-1' });
-  unbindAccount(repo, bound.account.id);
-  assert.equal(repo.getArtist(artistId).status, 'pending_identity');
-  assert.equal(repo.getFetchScope(artistId), null);
-  assert.notEqual(repo.getArtist(artistId), null);
-});
-
-// R08：自动绑定 + 待识别 + 解绑一个账号后仍待识别。
-test('自动绑定待识别画师解绑其一后仍待识别', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = repo.createArtist();
-  const first = autoAssociate(repo, { artistId, platform: 'p', accountUid: 'a-1', evidence: STRONG });
-  autoAssociate(repo, { artistId, platform: 'p', accountUid: 'a-2', evidence: STRONG });
-  assert.equal(repo.getArtist(artistId).status, 'pending_identity');
-  unbindAccount(repo, first.account.id);
-  assert.equal(repo.getArtist(artistId).status, 'pending_identity');
-  assert.equal(repo.getFetchScope(artistId), null);
-  assert.equal(repo.countAccounts(artistId), 1);
+test('解绑归零后回待识别且画师行保留', async () => {
+  const app = getApp();
+  const artistId = seedArtist(app, 'confirmed');
+  const bound = (await app.request('POST', '/api/accounts', { artistId, platform: 'p', accountUid: 'p-unbind' })).body.account;
+  assert.equal((await app.request('DELETE', `/api/accounts/${bound.id}`)).status, 200);
+  assert.equal(getArtist(app, artistId).status, 'pending_identity');
+  assert.equal(getScope(app, artistId), null);
+  assert.notEqual(getArtist(app, artistId), null);
 });

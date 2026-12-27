@@ -1,13 +1,26 @@
 // 画师侧栏只读端点（§5.1 GET /artist-panel?mode=&q=）：跨域只读组装的 HTTP 面。
 // 路由只做解包与调用，不写判定（§3.2）；身份域 repo 与账号健康域仓储经组合根注入，
 // 本文件不 import identity / account-health（依赖单向）。裁定三：只读本地记录，不出网。
+import { stat } from 'node:fs/promises';
 import { listArtistPanel } from './query.js';
 import { createNameOrder } from './name-order.js';
 
+async function folderModifiedAt(folderPath) {
+  if (folderPath === null) return null;
+  try {
+    const info = await stat(folderPath);
+    return info.isDirectory() ? info.mtimeMs : null;
+  } catch (error) {
+    if (['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes(error.code)) return null;
+    throw error;
+  }
+}
+
 // repo = 身份域仓储；health = 账号健康域仓储（只读函数，经组合根注入，本文件不 import 它）；
 // stream = 既有 SSE 广播原语（artist-panel/stream.js，经组合根注入，本文件不 import 它）。
-// 144（B12 已登记移交）：读取面不再接收/拼装主页 URL；平台 origin 的消费接线归 B02 接缝。
-export function createPanelRoutes({ repo, health, stream, societies, crawlOf, otherSourceKeys, folderPathOf, artistIdsForWork }) {
+// 144（B12 已登记移交）：读取面不再拼装主页 URL；platformBaseUrl 只供已存 cross_link 证据的主页核对
+// （与 /api/identify 同一平台 origin），组合根接线归 B02 接缝。
+export function createPanelRoutes({ repo, health, stream, societies, readPanel, readCrawl, readNewSite, otherSourceKeys, originOf, folderPaths, artistIdsForWork, platformBaseUrl = null }) {
   const nameOrder = createNameOrder();
   return [
     {
@@ -15,20 +28,29 @@ export function createPanelRoutes({ repo, health, stream, societies, crawlOf, ot
       path: '/api/artist-panel',
       handler: async ({ query }) => {
         const q = (query.get('q') ?? '').trim();
-        const panel = listArtistPanel(repo, {
+        const folders = q ? null : folderPaths?.();
+        const panel = readPanel ? await readPanel({ q, folders, platformBaseUrl }) : listArtistPanel(repo, {
           q,
           health,
-          crawlOf,
+          crawlOf: readCrawl?.(),
+          newSiteOf: readNewSite?.(),
           otherSourceKeys,
-          folderPathOf,
+          originOf,
+          folders,
           artistIdsForWork,
+          platformBaseUrl,
           societies, // 474 plan(1) 混排读面（M4）：confirmed 社团条目随 payload 返回
         });
         if (q) return panel;
-        const ranks = await nameOrder([...panel.artists, ...panel.societies]);
+        const [ranks, times] = await Promise.all([
+          nameOrder([...panel.artists, ...panel.societies]),
+          folders && Promise.all(panel.artists.map(row => folderModifiedAt(folders.get(row.artistId) ?? null))),
+        ]);
         return {
           ...panel,
-          artists: panel.artists.map((row, index) => ({ ...row, nameRank: ranks[index] })),
+          artists: panel.artists.map((row, index) => ({
+            ...row, nameRank: ranks[index], ...(times && { folderModifiedAt: times[index] }),
+          })),
           societies: panel.societies.map((row, index) => ({ ...row, nameRank: ranks[panel.artists.length + index] })),
         };
       },

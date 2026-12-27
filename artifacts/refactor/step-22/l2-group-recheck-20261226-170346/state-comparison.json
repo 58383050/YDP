@@ -1,0 +1,31 @@
+{
+  "head": "2deda9851b68f3ac5664b41b3735921f42b6d7c9",
+  "databaseUnchanged": true,
+  "databaseBefore": {
+    "path": "D:\\program files\\tools\\codeg-YDP\\.data\\r275.db",
+    "bytes": 8773267456,
+    "mtimeMs": 1798272503137.7493,
+    "ctimeMs": 1798272503137.7493
+  },
+  "databaseAfter": {
+    "path": "D:\\program files\\tools\\codeg-YDP\\.data\\r275.db",
+    "bytes": 8773267456,
+    "mtimeMs": 1798272503137.7493,
+    "ctimeMs": 1798272503137.7493
+  },
+  "sourceDistEqual": true,
+  "sourceRulesUnchanged": true,
+  "rulesUnchanged": true,
+  "candidateFilesUnchanged": true,
+  "runnerFilesUnchanged": true,
+  "backendModule": {
+    "path": "D:\\tmp\\r275-l2-runner\\dist\\backend\\r275_backend.node",
+    "bytes": 4419584,
+    "sha256": "78C7F842BC5C4F257ACD01ABE3AD2B17971071B2EE3CFFBC4DC6E7AC1AE64FBF"
+  },
+  "productionPortBefore": [],
+  "productionPortAfter": [],
+  "productionPortUnchanged": true,
+  "isolatedPortAfter": [],
+  "runnerProcessesAfter": []
+}

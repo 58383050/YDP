@@ -9,13 +9,7 @@ import { createLibraryServices } from '../../../src/server/library/routes.js';
 import { createRoutes } from '../../../src/server/http/routes.js';
 import { createUiPrefs } from '../../../src/server/crawl/ui-prefs.js';
 
-function prioritySeedForRename(db) {
-  db.prepare("UPDATE source_adapter SET state = 'active' WHERE source = 'K'").run();
-  for (const dimension of ['image', 'name', 'tag']) {
-    db.prepare('INSERT INTO source_priority (dimension, source, position) VALUES (?, ?, ?)').run(dimension, 'K', 3);
-  }
-  return { image: ['P', 'Y', 'D', 'K'], tag: ['Y', 'D', 'P', 'K'] };
-}
+import { prioritySeedForRename } from './_832-rename-priority.mjs';
 
 test('832 packageRoot 为空时回滚不得触碰 cwd 下的同名空目录', async (t) => {
   const originalCwd = process.cwd();

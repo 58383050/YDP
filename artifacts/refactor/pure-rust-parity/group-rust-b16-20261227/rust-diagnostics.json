@@ -1,0 +1,20 @@
+{
+    "warningCount":  0,
+    "errorCount":  5,
+    "panicCount":  3,
+    "warnings":  [
+
+                 ],
+    "errors":  [
+                   "Error: \"意外显示 Studio 01\"",
+                   "Error: \"意外显示 Studio 01\"",
+                   "Error: \"意外显示 Studio 01\"",
+                   "error: test failed, to rerun pass `--test parity`",
+                   "error: 1 target failed:"
+               ],
+    "panics":  [
+                   "thread \u0027contracts::filtered_counts::repeated_all_and_cancel_are_idempotent_with_overlapping_aliases\u0027 (45548) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                   "thread \u0027contracts::filtered_counts::replacing_scope_by_name_does_not_select_the_alias_peer\u0027 (46780) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                   "thread \u0027contracts::live_search::date_sort_keeps_only_matching_owners_and_uses_name_for_ties\u0027 (37368) panicked at tests\\desktop_fixture\\mod.rs:12:5:"
+               ]
+}

@@ -9,7 +9,7 @@
           <span>{{ kindLabel(item.kind) }}</span>
           <span class="dm__mono">{{ item.name }}</span>
         </div>
-        <button type="button" class="dm__btn" data-testid="backup-restore-btn" @click="restoreBackup(item)">恢复此备份</button>
+        <button type="button" class="yd-action dm__btn" data-testid="backup-restore-btn" @click="restoreBackup(item)">恢复此备份</button>
       </li>
       <li v-if="items.length === 0" class="dm__empty">暂无可恢复的备份</li>
     </ul>

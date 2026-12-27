@@ -15,7 +15,7 @@
       <span class="panel-header__counts" data-testid="selected-counts">{{ countsText }}</span>
       <button
         type="button"
-        class="panel-header__action"
+        class="yd-action panel-header__action"
         :class="{ 'panel-header__action--on': mode === 'exception' }"
         data-testid="exception-entry"
         :aria-pressed="mode === 'exception' ? 'true' : 'false'"
@@ -23,7 +23,15 @@
       >异常筛选</button>
       <button
         type="button"
-        class="panel-header__close"
+        class="yd-action panel-header__action"
+        :class="{ 'panel-header__action--on': mode === 'new-site' }"
+        data-testid="new-site-entry"
+        :aria-pressed="mode === 'new-site' ? 'true' : 'false'"
+        @click="$emit('new-site-filter')"
+      >{{ newSiteCount > 0 ? `有新站图 (${newSiteCount})` : '有新站图' }}</button>
+      <button
+        type="button"
+        class="yd-action panel-header__close"
         data-testid="panel-close"
         aria-label="关闭画师侧栏"
         title="关闭"
@@ -36,7 +44,8 @@
         data-testid="panel-search"
         type="search"
         v-model="query"
-        placeholder="画师名称 / UID / 作品 ID / URL"
+        placeholder="画师名 / UID / 作品号 / 链接"
+        title="支持画师名、别名、拼音、站点前缀（如 P:123）、uid/pid/yid/did 编号，以及各站主页、作品、标签或图片链接"
         aria-label="画师检索"
         @keydown.enter="submit"
         @compositionstart="composing = true"
@@ -44,7 +53,7 @@
       />
       <button
         type="button"
-        class="panel-header__action"
+        class="yd-action panel-header__action"
         data-testid="panel-search-submit"
         :disabled="busy"
         @click="submit"
@@ -60,7 +69,6 @@
         <option value="date">文件夹修改日期</option>
       </select>
     </div>
-    <slot />
     <div v-if="message" class="panel-header__message" data-testid="panel-search-message" role="status">{{ message }}</div>
   </div>
 </template>
@@ -74,6 +82,7 @@ export default {
     mode: { type: String, default: 'search' },
     selectedTotal: { type: Number, default: 0 },
     selectedInFilter: { type: Number, default: 0 },
+    newSiteCount: { type: Number, default: 0 },
     filtering: { type: Boolean, default: false },
     hidden: { type: Boolean, default: false },
     busy: { type: Boolean, default: false },
@@ -123,7 +132,7 @@ export default {
   overflow: hidden;
   max-height: 200px;
   border-bottom: 1px solid var(--ap-border);
-  background: var(--ap-surface);
+  background: transparent;
   transition: max-height var(--ap-motion) ease-out;
 }
 .panel-header--hidden {
@@ -148,40 +157,34 @@ export default {
   opacity: 0.8;
   white-space: nowrap;
 }
-.panel-header__action,
-.panel-header__close {
-  padding: 2px 8px;
-  font: inherit;
-  font-size: var(--ap-control-size);
-  color: inherit;
-  border: 1px solid var(--ap-border);
-  border-radius: var(--ap-radius);
-  background: transparent;
-  cursor: pointer;
+.panel-header__action {
+  padding: 0 12px 2px;
   white-space: nowrap;
+}
+.panel-header__close {
+  padding: 0 12px 2px;
+  white-space: nowrap;
+  margin-left: auto;
 }
 .panel-header__action--on {
   border-color: currentColor;
 }
-.panel-header__close {
-  margin-left: auto;
-  border: 0;
-  font-size: var(--ap-body-size);
-}
 .panel-header__input {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 4px 8px;
+  min-height: 36px;
+  padding: 0 10px;
   font: inherit;
   font-size: var(--ap-control-size);
   color: inherit;
   border: 1px solid var(--ap-border);
   border-radius: var(--ap-radius);
-  background: var(--ap-bg);
+  background: var(--ap-field, var(--ap-bg));
 }
 .panel-header__sort {
   appearance: auto;
-  padding: 4px;
+  min-height: 36px;
+  padding: 0 8px;
   font: inherit;
   font-size: var(--ap-control-size);
   border: 1px solid var(--ap-border);

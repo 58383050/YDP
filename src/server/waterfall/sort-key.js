@@ -20,7 +20,7 @@ export function pageRank(pageKey) {
 }
 
 // 全局比较（seq 667 唯一权威；输入为 WF/ORDER 由 display-source 事实装配的键）：
-// 发布时间旧→新 → 同时间展示来源 P>Y>D → 平台作品 ID 稳定 → 同作品页号 p0→pN。
+// 发布时间旧→新 → 同时间展示来源优先级 → 平台作品 ID 稳定 → 同作品页号 p0→pN。
 // 返回规范符号 -1/0/1（不回原始差值，避免大数值差造成的语义噪音）。
 const sign = (n) => (n < 0 ? -1 : n > 0 ? 1 : 0);
 

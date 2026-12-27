@@ -3,6 +3,7 @@
 // 本文件按目录派生查询顺序，编排层按传入数组顺序调用，不按来源 id 分支。
 import { SOURCE_CATALOG } from '../../shared/misc-search-sources.js';
 import { createIqdbSource } from './iqdb.js';
+import { openAsBlob } from 'node:fs';
 
 export const SOURCE_ORDER = Object.freeze(
   SOURCE_CATALOG.map(({ id, label }) => Object.freeze({ id, label })),
@@ -16,7 +17,14 @@ export function createDefaultSources({ iqdbEndpoint } = {}) {
   const iqdb = createIqdbSource(iqdbEndpoint);
   return SOURCE_ORDER.map(({ id }) => id === iqdb.id ? iqdb : ({
     id,
-    async query() {
+    async query(image) {
+      if (!image?.url) {
+        try {
+          await openAsBlob(image?.path);
+        } catch {
+          return { sourceId: id, status: 'error', reason: 'image_unreadable', candidates: [] };
+        }
+      }
       return { sourceId: id, status: 'unavailable', reason: 'not_connected', candidates: [] };
     },
   }));

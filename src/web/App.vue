@@ -8,12 +8,14 @@
            画师侧栏行内来源按钮面）；review＝M4 审核工作台（#/review 三形态，parseHash 唯一解析）；
            dashboard＝B04 S04 抓取仪表盘（#/dashboard，四内页页签在组件内部 seq 271）。 -->
       <div data-testid="content-slot">
+        <keep-alive include="WaterfallPage">
+          <WaterfallPage v-if="contentRoute.page === 'home'" :artists="panel.artists" @waterfall-ready.once="markWaterfall" />
+        </keep-alive>
         <ReviewWorkbench v-if="contentRoute.page === 'review'" :route="contentRoute" />
         <!-- B04 M4 §5.4：任务深链 view:'task'+taskId 经 route 下发，TasksPage 左栏选中该任务。 -->
         <DashboardPage v-else-if="contentRoute.page === 'dashboard'" :route="contentRoute" />
         <!-- B09 第三段：杂图反查结果页（#/misc-search，parseHash 唯一解析）。 -->
         <MiscSearchPage v-else-if="contentRoute.page === 'misc-search'" />
-        <WaterfallPage v-else :artists="panel.artists" />
       </div>
       <!-- 815：连接状态通道（M7）——覆盖层，不影响内容槽渲染 -->
       <ConnectionBanner />
@@ -57,6 +59,7 @@
 </template>
 
 <script>
+import { createDisplayEdits } from './waterfall/display-prefs-api.js';
 import tokens from './shell/tokens.json';
 import TopBar from './shell/TopBar.vue';
 import WaterfallPage from './waterfall/WaterfallPage.vue';
@@ -73,7 +76,7 @@ import NotificationSidebar from './shell/NotificationSidebar.vue';
 import ViewportEdge from './shell/ViewportEdge.vue';
 import OperationNotice from './shell/OperationNotice.vue';
 import { positionOnPop, stampHistoryEntry } from './shell/settings-extension/history-position.js';
-import { getPanelUi, setPanelOpen, setLogsOpen, isDownloadPanelOpen, setDownloadPanelOpen, isRestorePanelOpen, setRestorePanelOpen } from './shell/store.js';
+import { clearExceptionNotice, getPanelUi, setViewingArtist, setPanelOpen, setLogsOpen, isDownloadPanelOpen, setDownloadPanelOpen, isRestorePanelOpen, setRestorePanelOpen } from './shell/store.js';
 
 export default {
   name: 'App',
@@ -101,8 +104,12 @@ export default {
     refresh: { type: Function, default: () => Promise.resolve() },
     subscribeSimilarity: { type: Function, required: true },
   },
+  provide() {
+    return { displayEdits: this.displayEdits };
+  },
   data() {
     return {
+      displayEdits: createDisplayEdits(),
       managerArtist: null,
       panelHovered: false,
       contentRoute: this.route.extension ? { page: 'home' } : this.route,
@@ -117,6 +124,9 @@ export default {
         '--artist-tag-text': tokens.waterfall.artistTagText,
         '--artist-tag-background': tokens.waterfall.artistTagBackground,
       };
+    },
+    exceptionNotice() {
+      return getPanelUi().exceptionNotice;
     },
     panelOpen() {
       return getPanelUi().panelOpen;
@@ -133,6 +143,17 @@ export default {
   },
   watch: {
     route: 'applyRoute',
+    contentRoute: {
+      immediate: true,
+      handler(next, previous) {
+        if (next.artistId) setViewingArtist(next.artistId);
+        else if (previous?.artistId && getPanelUi().viewingArtistId === previous.artistId) setViewingArtist(null);
+      },
+    },
+    exceptionNotice(notice) {
+      clearTimeout(this.noticeTimer);
+      if (notice) this.noticeTimer = setTimeout(() => clearExceptionNotice(notice.seq), tokens.notice.durationMs);
+    },
   },
   mounted() {
     this.contentPosition = stampHistoryEntry(history, 0);
@@ -140,9 +161,16 @@ export default {
     if (this.route.extension) this.applyRoute(this.route);
   },
   beforeDestroy() {
+    clearTimeout(this.noticeTimer);
     window.removeEventListener('popstate', this.onPopState);
   },
   methods: {
+    markWaterfall() {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        performance.mark('r275.waterfall');
+        fetch('/api/perf/waterfall-ready', { method: 'POST' }).catch(() => {});
+      }));
+    },
     openPanel() {
       setPanelOpen(true);
     },

@@ -3,6 +3,7 @@
 
 import { withTransaction } from '../db.js';
 import { targetKey, shouldApplyComputation } from './marker.js';
+import { advanceArtistNewSiteAck } from '../waterfall/new-site-ack.js';
 
 export function createDpyRepository(db, { clock = Date.now } = {}) {
   const one = (sql, ...args) => db.prepare(sql).get(...args);
@@ -95,11 +96,13 @@ export function createDpyRepository(db, { clock = Date.now } = {}) {
         // 无边界目标（无早于锚点的已发布页，751 的有效场景）没有标记点事实：
         // dpy_marker.boundary_work_id 是 NOT NULL，此时只结算目标、不落 marker。
         if (status === 'completed' && boundaryWorkId != null) {
+          const updatedAt = clock();
           run(
             `INSERT INTO dpy_marker (artist_id, platform, boundary_work_id, updated_at) VALUES (?, ?, ?, ?)
              ON CONFLICT(artist_id, platform) DO UPDATE SET boundary_work_id = excluded.boundary_work_id, updated_at = excluded.updated_at`,
-            artistId, platform, boundaryWorkId, clock(),
+            artistId, platform, boundaryWorkId, updatedAt,
           );
+          advanceArtistNewSiteAck(db, artistId, updatedAt);
         }
         run('UPDATE dpy_target SET status = ?, boundary_work_id = ? WHERE computation_id = ? AND artist_id = ? AND platform = ?', status, boundaryWorkId, computationId, artistId, platform);
         const rows = all('SELECT status FROM dpy_target WHERE computation_id = ?', computationId);
@@ -128,7 +131,7 @@ export function createDpyRepository(db, { clock = Date.now } = {}) {
     listMarkers(artistIds) {
       const marks = artistIds.map(() => '?').join(', ');
       return all(
-        `SELECT artist_id AS artistId, platform, boundary_work_id AS boundaryWorkId
+        `SELECT artist_id AS artistId, platform, boundary_work_id AS boundaryWorkId, updated_at AS updatedAt
            FROM dpy_marker ${artistIds.length ? `WHERE artist_id IN (${marks})` : ''}`,
         ...artistIds,
       );

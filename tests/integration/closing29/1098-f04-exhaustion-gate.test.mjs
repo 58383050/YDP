@@ -111,13 +111,12 @@ test('1098 全口暂冷却后正式原图重试仍受原口延长冷却约束，
       now,
     });
     const pool = createPortPool({ now: () => now });
-    for (const port of [7911, 7912]) {
-      pool.setQualification(port, { ...FULL, cookies: 'fixture' });
-    }
+    pool.setQualification(7911, { ...FULL, cookies: 'fixture' });
+    pool.setQualification(7912, { ...FULL, cookies: 'other', cookieAccountUid: 'u2' });
     const downloadTimers = [];
     const transfer = createHttpTransfer({
       pool,
-      accountUidOf: () => 'u1',
+      accountUidOf: entry => entry.id === filler.id ? 'u2' : 'u1',
       openSink: (entry) => createOriginalSink({ root, relPath: entry.target_rel_path }),
       verifyStreamed: assertOriginalFileAdmission,
       getStream: (url, options) => httpStream(url, tagged(options)),
@@ -237,8 +236,9 @@ test('1098 封面全口暂冷却时同样保留原口约束', async () => {
     kind: 'image', category: 'cover', tier: 'background', accountUid: 'u1', batchCount: 0,
   };
   const primary = await pool.acquire(image, { onlyPort: 7911 }).wait;
+  pool.setQualification(7912, { ...FULL, cookies: 'other', cookieAccountUid: 'u2' });
   primary.release({ ok: false, outcome: 'http_429', retryAfter: '60' });
-  const alternate = await pool.acquire(image, { onlyPort: 7912 }).wait;
+  const alternate = await pool.acquire({ ...image, accountUid: 'u2' }, { onlyPort: 7912 }).wait;
   alternate.release({ ok: false, outcome: 'http_429', retryAfter: '5' });
   assert.equal(pool.cooldownRemaining(7911), 60_000);
   assert.equal(pool.cooldownRemaining(7912), 5_000);

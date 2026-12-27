@@ -61,6 +61,7 @@ test('739 面板历史仅本次运行；重启恢复任务成功后计入本次�
     routes.map((route) => `${route.method} ${route.path}`),
     [
       'POST /api/download/request',
+      'POST /api/download/stop',
       'GET /api/download/panel',
       'GET /api/download/history',
     ],

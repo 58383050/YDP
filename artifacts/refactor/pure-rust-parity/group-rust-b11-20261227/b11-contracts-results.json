@@ -1,0 +1,368 @@
+{
+    "count":  60,
+    "passed":  44,
+    "failed":  16,
+    "missing":  0,
+    "results":  [
+                    {
+                        "testId":  "contracts::seeking::a_newly_released_page_wins_over_the_old_loaded_tail",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L61",
+                        "ea":  "EA-114 EA-999"
+                    },
+                    {
+                        "testId":  "contracts::seeking::an_eight_digit_draft_survives_until_a_new_partial_tail_is_known",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L72",
+                        "ea":  "EA-114 EA-999"
+                    },
+                    {
+                        "testId":  "contracts::seeking::a_sixteen_digit_target_resolves_to_a_shrinking_tail",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L83",
+                        "ea":  "EA-114 EA-999"
+                    },
+                    {
+                        "testId":  "contracts::seeking::overflow_does_not_publish_candidates_or_invent_a_third_page",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L94",
+                        "ea":  "EA-114 EA-999 EA-620"
+                    },
+                    {
+                        "testId":  "contracts::seeking::a_pending_gate_cannot_fill_the_next_slot",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L99",
+                        "ea":  "EA-114 EA-999 EA-620"
+                    },
+                    {
+                        "testId":  "contracts::seeking::publication_holes_are_removed_before_the_new_tail_is_confirmed",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L110",
+                        "ea":  "EA-114 EA-999 EA-112 EA-997"
+                    },
+                    {
+                        "testId":  "contracts::seeking::a_new_full_page_does_not_create_an_empty_successor",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L121",
+                        "ea":  "EA-114 EA-999 EA-112 EA-997"
+                    },
+                    {
+                        "testId":  "contracts::seeking::cancelling_before_the_next_paint_discards_the_oversized_intent",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L132",
+                        "ea":  "EA-114 EA-999 EA-111 EA-996"
+                    },
+                    {
+                        "testId":  "contracts::seeking::a_failed_read_keeps_the_page_and_allows_a_local_retry",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L157",
+                        "ea":  "EA-114 EA-999 EA-111 EA-996"
+                    },
+                    {
+                        "testId":  "contracts::seeking::changing_artists_while_preparing_drops_the_old_target",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L187",
+                        "ea":  "EA-114 EA-999 EA-111 EA-996 EA-654"
+                    },
+                    {
+                        "testId":  "contracts::seeking::oversized_seek_without_refresh_cannot_mix_in_later_publications",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L212",
+                        "ea":  "EA-115 EA-1000"
+                    },
+                    {
+                        "testId":  "contracts::seeking::a_known_target_also_waits_when_refresh_can_change_its_members",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L230",
+                        "ea":  "EA-114 EA-999 EA-112 EA-997"
+                    },
+                    {
+                        "testId":  "contracts::seeking::empty_refresh_has_no_synthetic_destination_or_stuck_wait_indicator",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/seeking.rs#L241",
+                        "ea":  "EA-114 EA-999 EA-111 EA-996"
+                    },
+                    {
+                        "testId":  "contracts::composition::composition_owns_up_before_a_prediction_arrives",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L19",
+                        "ea":  "EA-116 EA-1001"
+                    },
+                    {
+                        "testId":  "contracts::composition::composition_owns_down_even_with_a_valid_numeric_draft",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L24",
+                        "ea":  "EA-116 EA-1001"
+                    },
+                    {
+                        "testId":  "contracts::composition::accepting_a_prediction_does_not_open_a_card_or_submit_the_page",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L29",
+                        "ea":  "EA-116 EA-1001"
+                    },
+                    {
+                        "testId":  "contracts::composition::numeric_preedit_is_only_a_draft",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L34",
+                        "ea":  "EA-116 EA-1001"
+                    },
+                    {
+                        "testId":  "contracts::composition::committing_digits_requires_a_separate_submit",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L39",
+                        "ea":  "EA-116 EA-1001 EA-117 EA-1002"
+                    },
+                    {
+                        "testId":  "contracts::composition::confirmed_digits_can_be_submitted_once_composition_ends",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L44",
+                        "ea":  "EA-116 EA-1001 EA-117 EA-1002"
+                    },
+                    {
+                        "testId":  "contracts::composition::mixed_script_commit_cannot_replace_a_valid_selection",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L52",
+                        "ea":  "EA-116 EA-1001 EA-117 EA-1002"
+                    },
+                    {
+                        "testId":  "contracts::composition::after_composition_the_next_arrow_uses_the_committed_value",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L60",
+                        "ea":  "EA-116 EA-1001"
+                    },
+                    {
+                        "testId":  "contracts::composition::cancelling_the_editor_releases_ime_ownership",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L68",
+                        "ea":  "EA-118 EA-1003"
+                    },
+                    {
+                        "testId":  "contracts::composition::an_ime_session_outside_the_field_cannot_disable_page_keys",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L76",
+                        "ea":  "EA-116 EA-1001"
+                    },
+                    {
+                        "testId":  "contracts::composition::scrolling_with_a_focused_editor_preserves_the_uncommitted_number",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L90",
+                        "ea":  "EA-118 EA-1003"
+                    },
+                    {
+                        "testId":  "contracts::composition::zero_draft_arrows_start_from_the_confirmed_page",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L104",
+                        "ea":  "EA-116 EA-1001"
+                    },
+                    {
+                        "testId":  "contracts::composition::holding_down_moves_once_until_the_key_is_released",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/composition.rs#L110",
+                        "ea":  "EA-116 EA-1001"
+                    },
+                    {
+                        "testId":  "contracts::folding::three_posts_of_one_work_consume_one_slot_after_the_page_cut",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L18",
+                        "ea":  "EA-LAT-PRIORITY"
+                    },
+                    {
+                        "testId":  "contracts::folding::losing_the_preferred_source_preserves_card_identity_and_navigation",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L34",
+                        "ea":  "EA-LAT-PRIORITY"
+                    },
+                    {
+                        "testId":  "contracts::folding::the_last_available_source_is_used_without_a_duplicate_placeholder",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L48",
+                        "ea":  "EA-LAT-PRIORITY"
+                    },
+                    {
+                        "testId":  "contracts::folding::an_older_secondary_post_cannot_move_the_primary_across_the_seam",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L58",
+                        "ea":  "EA-LAT-PRIORITY EA-667"
+                    },
+                    {
+                        "testId":  "contracts::folding::identical_post_numbers_on_different_sites_do_not_merge_distinct_works",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L66",
+                        "ea":  "EA-112 EA-997"
+                    },
+                    {
+                        "testId":  "contracts::folding::two_released_sites_still_feed_one_card_per_work",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L74",
+                        "ea":  "EA-112 EA-997"
+                    },
+                    {
+                        "testId":  "contracts::folding::a_candidate_on_another_site_does_not_mask_the_published_identity",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L83",
+                        "ea":  "EA-112 EA-997"
+                    },
+                    {
+                        "testId":  "contracts::folding::a_blocked_work_cannot_reenter_through_an_alternate_post",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L92",
+                        "ea":  "EA-112 EA-997"
+                    },
+                    {
+                        "testId":  "contracts::folding::multiple_source_versions_of_the_same_album_page_fold_without_losing_siblings",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L102",
+                        "ea":  "EA-646 EA-647"
+                    },
+                    {
+                        "testId":  "contracts::folding::confirmed_cross_platform_duplicates_collapse_before_pagination",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L147",
+                        "ea":  ""
+                    },
+                    {
+                        "testId":  "contracts::folding::representative_priority_is_distinct_from_the_display_source_of_a_single_work",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L152",
+                        "ea":  ""
+                    },
+                    {
+                        "testId":  "contracts::folding::a_strong_match_cannot_join_two_posts_from_one_site",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L157",
+                        "ea":  ""
+                    },
+                    {
+                        "testId":  "contracts::folding::the_higher_score_wins_when_a_bridge_would_merge_two_y_posts",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L166",
+                        "ea":  ""
+                    },
+                    {
+                        "testId":  "contracts::folding::explicit_same_site_merge_can_fold_two_posts",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L176",
+                        "ea":  ""
+                    },
+                    {
+                        "testId":  "contracts::folding::a_rejected_visual_match_never_hides_either_card",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L181",
+                        "ea":  ""
+                    },
+                    {
+                        "testId":  "contracts::folding::manual_separation_blocks_an_indirect_visual_merge",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L190",
+                        "ea":  ""
+                    },
+                    {
+                        "testId":  "contracts::folding::an_unreleased_preferred_work_cannot_hide_its_visible_peer",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L201",
+                        "ea":  "EA-620"
+                    },
+                    {
+                        "testId":  "contracts::folding::the_hidden_duplicates_cluster_is_attached_to_the_visible_representative",
+                        "result":  "ok",
+                        "path":  "native/tests/contracts/folding.rs#L210",
+                        "ea":  "EA-688"
+                    },
+                    {
+                        "testId":  "contracts::live_view::refresh_without_publication_keeps_page_and_pixel_position",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L40",
+                        "ea":  "EA-650 EA-1068 EA-663"
+                    },
+                    {
+                        "testId":  "contracts::live_view::removing_a_row_above_the_anchor_preserves_its_screen_position",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L45",
+                        "ea":  "EA-650 EA-1068 EA-663"
+                    },
+                    {
+                        "testId":  "contracts::live_view::inserting_a_row_before_the_anchor_moves_the_scroll_origin_once",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L55",
+                        "ea":  "EA-650 EA-1068 EA-663"
+                    },
+                    {
+                        "testId":  "contracts::live_view::a_change_below_the_viewport_does_not_move_the_anchor",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L65",
+                        "ea":  "EA-650 EA-1068 EA-663"
+                    },
+                    {
+                        "testId":  "contracts::live_view::unfinished_membership_never_reorders_the_visible_stream",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L75",
+                        "ea":  "EA-650 EA-1068 EA-688"
+                    },
+                    {
+                        "testId":  "contracts::live_view::a_partial_release_is_not_a_completion_signal",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L80",
+                        "ea":  "EA-650 EA-1068 EA-688"
+                    },
+                    {
+                        "testId":  "contracts::live_view::completion_without_reorder_still_returns_to_the_stream_origin",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L90",
+                        "ea":  "EA-650 EA-1068 EA-688"
+                    },
+                    {
+                        "testId":  "contracts::live_view::completion_rebuilds_members_across_the_old_page_cut",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L95",
+                        "ea":  "EA-650 EA-1068 EA-688"
+                    },
+                    {
+                        "testId":  "contracts::live_view::a_completed_round_is_consumed_once_across_idle_intervals",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L108",
+                        "ea":  "EA-650 EA-1068 EA-688"
+                    },
+                    {
+                        "testId":  "contracts::live_view::completion_by_an_unselected_artist_keeps_the_readers_position",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L118",
+                        "ea":  "EA-650 EA-1068 EA-688"
+                    },
+                    {
+                        "testId":  "contracts::live_view::opening_and_closing_detail_restores_the_same_scrolled_page",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L130",
+                        "ea":  "EA-700"
+                    },
+                    {
+                        "testId":  "contracts::live_view::keyboard_seek_returns_to_the_top_of_the_destination",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L135",
+                        "ea":  "EA-111 EA-996"
+                    },
+                    {
+                        "testId":  "contracts::live_view::idle_publication_without_completion_keeps_frozen_page_members",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L140",
+                        "ea":  "EA-115 EA-1000"
+                    },
+                    {
+                        "testId":  "contracts::live_view::a_running_round_cannot_move_a_member_across_the_seam_on_idle",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L150",
+                        "ea":  "EA-650 EA-1068 EA-688"
+                    },
+                    {
+                        "testId":  "contracts::live_view::related_completion_also_resets_on_explicit_refresh",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L155",
+                        "ea":  "EA-650 EA-1068 EA-688"
+                    },
+                    {
+                        "testId":  "contracts::live_view::ordinary_refresh_follows_the_visible_work_across_a_full_page_boundary",
+                        "result":  "FAILED",
+                        "path":  "native/tests/contracts/live_view.rs#L160",
+                        "ea":  "EA-650 EA-1068 EA-663"
+                    }
+                ]
+}

@@ -4,57 +4,116 @@
 import { badRequest } from '../errors.js';
 import { requireArtist } from './account-guard.js';
 import { autoAssociate, createArtistFromIdentification } from './binding.js';
-import { candidateView } from './candidate-reads.js';
+import { importSelected, isCircleCredit } from './link-import.js';
 import { resolveIdentifyInput } from './input-resolve.js';
+import { enrichCandidateAccounts, resolveCandidateDisplayName } from './profile-preview.js';
 
 async function identify(repo, input = {}, deps = {}) {
-  const resolved = await resolveIdentifyInput(input, deps);
+  const resolved = await resolveIdentifyInput(input, { ...deps, repo });
   if (resolved.outcome !== 'ok') return resolved;
   const { artistId, createArtist } = input;
   const { candidates } = resolved;
-  if (createArtist === true) {
-    if (artistId != null) throw badRequest('conflicting_artist_target');
+  if (artistId != null) {
+    if (createArtist === true) throw badRequest('conflicting_artist_target');
+    if (!Number.isInteger(artistId) || artistId <= 0) throw badRequest('invalid_artist_id');
+    requireArtist(repo, artistId);
+  }
+  const selection = input.selection;
+  const selected = !selection ? candidates[0] : candidates.find(c => c.platform === selection.platform
+    && (selection.uid ? c.accountUid === selection.uid : c.displayName === selection.tag));
+  if (!selected || (selection && !selected.accountUid)) return { outcome: 'uncertain', candidates: [] };
+  const explicit = selection && selected.rank !== undefined;
+  if (createArtist === true && isCircleCredit(selected, repo)) {
+    const result = await importSelected({ ...deps, repo, platformClient: deps.clientFor }, selected, input);
+    return { outcome: 'ok', candidates: [associationView(selected, result)] };
+  }
+  if (artistId != null) {
+    if (!selection && selected.strength === 'weak') {
+      return {
+        outcome: 'ok',
+        candidates: candidates.map(candidate => candidate.accountUid && !isCircleCredit(candidate, repo)
+          ? associationView(candidate, autoAssociate(repo, { ...candidate, artistId })) : candidate),
+      };
+    }
+    if (selection) {
+      const result = await importSelected({ ...deps, repo, platformClient: deps.clientFor }, selected, input);
+      return {
+        outcome: 'ok',
+        candidates: candidates.map(candidate => candidate === selected
+          ? associationView(candidate, result) : candidate),
+      };
+    }
+    const results = [];
+    for (const candidate of candidates) {
+      if (candidate === selected) {
+        results.push(await importSelected({ ...deps, repo, platformClient: deps.clientFor }, candidate, input));
+      } else if (candidate.accountUid && !isCircleCredit(candidate, repo)) {
+        results.push(autoAssociate(repo, { ...candidate, artistId }));
+      } else {
+        results.push(null);
+      }
+    }
+    return {
+      outcome: 'ok',
+      candidates: candidates.map((candidate, index) => results[index]
+        ? associationView(candidate, results[index]) : candidate),
+    };
+  }
+  if ((createArtist === true || artistId != null) && (explicit || candidates.length === 1 && selected.strength === 'strong')) {
+    const result = await importSelected({ ...deps, repo, platformClient: deps.clientFor }, selected, input);
+    return { outcome: 'ok', candidates: [associationView(selected, result)] };
+  }
+  if (createArtist === true && selected.rank === undefined) {
     const results = createArtistFromIdentification(repo, candidates);
-    return { outcome: 'ok', candidates: candidates.map((candidate, i) => associationView(candidate, results[i])) };
+    return { outcome: 'ok', candidates: candidates.map((row, i) => associationView(row, results[i])) };
   }
-  return resolve(repo, artistId, candidates);
-}
-
-// 有目标画师时才落库：弱证据入候选队列（不写账号/绑定表），强证据走 autoAssociate → writeBinding。
-// 无目标画师时只返回核对信息，不产生任何写入。
-function resolve(repo, artistId, candidates) {
-  if (artistId === undefined || artistId === null) {
-    return { outcome: 'ok', candidates: candidates.map(candidateView) };
-  }
-  if (!Number.isInteger(artistId) || artistId <= 0) throw badRequest('invalid_artist_id');
-  requireArtist(repo, artistId);
+  if (artistId == null) return { outcome: 'ok', candidates };
   return {
     outcome: 'ok',
-    candidates: candidates.map((candidate) => associationView(candidate, autoAssociate(repo, { ...candidate, artistId }))),
+    candidates: candidates.map(candidate => candidate.accountUid && !isCircleCredit(candidate)
+      ? associationView(candidate, autoAssociate(repo, { ...candidate, artistId })) : candidate),
   };
 }
 
 function associationView(candidate, result) {
-  const view = candidateView(candidate);
   if (result.queued) {
-    return { ...view, queued: true, candidateId: result.candidateId };
+    return { ...candidate, queued: true, candidateId: result.candidateId };
   }
   return {
-    ...view,
+    ...candidate,
     queued: false,
-    skipped: result.skipped === true,
+    skipped: result.skipped === true || result.created === false,
     account: result.skipped ? undefined : result.account,
     conflicts: result.conflicts,
   };
 }
 
 // 路由工厂（main.js 只加一行装配）：端点只解包与调用，不写判定（§3.2）。
-export function createIdentifyRoutes({ repo, baseUrl = '', clientFor, fetchGet }) {
+export function createIdentifyRoutes({ repo, baseUrl = '', clientFor, fetchGet, discoverArtist, publish, db, library, assignOwner }) {
   return [
     {
       method: 'POST',
       path: '/api/identify',
-      handler: ({ body }) => identify(repo, body ?? {}, { baseUrl, clientFor, fetchGet }),
+      async handler({ body }) {
+        const result = await identify(repo, body ?? {}, { baseUrl, clientFor, fetchGet, db, library, assignOwner });
+        for (const bound of result.candidates) {
+          if (!bound.accounts && bound.accountUid && !bound.account?.societyId) {
+            const accounts = enrichCandidateAccounts(repo, bound, clientFor);
+            if (accounts?.length) {
+              bound.accounts = accounts;
+              if (!bound.account) {
+                const resolvedName = resolveCandidateDisplayName(repo, bound, accounts);
+                if (resolvedName) bound.displayName = resolvedName;
+              }
+            }
+          }
+          if (bound.account && !bound.skipped && !bound.account.societyId) {
+            discoverArtist?.(bound.account.artist_id);
+          }
+        }
+        if (result.candidates.some(row => row.account && !row.skipped || row.queued)) publish?.({ kind: 'identity' });
+        return result;
+      },
     },
   ];
 }

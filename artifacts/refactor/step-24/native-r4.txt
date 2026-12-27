@@ -1,0 +1,18 @@
+﻿
+> r275-browse@0.1.0 test:desktop
+> set R275_REQUIRE_DESKTOP=1&& node --test tests/integration/desktop/step24-tauri-shell.test.mjs
+
+✔ 823/1105 closing a desktop event stream leaves the gallery running until explicit S12 (1190.1099ms)
+✔ desktop rejects remote, credentialed and non-home launch URLs before navigation (265.845ms)
+✔ WebView2 renders the supplied loopback home, blocks cross-origin navigation and exits on owner EOF (3019.0875ms)
+✔ 80 shortcut reports decoder rejection without opening a window or listening (428.7145ms)
+✔ shortcut renders a cached waterfall on the assigned port and S12 releases the entire session (4973.303ms)
+ℹ [["desktop.listening",390],["desktop.waterfall",1793],["desktop.frame",2117]]
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10162.0602

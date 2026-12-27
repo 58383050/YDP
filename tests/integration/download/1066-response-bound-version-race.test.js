@@ -31,6 +31,7 @@ async function runRace(t, oldResponse) {
   });
   fixture.db.prepare("INSERT OR IGNORE INTO artist(id,status) VALUES (1,'confirmed')").run();
   fixture.db.prepare("INSERT INTO artist_name (artist_id,name,kind,source) VALUES (1,?,'current','manual')").run('画师甲');
+  fixture.library.repo.upsertFolder({ artistId: 1, relPath: '画师甲' });
   const admit = createAdmission(fixture.db).admitSourceRecord;
   const firstVersion = admit({ source: 'P', sourcePid: '910', pages: [{ resolution: '1800x800' }] }, { now: 1 });
   const crawlRepo = createCrawlRepository(fixture.db);
@@ -43,8 +44,6 @@ async function runRace(t, oldResponse) {
   }).repository;
   fixture.service.start();
   const req = { workId: firstVersion.workId, pageKey: 'p0' };
-  const first = await fixture.service.requestCard(req);
-  assert.ok(await until(() => fixture.repo.getTask(first.task.id)?.status === 'completed'));
   activateSession({ platform: 'P', accountUid: 'fixture', username: 'fixture', cookies: 'fixture' });
   const domain = createDownloadDomain({
     db: fixture.db, library: fixture.library, identityRepo: fixture.identityRepo,
@@ -63,6 +62,10 @@ async function runRace(t, oldResponse) {
   });
   const waiting = domain.requestCard(req);
   await Promise.race([start.promise, waiting.then(() => { throw new Error('source request not reached'); })]);
+  // 先让选源真正进入网络等待，再由并行下载落旧版。已在盘时会在选源前本地完成。
+  const first = await fixture.service.requestCard(req);
+  assert.ok(await until(() => fixture.repo.getTask(first.task.id)?.status === 'completed'));
+  assert.equal(fixture.repo.getTask(first.task.id).version_id, firstVersion.versionIds[0]);
   const secondVersion = admit({ source: 'P', sourcePid: '910', pages: [{ resolution: '2000x900' }] }, { now: 4 });
   assert.equal(secondVersion.result, 'versioned');
   returnOld = false;

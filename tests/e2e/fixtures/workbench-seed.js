@@ -24,7 +24,7 @@ export async function seedReviewWorkbench(env) {
   // 种子 B：同为合作作品，经真实结论 #4 确认（携主作者）→ resolved（撤销/审计链种子）
   const b = await call(env.baseUrl, '/api/review/items', {
     method: 'POST',
-    body: { kind: 'work_owner_pending', subjectKey: '70002' },
+    body: { kind: 'work_owner_pending', subjectKey: '70002', evidence: [{ type: 'source', sourceId: 'y:70002' }] },
   });
   const bd = await call(env.baseUrl, `/api/review/items/${b.body.item.id}/decision`, {
     method: 'POST',

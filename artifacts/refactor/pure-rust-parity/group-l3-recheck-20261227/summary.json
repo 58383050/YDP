@@ -1,0 +1,326 @@
+{
+  "gate": "L3-recheck",
+  "seat": "group/group",
+  "verdict": "FAIL",
+  "candidate": {
+    "head": "ece8050d138dd064947734b706724ebc38dd54c0",
+    "worktree": "current uncommitted pure-rust parity workspace"
+  },
+  "fixedRunner": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "reusedExistingDirectory": true,
+    "scopeFile": "artifacts/refactor/pure-rust-parity/astra-fix-20261227/scope.txt",
+    "checkedFiles": 110,
+    "copiedFiles": 2,
+    "copied": [
+      "native/src/sample/new_site.rs",
+      "native/src/theme.rs"
+    ],
+    "unchangedFiles": 108,
+    "fullCopyPerformedThisRun": false,
+    "scopeOnly": true,
+    "runnerNativeFiles": 110,
+    "runnerNativeExtras": 0,
+    "runnerNativeMissing": 0
+  },
+  "isolation": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "port": 16327,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-recheck-20261227\\node-data",
+    "rustTargetDir": "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+    "ruleInputs": [
+      {
+        "path": "artifacts/B02/rule-table.md",
+        "sourceSha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+        "runnerSha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+        "sourceReadOnly": true,
+        "runnerReadOnly": true,
+        "equal": true,
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/B02/fill.json",
+        "sourceSha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+        "runnerSha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+        "sourceReadOnly": true,
+        "runnerReadOnly": true,
+        "equal": true,
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/B04/rule-table.md",
+        "sourceSha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+        "runnerSha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+        "sourceReadOnly": true,
+        "runnerReadOnly": true,
+        "equal": true,
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/B04/fill.json",
+        "sourceSha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+        "runnerSha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+        "sourceReadOnly": true,
+        "runnerReadOnly": true,
+        "equal": true,
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/B07/rule-table.md",
+        "sourceSha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+        "runnerSha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+        "sourceReadOnly": true,
+        "runnerReadOnly": true,
+        "equal": true,
+        "unchanged": true
+      },
+      {
+        "path": "artifacts/B07/fill.json",
+        "sourceSha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+        "runnerSha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+        "sourceReadOnly": true,
+        "runnerReadOnly": true,
+        "equal": true,
+        "unchanged": true
+      }
+    ],
+    "rulesAllReadOnly": true,
+    "rulesAllUnchanged": true
+  },
+  "structure": {
+    "exitCode": 0,
+    "checks": 16,
+    "failed": [],
+    "codeSize": {
+      "limit": 20000,
+      "checked": 2090,
+      "violations": 0,
+      "nativeChecked": 110,
+      "nativeViolations": 0,
+      "nativeMax": {
+        "rel": "native/tests/download.rs",
+        "expected": 19593,
+        "actual": 19593
+      },
+      "exempt": [
+        {
+          "rel": "native/Cargo.lock",
+          "expected": 104558,
+          "actual": 104558
+        }
+      ]
+    },
+    "verifyReaders": "PASS ZERO-READER keys=2678",
+    "build": {
+      "exitCode": 0,
+      "durationText": "15.34s"
+    }
+  },
+  "fullNode": {
+    "exitCode": 1,
+    "concurrency": "node-default",
+    "availableParallelism": 14,
+    "durationMs": 375835.3483,
+    "tests": 4313,
+    "pass": 4307,
+    "fail": 5,
+    "skipped": 1,
+    "cancelled": 0,
+    "todo": 0,
+    "failures": [
+      {
+        "file": "tests/integration/b03/perf-step25-red.test.js",
+        "test": "P25-01 desktop target to rendered waterfall and concurrent startup probes (32963.7926ms)"
+      },
+      {
+        "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "test": "862 启动只登记一次增量轮，不注册每日全局新一轮定时器 (2783.5055ms)"
+      },
+      {
+        "file": "tests/integration/backup/773-corrupt-recovery-mode.test.js",
+        "test": "773 R3-N01 损坏主库留有真实 WAL 时，预约备份仍可在启动时发布 (9805.2023ms)"
+      },
+      {
+        "file": "tests/integration/image/80-static-jxl-chain.test.js",
+        "test": "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502 (27641.1641ms)"
+      },
+      {
+        "file": "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+        "test": "239 隔离内核兼容 Clash Verge 按字母排序的 proxy-groups（exclude-filter 在 name 之前） (605.3185ms)"
+      }
+    ],
+    "failingFiles": [
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/backup/773-corrupt-recovery-mode.test.js",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/platform/239-clash-probe-kernel.test.mjs"
+    ],
+    "failingTests": [
+      "P25-01 desktop target to rendered waterfall and concurrent startup probes (32963.7926ms)",
+      "862 启动只登记一次增量轮，不注册每日全局新一轮定时器 (2783.5055ms)",
+      "773 R3-N01 损坏主库留有真实 WAL 时，预约备份仍可在启动时发布 (9805.2023ms)",
+      "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502 (27641.1641ms)",
+      "239 隔离内核兼容 Clash Verge 按字母排序的 proxy-groups（exclude-filter 在 name 之前） (605.3185ms)"
+    ]
+  },
+  "serialRechecks": {
+    "files": 5,
+    "tests": 20,
+    "pass": 20,
+    "fail": 0,
+    "skipped": 0,
+    "allPassed": true,
+    "allCoreFailuresResolved": true,
+    "records": [
+      {
+        "file": "tests/integration/b03/perf-step25-red.test.js",
+        "exitCode": 0,
+        "port": 16058,
+        "durationMs": 6503,
+        "summary": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0,
+          "durationMs": 6410.8822,
+          "failures": [],
+          "failingFiles": [],
+          "failingTests": []
+        }
+      },
+      {
+        "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "exitCode": 0,
+        "port": 16304,
+        "durationMs": 1809,
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0,
+          "durationMs": 1723.5894,
+          "failures": [],
+          "failingFiles": [],
+          "failingTests": []
+        }
+      },
+      {
+        "file": "tests/integration/backup/773-corrupt-recovery-mode.test.js",
+        "exitCode": 0,
+        "port": 16262,
+        "durationMs": 14039,
+        "summary": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0,
+          "durationMs": 13948.9784,
+          "failures": [],
+          "failingFiles": [],
+          "failingTests": []
+        }
+      },
+      {
+        "file": "tests/integration/image/80-static-jxl-chain.test.js",
+        "exitCode": 0,
+        "port": 16017,
+        "durationMs": 5366,
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0,
+          "durationMs": 5264.4737,
+          "failures": [],
+          "failingFiles": [],
+          "failingTests": []
+        }
+      },
+      {
+        "file": "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+        "exitCode": 0,
+        "port": 16464,
+        "durationMs": 1116,
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0,
+          "durationMs": 1020.4411,
+          "failures": [],
+          "failingFiles": [],
+          "failingTests": []
+        }
+      }
+    ]
+  },
+  "rust": {
+    "fmt": {
+      "exitCode": 0,
+      "durationMs": 1122
+    },
+    "releaseBuild": {
+      "exitCode": 0,
+      "durationMs": 26288,
+      "r275Lab": {
+        "path": "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\r275-lab.exe",
+        "bytes": 41658368,
+        "mtimeUtc": "2026-12-27T02:41:59.7443649Z",
+        "sha256": "C32D980B1453937F0437CA17207028FEEC7D38DA13EA87326D448C35F5C7BD18"
+      }
+    },
+    "fullTest": {
+      "exitCode": 101,
+      "durationMs": 122234,
+      "suites": 25,
+      "passed": 120,
+      "failed": 1,
+      "ignored": 0,
+      "total": 121,
+      "failure": "crawl_form_commits_only_a_real_loopback_catalog_reply",
+      "error": "no catalog request: WSAEWOULDBLOCK (os error 10035)"
+    },
+    "serialRecheck": {
+      "exitCode": 101,
+      "durationMs": 10177,
+      "suites": 1,
+      "passed": 2,
+      "failed": 1,
+      "ignored": 0,
+      "total": 3
+    },
+    "nativeL0": {
+      "exitCode": 0,
+      "lines": 110,
+      "binary": {
+        "path": "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe",
+        "bytes": 1549824,
+        "mtimeUtc": "2026-12-27T02:26:57.9163176Z",
+        "sha256": "4591BDCDBE639A70B6874C7A472C0D6DB4E58D0CFEDF73D38FC76B1A5D0CC78F"
+      }
+    },
+    "pass": false
+  },
+  "production": {
+    "port": 3001,
+    "listenerBefore": null,
+    "listenerAfter": null,
+    "sameProductionListener": true,
+    "productionDbMetadataUnchanged": true,
+    "sourceDistUnchanged": true,
+    "isolatedPortsClosed": true
+  },
+  "candidateFilesUnchanged": true,
+  "runnerFilesUnchanged": true
+}

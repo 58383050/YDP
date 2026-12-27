@@ -1,0 +1,870 @@
+{
+    "toolchain":  {
+                      "cargo":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                      "rustc":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\rustc.exe",
+                      "rustcVersion":  "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                      "cargoVersion":  "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+                      "cargoHome":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\cache",
+                      "targetDir":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                      "tempDir":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-temp",
+                      "jobs":  4,
+                      "cc":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigcc.cmd"
+                  },
+    "commands":  [
+                     {
+                         "id":  "rust-build",
+                         "command":  [
+                                         "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                         "build",
+                                         "--release",
+                                         "--locked",
+                                         "--manifest-path",
+                                         "native/Cargo.toml",
+                                         "--bins",
+                                         "--example",
+                                         "observe"
+                                     ],
+                         "cwd":  "D:\\tmp\\r275-l2-runner",
+                         "exitCode":  0,
+                         "durationMs":  54628,
+                         "stdoutBytes":  0,
+                         "stderrBytes":  123,
+                         "tail":  [
+                                      "Compiling r275-lab v0.1.0 (D:\\tmp\\r275-l2-runner\\native)",
+                                      "    Finished `release` profile [optimized] target(s) in 53.99s"
+                                  ],
+                         "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b6-20261227\\logs\\rust-build.stdout.log",
+                         "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b6-20261227\\logs\\rust-build.stderr.log"
+                     },
+                     {
+                         "id":  "rust-test",
+                         "command":  [
+                                         "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                         "test",
+                                         "--release",
+                                         "--locked",
+                                         "--manifest-path",
+                                         "native/Cargo.toml",
+                                         "--no-fail-fast",
+                                         "--",
+                                         "--nocapture"
+                                     ],
+                         "cwd":  "D:\\tmp\\r275-l2-runner",
+                         "exitCode":  101,
+                         "durationMs":  178632,
+                         "stdoutBytes":  46619,
+                         "stderrBytes":  4656,
+                         "tail":  [
+                                      "peak=10481664 uploads=80 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                      "peak=10481664 uploads=80 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                      "peak=10481664 uploads=80 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                      "",
+                                      "Error: \"意外显示 Studio 01\"",
+                                      "",
+                                      "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+                                      "error: test failed, to rerun pass `--test parity`",
+                                      "     Running tests\\projection.rs (tmp\\pure-rust-parity-target\\release\\build\\r275-lab/35925c710714b34b\\out\\projection-35925c710714b34b.exe)",
+                                      "     Running tests\\review.rs (tmp\\pure-rust-parity-target\\release\\build\\r275-lab/24ca4748b93d0450\\out\\review-24ca4748b93d0450.exe)",
+                                      "     Running tests\\review_misc.rs (tmp\\pure-rust-parity-target\\release\\build\\r275-lab/265951cf9f2a3692\\out\\review_misc-265951cf9f2a3692.exe)",
+                                      "     Running tests\\scale.rs (tmp\\pure-rust-parity-target\\release\\build\\r275-lab/b066d0f7981eea07\\out\\scale-b066d0f7981eea07.exe)",
+                                      "     Running tests\\static_formats.rs (tmp\\pure-rust-parity-target\\release\\build\\r275-lab/5cb228c18736c107\\out\\static_formats-5cb228c18736c107.exe)",
+                                      "     Running tests\\storage.rs (tmp\\pure-rust-parity-target\\release\\build\\r275-lab/517f8476bb018251\\out\\storage-517f8476bb018251.exe)",
+                                      "SQLite 3.55.0, accepted 1023, max in-flight predecessors Some(31)",
+                                      "     Running tests\\storage_full.rs (tmp\\pure-rust-parity-target\\release\\build\\r275-lab/d3482557884d0151\\out\\storage_full-d3482557884d0151.exe)",
+                                      "     Running tests\\storage_package.rs (tmp\\pure-rust-parity-target\\release\\build\\r275-lab/789eae5e771356b5\\out\\storage_package-789eae5e771356b5.exe)",
+                                      "   Doc-tests r275_lab",
+                                      "error: 1 target failed:",
+                                      "    `--test parity`"
+                                  ],
+                         "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b6-20261227\\logs\\rust-test.stdout.log",
+                         "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b6-20261227\\logs\\rust-test.stderr.log"
+                     },
+                     {
+                         "id":  "rust-native-l0",
+                         "command":  [
+                                         "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe",
+                                         "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b6.txt"
+                                     ],
+                         "cwd":  "D:\\tmp\\r275-l2-runner",
+                         "exitCode":  0,
+                         "durationMs":  1066,
+                         "stdoutBytes":  5446,
+                         "stderrBytes":  0,
+                         "tail":  [
+                                      "native/tests/gallery.rs 13763 OK",
+                                      "native/tests/gate.rs 1226 OK",
+                                      "native/tests/latency.rs 6559 OK",
+                                      "native/tests/login.rs 4686 OK",
+                                      "native/tests/loopback/mod.rs 591 OK",
+                                      "native/tests/matrix.rs 12165 OK",
+                                      "native/tests/originals/mod.rs 6576 OK",
+                                      "native/tests/pairs_pixels.rs 3317 OK",
+                                      "native/tests/pairs_round.rs 16049 OK",
+                                      "native/tests/parity.rs 218 OK",
+                                      "native/tests/projection.rs 5224 OK",
+                                      "native/tests/receipts/mod.rs 9309 OK",
+                                      "native/tests/reverse_search/mod.rs 4028 OK",
+                                      "native/tests/review.rs 10172 OK",
+                                      "native/tests/review_misc.rs 12342 OK",
+                                      "native/tests/scale.rs 3022 OK",
+                                      "native/tests/static_formats.rs 4772 OK",
+                                      "native/tests/storage.rs 13142 OK",
+                                      "native/tests/storage_full.rs 10570 OK",
+                                      "native/tests/storage_package.rs 18478 OK"
+                                  ],
+                         "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b6-20261227\\logs\\rust-native-l0.stdout.log",
+                         "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b6-20261227\\logs\\rust-native-l0.stderr.log"
+                     }
+                 ],
+    "buildExitCode":  0,
+    "testExitCode":  101,
+    "nativeL0ExitCode":  0,
+    "testSummary":  {
+                        "suitesWithSummary":  26,
+                        "total":  459,
+                        "passed":  458,
+                        "failed":  1,
+                        "ignored":  0,
+                        "cargoRunningTargets":  26,
+                        "docTestsSeen":  true,
+                        "parity":  {
+                                       "total":  304,
+                                       "passed":  303,
+                                       "failed":  1
+                                   },
+                        "b6Modules":  [
+                                          {
+                                              "module":  "placement",
+                                              "total":  15,
+                                              "passed":  15,
+                                              "failed":  0
+                                          },
+                                          {
+                                              "module":  "dimensions",
+                                              "total":  12,
+                                              "passed":  12,
+                                              "failed":  0
+                                          },
+                                          {
+                                              "module":  "arrivals",
+                                              "total":  12,
+                                              "passed":  11,
+                                              "failed":  1
+                                          },
+                                          {
+                                              "module":  "progress",
+                                              "total":  11,
+                                              "passed":  11,
+                                              "failed":  0
+                                          },
+                                          {
+                                              "module":  "viewer",
+                                              "total":  10,
+                                              "passed":  10,
+                                              "failed":  0
+                                          },
+                                          {
+                                              "module":  "receipts",
+                                              "total":  12,
+                                              "passed":  12,
+                                              "failed":  0
+                                          }
+                                      ],
+                        "b6Totals":  {
+                                         "total":  72,
+                                         "passed":  71,
+                                         "failed":  1
+                                     },
+                        "b6Tests":  [
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::a_filtered_anchor_cannot_lend_its_earlier_date_to_a_lone_survivor",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::excluding_a_saved_anchor_does_not_delay_the_only_remaining_member",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::a_size_rejected_anchor_keeps_two_survivors_adjacent_at_their_visible_rank",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::the_remaining_member_uses_its_matching_source_time_when_the_anchor_is_filtered",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::gated_members_cannot_position_a_block_or_appear_as_preview_targets",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::a_released_new_image_moves_the_expanded_cluster_past_older_singles",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::a_later_old_member_cannot_pull_a_qualified_block_to_the_end",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::latest_of_several_qualified_members_sets_one_location_for_the_whole_block",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::a_missing_new_date_does_not_override_another_known_qualified_time",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::a_timed_block_follows_equal_time_singles_and_precedes_undated_singles",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::two_clusters_in_one_gap_follow_qualified_dates_instead_of_insertion_order",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::equal_cluster_dates_reuse_the_first_visible_rank_across_restarts",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::an_all_cluster_view_flushes_every_member_even_without_an_insertion_gap",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::a_qualified_block_cannot_split_at_the_fortieth_slot",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::placement::a_new_completed_empty_round_removes_old_groups_and_restores_chronology",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::dimensions::long_and_short_edge_minima_accept_both_orientations_at_equality",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::dimensions::disabling_a_nested_disjunction_keeps_the_short_edge_minimum",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::dimensions::negation_applies_to_the_entire_subtree_instead_of_each_comparison",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::dimensions::disabled_or_branches_do_not_turn_the_whole_predicate_true",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::dimensions::an_empty_enabled_group_does_not_exclude_any_version",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::dimensions::width_ceiling_includes_the_limit_and_rejects_larger_almost_square_images",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::dimensions::width_equality_keeps_multiple_works_with_different_heights",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::dimensions::a_later_matching_version_of_the_same_post_supplies_the_detail_dimensions",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::dimensions::an_alternate_source_supplies_both_the_visible_size_and_the_sort_date",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::dimensions::learning_the_preferred_size_reselects_the_image_and_moves_only_that_record",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::dimensions::removing_the_only_rule_in_settings_reopens_excluded_versions_after_restart",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::dimensions::switching_a_group_from_all_to_any_is_persistent_and_preserves_both_axes",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::arrivals::first_page_stays_quiet_and_later_pages_offer_both_choices",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::arrivals::reading_the_subset_does_not_silently_acknowledge_it_on_exit",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::arrivals::dismissing_in_place_keeps_the_later_page_and_clears_the_artist_badge",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::arrivals::acknowledged_timestamp_excludes_equal_releases_but_not_a_later_batch",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::arrivals::rediscovered_old_posts_contribute_neither_a_banner_nor_an_artist_badge",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::arrivals::pending_unstamped_and_ordinary_releases_stay_out_of_the_subset",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::arrivals::partial_release_is_visible_without_exposing_the_remainder",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::arrivals::multi_site_summary_lists_each_source_once_and_sorts_by_upload_date",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::arrivals::a_large_subset_has_its_own_pages_and_restores_the_original_page",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::arrivals::multiple_selected_artists_suppress_the_single_artist_banner_without_marking_read",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::arrivals::unread_artist_filter_does_not_select_the_matching_row_or_change_the_page",
+                                            "seen":  true,
+                                            "result":  "FAILED"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::arrivals::artist_badge_opens_only_the_chosen_artists_fresh_posts",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::progress::the_empty_drawer_offers_no_queue_wide_or_destructive_action",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::progress::expanding_current_successes_keeps_active_failures_visible_across_toggles",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::progress::prior_success_is_not_redisplayed_as_a_current_completion_or_repair_prompt",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::progress::a_high_attempt_count_still_exposes_automatic_retry_and_single_stop_only",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::progress::timeout_and_connection_errors_remain_distinguishable_on_the_board",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::progress::cancelling_a_failed_task_preserves_the_older_management_receipt",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::progress::pending_and_retrying_tasks_have_separate_totals_and_survive_an_empty_history",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::progress::waiting_without_an_address_does_not_invent_a_length_or_attempt",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::progress::opening_the_board_from_a_later_page_does_not_consume_the_selection_or_advance",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::progress::a_repeated_waiting_click_changes_rotation_in_place_without_overtaking",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::progress::a_stopped_wait_can_be_explicitly_requested_again_without_stale_rotation",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "download",
+                                            "name":  "receipts::completing_a_task_moves_it_once_and_leaves_unresolved_work_alone",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "download",
+                                            "name":  "receipts::new_session_history_contains_only_new_completions_while_management_keeps_both",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "download",
+                                            "name":  "receipts::synchronizing_an_external_deletion_marks_the_receipt_without_requeuing",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "download",
+                                            "name":  "receipts::restoring_the_same_file_externally_clears_the_missing_state_without_a_new_task",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "download",
+                                            "name":  "receipts::an_existing_nonempty_user_file_is_not_repaired_or_replaced_on_refresh",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "download",
+                                            "name":  "receipts::clicking_a_previous_success_skips_transfer_and_does_not_claim_new_credit",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "download",
+                                            "name":  "receipts::exact_cross_site_content_reuses_one_owned_file_without_duplicating_history",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "download",
+                                            "name":  "receipts::similar_but_unverified_members_do_not_share_completed_state",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "download",
+                                            "name":  "receipts::invalid_rotation_and_tier_do_not_mutate_a_queued_intent",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "download",
+                                            "name":  "receipts::stale_stop_and_retry_commands_cannot_create_or_cancel_a_neighbor",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "download",
+                                            "name":  "receipts::a_truncated_stream_never_publishes_the_prefix_or_a_success_receipt",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "download",
+                                            "name":  "receipts::a_stalled_partial_transfer_reports_progress_while_another_original_finishes",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::viewer::a_clickable_missing_cover_opens_metadata_without_a_blocking_dialog",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::viewer::a_missing_cover_does_not_displace_or_blank_the_next_preview",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::viewer::the_source_link_still_works_on_a_placeholder_without_starting_a_download",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::viewer::a_repaired_cover_replaces_the_placeholder_at_the_same_rank_on_reopen",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::viewer::closing_zoom_resets_rotation_for_the_clicked_download",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::viewer::a_full_turn_keeps_the_original_cover_and_creates_no_sidecar_or_task",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::viewer::page_fit_survives_a_keyboard_step_and_an_independent_wheel_step",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::viewer::a_saved_next_binding_works_in_preview_without_taking_over_the_page_editor",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::viewer::remapping_next_releases_the_old_key_and_keeps_the_fixed_letter_alias",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        },
+                                        {
+                                            "suite":  "parity",
+                                            "name":  "contracts::viewer::invalid_saved_tables_fall_back_as_a_unit_instead_of_partially_rebinding",
+                                            "seen":  true,
+                                            "result":  "ok"
+                                        }
+                                    ],
+                        "namedTests":  [
+                                           {
+                                               "name":  "contracts::sources::unknown_dimensions_are_admitted_and_height_equality_is_inclusive",
+                                               "seen":  true,
+                                               "result":  "ok"
+                                           },
+                                           {
+                                               "name":  "contracts::feed::recovery_cuts_off_earlier_failures_and_finished_tasks_do_not_reopen",
+                                               "seen":  true,
+                                               "result":  "ok"
+                                           },
+                                           {
+                                               "name":  "contracts::feed::repeated_failures_choose_the_newest_target_per_artist_and_cause",
+                                               "seen":  true,
+                                               "result":  "ok"
+                                           },
+                                           {
+                                               "name":  "contracts::reader::escape_in_page_editor_discards_draft_without_leaving_fullscreen",
+                                               "seen":  true,
+                                               "result":  "ok"
+                                           }
+                                       ],
+                        "failedTests":  [
+                                            "contracts::arrivals::unread_artist_filter_does_not_select_the_matching_row_or_change_the_page"
+                                        ],
+                        "suites":  [
+                                       {
+                                           "suite":  "unittests",
+                                           "status":  "ok",
+                                           "passed":  0,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "unittests",
+                                           "status":  "ok",
+                                           "passed":  0,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "unittests",
+                                           "status":  "ok",
+                                           "passed":  0,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\authorization.rs",
+                                           "status":  "ok",
+                                           "passed":  3,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\combined.rs",
+                                           "status":  "ok",
+                                           "passed":  4,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\crawl.rs",
+                                           "status":  "ok",
+                                           "passed":  10,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\crawl_catalog.rs",
+                                           "status":  "ok",
+                                           "passed":  6,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\desktop.rs",
+                                           "status":  "ok",
+                                           "passed":  6,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\download.rs",
+                                           "status":  "ok",
+                                           "passed":  38,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\gallery.rs",
+                                           "status":  "ok",
+                                           "passed":  15,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\gate.rs",
+                                           "status":  "ok",
+                                           "passed":  1,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\latency.rs",
+                                           "status":  "ok",
+                                           "passed":  1,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\login.rs",
+                                           "status":  "ok",
+                                           "passed":  3,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\matrix.rs",
+                                           "status":  "ok",
+                                           "passed":  9,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\pairs_pixels.rs",
+                                           "status":  "ok",
+                                           "passed":  3,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\pairs_round.rs",
+                                           "status":  "ok",
+                                           "passed":  8,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\parity.rs",
+                                           "status":  "FAILED",
+                                           "passed":  303,
+                                           "failed":  1,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\projection.rs",
+                                           "status":  "ok",
+                                           "passed":  4,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\review.rs",
+                                           "status":  "ok",
+                                           "passed":  6,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\review_misc.rs",
+                                           "status":  "ok",
+                                           "passed":  11,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\scale.rs",
+                                           "status":  "ok",
+                                           "passed":  1,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\static_formats.rs",
+                                           "status":  "ok",
+                                           "passed":  2,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\storage.rs",
+                                           "status":  "ok",
+                                           "passed":  10,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\storage_full.rs",
+                                           "status":  "ok",
+                                           "passed":  5,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "tests\\storage_package.rs",
+                                           "status":  "ok",
+                                           "passed":  9,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       },
+                                       {
+                                           "suite":  "doc-tests:r275_lab",
+                                           "status":  "ok",
+                                           "passed":  0,
+                                           "failed":  0,
+                                           "ignored":  0,
+                                           "filtered":  0
+                                       }
+                                   ]
+                    },
+    "nativeL0Summary":  {
+                            "exitCode":  0,
+                            "outputLines":  148,
+                            "okLines":  148,
+                            "scopeRows":  148
+                        },
+    "binaries":  [
+                     {
+                         "name":  "r275-lab.exe",
+                         "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\r275-lab.exe",
+                         "bytes":  41696256,
+                         "mtimeUtc":  "2026-12-27T06:37:49.9261720Z",
+                         "sha256":  "B8C6F40D3A2DA9D758C9B4DBC53676C5C6D55FD62FDF974FD017FA9A8905C2BE"
+                     },
+                     {
+                         "name":  "native-l0.exe",
+                         "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe",
+                         "bytes":  1549824,
+                         "mtimeUtc":  "2026-12-27T06:37:27.3832127Z",
+                         "sha256":  "B73BDA5DC35AE90C364ABF55FCFDBD1C35D1F703A43BA123F5B7A2601ACC6022"
+                     }
+                 ]
+}

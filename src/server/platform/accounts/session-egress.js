@@ -61,6 +61,8 @@ export async function resolveSessionEgress(baseUrl, port, {
 }
 
 export function sessionNetworkDetail({ reason, connectionCode, proxyConnectStatus }, label, timeoutMs) {
+  if (reason === 'browser_verification_timeout') return `代理已收到验证页，Chrome 校验超时（${label}）`;
+  if (reason === 'browser_verification_failed') return `代理已收到验证页，Chrome 校验失败（${label}）`;
   if (reason === 'timeout') return `会话校验超时（${label}，${timeoutMs / 1000} 秒）`;
   if (reason === 'read_failed') return `会话响应读取失败（${label}）`;
   if (reason !== 'connection') return undefined;

@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import http from 'node:http';
 import https from 'node:https';
 import path from 'node:path';
+import { LIMITS } from './limits.js';
+import { extractListenerProxies } from './clash-listeners-yaml.js';
 
 function controllerSettings(text) {
   if (text.trimStart().startsWith('{')) return JSON.parse(text);
@@ -13,13 +15,17 @@ function controllerSettings(text) {
 const MAX_PROXY_CHAIN_DEPTH = 16;
 const NON_UPSTREAM = /^(DIRECT|REJECT(?:-DROP)?|PASS|COMPATIBLE)$/i;
 
-function getControllerJson(controller, requestPath, secret, signal) {
+function requestController(controller, requestPath, secret, signal, { method = 'GET', body, contentType } = {}) {
   const transport = controller.protocol === 'https:' ? https : http;
+  const headers = {};
+  if (secret) headers.Authorization = `Bearer ${secret}`;
+  if (contentType) headers['Content-Type'] = contentType;
   return new Promise((resolve, reject) => {
-    const request = transport.get(controller, {
+    const request = transport.request(controller, {
+      method,
       path: requestPath,
       agent: false,
-      headers: secret ? { Authorization: `Bearer ${secret}` } : undefined,
+      headers: Object.keys(headers).length ? headers : undefined,
       signal,
     }, async (response) => {
       try {
@@ -29,15 +35,23 @@ function getControllerJson(controller, requestPath, secret, signal) {
           resolve({ status, data: null });
           return;
         }
-        let body = '';
+        let text = '';
         response.setEncoding('utf8');
-        for await (const chunk of response) body += chunk;
-        resolve({ status, data: JSON.parse(body) });
+        for await (const chunk of response) text += chunk;
+        resolve({ status, data: text ? JSON.parse(text) : null });
       } catch (error) {
         reject(error);
       }
     });
     request.on('error', reject);
+    request.end(body);
+  });
+}
+
+function getControllerJson(controller, requestPath, secret, signal, selection) {
+  return requestController(controller, requestPath, secret, signal, {
+    method: selection === undefined ? 'GET' : 'PUT',
+    body: selection === undefined ? undefined : JSON.stringify({ name: selection }),
   });
 }
 
@@ -55,17 +69,19 @@ async function resolveProviderLeaf(controller, name, secret, signal) {
   return matches.length === 1 && isUpstreamLeaf(matches[0]) ? name : null;
 }
 
-async function resolveLeaf(controller, port, secret) {
+async function resolveLeaf(controller, port, secret, startName) {
   const visited = new Set();
   const signal = AbortSignal.timeout(4000);
-  let name = `PX-${port}`;
+  const rootName = startName ?? `PX-${port}`;
+  const allowDirectLeaf = startName != null && startName !== `PX-${port}`;
+  let name = rootName;
   for (let depth = 0; depth < MAX_PROXY_CHAIN_DEPTH; depth += 1) {
     if (visited.has(name) || NON_UPSTREAM.test(name)) return null;
     visited.add(name);
     const { status, data: proxy } = await getControllerJson(controller, `/proxies/${encodeURIComponent(name)}`, secret, signal);
-    if (depth !== 0 && status === 404) return resolveProviderLeaf(controller, name, secret, signal);
+    if ((depth !== 0 || allowDirectLeaf) && status === 404) return resolveProviderLeaf(controller, name, secret, signal);
     if (proxy?.name !== name) return null;
-    if (depth !== 0 && isUpstreamLeaf(proxy)) return name;
+    if ((depth !== 0 || allowDirectLeaf) && isUpstreamLeaf(proxy)) return name;
     const { now, all } = proxy;
     if (typeof now !== 'string' || !now.trim() || !Array.isArray(all) || !all.includes(now)) return null;
     name = now;
@@ -73,23 +89,95 @@ async function resolveLeaf(controller, port, secret) {
   return null;
 }
 
-export function createClashNodeReader({ runtimeFile = process.env.R275_CLASH_RUNTIME_FILE ??
+export function nodeAlias(leaf) {
+  return `node-${createHash('sha256').update(leaf).digest('hex').slice(0, 16)}`;
+}
+
+const LIVE_PORT_GROUP_RE = /^([A-Z][A-Z0-9]*)-(\d+)$/;
+
+export function clashController(controller, secret, ports = LIMITS.PORT_CANDIDATES, listenerProxies = null) {
+  const discovered = new Map();
+  const groupName = port => listenerProxies?.get(port) ?? discovered.get(port) ?? `PX-${port}`;
+  function indexLiveGroups(proxies = {}) {
+    for (const [name, proxy] of Object.entries(proxies)) {
+      if (proxy?.type !== 'Selector') continue;
+      const match = LIVE_PORT_GROUP_RE.exec(name);
+      if (!match) continue;
+      const port = Number(match[2]);
+      if (port >= 1 && port <= 65535 && !listenerProxies?.has(port)) discovered.set(port, name);
+    }
+  }
+  return {
+    async providersReady(ids) {
+      const { data } = await getControllerJson(controller, '/providers/proxies', secret, AbortSignal.timeout(4000));
+      return ids.every(id => data.providers[id]?.proxies?.length > 0);
+    },
+    async groups() {
+      const { data } = await retryClashRead(async () => {
+        const response = await getControllerJson(controller, '/proxies', secret, AbortSignal.timeout(4000));
+        if (response.status >= 500) throw Error('controller_unavailable');
+        return response;
+      });
+      if (!data) throw Error('controller_access_denied');
+      indexLiveGroups(data.proxies);
+      const allPorts = [...new Set([...ports, ...discovered.keys()])];
+      return new Map(allPorts.map(port => [port, data.proxies[groupName(port)]]));
+    },
+    async select(port, name) {
+      const result = await getControllerJson(controller, `/proxies/${encodeURIComponent(groupName(port))}`, secret, AbortSignal.timeout(4000), name);
+      if (result.status !== 204) throw new Error('Clash selection failed');
+    },
+    async readNode(port) {
+      const leaf = await resolveLeaf(controller, port, secret, listenerProxies?.get(port) ?? discovered.get(port));
+      return leaf == null ? null : nodeAlias(leaf);
+    },
+    async reloadConfig({ path: configPath = '', payload = '' } = {}, externalSignal) {
+      const timeout = AbortSignal.timeout(4000);
+      const signal = externalSignal ? AbortSignal.any([timeout, externalSignal]) : timeout;
+      const result = await requestController(controller, '/configs?force=true', secret, signal, {
+        method: 'PUT',
+        contentType: 'application/json',
+        body: JSON.stringify({ path: configPath, payload }),
+      });
+      if (result.status !== 204 && result.status !== 200) {
+        throw new Error(`Clash reload failed (HTTP ${result.status})`);
+      }
+    },
+  };
+}
+
+export async function clashRuntime({ runtimeFile = process.env.R275_CLASH_RUNTIME_FILE ??
   (process.env.APPDATA && path.join(process.env.APPDATA, 'io.github.clash-verge-rev.clash-verge-rev', 'clash-verge.yaml')) } = {}) {
+  if (!runtimeFile) return null;
+  const text = (await readFile(runtimeFile, 'utf8')).replace(/^\uFEFF/, '');
+  const settings = controllerSettings(text);
+  const address = settings['external-controller']?.trim();
+  if (!address) return null;
+  const controller = new URL(address.includes('://') ? address : `http://${address}`);
+  if (!['http:', 'https:'].includes(controller.protocol) ||
+      !['127.0.0.1', 'localhost', '[::1]'].includes(controller.hostname) ||
+      controller.username || controller.password) return null;
+  const listenerProxies = extractListenerProxies(text);
+  const allPorts = [...new Set([...LIMITS.PORT_CANDIDATES, ...listenerProxies.keys()])];
+  return { controller: clashController(controller, settings.secret, allPorts, listenerProxies), text, directory: path.dirname(runtimeFile) };
+}
+
+export async function retryClashRead(read) {
+  try {
+    return await read();
+  } catch {
+    return read();
+  }
+}
+
+export function createClashNodeReader(options) {
   return async function readNode(port) {
-    if (!runtimeFile) return null;
     try {
-      const settings = controllerSettings((await readFile(runtimeFile, 'utf8')).replace(/^\uFEFF/, ''));
-      const address = settings['external-controller']?.trim();
-      if (!address) return null;
-      const controller = new URL(address.includes('://') ? address : `http://${address}`);
-      if (!['http:', 'https:'].includes(controller.protocol) ||
-          !['127.0.0.1', 'localhost', '[::1]'].includes(controller.hostname) ||
-          controller.username || controller.password) return null;
-      const leaf = await resolveLeaf(controller, port, settings.secret);
-      if (leaf == null) return null;
-      // A stable alias preserves equality without storing subscription-provided names.
-      return `node-${createHash('sha256').update(leaf).digest('hex').slice(0, 16)}`;
-    } catch {
+      const runtime = await retryClashRead(() => clashRuntime(options));
+      if (!runtime) return null;
+      return await runtime.controller.readNode(port);
+    } catch (error) {
+      console.warn('Clash node read failed', port, error.code ?? error.name);
       return null;
     }
   };

@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { notificationEnv } from './_fixture.js';
-import { recordTrusted404, resolveIssue, HOMEPAGE_FAULT_KIND } from '../../../src/server/account-health/faults.js';
-import { registerArtist, writeBinding } from '../../../src/server/identity/binding.js';
 import { entryActionOf } from '../../../src/web/shell/notification-targets.js';
 import { parseHash, openTarget } from '../../../src/web/shell/routes.js';
 import { createStreamHandlers } from '../../../src/web/shell/stream-wiring.js';
 import { bumpNotificationsRevision, getNotificationsUi, onReviewChanged } from '../../../src/web/shell/store.js';
 import { loadSfc, renderSfc, byTestId, textOf, componentsOf } from '../../unit/web/_notification-sfc.js';
+import {
+  startNotificationServer, insertArtist, insertAccount, insertFault, resolveFault, getNotifications,
+} from './_blackbox.js';
 
 const AccountFaultDetail = loadSfc('review/AccountFaultDetail.vue');
 const detailOf = (vm) => {
@@ -16,33 +16,31 @@ const detailOf = (vm) => {
 };
 
 test('B08-1103 可信账号404归并进入F13，行内和通知共享标识读取同一原证据', async (t) => {
-  const { repo, health, get } = await notificationEnv(t).boot();
-  const artistId = registerArtist(repo);
-  const { account } = writeBinding(repo, { artistId, platform: 'Y', accountUid: 'y77' });
-  const record = (at, trusted) => {
-    const prev = health.repo.getFaultState();
-    const result = recordTrusted404(prev, { accountId: account.id, kind: HOMEPAGE_FAULT_KIND, at, trusted });
-    health.repo.putFaultState(prev, result.state);
-    return result.issue;
-  };
-  record(1, false);
-  assert.deepEqual((await get('/api/notifications')).cards, []);
-  const issue = record(2, true);
-  assert.equal(issue, record(3, true));
-  const cards = (await get('/api/notifications')).cards;
+  const srv = await startNotificationServer(t);
+  const db = srv.openDb();
+  const artistId = insertArtist(db);
+  const accountId = insertAccount(db, { artistId, platform: 'Y', accountUid: 'y77' });
+
+  insertFault(db, accountId, { at: 1, trusted: false });
+  assert.deepEqual((await getNotifications(srv)).cards, []);
+  const issue = insertFault(db, accountId, { at: 2, trusted: true });
+  assert.equal(issue, insertFault(db, accountId, { at: 3, trusted: true }));
+
+  const cards = (await getNotifications(srv)).cards;
   assert.equal(cards.length, 1);
   assert.deepEqual([cards[0].count, cards[0].lastAt], [2, 3]);
   const { hash } = entryActionOf(cards[0]);
   assert.equal(hash, openTarget('review', issue));
   const route = parseHash(hash);
   assert.equal(route.issue, issue);
+
   const options = loadSfc('review/ReviewWorkbench.vue', {
     getReviewFilter: () => ({}),
     getNotificationsUi,
     ReviewItem: {}, AccountFaultDetail,
     fetch: async (url) => {
-      const body = await get(url);
-      return { ok: !body.error, json: async () => body };
+      const res = await srv.request('GET', url);
+      return { ok: res.ok, json: async () => res.body };
     },
   });
   const { vm } = renderSfc({ ...options, watch: {} }, { route });
@@ -52,72 +50,68 @@ test('B08-1103 可信账号404归并进入F13，行内和通知共享标识读�
   assert.match(textOf(detail), /y77/);
   assert.match(textOf(detail), /可信主页 404/);
   assert.deepEqual(vm.accountFault.events.map(({ eventType, at }) => [eventType, at]), [['404', 2], ['404', 3]]);
-  const before = health.repo.getFaultState();
-  health.repo.putFaultState(before, resolveIssue(before, { issue, at: 4 }));
-  assert.deepEqual((await get('/api/notifications')).cards, []);
+
+  resolveFault(db, accountId, 'homepage_404', 4);
+  assert.deepEqual((await getNotifications(srv)).cards, []);
   await vm.reload();
   assert.equal(vm.accountFault.state, 'resolved');
   assert.equal(vm.accountFault.events.at(-1).eventType, 'resolved');
 });
 
-test('B08-1103 行内处置的 panel-changed 自动更新工作台，工作台按钮提交同一账号动作', { timeout: 5000 }, async (t) => {
-  const { repo, health, get, post, events } = await notificationEnv(t).boot();
-  const artistId = registerArtist(repo);
-  const { account } = writeBinding(repo, { artistId, platform: 'Y', accountUid: 'y88' });
-  const addFault = (at) => {
-    const initial = health.repo.getFaultState();
-    const result = recordTrusted404(initial, { accountId: account.id, kind: HOMEPAGE_FAULT_KIND, at, trusted: true });
-    health.repo.putFaultState(initial, result.state);
-    return result.issue;
-  };
-  const issue = addFault(2);
+test('B08-1103 行内处置的 panel-changed 自动更新工作台，工作台按钮提交同一账号动作', { timeout: 15000 }, async (t) => {
+  const srv = await startNotificationServer(t);
+  const db = srv.openDb();
+  const sse = await srv.openSse('/api/artist-panel/stream');
+  const artistId = insertArtist(db);
+  const accountId = insertAccount(db, { artistId, platform: 'Y', accountUid: 'y88' });
+  const issue = insertFault(db, accountId, { at: 2, trusted: true });
   const route = parseHash(openTarget('review', issue));
-  const actionUrl = '/api/accounts/' + account.id + '/action';
+  const actionUrl = '/api/accounts/' + accountId + '/action';
   const handles = createStreamHandlers({ refresh() {}, bumpNotificationsRevision });
-  const propsData = { route };
   const options = loadSfc('review/ReviewWorkbench.vue', {
     getReviewFilter: () => ({}), onReviewChanged, getNotificationsUi,
     ReviewItem: {}, AccountFaultDetail,
     fetch: async (url, init) => {
       if (init?.method === 'POST') {
         assert.equal(url, actionUrl);
-        const { status, body } = await post(url, JSON.parse(init.body));
-        return { ok: status === 200, json: () => body };
+        const res = await srv.request('POST', url, JSON.parse(init.body));
+        return { ok: res.ok, json: () => res.body };
       }
-      const body = await get(url);
-      return { ok: !body.error, json: () => body };
+      const res = await srv.request('GET', url);
+      return { ok: res.ok, json: () => res.body };
     },
   });
-  const { vm } = renderSfc(options, propsData);
+  const { vm } = renderSfc(options, { route });
   t.after(() => vm.$destroy());
   const waitForState = (state) => new Promise((resolve) => {
     const unwatch = vm.$watch(() => vm.accountFault?.state, (value) => {
       if (value === state) { unwatch(); resolve(); }
     }, { immediate: false });
   });
-  async function dispatchPanelAndWait(state) {
-    const event = events.at(-1);
-    assert.equal(event.type, 'panel-changed');
-    const update = waitForState(state);
-    handles[event.type]({ data: JSON.stringify(event.detail) });
-    await update;
-  }
 
   await waitForState('open');
   assert.equal(byTestId(vm._render(), 'review-fault-normal').length, 1);
   assert.equal(byTestId(vm._render(), 'review-fault-disable').length, 1);
-  assert.equal((await post(actionUrl, { action: 'normal' })).body.applied, true);
-  await dispatchPanelAndWait('resolved');
+
+  const update1 = waitForState('resolved');
+  const act1 = await srv.request('POST', actionUrl, { action: 'normal' });
+  assert.equal(act1.body.applied, true);
+  const ev1 = await sse.waitEvent((e) => e.event === 'panel-changed' && e.data?.accountId === accountId && e.data?.change === 'normal', 5000);
+  handles['panel-changed']({ data: ev1.raw });
+  await update1;
   assert.match(textOf(detailOf(vm)), /已解决/);
   assert.equal(byTestId(vm._render(), 'review-fault-normal').length, 0);
 
-  assert.equal(addFault(3), issue);
-  health.publish({ kind: 'account-health', accountId: account.id });
-  await dispatchPanelAndWait('open');
+  assert.equal(insertFault(db, accountId, { at: 3, trusted: true }), issue);
+  const update2 = waitForState('open');
+  handles['panel-changed']({ data: JSON.stringify({ kind: 'account-health', accountId }) });
+  await update2;
   const button = byTestId(vm._render(), 'review-fault-normal')[0];
   await button.data.on.click();
-  assert.equal(events.at(-1).detail.change, 'normal');
+  await sse.waitEvent((e) => e.event === 'panel-changed' && e.data?.accountId === accountId && e.data?.change === 'normal', 5000);
   assert.equal(vm.accountFault.state, 'resolved');
-  assert.equal(health.repo.getRecord(account.id).state, 'normal');
-  assert.equal((await get('/api/notifications')).cards.length, 0);
+  const check = db.prepare("SELECT state FROM account_check WHERE account_id = ? AND kind = 'homepage_probe'").get(accountId);
+  assert.equal(check.state, 'normal');
+  assert.equal((await getNotifications(srv)).cards.length, 0);
+  sse.close();
 });

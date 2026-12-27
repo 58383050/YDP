@@ -1,50 +1,86 @@
-// seq 84（F04）：同一次应用内来源排序只校验一次；写入仍与其他偏好同进同退。
+// seq 84（F04）：偏好包应用前完成校验且零部分写入；排序写入与其他偏好在同一事务内同进同退。
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { createPreferencePackage } from '../../../src/server/settings/preference-package.js';
-import { createWaterfallEnv } from '../waterfall/_waterfall-fixture.js';
+import { after, before, beforeEach, test } from 'node:test';
+import {
+  clearPrefs, createSharedApp, restorePriorities, seedSource, snapshotPrefsAndOrders,
+} from './_app-process.mjs';
 
-const NAME = ['X', 'Y', 'D', 'P'];
+const PACKAGE = '/api/settings/preference-package';
+const PRIORITIES = '/api/settings/source-priorities';
+const NAME = ['X', 'Y', 'D', 'P', 'G', 'R34'];
 
-function environment(t) {
-  const env = createWaterfallEnv(t);
-  env.priority.registerNewSource('X');
-  env.db.exec("UPDATE source_adapter SET state = 'active' WHERE source = 'X'");
-  const pack = createPreferencePackage({ db: env.db, prefs: env.prefs, priority: env.priority });
-  const base = pack.exportPreferences();
-  const incoming = {
+let initialOrders;
+const getApp = createSharedApp(before, after, {
+  prefix: 'r275-84-once-',
+  setup: ({ db }) => {
+    seedSource(db, 'X', { state: 'active' });
+    initialOrders = snapshotPrefsAndOrders(db).orders;
+  },
+});
+
+beforeEach(() => {
+  const { db } = getApp();
+  clearPrefs(db);
+  restorePriorities(db, initialOrders);
+});
+
+async function incomingOf(request) {
+  const base = (await request('GET', PACKAGE)).body;
+  return {
     ...base,
     preferences: { waterfall_columns: 6 },
     sourcePriorities: { ...base.sourcePriorities, name: NAME },
   };
-  // 每次完整校验恰好读一次活动来源，以此计校验次数。
-  const prepare = env.db.prepare.bind(env.db);
-  const seen = { checks: 0 };
-  env.db.prepare = (sql) => {
-    if (sql.includes("FROM source_adapter WHERE state = 'active'")) seen.checks += 1;
-    return prepare(sql);
-  };
-  return { ...env, pack, incoming, seen };
 }
 
-test('84 应用与直接保存各只校验一次', (t) => {
-  const env = environment(t);
-  const applied = env.pack.applyImport(env.incoming, { overwrite: ['sourcePriorities'] });
-  assert.deepEqual(applied.applied, ['waterfall_columns', 'sourcePriorities']);
-  assert.equal(env.seen.checks, 1);
-  assert.deepEqual(env.priority.orderFor('name'), NAME);
+test('84 应用与直接保存均在校验后一次提交并可回读', async () => {
+  const { request } = getApp();
+  const incoming = await incomingOf(request);
+  const applied = await request('POST', `${PACKAGE}/apply`, {
+    package: incoming,
+    overwrite: ['sourcePriorities'],
+  });
+  assert.equal(applied.status, 200);
+  assert.deepEqual(applied.body.applied, ['waterfall_columns', 'sourcePriorities']);
+  assert.equal((await request('GET', '/api/ui-prefs/waterfall_columns')).body.value, '6');
+  assert.deepEqual((await request('GET', PRIORITIES)).body.name, NAME);
 
-  env.seen.checks = 0;
-  env.priority.reorderAll(env.incoming.sourcePriorities);
-  assert.equal(env.seen.checks, 1);
+  const saved = await request('PUT', PRIORITIES, incoming.sourcePriorities);
+  assert.equal(saved.status, 200);
+  assert.deepEqual(saved.body.name, NAME);
 });
 
-test('84 排序写入失败时同批偏好一并回滚', (t) => {
-  const env = environment(t);
-  const before = env.priority.orderFor('name');
-  env.db.exec(`CREATE TRIGGER reject_order BEFORE UPDATE ON source_priority
-    WHEN NEW.dimension = 'tag' BEGIN SELECT RAISE(ABORT, 'order write failed'); END`);
-  assert.throws(() => env.pack.applyImport(env.incoming, { overwrite: ['sourcePriorities'] }));
-  assert.equal(env.prefs.get('waterfall_columns'), null);
-  assert.deepEqual(env.priority.orderFor('name'), before);
+test('84 非法排序在任何偏好写入前整批拒绝', async () => {
+  const { db, request } = getApp();
+  const incoming = await incomingOf(request);
+  const beforeSnap = snapshotPrefsAndOrders(db);
+  const invalid = {
+    ...incoming,
+    sourcePriorities: { ...incoming.sourcePriorities, tag: ['P', 'Y', 'D', 'G', 'R34', 'X'] },
+  };
+  const rejected = await request('POST', `${PACKAGE}/apply`, {
+    package: invalid,
+    overwrite: ['sourcePriorities'],
+  });
+  assert.equal(rejected.status, 400);
+  assert.deepEqual(snapshotPrefsAndOrders(db), beforeSnap);
+});
+
+test('84 排序写入失败时同批偏好一并回滚', async () => {
+  const { db, request } = getApp();
+  const incoming = await incomingOf(request);
+  const beforeOrders = (await request('GET', PRIORITIES)).body.name;
+  db.exec(`CREATE TRIGGER reject_order BEFORE UPDATE ON source_priority
+    WHEN NEW.dimension = 'name' BEGIN SELECT RAISE(ABORT, 'order write failed'); END`);
+  try {
+    const failed = await request('POST', `${PACKAGE}/apply`, {
+      package: incoming,
+      overwrite: ['sourcePriorities'],
+    });
+    assert.equal(failed.status, 500);
+  } finally {
+    db.exec('DROP TRIGGER IF EXISTS reject_order');
+  }
+  assert.equal(db.prepare("SELECT value FROM ui_pref WHERE key = 'waterfall_columns'").get(), undefined);
+  assert.deepEqual((await request('GET', PRIORITIES)).body.name, beforeOrders);
 });

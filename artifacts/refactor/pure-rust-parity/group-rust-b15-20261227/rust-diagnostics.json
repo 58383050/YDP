@@ -1,0 +1,14 @@
+{
+  "warningCount": 0,
+  "errorCount": 3,
+  "panicCount": 1,
+  "warnings": [],
+  "errors": [
+    "Error: SqliteFailure(Error { code: ReadOnly, extended_code: 776 }, Some(\"attempt to write a readonly database\"))",
+    "error: test failed, to rerun pass `--test parity`",
+    "error: 1 target failed:"
+  ],
+  "panics": [
+    "thread 'contracts::startup_switch::failed_sidecar_move_restores_already_moved_files' (11956) panicked at tests\\desktop_fixture\\mod.rs:12:5:"
+  ]
+}

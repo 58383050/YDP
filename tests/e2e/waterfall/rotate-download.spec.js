@@ -44,8 +44,8 @@ test('REQ-D019-1 断言7：卡片旋转按钮实时 +90°，只改显示不写�
 const MDI_ROTATE_RIGHT =
   'M16.89,15.5L18.31,16.89C19.21,15.73 19.76,14.39 19.93,13H17.91C17.77,13.87 17.43,14.72 16.89,15.5M13,17.9V19.92C14.39,19.75 15.74,19.21 16.9,18.31L15.46,16.87C14.71,17.41 13.87,17.76 13,17.9M19.93,11C19.76,9.61 19.21,8.27 18.31,7.11L16.89,8.53C17.43,9.28 17.77,10.13 17.91,11M15.55,5.55L11,1V4.07C7.06,4.56 4,7.92 4,12C4,16.08 7.05,19.44 11,19.93V17.91C8.16,17.43 6,14.97 6,12C6,9.03 8.16,6.57 11,6.09V10L15.55,5.55Z';
 
-test('REQ-D019-1 断言7：全白与全黑封面使用不同旋转图标前景及原件遮罩', async ({ page }, testInfo) => {
-  for (const [background, foreground] of [['white', 'rgb(0, 29, 53)'], ['black', 'rgb(255, 255, 255)']]) {
+test('REQ-D019-1 全白与全黑封面均使用白色旋转图标及原件遮罩', async ({ page }, testInfo) => {
+  for (const background of ['white', 'black']) {
     const body = await sharp({ create: { width: 80, height: 60, channels: 3, background } }).png().toBuffer();
     await page.route('**/api/cover/*', (route) => route.fulfill({ contentType: 'image/png', body }));
     await page.goto(env.baseUrl);
@@ -55,7 +55,7 @@ test('REQ-D019-1 断言7：全白与全黑封面使用不同旋转图标前景�
     const btn = item.getByTestId('card-rotate');
     await expect(btn.locator('svg path')).toHaveAttribute('d', MDI_ROTATE_RIGHT);
     await expect(btn).toHaveAttribute('aria-label', '旋转');
-    await expect(btn).toHaveCSS('color', foreground);
+    await expect(btn).toHaveCSS('color', 'rgb(255, 255, 255)');
     const actions = item.getByTestId('card-actions');
     await expect(actions).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.4)');
     await expect(actions).toHaveCSS('backdrop-filter', 'blur(10px)');
@@ -169,6 +169,7 @@ test('REQ-D019-1 预览内旋转：封面/预览同源，关闭不归零，退�
   // 重开 → 退出放大：唯一归零写入口生效，预览与封面同回 0°
   await cover.click();
   await expect(page.getByTestId('preview-dialog')).toBeVisible();
+  await page.getByTestId('preview-scale-Original').click();
   await page.getByTestId('preview-zoom-out').click();
   expect(await page.getByTestId('preview-image').evaluate((el) => el.style.transform)).toContain('rotate(0deg)');
   await page.getByTestId('preview-close').click();

@@ -1,0 +1,897 @@
+{
+  "G-CAND-127": [
+    {
+      "raw": "`ArtistRow.vue:127-132`",
+      "start": 127,
+      "end": 132,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/ArtistRow.vue",
+          "line_count": 330,
+          "anchor_sample": [
+            "const LONG_PRESS_MS = 500;",
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`ArtistRow.vue:208`",
+      "start": 208,
+      "end": 208,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/ArtistRow.vue",
+          "line_count": 330,
+          "anchor_sample": [
+            "    toggle(event) {"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`ArtistPanel.vue:227-228`",
+      "start": 227,
+      "end": 228,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/ArtistPanel.vue",
+          "line_count": 529,
+          "anchor_sample": [
+            "        '--ap-radius': `${L.radiusPx}px`,",
+            "        '--ap-motion': `${L.motionMs}ms`,"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`tokens.json:37-42`",
+      "start": 37,
+      "end": 42,
+      "candidates": [
+        {
+          "path": "src/web/shell/tokens.json",
+          "line_count": 141,
+          "anchor_sample": [
+            "  \"rowState\": {",
+            "    \"exceptionBackgroundLight\": \"#FCE8E6\","
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-129": [
+    {
+      "raw": "`FastScroll.vue:57`",
+      "start": 57,
+      "end": 57,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/FastScroll.vue",
+          "line_count": 191,
+          "anchor_sample": [
+            "    dark() {"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-156": [
+    {
+      "raw": "`probe-verdict.js:13`",
+      "start": 13,
+      "end": 13,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-verdict.js",
+          "line_count": 113,
+          "anchor_sample": [
+            "function trimTrailingSlashes(pathname) {"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`probe-plan.js:74-77`",
+      "start": 74,
+      "end": 77,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-plan.js",
+          "line_count": 102,
+          "anchor_sample": [
+            "// 149/151/156/152/148：不确定不推进阶段且 7 天复检；成功停止；仍未恢复推进档位。",
+            "// 151：有明确 Retry-After 时按其排期；取其与 7 天默认的较大值，不为 7 天节奏缩短等待。"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`probe-runner.js:65`",
+      "start": 65,
+      "end": 65,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-runner.js",
+          "line_count": 242,
+          "anchor_sample": [
+            "    // 149/151/173：不确定不建故障、不进人工处理；计划已排 7 天安全复检。"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-162": [
+    {
+      "raw": "`probe-verdict.js:52-53`",
+      "start": 52,
+      "end": 53,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-verdict.js",
+          "line_count": 113,
+          "anchor_sample": [
+            "  if (obs.status === 403 || obs.status === 429) return uncertain('throttled');",
+            "  // 155 H01=B：跨域名/官方域名迁移未选 H01=C，不自动接受，保持不确定并走安全复检。"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`platform/profile.js:70-103`",
+      "start": 70,
+      "end": 103,
+      "candidates": [
+        {
+          "path": "src/server/platform/profile.js",
+          "line_count": 113,
+          "anchor_sample": [
+            "export function parseHomepageUrl(finalUrl, baseUrl) {",
+            "  try {"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-164": [
+    {
+      "raw": "`probe-verdict.js:102-104`",
+      "start": 102,
+      "end": 104,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-verdict.js",
+          "line_count": 113,
+          "anchor_sample": [
+            "  // 不再要求平台专有的画师接口二次核验（原件未给 Y/D 该接口）。",
+            "  // G-CAND-155/163：命中保存 URL 只解决「同一地址」；页面仍须是正常主页结构——"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-166": [
+    {
+      "raw": "`human-actions.js:54-69`",
+      "start": 54,
+      "end": 69,
+      "candidates": [
+        {
+          "path": "src/server/account-health/human-actions.js",
+          "line_count": 99,
+          "anchor_sample": [
+            "// 审计输入（result.at / result.version）由调用方完整给出（产品路径 runProbe/deliverResult 恒传），",
+            "// 不为缺字段调用保留回退（SR-M3-B10）。"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`probe-runner.js:37-43`",
+      "start": 37,
+      "end": 43,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-runner.js",
+          "line_count": 242,
+          "anchor_sample": [
+            "    if (applied.voided) {",
+            "      // 160 M02=A / 168 K01=A：旧响应不作当前状态或新异常证据，只留「结果已作废」审计。"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`scheduler.js:13`",
+      "start": 13,
+      "end": 13,
+      "candidates": [
+        {
+          "path": "src/server/account-health/scheduler.js",
+          "line_count": 76,
+          "anchor_sample": [
+            ""
+          ]
+        },
+        {
+          "path": "src/server/crawl/scheduler.js",
+          "line_count": 137,
+          "anchor_sample": [
+            "    return result instanceof Promise ? result.catch(failed) : result;"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-167": [
+    {
+      "raw": "`faults.js:53-66`",
+      "start": 53,
+      "end": 66,
+      "candidates": [
+        {
+          "path": "src/server/account-health/faults.js",
+          "line_count": 103,
+          "anchor_sample": [
+            "export function appendVoidedAudit(state, audit) {",
+            "  // 审计字段由调用方完整给出（产品路径 applyProbeResult 恒传 accountId/kind/at/版本/返回类别，SR-M3-B10）；"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`probe-runner.js:37-43`",
+      "start": 37,
+      "end": 43,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-runner.js",
+          "line_count": 242,
+          "anchor_sample": [
+            "    if (applied.voided) {",
+            "      // 160 M02=A / 168 K01=A：旧响应不作当前状态或新异常证据，只留「结果已作废」审计。"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-170": [
+    {
+      "raw": "`routes.js:130-133`",
+      "start": 130,
+      "end": 133,
+      "candidates": [
+        {
+          "path": "src/server/account-health/routes.js",
+          "line_count": 190,
+          "anchor_sample": [
+            "          // 170 K03=C：「新待办」只指本次处置对应的主页故障待办；同账号此前已存在且仍保留的",
+            "          // 独立问题（如身份待确认）不构成新待办，不得借其重复提交「正常」或刷新 24 小时冷却。"
+          ]
+        },
+        {
+          "path": "src/server/http/routes.js",
+          "line_count": 293,
+          "anchor_sample": [
+            "    pool: platformPool,",
+            "    detailChannel,"
+          ]
+        },
+        {
+          "path": "src/server/library/routes.js",
+          "line_count": 147,
+          "anchor_sample": [
+            "      path: '/api/library/repair/:id/apply',",
+            "      handler: ({ params }) => {"
+          ]
+        },
+        {
+          "path": "src/server/platform/routes.js",
+          "line_count": 149,
+          "anchor_sample": [
+            "      method: 'POST',",
+            "      path: '/api/platform/login/:flowId/reopen',"
+          ]
+        },
+        {
+          "path": "src/server/waterfall/routes.js",
+          "line_count": 166,
+          "anchor_sample": [
+            "    {",
+            "      method: 'GET',"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`repository.js:98-111`",
+      "start": 98,
+      "end": 111,
+      "candidates": [
+        {
+          "path": "src/server/account-health/repository.js",
+          "line_count": 168,
+          "anchor_sample": [
+            "        // 163/166：主待办已解决后再次出现新的可信 404，按同一共享故障 ID 重新进入处理区",
+            "        // （G-CAND-170 末段不写永久白名单 / G-CAND-174 复发规则不把新故障永久吞掉）。"
+          ]
+        },
+        {
+          "path": "src/server/attribution/repository.js",
+          "line_count": 343,
+          "anchor_sample": [
+            "      return all(",
+            "        `SELECT ${ATTRIBUTION_FIELDS} FROM work_attribution WHERE archive_society_id = ? ORDER BY pid`,"
+          ]
+        },
+        {
+          "path": "src/server/crawl/repository.js",
+          "line_count": 377,
+          "anchor_sample": [
+            "      ).complete === 1;",
+            "    },"
+          ]
+        },
+        {
+          "path": "src/server/download/repository.js",
+          "line_count": 328,
+          "anchor_sample": [
+            "      ).changes > 0;",
+            "    },"
+          ]
+        },
+        {
+          "path": "src/server/dpy/repository.js",
+          "line_count": 137,
+          "anchor_sample": [
+            "          run(",
+            "            `INSERT INTO dpy_marker (artist_id, platform, boundary_work_id, updated_at) VALUES (?, ?, ?, ?)"
+          ]
+        },
+        {
+          "path": "src/server/identity/repository.js",
+          "line_count": 433,
+          "anchor_sample": [
+            "      return (",
+            "        one('SELECT id, artist_id, name, kind, source, is_falsified FROM artist_name WHERE id = ?', id) ?? null"
+          ]
+        },
+        {
+          "path": "src/server/library/repository.js",
+          "line_count": 146,
+          "anchor_sample": [
+            "      );",
+            "    },"
+          ]
+        },
+        {
+          "path": "src/server/misc-search/repository.js",
+          "line_count": 228,
+          "anchor_sample": [
+            "",
+            "    getBatch(batchId) {"
+          ]
+        },
+        {
+          "path": "src/server/platform/accounts/repository.js",
+          "line_count": 146,
+          "anchor_sample": [
+            "  function writePortAccount(port, { accountUid = null, username = null, email = null, note = null,",
+            "    cipher = null, iv = null, savedAccountId = null }) {"
+          ]
+        },
+        {
+          "path": "src/server/waterfall/repository.js",
+          "line_count": 226,
+          "anchor_sample": [
+            "      const statusFile = selection.statusFile;",
+            "      return {"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`probe-runner.js:61-63`",
+      "start": 61,
+      "end": 63,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-runner.js",
+          "line_count": 242,
+          "anchor_sample": [
+            "    } else if (verdict === 'still_not_recovered') {",
+            "      // 152/166：可信主页 404/410 归并到同一主待办并留逐次事件历史。"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-172": [
+    {
+      "raw": "`human-actions.js:7-19`",
+      "start": 7,
+      "end": 19,
+      "candidates": [
+        {
+          "path": "src/server/account-health/human-actions.js",
+          "line_count": 99,
+          "anchor_sample": [
+            "export function decideAction(record, action, { nowMs, hasOpenFault = false } = {}) {",
+            "  if (action === 'disable') {"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`probe-runner.js:37-43`",
+      "start": 37,
+      "end": 43,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-runner.js",
+          "line_count": 242,
+          "anchor_sample": [
+            "    if (applied.voided) {",
+            "      // 160 M02=A / 168 K01=A：旧响应不作当前状态或新异常证据，只留「结果已作废」审计。"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-173": [
+    {
+      "raw": "`probe-runner.js:58-60`",
+      "start": 58,
+      "end": 60,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-runner.js",
+          "line_count": 242,
+          "anchor_sample": [
+            "    if (verdict === 'success') {",
+            "      record = recoverByProbe(record); // 165/145：只关当次主页故障、恢复隐藏按钮、不写 normal"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`human-actions.js:85-89`",
+      "start": 85,
+      "end": 89,
+      "candidates": [
+        {
+          "path": "src/server/account-health/human-actions.js",
+          "line_count": 99,
+          "anchor_sample": [
+            "// 165 T03=A / 145：后台可靠探活确认原账号主页恢复，只关闭该次主页不可用故障、恢复隐藏按钮；",
+            "// 不写 normal（不触发 167 的人工 24h 冷却，冷却不自动扩展到单纯后台探活恢复的账号），"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-174": [
+    {
+      "raw": "`faults.js:24-38`",
+      "start": 24,
+      "end": 38,
+      "candidates": [
+        {
+          "path": "src/server/account-health/faults.js",
+          "line_count": 103,
+          "anchor_sample": [
+            "export function recordTrusted404(state, { accountId, kind, at, trusted }) {",
+            "  if (!trusted) return { state, issue: null, created: false };"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`repository.js:74-128`",
+      "start": 74,
+      "end": 128,
+      "candidates": [
+        {
+          "path": "src/server/account-health/repository.js",
+          "line_count": 168,
+          "anchor_sample": [
+            "    putFaultState(prev, next) {",
+            "      withTransaction(db, () => {"
+          ]
+        },
+        {
+          "path": "src/server/attribution/repository.js",
+          "line_count": 343,
+          "anchor_sample": [
+            "        pid,",
+            "        merged.yid,"
+          ]
+        },
+        {
+          "path": "src/server/crawl/repository.js",
+          "line_count": 377,
+          "anchor_sample": [
+            "      ) ?? null;",
+            "    },"
+          ]
+        },
+        {
+          "path": "src/server/download/repository.js",
+          "line_count": 328,
+          "anchor_sample": [
+            "        runEpoch,",
+            "        now,"
+          ]
+        },
+        {
+          "path": "src/server/dpy/repository.js",
+          "line_count": 137,
+          "anchor_sample": [
+            "    latestDecisionOf({ artistId, platform }) {",
+            "      const row = one("
+          ]
+        },
+        {
+          "path": "src/server/identity/repository.js",
+          "line_count": 433,
+          "anchor_sample": [
+            "    },",
+            "    countAccounts(artistId) {"
+          ]
+        },
+        {
+          "path": "src/server/library/repository.js",
+          "line_count": 146,
+          "anchor_sample": [
+            "      run(",
+            "        `INSERT INTO local_file (artist_id, rel_path, present, owned, content_key, version_id)"
+          ]
+        },
+        {
+          "path": "src/server/misc-search/repository.js",
+          "line_count": 228,
+          "anchor_sample": [
+            "    createBatch({ rootPath, images }) {",
+            "      return transaction(() => {"
+          ]
+        },
+        {
+          "path": "src/server/platform/accounts/repository.js",
+          "line_count": 146,
+          "anchor_sample": [
+            "  // 1097：停用动作序列。二次确认由调用方（routes）把关；这里只做本地事实：",
+            "  // status=disabled ＋ 凭据行移除（1097 (2)），一个事务；不产生任何远端请求（1097 (3)）。"
+          ]
+        },
+        {
+          "path": "src/server/waterfall/repository.js",
+          "line_count": 226,
+          "anchor_sample": [
+            "      ?? ownFiles[0]",
+            "      ?? null;"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`probe-runner.js:61-63`",
+      "start": 61,
+      "end": 63,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-runner.js",
+          "line_count": 242,
+          "anchor_sample": [
+            "    } else if (verdict === 'still_not_recovered') {",
+            "      // 152/166：可信主页 404/410 归并到同一主待办并留逐次事件历史。"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-175": [
+    {
+      "raw": "`human-actions.js:94-96`",
+      "start": 94,
+      "end": 96,
+      "candidates": [
+        {
+          "path": "src/server/account-health/human-actions.js",
+          "line_count": 99,
+          "anchor_sample": [
+            "// 167/169/171/K04=B：人工正常后滚动 24 小时内，暂停该账号新发起的全部「专门账号可用性核验」",
+            "// （主页探活与账号级来源可用性/有效性核查共用这一道门）；不扩散到同画师其他账号/平台，"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`probe-plan.js:93-95`",
+      "start": 93,
+      "end": 95,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-plan.js",
+          "line_count": 102,
+          "anchor_sample": [
+            "// 167/169/171：24 小时滚动冷却，用持久保存的生效时刻与电脑系统当前时间之差判定；",
+            "// 不对改时钟/时钟跳跃做额外校验、不引入网络校时（K02=B）。"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`probe-runner.js:80`",
+      "start": 80,
+      "end": 80,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-runner.js",
+          "line_count": 242,
+          "anchor_sample": [
+            "    const record = repo.getRecord(accountId);"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-177": [
+    {
+      "raw": "`probe-plan.js:91-95`",
+      "start": 91,
+      "end": 95,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-plan.js",
+          "line_count": 102,
+          "anchor_sample": [
+            "}",
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`probe-runner.js:80`",
+      "start": 80,
+      "end": 80,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-runner.js",
+          "line_count": 242,
+          "anchor_sample": [
+            "    const record = repo.getRecord(accountId);"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-179": [
+    {
+      "raw": "`probe-runner.js:130-135`",
+      "start": 130,
+      "end": 135,
+      "candidates": [
+        {
+          "path": "src/server/account-health/probe-runner.js",
+          "line_count": 242,
+          "anchor_sample": [
+            "      );",
+            "    }"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`scheduler.js:19`",
+      "start": 19,
+      "end": 19,
+      "candidates": [
+        {
+          "path": "src/server/account-health/scheduler.js",
+          "line_count": 76,
+          "anchor_sample": [
+            "    for (const account of accountsOf()) {"
+          ]
+        },
+        {
+          "path": "src/server/crawl/scheduler.js",
+          "line_count": 137,
+          "anchor_sample": [
+            "// 任务与调度（seq 615/619/620 次落点、SUP-05 三档与插队；方案 §8.2）。"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-195": [
+    {
+      "raw": "`ArtistPanel.vue:26-32`",
+      "start": 26,
+      "end": 32,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/ArtistPanel.vue",
+          "line_count": 529,
+          "anchor_sample": [
+            "    <ExceptionFilterBar",
+            "      v-if=\"ui.panelMode === 'exception'\""
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-490": [
+    {
+      "raw": "`panel-model.js:154-163`",
+      "start": 154,
+      "end": 163,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/panel-model.js",
+          "line_count": 217,
+          "anchor_sample": [
+            "  const exceptionMode = panelMode === 'exception';",
+            "  const subjects = new Set(Object.keys(openSeq));"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`ArtistPanel.vue:393-415`",
+      "start": 393,
+      "end": 415,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/ArtistPanel.vue",
+          "line_count": 529,
+          "anchor_sample": [
+            "      this.restoreSearch(false);",
+            "      this.$nextTick(this.measure);"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-491": [
+    {
+      "raw": "`panel-model.js:148-152`",
+      "start": 148,
+      "end": 152,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/panel-model.js",
+          "line_count": 217,
+          "anchor_sample": [
+            "  });",
+            "}"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`store.js`",
+      "start": null,
+      "end": null,
+      "candidates": [
+        {
+          "path": "src/web/shell/store.js",
+          "line_count": 482,
+          "anchor_sample": []
+        }
+      ]
+    }
+  ],
+  "G-CAND-492": [
+    {
+      "raw": "`panel-model.js:165-168`",
+      "start": 165,
+      "end": 168,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/panel-model.js",
+          "line_count": 217,
+          "anchor_sample": [
+            "    rowKey: `s${society.id}`,",
+            "  }));"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`ArtistPanel.vue:416-430`",
+      "start": 416,
+      "end": 430,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/ArtistPanel.vue",
+          "line_count": 529,
+          "anchor_sample": [
+            "      return this.saveSelection([artistId], true, true);",
+            "    },"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-522": [
+    {
+      "raw": "`panel-model.js:148-152`",
+      "start": 148,
+      "end": 152,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/panel-model.js",
+          "line_count": 217,
+          "anchor_sample": [
+            "  });",
+            "}"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`ArtistPanel.vue:247-256`",
+      "start": 247,
+      "end": 256,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/ArtistPanel.vue",
+          "line_count": 529,
+          "anchor_sample": [
+            "    // 「后台真实清零」的观测路径；与 review-changed 的人工重读分开，只有后台清零给一次说明。",
+            "    panel() {"
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-528": [
+    {
+      "raw": "`ArtistRow.vue:33`",
+      "start": 33,
+      "end": 33,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/ArtistRow.vue",
+          "line_count": 330,
+          "anchor_sample": [
+            "        tabindex=\"0\""
+          ]
+        }
+      ]
+    }
+  ],
+  "G-CAND-534": [
+    {
+      "raw": "`ArtistPanel.vue:449-452`",
+      "start": 449,
+      "end": 452,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/ArtistPanel.vue",
+          "line_count": 529,
+          "anchor_sample": [
+            "      if (this.popoverTrigger === null || !this.popoverTrigger.isConnected) {",
+            "        this.closePopover();"
+          ]
+        }
+      ]
+    },
+    {
+      "raw": "`PanelList.vue:16-19`",
+      "start": 16,
+      "end": 19,
+      "candidates": [
+        {
+          "path": "src/web/artist-panel/PanelList.vue",
+          "line_count": 257,
+          "anchor_sample": [
+            "      <div v-if=\"added\" class=\"artist-panel__receipt\" data-testid=\"added-receipt\">",
+            "        <span>已添加 {{ added.name }}</span>"
+          ]
+        }
+      ]
+    }
+  ]
+}

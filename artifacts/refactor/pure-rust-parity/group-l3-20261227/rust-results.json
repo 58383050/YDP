@@ -1,0 +1,74 @@
+{
+    "toolchain":  {
+                      "cargo":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                      "rustc":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\rustc.exe",
+                      "rustcVersion":  "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                      "cargoVersion":  "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+                      "cargoHome":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\cache",
+                      "targetDir":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                      "tempDir":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-temp",
+                      "jobs":  4,
+                      "cc":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigcc.cmd",
+                      "encodedRustflags":  "-Cdlltool=D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\llvm-dlltool.cmd\u001f-Clinker=rust-lld\u001f-Clinker-flavor=ld.lld"
+                  },
+    "results":  [
+                    {
+                        "id":  "rust-fmt",
+                        "command":  [
+                                        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                        "fmt",
+                                        "--manifest-path",
+                                        "native/Cargo.toml",
+                                        "--",
+                                        "--check"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  0,
+                        "durationMs":  1129,
+                        "stdoutBytes":  0,
+                        "stderrBytes":  0,
+                        "tail":  [
+                                     ""
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-20261227\\logs\\rust-fmt.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-20261227\\logs\\rust-fmt.stderr.log"
+                    },
+                    {
+                        "id":  "rust-build",
+                        "command":  [
+                                        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                        "build",
+                                        "--release",
+                                        "--locked",
+                                        "--manifest-path",
+                                        "native/Cargo.toml",
+                                        "--bins",
+                                        "--example",
+                                        "observe"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  101,
+                        "durationMs":  321989,
+                        "stdoutBytes":  0,
+                        "stderrBytes":  9618,
+                        "tail":  [
+                                     "285 |     pub fn get\u003cI: RowIndex, T: FromSql\u003e(\u0026self, idx: I) -\u003e Result\u003cT\u003e {",
+                                     "    |                                ^^^^^^^ required by this bound in `Row::\u003c\u0027_\u003e::get`",
+                                     "",
+                                     "error[E0609]: no field `line_scroll_speed` on type `eframe::egui::input_state::InputOptions`",
+                                     "   --\u003e src\\theme.rs:182:41",
+                                     "    |",
+                                     "182 |     ctx.options_mut(|o| o.input_options.line_scroll_speed = 100.);",
+                                     "    |                                         ^^^^^^^^^^^^^^^^^ unknown field",
+                                     "    |",
+                                     "    = note: available fields are: `max_click_dist`, `max_click_duration`, `max_double_click_delay`",
+                                     "",
+                                     "Some errors have detailed explanations: E0277, E0609.",
+                                     "For more information about an error, try `rustc --explain E0277`.",
+                                     "error: could not compile `r275-lab` (bin \"r275-lab\") due to 2 previous errors"
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-20261227\\logs\\rust-build.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-20261227\\logs\\rust-build.stderr.log"
+                    }
+                ]
+}

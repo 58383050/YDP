@@ -45,6 +45,7 @@
         @toggle="toggle"
         @select="select"
         @view-artist="onViewArtist"
+        @import-artist="onImportArtist"
       />
       <template v-for="zone in sideZones">
         <MiscPendingZone
@@ -77,6 +78,7 @@
       :local-path="localPathOf(selected)"
       @close="selected = null"
       @verify="onVerify"
+      @import-artist="onImportArtist"
     />
   </div>
 </template>

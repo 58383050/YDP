@@ -11,6 +11,7 @@ test('1098 C28-10 a historical local-work candidate is not promoted by a homepag
   const f = await baseFixture(t, (raw) => {
     const { pathname, searchParams } = new URL(raw, 'http://localhost');
     const tags = round === 1 ? { y_artist: 'artist', y_alias: 'artist' } : { other_artist: 'artist' };
+    if (pathname === '/artists.json') return [200, []];
     if (pathname === '/post.json') {
       return [200, { posts: [{ id: 71, tags, ...(round === 1 ? { source: OLD_WORK } : {}) }], tags }];
     }

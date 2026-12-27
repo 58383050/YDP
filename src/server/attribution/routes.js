@@ -35,6 +35,18 @@ export function createAttributionRoutes({ review, ai, societies }) {
       path: '/api/review/items/:id',
       handler: ({ params, body }) => review.editNote(requireId(params), body?.note),
     },
+    // #3b 492/493 备注保存的撤销（恢复最近一次保存前值并追加审计；409 not_undoable 真实反馈）。
+    {
+      method: 'POST',
+      path: '/api/review/items/:id/note-undo',
+      handler: ({ params }) => review.undoNoteEdit(requireId(params)),
+    },
+    // #3c 484/542 生效归属读面（账号级继承读时派生；只读不回写，工作台展示作品归属时调用）。
+    {
+      method: 'GET',
+      path: '/api/attribution/works/:pid/ownership',
+      handler: ({ params }) => review.ownershipOf(requireId(params, 'pid')),
+    },
     // #4 481—489、492、494—498 全部结论动作；确认即存（492）。
     {
       method: 'POST',

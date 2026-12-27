@@ -22,6 +22,9 @@ test.beforeAll(async () => {
     env.identityRepo.setCurrentName(artistId, `A${String(i).padStart(2, '0')}`, 'manual');
     ids.push(artistId);
   }
+  env.identityRepo.createSociety({
+    name: 'A02', sourceUrl: null, status: 'confirmed', evidence: [{ kind: 'homepage_link' }],
+  });
 });
 
 test.afterAll(async () => {
@@ -62,6 +65,7 @@ async function clearAll(page) {
 test('85 Ctrl+A 选中当前结果全部可选条目（含视口外行）并逐条回写', async ({ page }) => {
   await panel(page);
   await clearAll(page);
+  await expect(page.getByTestId(`artist-row-a${ids[1]}`).locator('.artist-row__society')).toHaveText('社团');
   const posts = [];
   page.on('request', (req) => {
     if (/\/api\/artists\/\d+\/selection$/.test(new URL(req.url()).pathname)) posts.push(req.url());
@@ -130,6 +134,35 @@ test('85 写回失败如实提示「勾选未保存」，持久态与控件都�
   await expect(box(page, target)).not.toBeChecked(); // 控件已回退
 });
 
+test('654 solo loads one scoped view without a second refresh', async ({ page }) => {
+  await panel(page);
+  await clearAll(page);
+  const calls = [];
+  await page.route('**/api/artist-panel', route => {
+    calls.push('/api/artist-panel');
+    return route.continue();
+  });
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (['/api/waterfall', '/api/waterfall/refresh'].includes(url.pathname)) calls.push(url.pathname);
+  });
+  await page.getByTestId(`artist-name-a${ownerId}`).click();
+  await expect(box(page, ownerId)).toBeChecked();
+  await expect(page.locator('[data-work-id]')).toHaveCount(40);
+  expect(calls).toEqual(['/api/waterfall']);
+});
+
+test('1046 target opens the artist without saving selection', async ({ page }) => {
+  const calls = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.pathname.endsWith('/selection') || url.pathname === '/api/waterfall') calls.push(url.searchParams.get('artistId'));
+  });
+  await page.goto(`${env.baseUrl}/#/artist/${ownerId}`);
+  await expect(page.locator('[data-work-id]')).toHaveCount(40);
+  expect(calls).toEqual([String(ownerId)]);
+});
+
 test('654 / R-22 单点画师名保存失败时保留单独查看并提示', async ({ page }) => {
   await panel(page);
   await clearAll(page);
@@ -150,8 +183,8 @@ test('85 改键生效：保存后两消费端立即按新键响应、旧键失�
   await panel(page);
   await page.getByTestId('topbar-settings').click();
   const dialog = page.getByTestId('settings-drawer');
-  await dialog.getByTestId('binding-pageInput.prev').fill('PageUp');
-  await dialog.getByTestId('binding-list.selectAll').fill('Ctrl+Shift+A');
+  await dialog.getByTestId('binding-pageInput.prev').press('PageUp');
+  await dialog.getByTestId('binding-list.selectAll').press('Control+Shift+A');
   await dialog.getByTestId('settings-save').click();
   await expect(dialog.getByTestId('settings-message')).toHaveText('键位已保存');
   await dialog.getByTestId('settings-close').click();
@@ -221,7 +254,7 @@ test('85 启动竞态④：首次 GET 未返回前无可交互根实例；释放
 
   // 释放后保存 B：current 立即为 B，再重载仍是 B（启动加载不会迟到回滚）。
   const dialog = page.getByTestId('settings-drawer');
-  await dialog.getByTestId('binding-pageInput.prev').fill('Home');
+  await dialog.getByTestId('binding-pageInput.prev').press('Home');
   await dialog.getByTestId('settings-save').click();
   await expect(dialog.getByTestId('settings-message')).toHaveText('键位已保存');
   await dialog.getByTestId('settings-close').click();

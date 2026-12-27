@@ -11,12 +11,5 @@ export function createParticipation(db) {
          ON CONFLICT (batch_id, artist_id, source) DO NOTHING`,
       ).run(batchId, artistId, source, at);
     },
-    listParticipation(batchId) {
-      return db
-        .prepare(
-          'SELECT batch_id, artist_id, source, first_at FROM crawl_participation WHERE batch_id = ? ORDER BY artist_id, source',
-        )
-        .all(batchId);
-    },
   };
 }

@@ -7,14 +7,14 @@ import { readFile } from 'node:fs/promises';
 const read = (rel) => readFile(new URL(`../../../src/server/${rel}`, import.meta.url), 'utf8');
 const PAGE_KEY_LITERAL = /\$\{[^}]*workId[^}]*\}\|\$\{/;
 
-test('688 页身份唯一权威：order/view/cluster 不再各自拼 workId|pageKey', async () => {
-  for (const rel of ['waterfall/order.js', 'waterfall/view.js']) {
+test('688 页身份唯一权威：order/publications/view/cluster 不再各自拼 workId|pageKey', async () => {
+  for (const rel of ['waterfall/order.js', 'waterfall/publications.js', 'waterfall/view.js']) {
     assert.doesNotMatch(await read(rel), PAGE_KEY_LITERAL, `${rel} 出现第二处页身份拼接`);
   }
   const cluster = await read('similarity/cluster.js');
   assert.match(cluster, /export function clusterKey/, '唯一拼接点仍是 clusterKey');
   assert.equal((cluster.match(PAGE_KEY_LITERAL) ?? []).length, 1, 'cluster.js 内只有 clusterKey 一处拼接');
-  for (const rel of ['waterfall/order.js', 'waterfall/view.js']) {
+  for (const rel of ['waterfall/order.js', 'waterfall/publications.js']) {
     assert.match(await read(rel), /clusterKey/, `${rel} 经 clusterKey 消费页身份`);
   }
 });

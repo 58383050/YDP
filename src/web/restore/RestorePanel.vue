@@ -6,7 +6,7 @@
     <div class="rs-modal__dialog">
       <div class="rs-modal__head">
         <span id="rs-title" class="rs-modal__title">补回无本地文件作品</span>
-        <button type="button" class="rs-modal__btn" data-testid="restore-close" @click="$emit('close')">关闭</button>
+        <button type="button" class="yd-action rs-modal__btn" data-testid="restore-close" @click="$emit('close')">关闭</button>
       </div>
       <div v-if="error" class="rs-modal__error" role="alert" data-testid="restore-error">{{ error }}</div>
       <RestoreMissingList :items="items" @reload="load" @error="error = $event" />
@@ -123,14 +123,5 @@ export default {
 .rs-modal__title {
   font-size: var(--rs-body-size);
   margin-right: auto;
-}
-.rs-modal__btn {
-  padding: 2px 8px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--rs-border);
-  border-radius: var(--rs-radius);
-  background: transparent;
-  cursor: pointer;
 }
 </style>

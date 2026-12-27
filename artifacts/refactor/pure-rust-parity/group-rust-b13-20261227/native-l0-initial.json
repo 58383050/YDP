@@ -1,0 +1,15 @@
+﻿{
+    "command":  [
+                    "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe",
+                    "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b13.txt"
+                ],
+    "cwd":  "D:\\tmp\\r275-l2-runner",
+    "exitCode":  0,
+    "durationMs":  1088,
+    "outputLines":  177,
+    "okLines":  177,
+    "scopeRows":  177,
+    "binarySha256":  "522B9FCA3A44F6432A72898506A501B2B75E808437AD3E348140BAE6C733F886",
+    "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b13-20261227\\logs\\native-l0-initial.stdout.log",
+    "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b13-20261227\\logs\\native-l0-initial.stderr.log"
+}

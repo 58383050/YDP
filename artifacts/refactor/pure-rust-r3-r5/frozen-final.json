@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "id": "requirement-archive",
+      "rel": "_intake/R275_D018_package.zip",
+      "status": 0,
+      "bytes": 1037045,
+      "sha256": "7015faa2e05bcfa9e81d1739eb7e4615b8b870d8b2277df4334464b04b0558ec",
+      "expectedBytes": 1037045,
+      "expectedSha": "7015faa2e05bcfa9e81d1739eb7e4615b8b870d8b2277df4334464b04b0558ec"
+    },
+    {
+      "id": "frozen-code",
+      "rel": "sources/frozen/Yande.re 瀑布流浏览-0.37.5.user.js",
+      "status": 0,
+      "bytes": 469175,
+      "sha256": "c2e1aee9f250f17069e2dda5e74b00f4c5da7d20fb88faea0ac4e42ea75696cc",
+      "expectedBytes": 469175,
+      "expectedSha": "c2e1aee9f250f17069e2dda5e74b00f4c5da7d20fb88faea0ac4e42ea75696cc"
+    },
+    {
+      "id": "current-ui-userscript",
+      "rel": "sources/Yande.re 瀑布流浏览-0.39.2.user.js",
+      "status": 0,
+      "bytes": 723781,
+      "sha256": "38f2eba1c310761f4782ef963fffa9f7e1de0dfe0f7ba917dbef24483dd4511e",
+      "expectedBytes": 723781,
+      "expectedSha": "38f2eba1c310761f4782ef963fffa9f7e1de0dfe0f7ba917dbef24483dd4511e"
+    }
+  ],
+  "ok": true,
+  "record": "D:\\program files\\tools\\codeg-YDP\\sources\\SOURCE_RECORD.json"
+}

@@ -1,0 +1,113 @@
+{
+  "limitBytes": 20000,
+  "checked": 21,
+  "maxBytes": 19881,
+  "violations": [],
+  "files": [
+    {
+      "path": "src/server/crawl/engine.js",
+      "bytes": 17460,
+      "pass": true
+    },
+    {
+      "path": "src/server/crawl/repository.js",
+      "bytes": 19881,
+      "pass": true
+    },
+    {
+      "path": "src/server/db-bootstrap.js",
+      "bytes": 5276,
+      "pass": true
+    },
+    {
+      "path": "src/server/db.js",
+      "bytes": 7435,
+      "pass": true
+    },
+    {
+      "path": "src/server/http/routes.js",
+      "bytes": 15702,
+      "pass": true
+    },
+    {
+      "path": "src/server/main.js",
+      "bytes": 16680,
+      "pass": true
+    },
+    {
+      "path": "src/server/platform/cache-governor.js",
+      "bytes": 7108,
+      "pass": true
+    },
+    {
+      "path": "src/server/platform/cache-vacuum.js",
+      "bytes": 269,
+      "pass": true
+    },
+    {
+      "path": "src/server/platform/works/metadata.js",
+      "bytes": 7663,
+      "pass": true
+    },
+    {
+      "path": "src/server/waterfall/domain.js",
+      "bytes": 5962,
+      "pass": true
+    },
+    {
+      "path": "src/server/wiring/crawl-engine.js",
+      "bytes": 4981,
+      "pass": true
+    },
+    {
+      "path": "src/server/wiring/domain-modules.js",
+      "bytes": 3474,
+      "pass": true
+    },
+    {
+      "path": "src/server/wiring/history-worker.js",
+      "bytes": 687,
+      "pass": true
+    },
+    {
+      "path": "src/server/wiring/panel-worker.js",
+      "bytes": 4511,
+      "pass": true
+    },
+    {
+      "path": "src/server/wiring/read-snapshot.js",
+      "bytes": 341,
+      "pass": true
+    },
+    {
+      "path": "src/server/wiring/view-worker.js",
+      "bytes": 348,
+      "pass": true
+    },
+    {
+      "path": "src/server/crawl/task-writes.js",
+      "bytes": 1818,
+      "pass": true
+    },
+    {
+      "path": "src/server/db/migrations/064_foreground_reads.sql",
+      "bytes": 337,
+      "pass": true
+    },
+    {
+      "path": "src/server/wiring/history.js",
+      "bytes": 1213,
+      "pass": true
+    },
+    {
+      "path": "src/server/wiring/view-snapshot.js",
+      "bytes": 1667,
+      "pass": true
+    },
+    {
+      "path": "tests/integration/db/step16-17.test.mjs",
+      "bytes": 10732,
+      "pass": true
+    }
+  ]
+}

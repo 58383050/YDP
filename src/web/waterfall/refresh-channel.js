@@ -12,6 +12,8 @@ export function createRefreshChannel({
   visibleAnchor,
   onIdle = () => {},
   artistIdOf = () => null,
+  societyIdOf = () => null,
+  newSiteOnlyOf = () => false,
   viewTokenOf = () => 0,
   isActive = () => true,
   fetchRefresh = (body) =>
@@ -42,10 +44,15 @@ export function createRefreshChannel({
     const superseded = () => rebuild ? scope.top !== rebuild : awaitingTop || scope.top !== topAtStart;
     try {
       const artistId = artistIdOf();
+      const societyId = societyIdOf();
+      const newSiteOnly = newSiteOnlyOf() === true && !(Number.isInteger(societyId) && societyId > 0);
       const payload = await fetchRefresh({
         strict: view().strict || null,
         viewId: scope.viewId,
-        ...(Number.isInteger(artistId) && artistId > 0 ? { artistId } : {}),
+        ...(Number.isInteger(artistId) && artistId > 0
+          ? { artistId }
+          : Number.isInteger(societyId) && societyId > 0 ? { societyId } : {}),
+        ...(newSiteOnly ? { newSiteOnly: true } : {}),
         ...(!rebuild ? { anchorWorkId: visibleAnchor() } : {}),
       });
       if (!belongsTo(scope)) return 'superseded';

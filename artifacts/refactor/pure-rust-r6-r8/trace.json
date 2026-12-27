@@ -1,0 +1,70 @@
+﻿{
+    "rules":  1120,
+    "sources":  1187,
+    "effective":  2313,
+    "distinctEA":  2313,
+    "unreferenced":  0,
+    "related":  38,
+    "specs":  98,
+    "declarations":  356,
+    "related_specs":  32,
+    "status":  "trace only",
+    "byModule":  [
+                     {
+                         "Name":  "B08",
+                         "Count":  25
+                     },
+                     {
+                         "Name":  "B05",
+                         "Count":  215
+                     },
+                     {
+                         "Name":  "B03",
+                         "Count":  335
+                     },
+                     {
+                         "Name":  "B11",
+                         "Count":  23
+                     },
+                     {
+                         "Name":  "B02",
+                         "Count":  68
+                     },
+                     {
+                         "Name":  "B06",
+                         "Count":  85
+                     },
+                     {
+                         "Name":  "B07",
+                         "Count":  80
+                     },
+                     {
+                         "Name":  "B10",
+                         "Count":  72
+                     },
+                     {
+                         "Name":  "B04",
+                         "Count":  1189
+                     },
+                     {
+                         "Name":  "B09",
+                         "Count":  32
+                     },
+                     {
+                         "Name":  "B01",
+                         "Count":  16
+                     },
+                     {
+                         "Name":  "B12",
+                         "Count":  166
+                     },
+                     {
+                         "Name":  "B00",
+                         "Count":  5
+                     },
+                     {
+                         "Name":  "B05/B06",
+                         "Count":  2
+                     }
+                 ]
+}

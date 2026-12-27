@@ -9,13 +9,7 @@ import { createLibraryServices } from '../../../src/server/library/routes.js';
 import { createRoutes } from '../../../src/server/http/routes.js';
 import { createUiPrefs } from '../../../src/server/crawl/ui-prefs.js';
 
-function prioritySeedForRename(db) {
-  db.prepare("UPDATE source_adapter SET state = 'active' WHERE source = 'K'").run();
-  for (const dimension of ['image', 'name', 'tag']) {
-    db.prepare('INSERT INTO source_priority (dimension, source, position) VALUES (?, ?, ?)').run(dimension, 'K', 3);
-  }
-  return { image: ['P', 'Y', 'D', 'K'], name: ['Y', 'D', 'P', 'K'], tag: ['Y', 'D', 'P', 'K'] };
-}
+import { prioritySeedForRename } from './_832-rename-priority.mjs';
 
 test('832 两画师同批改名时第二个目标已占用：整批不发生，库与磁盘一致', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b12-832-atomic-'));

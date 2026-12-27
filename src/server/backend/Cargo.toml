@@ -1,0 +1,21 @@
+[package]
+name = "r275-backend"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+tokio = { version = "1", features = ["rt", "net", "time", "sync", "macros"] }
+napi = { version = "2", default-features = false, features = ["napi8", "dyn-symbols"] }
+napi-derive = { version = "2", default-features = false }
+rusqlite = { version = "0.37", features = ["bundled"] }
+
+[profile.release]
+strip = true
+lto = "off"

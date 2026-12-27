@@ -70,7 +70,7 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-
         return;
       }
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ body: { illustIds: state.illustIds ?? [] } }));
+      res.end(JSON.stringify(state.catalogResponse ?? { body: { illustIds: state.illustIds ?? [] } }));
       return;
     }
     if (u.pathname === '/') {
@@ -316,7 +316,10 @@ export function fakeProxyLine(t, { mode = 'health', loopbackOnly = false } = {})
     socket.on('error', () => target.destroy());
   });
   return listenFree(server).then((port) => {
-    t.after(() => new Promise((r) => server.close(r)));
+    t.after(() => new Promise((r) => {
+      server.closeAllConnections?.();
+      server.close(r);
+    }));
     return { url: `http://127.0.0.1:${port}`, state, port };
   });
 }

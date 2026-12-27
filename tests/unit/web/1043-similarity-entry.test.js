@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSimilarityNotifications } from '../../../src/web/shell/similarity-notifications.js';
 import { applyCards, clearSolved } from '../../../src/web/shell/notification-model.js';
-import { detailOf } from '../../../src/web/shell/notification-text.js';
+import { detailOf, subjectOf } from '../../../src/web/shell/notification-text.js';
 import { entryActionOf } from '../../../src/web/shell/notification-targets.js';
 
 test('1043 开始、真实分组进度及完成按同一条目更新，区分重排并可手动清理', async () => {
@@ -21,6 +21,7 @@ test('1043 开始、真实分组进度及完成按同一条目更新，区分重
         assert.equal(entries.length, 1);
         assert.equal(entries[0].key, 'A01:1');
         assert.equal(entryActionOf(entries[0]), null);
+        assert.equal(subjectOf(entries[0], [{ artistId: 1, name: '相似画师' }]), '相似画师');
         messages.push(detailOf(entries[0]));
       },
     });

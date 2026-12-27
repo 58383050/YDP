@@ -1,6 +1,18 @@
 import fs from 'node:fs';
 import { test, expect } from './_preference-fixture.js';
-import { DEFAULT_BINDINGS } from '../../../src/web/shell/hotkeys.js';
+
+const DEFAULT_BINDINGS = Object.freeze({
+  'list.selectAll': 'Ctrl+A',
+  'pageInput.prev': 'ArrowUp',
+  'pageInput.next': 'ArrowDown',
+  'pageInput.caretLeft': 'ArrowLeft',
+  'pageInput.caretRight': 'ArrowRight',
+  'pageInput.selectText': 'Ctrl+A',
+  'pageInput.submit': 'Enter',
+  'preview.prev': 'ArrowLeft',
+  'preview.next': 'ArrowRight',
+  'preview.close': 'Escape',
+});
 
 const APPLY = 'POST /api/settings/preference-package/apply';
 const PREVIEW = 'POST /api/settings/preference-package/preview';

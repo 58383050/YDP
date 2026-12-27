@@ -1,31 +1,52 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { test } from 'node:test';
-import { createTaskRoutes } from '../../../src/server/crawl/task-routes.js';
-import { createSettingsRoutes } from '../../../src/server/settings/routes.js';
-import { createWaterfallEnv } from '../waterfall/_waterfall-fixture.js';
+import { after, before, test } from 'node:test';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-test('86 既有设置逐项更改保留：改一项不改动其他项', (t) => {
-  const { prefs } = createWaterfallEnv(t);
-  const routes = createTaskRoutes({ view: {}, prefs }).filter(({ path }) => path === '/api/ui-prefs/:key');
-  const get = (key) => routes.find(({ method }) => method === 'GET').handler({ params: { key } }).value;
-  const put = (key, value) => routes.find(({ method }) => method === 'PUT')
-    .handler({ params: { key }, body: { value } });
-  put('waterfall_show_reso', true);
-  put('waterfall_preload_num', 4);
-  put('waterfall_show_reso', false);
-  assert.equal(get('waterfall_show_reso'), false);
-  assert.equal(get('waterfall_preload_num'), 4);
+const getServer = createSharedServer(before, after, { prefix: 'r275-86-' });
+
+test('86 既有设置逐项更改保留：改一项不改动其他项', async () => {
+  const { request } = getServer();
+  const get = async (key) => (await request('GET', `/api/ui-prefs/${key}`)).body.value;
+  const put = (key, value) => request('PUT', `/api/ui-prefs/${key}`, { value });
+  assert.equal((await put('waterfall_show_reso', true)).status, 200);
+  assert.equal((await put('waterfall_preload_num', 4)).status, 200);
+  assert.equal((await put('waterfall_show_reso', false)).status, 200);
+  assert.equal(await get('waterfall_show_reso'), false);
+  assert.equal(await get('waterfall_preload_num'), 4);
 });
 
-test('86 偏好与设置端点没有整体重置或恢复默认动作', (t) => {
-  const { prefs, priority } = createWaterfallEnv(t);
-  const routes = [...createTaskRoutes({ view: {}, prefs }), ...createSettingsRoutes({ priority })];
-  for (const { method, path } of routes) {
-    assert.doesNotMatch(path, /reset|restore-default|defaults/i, path);
-    if (path.startsWith('/api/ui-prefs') || path.startsWith('/api/settings')) {
-      assert.notEqual(method, 'DELETE', path);
+test('86 偏好与设置端点没有整体重置或恢复默认动作', async () => {
+  const { request } = getServer();
+  const resetPaths = [
+    '/api/ui-prefs/reset',
+    '/api/ui-prefs/restore-default',
+    '/api/ui-prefs/restore-defaults',
+    '/api/ui-prefs/defaults',
+    '/api/settings/reset',
+    '/api/settings/restore-default',
+    '/api/settings/restore-defaults',
+    '/api/settings/defaults',
+    '/api/settings/source-priorities/reset',
+    '/api/settings/source-priorities/defaults',
+    '/api/settings/preference-package/reset',
+  ];
+  for (const urlPath of resetPaths) {
+    for (const method of ['GET', 'POST', 'PUT', 'DELETE']) {
+      const res = await request(method, urlPath, method === 'POST' || method === 'PUT' ? {} : undefined);
+      assert.ok(res.status === 404 || res.status === 405, `${method} ${urlPath} returned ${res.status}`);
     }
+  }
+  const deletePaths = [
+    '/api/ui-prefs',
+    '/api/ui-prefs/waterfall_show_reso',
+    '/api/settings',
+    '/api/settings/source-priorities',
+    '/api/settings/preference-package',
+  ];
+  for (const urlPath of deletePaths) {
+    const res = await request('DELETE', urlPath);
+    assert.ok(res.status === 404 || res.status === 405, `DELETE ${urlPath} returned ${res.status}`);
   }
 });
 

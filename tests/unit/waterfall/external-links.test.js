@@ -56,6 +56,11 @@ test('B05-R3 标签页：Y/D 各按站别路径，标签按 URI 组件转义（�
   assert.equal(tagHref(cardOf(danbooru), '五十鈴華'), `https://danbooru.donmai.us/posts?tags=${encodeURIComponent('五十鈴華')}`);
 });
 
+test('5 classified tags use their own source even on a Pixiv image', () => {
+  assert.equal(tagHref({ ...cardOf(pixiv), tagSource: 'D', tagOrigin: danbooru.siteOrigin }, 'a b'),
+    'https://danbooru.donmai.us/posts?tags=a%20b');
+});
+
 test('R-15 Pixiv 标签路径编码，空标签或缺少站点返回 null', () => {
   assert.equal(tagHref(cardOf(pixiv), '極上の乳 / test'), 'https://www.pixiv.net/tags/%E6%A5%B5%E4%B8%8A%E3%81%AE%E4%B9%B3%20%2F%20test/artworks');
   assert.equal(tagHref(cardOf(yande), ''), null);

@@ -36,7 +36,7 @@ test('677/682 R-16 簇默认展开且连续，封面右上只显示本组数量'
 
   const counts = clusterItems.getByTestId('cluster-badge');
   await expect(counts).toHaveText(['3', '3', '3']);
-  await expect(counts.first()).toHaveCSS('top', '0px');
+  await expect(counts.first()).toHaveCSS('bottom', '0px');
   await expect(counts.first()).toHaveCSS('right', '0px');
   await expect(page.locator('[data-cluster]:not([data-cluster="true"])').getByTestId('cluster-badge')).toHaveCount(0);
   await expect(page.getByTestId('cluster-toggle')).toHaveCount(0);

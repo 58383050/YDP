@@ -1,3 +1,4 @@
+import { downloadSourceOf } from './source-of.js';
 // 下载执行循环（713/714/715/R3）：独立图片任务并行；失败持续自动重试；无暂停/取消入口。
 import { withExtension } from './naming.js';
 import { discardUnreadable } from './unreadable.js';
@@ -9,7 +10,7 @@ export function createRunner({
   schedule,
   clock,
   runEpoch,
-  concurrency = 4,
+  concurrency,
   retryDelayMs = 3000,
   targetPathFor = (task) => task.original_rel_path ?? task.target_rel_path,
   onWritten,
@@ -20,7 +21,11 @@ export function createRunner({
   observeActivity,
   cooldownRemaining = () => 0,
 }) {
-  let active = 0;
+  const active = new Map();
+  const controllers = new Map();
+  const siteOf = task => task.source ?? downloadSourceOf(task.url);
+  const count = site => active.get(site) ?? 0;
+  const available = site => count(site) < (concurrency ?? Infinity);
   let started = false;
   const readyRetries = new Map();
   const retryPorts = new Map();
@@ -41,15 +46,17 @@ export function createRunner({
       const retried = retry.run();
       if (retried && retry.port != null) retryPorts.set(id, retry.port);
     }
-    while (active < concurrency) {
-      const task = repo.nextPending();
+    for (;;) {
+      const task = repo.nextPending(row => (row.run_epoch == null || Number(row.run_epoch) === Number(runEpoch))
+        && available(siteOf(row)));
       if (!task) break;
-      if (task.run_epoch != null && Number(task.run_epoch) !== Number(runEpoch)) continue;
       const gatePort = retryPorts.get(task.id) ?? null;
       if (!repo.markRunning(task.id, clock())) continue;
       if (gatePort != null) retryPorts.delete(task.id);
-      active += 1;
-      run(task, gatePort);
+      active.set(siteOf(task), count(siteOf(task)) + 1);
+      const controller = new AbortController();
+      controllers.set(task.id, controller);
+      run(task, gatePort, controller);
     }
   }
 
@@ -94,10 +101,10 @@ export function createRunner({
     return true;
   }
 
-  async function run(task, gatePort = null) {
+  async function run(task, gatePort = null, controller) {
     let staged = null;
     try {
-      const result = await transfer(task, gatePort == null ? undefined : { gatePort });
+      const result = await transfer(task, { ...(gatePort == null ? {} : { gatePort }), signal: controller.signal });
       staged = result.staged ?? null;
       const current = repo.getTask(task.id);
       if (!current || current.status !== 'running' || (current.run_epoch != null && Number(current.run_epoch) !== Number(runEpoch))) {
@@ -137,12 +144,13 @@ export function createRunner({
     } finally {
       onProgressClear?.(task.id);
       onTaskSettled?.();
-      active -= 1;
+      active.set(siteOf(task), count(siteOf(task)) - 1);
+      controllers.delete(task.id);
       pump();
     }
   }
 
-  observeActivity?.(() => active);
+  observeActivity?.(() => [...active.values()].reduce((total, n) => total + n, 0));
   return {
     start() {
       started = true;
@@ -150,5 +158,11 @@ export function createRunner({
       pump();
     },
     wake: pump,
+    stop(taskId) {
+      readyRetries.delete(taskId);
+      retryPorts.delete(taskId);
+      controllers.get(taskId)?.abort();
+      pump();
+    },
   };
 }

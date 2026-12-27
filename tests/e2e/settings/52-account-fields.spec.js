@@ -16,6 +16,7 @@ test('52 accounts show identity and port binding without a preferred-account or 
   await login.getByLabel('Pixiv Cookie', { exact: true }).fill('PHPSESSID=777_sid-ok-1');
   await login.getByRole('form', { name: 'Pixiv Cookie 导入' }).getByRole('button', { name: '导入并校验' }).click();
   await expect(pixiv.getByTestId('account-uid-P')).toHaveText('777');
+  await login.getByLabel('导入平台').selectOption('D');
   await login.getByLabel('Danbooru Cookie', { exact: true }).fill('DSESS=d-ok-1');
   await login.getByRole('form', { name: 'Danbooru Cookie 导入' }).getByRole('button', { name: '导入并校验' }).click();
   await expect(danbooru.getByTestId('account-uid-D')).toHaveText('d1');
@@ -23,8 +24,8 @@ test('52 accounts show identity and port binding without a preferred-account or 
     await expect(group.getByTestId('account-state')).toHaveText('登录有效');
   }
   for (const group of [pixiv, danbooru]) {
-    await expect(group.locator('input, select, textarea')).toHaveCount(1);
-    await expect(group.getByLabel('本地代理端口')).toBeVisible();
+    await expect(group.locator('input, select, textarea')).toHaveCount(0);
+    await expect(group.getByText('端口绑定')).toBeVisible();
   }
   await expect(login.getByLabel('Danbooru Cookie', { exact: true })).toHaveAttribute('type', 'password');
   await expect(panel.getByText(/默认账号|首选账号|备注|改名|画师来源UID/)).toHaveCount(0);

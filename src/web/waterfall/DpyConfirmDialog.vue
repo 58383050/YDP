@@ -1,7 +1,7 @@
 <template>
   <div v-if="open" class="dpy-confirm-dialog" data-testid="dpy-confirm-dialog">
     <div class="dpy-confirm-panel">
-      <div class="dpy-confirm-title">设置 DPY 历史标记点</div>
+      <div class="dpy-confirm-title">设置记录标记点</div>
       <div class="dpy-confirm-body">
         <template v-if="results.length">
           <div v-for="row in results" :key="`${row.artistId}|${row.platform}`" class="dpy-confirm-row">
@@ -12,7 +12,12 @@
             重试失败项
           </button>
         </template>
-        <template v-else>确认以当前卡片为 DPY 历史标记点？</template>
+        <template v-else>
+          确认以当前卡片为记录标记点？
+          <div v-if="hasPendingNewSite" class="dpy-confirm-hint" data-testid="dpy-pending-new-site-hint">
+            所选画师仍有新站点正在抓取或待入流，抓取完成后新入流的新站点图不会因本次标记点被隐藏。
+          </div>
+        </template>
       </div>
       <div class="dpy-confirm-actions">
         <button type="button" data-testid="dpy-confirm-cancel" @click="$emit('cancel')">取消</button>
@@ -25,7 +30,12 @@
 <script setup>
 import { computed } from 'vue';
 
-const props = defineProps({ open: { type: Boolean, default: false }, anchor: { type: Object, default: null }, results: { type: Array, default: () => [] } });
+const props = defineProps({
+  open: { type: Boolean, default: false },
+  anchor: { type: Object, default: null },
+  results: { type: Array, default: () => [] },
+  hasPendingNewSite: { type: Boolean, default: false },
+});
 defineEmits(['confirm', 'retry', 'cancel']);
 const hasFailed = computed(() => props.results.some((row) => row.status === 'partial' || row.status === 'failed'));
 </script>

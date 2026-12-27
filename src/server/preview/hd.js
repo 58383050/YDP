@@ -1,20 +1,20 @@
 // B05 M4 高清取图唯一实现（方案 §5.2；seq 691/693/694/695/702/703/704/705/706 ＋ B05-R2）：
 // 候选顺序 ① 本地文件（702 优先）→ ② 展示来源行 → ③ 其他同页行（仅临时失败＋同页许可）。
-// 判定全部复用既有单点：展示来源＝waterfall/display-source.js#displaySourceOf（不自写 isValid／P>Y>D）、
+// 判定全部复用既有单点：展示来源＝waterfall/display-source.js#displaySourceOf（不自写 isValid／图片来源优先级）、
 // 跨源回退许可＝platform/failure.js#previewFallbackPermitted、故障分类＝同文件 classifyOutcome；
 // URL 解析只经适配器既有方法（库内无图像 URL 事实，不拼域名）；字节只经 platform/http-get 出网。
-// 端口面（seq 92/93/94/95/96）：P 的详情取图走 detailChannel（独立通道、全部 8 个合格口、不占
-// 普通 3 槽）；P 的普通预取走 pool.run（image/preview，受每口 3 槽与 4 备口约束）；Y/D 无端口池。
 // 不写库、不写盘、不改正式选源（priority 只读，703/§5.1）。
 
 import { pageIndexOf } from '../platform/page-key.js';
 import { classifyOutcome, outcomeFromResponse, previewFallbackPermitted } from '../platform/failure.js';
 import { imageRequestHeaders } from '../platform/image-headers.js';
-import { displaySourceOf } from '../waterfall/display-source.js';
+import { displaySourceOf, isUsableSource } from '../waterfall/display-source.js';
 import { httpGet } from '../platform/http-get.js';
 import { decodeProbe, ANIMATABLE_EXCLUDED, DECODER_UNAVAILABLE } from '../image/format.js';
 
 const IMAGE_TIMEOUT_MS = 20000;
+// A progressing Y/D image may outlive one idle window. Share the budget across sources.
+const SITE_BUDGET_MS = 50000;
 
 // 非白名单/未知 outcome 固定在调用点语义：非临时、不回退、不 500（不复制 failure.js 的 TEMPORARY 集合）。
 function isTemporaryOutcome(outcome) {
@@ -90,7 +90,7 @@ function failureOf(result) {
 
 export function createHdFetcher({
   factsOf, priority, clients, session, readBytes,
-  pool = null, detailChannel = null, auxiliaryEgressOf = null,
+  pool = null, detailChannel = null, runSite = (source, request) => request(),
 }) {
   // 单作品重查（URL 形状知识只在适配器）：解析为空＝该候选不可用，不构造 URL、不猜扩展名。
   async function resolveUrl(row, pageKey, egress, cookies, auth) {
@@ -112,7 +112,7 @@ export function createHdFetcher({
   }
 
   // 单候选行在给定出口上的完整取图（解析 URL + 取字节）。出口可为 undefined（Y/D 直连）。
-  async function fetchOnEgress(egress, row, pageKey, cookies, auth) {
+  async function fetchOnEgress(egress, row, pageKey, { cookies, auth, imageRecorder, deadline }) {
     const resolved = await resolveUrl(row, pageKey, egress, cookies, auth);
     if (resolved.url == null) {
       return {
@@ -122,9 +122,15 @@ export function createHdFetcher({
         skipFailure: resolved.outcome == null,
       };
     }
+    if (row.source === 'P' && egress) {
+      egress = { ...egress, recorder: imageRecorder, ...(egress.tier === 'prefetch' && { source: 'P' }) };
+    }
+    const remaining = deadline == null ? IMAGE_TIMEOUT_MS : deadline - Date.now();
+    if (remaining <= 0) return { ok: false, outcome: 'timeout' };
     const fetched = await httpGet(resolved.url, {
       binary: true,
-      timeoutMs: IMAGE_TIMEOUT_MS,
+      timeoutMs: remaining,
+      idleTimeoutMs: deadline == null ? undefined : IMAGE_TIMEOUT_MS,
       headers: imageRequestHeaders({ platform: row.source, clients }),
       egress,
     });
@@ -138,35 +144,32 @@ export function createHdFetcher({
     return integrityOf(fetched.body, { origin: 'remote', source: row.source });
   }
 
-  // 普通预取：P 走共享图片池（每口 3 槽、最多 4 备口）；Y/D 沿用既有辅助出口/直连。
-  async function fetchViaPool(row, pageKey, ctx) {
-    if (row.source !== 'P') {
-      return fetchOnEgress(auxiliaryEgressOf?.(row.source), row, pageKey, undefined, ctx.auth);
-    }
-    if (!ctx.auth.authorized) return { ok: false, outcome: 'no_authorization', skipFailure: true };
-    if (pool == null) return fetchOnEgress(undefined, row, pageKey, undefined, ctx.auth);
-    const task = {
-      kind: 'image', category: 'preview', tier: 'background',
-      accountUid: ctx.auth.accountUid, batchCount: 0,
+  function pixivRequest(row, pageKey, ctx) {
+    return (egress, _port, cookies, imageRecorder) => {
+      const route = egress && { ...egress, get tier() { return ctx.tierOf(); } };
+      return fetchOnEgress(route, row, pageKey, { cookies, auth: ctx.auth, imageRecorder });
     };
-    const result = await pool.run(task, (egress, _port, cookies) =>
-      fetchOnEgress(egress, row, pageKey, cookies, ctx.auth));
+  }
+
+  async function fetchViaPool(row, pageKey, ctx) {
+    if (!ctx.auth.authorized) return { ok: false, outcome: 'no_authorization', skipFailure: true };
+    if (pool == null) return fetchOnEgress(undefined, row, pageKey, ctx);
+    const task = {
+      kind: 'image', category: 'preview', get tier() { return ctx.tierOf(); },
+      accountUid: ctx.auth.accountUid, batch: ctx.tierOf() === 'prefetch', batchCount: 0,
+    };
+    const result = await pool.run(task, pixivRequest(row, pageKey, ctx));
     return result.ok ? result.result : failureOf(result);
   }
 
-  // 详情取图：P 走独立详情通道（全部 8 个合格口、不占普通 3 槽、不限于 4 备口）；
   // 未注入详情通道时退回共享池，保持纯函数测试与无池装配可用。
   async function fetchViaDetail(row, pageKey, ctx) {
-    if (row.source !== 'P') {
-      return fetchOnEgress(auxiliaryEgressOf?.(row.source), row, pageKey, undefined, ctx.auth);
-    }
     if (!ctx.auth.authorized) return { ok: false, outcome: 'no_authorization', skipFailure: true };
     if (detailChannel == null) return fetchViaPool(row, pageKey, ctx);
     const task = {
-      kind: 'ajax', category: 'detail', accountUid: ctx.auth.accountUid, batchCount: 0,
+      accountUid: ctx.auth.accountUid, get tier() { return ctx.tierOf(); },
     };
-    const result = await detailChannel.run(task, (egress, _port, cookies) =>
-      fetchOnEgress(egress, row, pageKey, cookies, ctx.auth), ctx.report);
+    const result = await detailChannel.run(task, pixivRequest(row, pageKey, ctx), ctx.report);
     return result.ok ? result.result : failureOf(result);
   }
 
@@ -175,17 +178,18 @@ export function createHdFetcher({
     const seen = new Set();
     const candidates = [];
     for (const row of facts.versions) {
-      if (row.status === 'unavailable_confirmed' || seen.has(row.source)) continue;
+      if (!isUsableSource(row) || seen.has(row.source)) continue;
       seen.add(row.source);
       candidates.push(row);
     }
-    // 展示来源排首位（P>Y>D 判定只在 displaySourceOf，本文件不重排优先级规则）。
+    // 展示来源排首位（图片来源优先级 判定只在 displaySourceOf，本文件不重排优先级规则）。
     return candidates
       .filter((r) => r.source === display)
       .concat(candidates.filter((r) => r.source !== display));
   }
 
-  async function fetchThrough(loader, { workId, pageKey = null, scope = null, report = null }) {
+  async function fetchThrough(loader, tierOf, { workId, pageKey = null, scope = null, report = null, localOnly = false }) {
+    const deadline = Date.now() + SITE_BUDGET_MS;
     const facts = factsOf(workId, pageKey);
     if (!facts) return { ok: false, reason: 'not_found' };
     // ① 本地已有当前版可用原图（702）：直接读盘，不触上游。
@@ -194,12 +198,13 @@ export function createHdFetcher({
     if (facts.relPath != null) {
       let bytes;
       try {
-        bytes = readBytes(facts.relPath);
+        bytes = await readBytes(facts.relPath);
       } catch {
         return { ok: false, reason: 'fetch_failed', outcome: 'read_failed' }; // 盘上已不在：如实失败
       }
       return integrityOf(bytes, { origin: 'local', source: null });
     }
+    if (localOnly) return { ok: false, reason: 'not_found' };
     const ordered = orderedCandidates(facts);
     if (ordered.length === 0) return { ok: false, reason: 'no_source' };
     // 授权事实在本次取图入口一次成形；下游（入队键、选口、出网凭据）只消费它。
@@ -214,7 +219,15 @@ export function createHdFetcher({
         if (!isTemporaryOutcome(failure.outcome)) break;
         if (!previewFallbackPermitted(failure.row, row)) continue;
       }
-      const attempt = await loader(row, facts.pageKey, { auth, report });
+      const attempt = row.source === 'P'
+        ? await loader(row, facts.pageKey, { auth, report, tierOf })
+        : await runSite(row.source, route => {
+          if (Date.now() >= deadline) return { ok: false, outcome: 'timeout' };
+          report?.({ phase: 'fetching', source: row.source });
+          return fetchOnEgress(route, row, facts.pageKey, { deadline });
+        }, 'preview', undefined, {
+          tierOf, onQueued: park => report?.({ phase: 'admission', park, position: null }),
+        });
       if (attempt.ok) return attempt;
       if (attempt.retryable === false) {
         return {
@@ -238,12 +251,12 @@ export function createHdFetcher({
     return { ok: false, reason: 'no_source' };
   }
 
-  function fetchPreview(args) {
-    return fetchThrough(fetchViaDetail, args);
+  function fetchPreview(args, tierOf = () => 'detail') {
+    return fetchThrough(fetchViaDetail, tierOf, args);
   }
 
-  function fetchPrefetch(args) {
-    return fetchThrough(fetchViaPool, args);
+  function fetchPrefetch(args, tierOf = () => 'prefetch') {
+    return fetchThrough(fetchViaPool, tierOf, args);
   }
 
   return { fetchPreview, fetchPrefetch };

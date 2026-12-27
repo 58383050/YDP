@@ -1,15 +1,34 @@
 // B07 M1 seq 27 (G-CAND-32): 不新增跨电脑自动同步管理数据；备份与恢复域零同步入口、零出网。
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createBackupRoutes } from '../../../src/server/backup/routes.js';
-import { createRecoveryRoutes } from '../../../src/server/recovery/routes.js';
+import { createSharedServer, startMockHttp, REPO_ROOT } from '../../helpers/server-contract.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '../../..');
+let mockHits = 0;
+let mockServer = null;
 
-function readJsFiles(relDir) {
-  const dir = path.join(ROOT, relDir);
+before(async () => {
+  mockServer = await startMockHttp(null, (_req, res) => {
+    mockHits += 1;
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end('{}');
+  });
+});
+
+after(async () => {
+  await mockServer?.close();
+});
+
+const getServer = createSharedServer(before, after, {
+  prefix: 'r275-27-',
+  env: {
+    get R275_PLATFORM_BASE_URL() { return mockServer?.baseUrl; },
+  },
+});
+
+function readWebFiles(relDir) {
+  const dir = path.join(REPO_ROOT, relDir);
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir)
@@ -17,35 +36,43 @@ function readJsFiles(relDir) {
     .map((n) => ({ name: `${relDir}/${n}`, text: fs.readFileSync(path.join(dir, n), 'utf8') }));
 }
 
-test('27 备份与恢复路由无 sync/remote/upload 同步入口，源码零出网调用', () => {
-  const backupRoutes = createBackupRoutes({
-    db: {},
-    dataDir: '/tmp',
-    pathConfig: { status: () => ({ backupDir: '/tmp' }) },
-    clock: () => 0,
-  });
-  const recoveryRoutes = createRecoveryRoutes({ dataDir: '/tmp', backupDir: '/tmp' });
-  const allRoutes = [...backupRoutes, ...recoveryRoutes];
-  assert.ok(allRoutes.length >= 6);
-  for (const r of allRoutes) {
-    assert.equal(/sync|remote|upload|cloud/i.test(r.path), false, `禁止同步端点：${r.path}`);
+test('27 备份与恢复 HTTP 接口无 sync/remote/upload/cloud 入口，且备份过程零出网', async () => {
+  const srv = getServer();
+  const forbidden = [
+    ['GET', '/api/backup/sync'],
+    ['POST', '/api/backup/sync'],
+    ['POST', '/api/backup/upload'],
+    ['POST', '/api/backup/remote'],
+    ['GET', '/api/backup/cloud'],
+    ['POST', '/api/recovery/sync'],
+    ['POST', '/api/recovery/upload'],
+    ['POST', '/api/recovery/remote'],
+  ];
+  for (const [method, urlPath] of forbidden) {
+    const res = await srv.request(method, urlPath, method === 'POST' ? {} : undefined);
+    assert.ok(res.status === 404 || res.status === 405, `禁止同步端点 ${method} ${urlPath}，实际 ${res.status}`);
   }
 
+  const hitsBefore = mockHits;
+  const listRes = await srv.request('GET', '/api/backup/list');
+  assert.equal(listRes.status, 200);
+  const runRes = await srv.request('POST', '/api/backup/run', {});
+  assert.equal(runRes.status, 200);
+  assert.ok(fs.existsSync(runRes.body.file), '本地备份仍正常生成');
+  assert.equal(mockHits, hitsBefore, '备份操作不得触发任何出网请求');
+});
+
+test('27 备份与恢复前端组件不含外部网络调用', () => {
   const files = [
-    ...readJsFiles('src/server/backup'),
-    ...readJsFiles('src/server/recovery'),
-    ...readJsFiles('src/web/settings'),
-    ...readJsFiles('src/web/recovery'),
+    ...readWebFiles('src/web/settings'),
+    ...readWebFiles('src/web/recovery'),
   ];
   assert.ok(files.length > 0, '非空扫描');
   for (const { name, text } of files) {
     assert.equal(
-      /http-get|https?:\/\/(?!\$\{config\.host\})|http\.request|https\.request|WebSocket|XMLHttpRequest/i.test(text),
+      /http-get|https?:\/\/|http\.request|https\.request|WebSocket|XMLHttpRequest/i.test(text),
       false,
       `${name} 不得含出网调用`,
     );
-    if (name.startsWith('src/server/')) {
-      assert.equal(/\bfetch\s*\(/.test(text), false, `${name} 服务端备份/恢复域不得调用 fetch`);
-    }
   }
 });

@@ -1,0 +1,7 @@
+[
+    "tests/integration/b12/862-no-daily-global-round.test.mjs",
+    "tests/integration/image/80-static-jxl-chain.test.js",
+    "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+    "tests/unit/b12/878-login-fault-vs-network.test.mjs",
+    "tests/unit/crawl/631-rescan-queues.test.mjs"
+]

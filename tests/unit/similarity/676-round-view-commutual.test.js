@@ -73,11 +73,13 @@ test('676/R17-01 导出面：投影只留合并三函数，读面另有五函数
     'listCompletedRoundsAfter',
   ]);
   assert.deepEqual(Object.keys(stores.ports.read).sort(), [
+    'effectiveClustersOf',
     'getLatestCompletedRound',
     'getLatestRound',
     'getRoundById',
     'listClusters',
     'listCompletedRoundsAfter',
+    'listDedupLinks',
   ]);
   assert.equal(stores.ports.read.getLatestRound(7).clusters.length, 1, '合并投影仍携带簇');
   assert.equal(stores.ports.read.getLatestCompletedRound(7).roundId, roundId);

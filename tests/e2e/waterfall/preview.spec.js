@@ -28,8 +28,8 @@ async function openPreview(page, workId = ids.workIds[0]) {
   await expect(page.getByTestId('preview-dialog')).toBeVisible();
 }
 
-async function indexText(page) {
-  return (await page.getByTestId('preview-index').textContent()).trim();
+async function postIdText(page) {
+  return (await page.getByTestId('preview-post-id').textContent()).trim();
 }
 
 async function bodyHay(page) {
@@ -47,7 +47,8 @@ test('690 点击封面在软件内部打开大图预览（不离开瀑布流页�
   // 站内预览面：全屏对话框＋唯一图像位；地址不变（不是新页面/新窗口）
   expect(page.url()).toBe(url);
   await expect(page.getByTestId('preview-canvas')).toBeVisible();
-  expect(await indexText(page)).toBe(`1 / ${ids.workIds.length}`);
+  expect(await postIdText(page)).toBe('Y 100');
+  await expect(page.getByTestId('preview-index')).toHaveCount(0);
 });
 test('691 后台取到原图后替换预览：占位消失、真实图像出现（本地已有原图优先）', async ({ page }) => {
   await openHome(page);
@@ -188,14 +189,18 @@ test('694 开启预取后打开预览即预取下一张（末张不预取）', a
 test('699 下载只作用于当前所看图片：不前进、不关闭、如实回执', async ({ page }) => {
   await openHome(page);
   await openPreview(page, ids.workIds[1]);
-  const before = await indexText(page);
+  const before = await postIdText(page);
 
   await page.getByTestId('preview-download').hover();
   await expect(page.getByTestId('preview-download-menu')).toBeVisible();
-  await page.getByTestId('preview-download-3').click();
-
-  await expect(page.getByTestId('preview-notice')).toContainText('档位 3');
-  expect(await indexText(page)).toBe(before);
+  await expect(page.getByTestId('preview-download-menu').getByRole('button')).toHaveText(['2', '3', '4', '5']);
+  await page.route('**/api/download/request', route => route.fulfill({ json: { created: true } }));
+  const request = page.waitForRequest('**/api/download/request');
+  await page.getByTestId('preview-download-5').click();
+  expect((await request).postDataJSON()).toMatchObject({ workId: ids.workIds[1], tier: 5, force: true });
+  await expect(page.getByTestId('operation-notice')).toHaveText('开始下载');
+  await expect(page.getByTestId('operation-notice')).toBeHidden({ timeout: 1800 });
+  expect(await postIdText(page)).toBe(before);
   await expect(page.getByTestId('preview-dialog')).toBeVisible();
 });
 test('700 关闭后回到原浏览位置（不强制回顶、不强制定位最后预览图）', async ({ page }) => {
@@ -239,9 +244,9 @@ test('43 无独立多页模式：预览内只有一张图，无连续浏览面',
 test('48 无自动轮播：预览静置不自行换图', async ({ page }) => {
   await openHome(page);
   await openPreview(page, ids.workIds[0]);
-  const before = await indexText(page);
+  const before = await postIdText(page);
   await page.waitForTimeout(1500);
-  expect(await indexText(page)).toBe(before);
+  expect(await postIdText(page)).toBe(before);
   const hay = await bodyHay(page);
   for (const word of ['轮播', '自动播放', 'slideshow']) {
     expect(hay.includes(word)).toBe(false);

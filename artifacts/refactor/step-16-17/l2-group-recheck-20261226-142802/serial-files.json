@@ -1,0 +1,14 @@
+[
+  "tests/integration/db/step16-17.test.mjs",
+  "tests/integration/crawl/independent-sites.test.mjs",
+  "tests/unit/crawl/615-independent-queues.test.mjs",
+  "tests/unit/crawl/631-rescan-queues.test.mjs",
+  "tests/unit/crawl/engine.test.js",
+  "tests/unit/crawl/615-priority-capacity.test.mjs",
+  "tests/integration/library/640-fast-start.test.mjs",
+  "tests/integration/library/phase6-checking-period-execution.test.mjs",
+  "tests/integration/b03/perf-step25-red.test.js",
+  "tests/integration/b12/862-no-daily-global-round.test.mjs",
+  "tests/integration/image/80-static-jxl-chain.test.js",
+  "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+]

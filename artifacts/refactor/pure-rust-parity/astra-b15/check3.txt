@@ -1,0 +1,133 @@
+﻿cargo :    Compiling proc-macro2 v1.0.109
+所在位置 行:2 字符: 644
++ ... s-gnu %*'); cargo check --tests --locked --offline --manifest-path na ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling proc-macro2 v1.0.109:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+    Checking windows-link v0.2.1
+    Checking pin-project-lite v0.2.19
+   Compiling serde_core v1.0.230
+    Checking smallvec v1.16.7
+    Checking cfg-if v1.0.5
+    Checking tracing-core v0.1.37
+    Checking stable_deref_trait v1.2.1
+   Compiling cfg_aliases v0.2.2
+   Compiling windows_x86_64_gnu v0.52.6
+   Compiling autocfg v1.5.2
+    Checking log v0.4.35
+   Compiling parking_lot_core v0.9.12
+    Checking windows-sys v0.61.2
+    Checking bytes v1.12.2
+    Checking utf_types v1.0.0
+    Checking litemap v0.8.3
+    Checking writeable v0.6.4
+error: linking with `D:/tmp/r275-parity-astra-b15-20261227/zigcc.cmd` failed: exit code: 1
+  |
+  = note: "D:/tmp/r275-parity-astra-b15-20261227/zigcc.cmd" "-fno-use-linker-plugin" "-Wl,--dynamicbase" "-Wl,--disable
+-auto-image-base" "-m64" "-Wl,--high-entropy-va" "D:/tmp/r275-parity-astra-b15-20261227/target\\debug\\build\\windows_x
+86_64_gnu/cff072b1b84c3e77\\out\\rustcinZ7Km\\symbols.o" "<2 object files omitted>" "-Wl,-Bstatic" "<sysroot>\\lib\\rus
+tlib\\x86_64-pc-windows-gnu\\lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_i
+f-*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-
+*,libadler2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-
+Wl,-Bdynamic" "-lkernel32" "-lkernel32" "-lntdll" "-luserenv" "-lws2_32" "-ldbghelp" "-lsynchronization" "-lgcc_eh" "-l
+:libpthread.a" "-lmsvcrt" "-lmingwex" "-lmingw32" "-lgcc" "-lmsvcrt" "-lmingwex" "-luser32" "-lkernel32" "-Wl,--nxcompa
+t" "-o" "D:/tmp/r275-parity-astra-b15-20261227/target\\debug\\build\\windows_x86_64_gnu/cff072b1b84c3e77\\out\\build_sc
+ript_build.exe" "-Wl,--gc-sections" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: warning: auto-image-base options are unimplemented and ignored
+          error: unable to find dynamic system library 'synchronization' using strategy 'no_fallback'. searched paths: 
+none
+          error: unable to find dynamic system library 'msvcrt' using strategy 'no_fallback'. searched paths: none
+          error: unable to find dynamic system library 'msvcrt' using strategy 'no_fallback'. searched paths: none
+          
+
+    Checking foldhash v0.2.0
+error: could not compile `windows_x86_64_gnu` (build script) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: linking with `D:/tmp/r275-parity-astra-b15-20261227/zigcc.cmd` failed: exit code: 1
+  |
+  = note: "D:/tmp/r275-parity-astra-b15-20261227/zigcc.cmd" "-fno-use-linker-plugin" "-Wl,--dynamicbase" "-Wl,--disable
+-auto-image-base" "-m64" "-Wl,--high-entropy-va" "D:/tmp/r275-parity-astra-b15-20261227/target\\debug\\build\\quote/367
+194e9a3c8ddc1\\out\\rustcNArTuw\\symbols.o" "<2 object files omitted>" "-Wl,-Bstatic" "<sysroot>\\lib\\rustlib\\x86_64-
+pc-windows-gnu\\lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-*,libwindow
+s_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadler2-*
+,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdynamic"
+ "-lkernel32" "-lkernel32" "-lntdll" "-luserenv" "-lws2_32" "-ldbghelp" "-lsynchronization" "-lgcc_eh" "-l:libpthread.a
+" "-lmsvcrt" "-lmingwex" "-lmingw32" "-lgcc" "-lmsvcrt" "-lmingwex" "-luser32" "-lkernel32" "-Wl,--nxcompat" "-o" "D:/t
+mp/r275-parity-astra-b15-20261227/target\\debug\\build\\quote/367194e9a3c8ddc1\\out\\build_script_build.exe" "-Wl,--gc-
+sections" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: warning: auto-image-base options are unimplemented and ignored
+          error: unable to find dynamic system library 'synchronization' using strategy 'no_fallback'. searched paths: 
+none
+          error: unable to find dynamic system library 'msvcrt' using strategy 'no_fallback'. searched paths: none
+          error: unable to find dynamic system library 'msvcrt' using strategy 'no_fallback'. searched paths: none
+          
+
+error: could not compile `quote` (build script) due to 1 previous error
+error: linking with `D:/tmp/r275-parity-astra-b15-20261227/zigcc.cmd` failed: exit code: 1
+  |
+  = note: "D:/tmp/r275-parity-astra-b15-20261227/zigcc.cmd" "-fno-use-linker-plugin" "-Wl,--dynamicbase" "-Wl,--disable
+-auto-image-base" "-m64" "-Wl,--high-entropy-va" "D:/tmp/r275-parity-astra-b15-20261227/target\\debug\\build\\parking_l
+ot_core/cf0bee19fe139491\\out\\rustcvwzL6t\\symbols.o" "<2 object files omitted>" "-Wl,-Bstatic" "<sysroot>\\lib\\rustl
+ib\\x86_64-pc-windows-gnu\\lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-
+*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,
+libadler2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl
+,-Bdynamic" "-lkernel32" "-lkernel32" "-lntdll" "-luserenv" "-lws2_32" "-ldbghelp" "-lsynchronization" "-lgcc_eh" "-l:l
+ibpthread.a" "-lmsvcrt" "-lmingwex" "-lmingw32" "-lgcc" "-lmsvcrt" "-lmingwex" "-luser32" "-lkernel32" "-Wl,--nxcompat"
+ "-o" "D:/tmp/r275-parity-astra-b15-20261227/target\\debug\\build\\parking_lot_core/cf0bee19fe139491\\out\\build_script
+_build.exe" "-Wl,--gc-sections" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: warning: auto-image-base options are unimplemented and ignored
+          error: unable to find dynamic system library 'synchronization' using strategy 'no_fallback'. searched paths: 
+none
+          error: unable to find dynamic system library 'msvcrt' using strategy 'no_fallback'. searched paths: none
+          error: unable to find dynamic system library 'msvcrt' using strategy 'no_fallback'. searched paths: none
+          
+
+error: could not compile `parking_lot_core` (build script) due to 1 previous error
+error: linking with `D:/tmp/r275-parity-astra-b15-20261227/zigcc.cmd` failed: exit code: 1
+  |
+  = note: "D:/tmp/r275-parity-astra-b15-20261227/zigcc.cmd" "-fno-use-linker-plugin" "-Wl,--dynamicbase" "-Wl,--disable
+-auto-image-base" "-m64" "-Wl,--high-entropy-va" "D:/tmp/r275-parity-astra-b15-20261227/target\\debug\\build\\serde_cor
+e/23783c5638e53f64\\out\\rustcQY7acK\\symbols.o" "<2 object files omitted>" "-Wl,-Bstatic" "<sysroot>\\lib\\rustlib\\x8
+6_64-pc-windows-gnu\\lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-*,libw
+indows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadl
+er2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdyn
+amic" "-lkernel32" "-lkernel32" "-lntdll" "-luserenv" "-lws2_32" "-ldbghelp" "-lsynchronization" "-lgcc_eh" "-l:libpthr
+ead.a" "-lmsvcrt" "-lmingwex" "-lmingw32" "-lgcc" "-lmsvcrt" "-lmingwex" "-luser32" "-lkernel32" "-Wl,--nxcompat" "-o" 
+"D:/tmp/r275-parity-astra-b15-20261227/target\\debug\\build\\serde_core/23783c5638e53f64\\out\\build_script_build.exe" 
+"-Wl,--gc-sections" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: warning: auto-image-base options are unimplemented and ignored
+          error: unable to find dynamic system library 'synchronization' using strategy 'no_fallback'. searched paths: 
+none
+          error: unable to find dynamic system library 'msvcrt' using strategy 'no_fallback'. searched paths: none
+          error: unable to find dynamic system library 'msvcrt' using strategy 'no_fallback'. searched paths: none
+          
+
+error: linking with `D:/tmp/r275-parity-astra-b15-20261227/zigcc.cmd` failed: exit code: 1
+  |
+  = note: "D:/tmp/r275-parity-astra-b15-20261227/zigcc.cmd" "-fno-use-linker-plugin" "-Wl,--dynamicbase" "-Wl,--disable
+-auto-image-base" "-m64" "-Wl,--high-entropy-va" "D:/tmp/r275-parity-astra-b15-20261227/target\\debug\\build\\proc-macr
+o2/876788efde506f68\\out\\rustco1mJNc\\symbols.o" "<2 object files omitted>" "-Wl,-Bstatic" "<sysroot>\\lib\\rustlib\\x
+86_64-pc-windows-gnu\\lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-*,lib
+windows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libad
+ler2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdy
+namic" "-lkernel32" "-lkernel32" "-lntdll" "-luserenv" "-lws2_32" "-ldbghelp" "-lsynchronization" "-lgcc_eh" "-l:libpth
+read.a" "-lmsvcrt" "-lmingwex" "-lmingw32" "-lgcc" "-lmsvcrt" "-lmingwex" "-luser32" "-lkernel32" "-Wl,--nxcompat" "-o"
+ "D:/tmp/r275-parity-astra-b15-20261227/target\\debug\\build\\proc-macro2/876788efde506f68\\out\\build_script_build.exe
+" "-Wl,--gc-sections" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: warning: auto-image-base options are unimplemented and ignored
+          error: unable to find dynamic system library 'synchronization' using strategy 'no_fallback'. searched paths: 
+none
+          error: unable to find dynamic system library 'msvcrt' using strategy 'no_fallback'. searched paths: none
+          error: unable to find dynamic system library 'msvcrt' using strategy 'no_fallback'. searched paths: none
+          
+
+error: could not compile `serde_core` (build script) due to 1 previous error
+error: could not compile `proc-macro2` (build script) due to 1 previous error

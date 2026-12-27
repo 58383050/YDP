@@ -8,6 +8,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { createCoverCache } from '../../../src/server/cover/cache.js';
 import { createCoverGenerator } from '../../../src/server/cover/generator.js';
+import { imageWindow } from './746-image-window.js';
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
 import { LIMITS } from '../../../src/server/platform/limits.js';
 import { viewportGroups } from '../../../src/web/waterfall/layout-model.js';
@@ -19,6 +20,7 @@ import { createRoutes } from '../../../src/server/http/routes.js';
 import { createEventStream } from '../../../src/server/artist-panel/stream.js';
 import { activateSession, invalidateSession } from '../../../src/server/platform/sessions.js';
 import { listenFree } from '../_listen.js';
+import { fakeProxyLine } from '../platform/_fixture.js';
 
 test('746 F01 viewportGroups 严格将真正相交当前视口的项放 visible，前后一屏缓冲放 imminent，其余放 rest', () => {
   const items = [1, 2, 3, 4].map((workId) => ({ workId, pageKey: null, artistId: 1 }));
@@ -80,20 +82,16 @@ test('746 schedule 严格按 visible → imminent → rest 顺序执行，且 po
   });
   assert.deepEqual(order, [10, 11, 20, 30, 31]);
 
-  // port-pool tier 仲裁验证：占满 3 个槽后同时排队 background(rest) 与 preview(foreground GET)，preview 先获授权
-  const pool = createPortPool({ now: () => 1000 });
-  const port = LIMITS.PORT_CANDIDATES[0];
-  pool.setQualification(port, { ...FULL, cookieAccountUid: 'u1' });
-  const held = [];
-  for (let i = 0; i < LIMITS.IMAGE_SLOTS_PER_PORT; i += 1) {
-    held.push(await pool.acquire({ kind: 'image', category: 'preview', tier: 'preview', accountUid: 'u1', batchCount: 0 }).wait);
-  }
+  const window = await imageWindow();
+  const { pool } = window;
   const acquiredOrder = [];
-  const pBg = pool.acquire({ kind: 'image', category: 'cover', tier: 'background', accountUid: 'u1', batchCount: 0 })
+  const pBg = pool.acquire({ kind: 'image', batch: true, category: 'cover', tier: 'background', accountUid: 'u1', batchCount: 0 })
     .wait.then((g) => { acquiredOrder.push('background'); g.release(); });
-  const pFg = pool.acquire({ kind: 'image', category: 'cover', tier: 'preview', accountUid: 'u1', batchCount: 0 })
+  const pFg = pool.acquire({ kind: 'image', batch: true, category: 'cover', tier: 'preview', accountUid: 'u1', batchCount: 0 })
     .wait.then((g) => { acquiredOrder.push('preview'); g.release(); });
-  held.forEach((g) => g.release());
+  window.advance();
+  window.advance();
+  window.initial.release();
   await Promise.all([pFg, pBg]);
   assert.deepEqual(acquiredOrder, ['preview', 'background']);
 });
@@ -107,7 +105,7 @@ test('746 F02 生产 createRoutes 将 platformPool 接入封面远端取图并�
     create: { width: 40, height: 20, channels: 3, background: { r: 30, g: 120, b: 210 } },
   }).png().toBuffer();
 
-  // 伪造本地 HTTP CONNECT 代理用于承载 egress={kind:'port', port}
+  const proxy = await fakeProxyLine(t, { loopbackOnly: true });
   const srv = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'image/png' });
     res.end(png);
@@ -116,12 +114,13 @@ test('746 F02 生产 createRoutes 将 platformPool 接入封面远端取图并�
   t.after(() => new Promise((r) => srv.close(r)));
 
   const acquired = [];
-  const realPool = createPortPool({ now: () => 1000 });
+  const realPool = createPortPool();
   realPool.setQualification(LIMITS.PORT_CANDIDATES[0], { ...FULL, cookieAccountUid: 'u1' });
   const platformPool = {
     acquire(task) {
       acquired.push(task);
-      return realPool.acquire(task);
+      const handle = realPool.acquire(task);
+      return { ...handle, wait: handle.wait.then(grant => ({ ...grant, port: proxy.port })) };
     },
   };
 
@@ -147,14 +146,6 @@ test('746 F02 生产 createRoutes 将 platformPool 接入封面远端取图并�
       }),
     },
   };
-
-  const seenFetch = [];
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async (url, opts) => {
-    seenFetch.push({ url: String(url), hasDispatcher: Boolean(opts?.dispatcher) });
-    return new Response(png, { status: 200, headers: { 'Content-Type': 'image/png' } });
-  };
-  t.after(() => { globalThis.fetch = realFetch; });
 
   const routes = createRoutes({
     dataDir: env.dir,
@@ -188,22 +179,21 @@ test('746 F02 生产 createRoutes 将 platformPool 接入封面远端取图并�
     platformPool,
   }, { getServer: () => null, getInflight: () => 0 });
 
-  // 注意：undici ProxyAgent 连真实 CONNECT 代理需代理服务，此处用 fetchRemote 注入或验证 pageEgresses + acquire 调用：
-  // 由于 srv 为普通 HTTP 服务而非 CONNECT 代理，undici ProxyAgent 会尝试 CONNECT；我们同时校验：
-  // 1) platformPool.acquire 被以 category:'cover', tier:'preview' 触发且 pageEgress 收到 {kind:'port', port}；
-  // 2) schedule rest 时以 tier:'background' 申请槽位。
   const get = routes.find((r) => r.method === 'GET' && r.path === '/api/cover/:workId');
   const schedule = routes.find((r) => r.method === 'POST' && r.path === '/api/cover/schedule');
-  let status = 0;
-  await get.handler({ params: { workId: 1 }, query: new URLSearchParams(), res: { writeHead(n) { status = n; }, end() {} } }).catch(() => {});
-  assert.equal(acquired.length, 1);
-  assert.deepEqual(acquired[0], { kind: 'image', category: 'cover', tier: 'preview', accountUid: 'u1', batchCount: 0 });
-  assert.deepEqual(pageEgresses[0], { kind: 'port', port: LIMITS.PORT_CANDIDATES[0] });
+  const read = workId => get.handler({ params: { workId }, query: new URLSearchParams(),
+    res: { writeHead(status) { assert.equal(status, 200); }, end(bytes) { assert.ok(bytes.length); } } });
+  await read(1);
+  assert.equal(acquired.length, 2);
+  assert.equal(acquired[0].kind, 'ajax');
+  assert.deepEqual(acquired[1], { kind: 'image', category: 'cover', tier: 'preview', accountUid: 'u1', batch: true, batchCount: 0 });
+  const { kind, port, source, tier } = pageEgresses[0];
+  assert.deepEqual({ kind, port, source, tier }, { kind: 'port', port: proxy.port, source: 'P', tier: 'preview' });
 
   schedule.handler({ body: { rest: [{ workId: 2 }] } });
-  await new Promise((r) => setTimeout(r, 30));
-  assert.ok(acquired.some((t) => t.tier === 'background' && t.category === 'cover'));
-  assert.equal(status === 0 || status === 200 || status === 404, true);
+  await t.waitFor(() => assert.ok(acquired.some(task => task.tier === 'background' && task.category === 'cover')), { timeout: 4000 });
+  await read(2);
+  assert.equal(proxy.state.forward.length, 2);
 });
 
 test('746 F01 Masonry 仅真正当前视口卡 eager=true 挂载 GET，缓冲卡经 imminent 排程不抢跑', async (t) => {
@@ -216,10 +206,10 @@ test('746 F01 Masonry 仅真正当前视口卡 eager=true 挂载 GET，缓冲卡
     .match(/<script>([\s\S]*?)<\/script>/)[1]
     .replace(/^import .*$/gm, '')
     .replace('export default', 'return');
-  const { fetchCoverBlob } = await import('../../../src/web/waterfall/cover-api.js');
+  const { bindCover, fetchCoverBlob } = await import('../../../src/web/waterfall/cover-api.js');
   const { onCoverChanged } = await import('../../../src/web/shell/cover-events.js');
-  const cardView = Function('CardActions', 'openSourceWork', 'sourceIdDisplay', 'statusBadge', 'fetchCoverBlob', 'onCoverChanged', cardSrc)(
-    {}, () => {}, () => '', () => null, fetchCoverBlob, onCoverChanged,
+  const cardView = Function('CardActions', 'openSourceWork', 'sourceIdDisplay', 'statusBadge', 'fetchCoverBlob', 'onCoverChanged', 'bindCover', cardSrc)(
+    {}, () => {}, () => '', () => null, fetchCoverBlob, onCoverChanged, bindCover,
   );
 
   const png = await sharp({
@@ -322,14 +312,7 @@ test('746 F02 合格端口短时满槽时，可见 preview 任务不降级退避
     create: { width: 20, height: 20, channels: 3, background: { r: 20, g: 120, b: 220 } },
   }).png().toBuffer();
 
-  const pool = createPortPool();
-  const port = LIMITS.PORT_CANDIDATES[0];
-  pool.setQualification(port, FULL);
-  const held = [];
-  for (let i = 0; i < LIMITS.IMAGE_SLOTS_PER_PORT; i += 1) {
-    held.push(await pool.acquire({ kind: 'image', category: 'preview', tier: 'preview', accountUid: 'u1', batchCount: 0 }).wait);
-  }
-  t.after(() => { for (const g of held) g.release(); });
+  const window = await imageWindow();
 
   const accepted = [];
   const tiers = [];
@@ -337,19 +320,21 @@ test('746 F02 合格端口短时满槽时，可见 preview 任务不降级退避
   const cache = createCoverCache({ dataDir: dir });
   const generator = createCoverGenerator({
     cache,
-    pool: { acquire(task) { tiers.push(task.tier); return pool.acquire(task); } },
+    pool: { acquire(task) { if (task.kind === 'image') tiers.push(task.tier); return window.acquire(task); } },
     factsOf: (id) => ({ workId: id, artistId: 1, pageKey: null, relPath: null, versions: [{ source: 'P', sourcePid: String(id), status: 'ok' }] }),
     priority: { pick: () => 'P' },
     clients: () => ({
       origin: 'https://fixture.invalid',
       fetchIllustPages: async (id) => {
-        accepted.push(Number(id));
         return { ok: true, pages: [{ coverUrl: `https://fixture.invalid/${id}.png` }] };
       },
     }),
     session: () => ({ cookies: 'sid=1', accountUid: 'u1' }),
     readBytes: () => { throw new Error('ENOENT'); },
-    fetchRemote: async () => ({ ok: true, status: 200, errorKind: null, headers: { contentType: 'image/png' }, body: png }),
+    fetchRemote: async url => {
+      accepted.push(Number(new URL(url).pathname.slice(1, -4)));
+      return { ok: true, status: 200, headers: {}, body: png };
+    },
     scheduleTimer: (fn) => { timers.push(fn); return fn; },
     concurrency: 2,
   });
@@ -361,7 +346,9 @@ test('746 F02 合格端口短时满槽时，可见 preview 任务不降级退避
   });
   await new Promise((r) => setTimeout(r, 40));
   assert.equal(timers.length, 0, '有合格端口但短时满槽不得误入退避');
-  held.shift().release();
+  window.advance();
+  window.advance();
+  window.initial.release();
   await new Promise((resolve) => {
     const check = () => (cache.has(1, null) && cache.has(2, null) ? resolve() : setTimeout(check, 5));
     check();

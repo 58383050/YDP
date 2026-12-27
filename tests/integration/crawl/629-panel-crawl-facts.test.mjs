@@ -1,27 +1,53 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createHandler } from '../../../src/server/http.js';
 import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';
 import { createArtistCrawlRead } from '../../../src/server/crawl/artist-panel-read.js';
-import { createTaskFixture, NOW } from './_task-fixture.js';
+import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
+import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { createRescanQueue } from '../../../src/server/crawl/queue.js';
 import { createPriorityResolver } from '../../../src/server/platform/priority.js';
 import { listenFree } from '../_listen.js';
 import { setupCrawl, createTestEngine } from '../../unit/crawl/_crawl-fixture.js';
-import { parseHash } from '../../../src/web/shell/routes.js';
 import { createRounds } from '../../../src/server/crawl/rounds.js';
 import { createVersions } from '../../../src/server/platform/works/versions.js';
 import { createSimilarityDomain } from '../../../src/server/wiring/similarity.js';
 
+const NOW = 1_700_000_000_000;
+
+function createPanelFixture(t) {
+  const db = openDatabase(':memory:');
+  t.after(() => db.close());
+  migrate(db);
+  const identity = createIdentityRepository(db);
+  const repository = createCrawlRepository(db);
+  return {
+    db, identity, repository,
+    addArtist(id, name) {
+      db.prepare("INSERT INTO artist (id, status) VALUES (?, 'confirmed')").run(id);
+      identity.setCurrentName(id, name, 'manual');
+    },
+    addRound({ batchId = 'b1', kind = 'incremental' } = {}) {
+      return repository.createRound({ kind, batchId, startedAt: NOW });
+    },
+    addTask({ roundId, artistId, status = 'done', completedAt = NOW }) {
+      const task = repository.createTask({ roundId, artistId, scope: 'incremental', tier: 1, now: NOW });
+      repository.updateTask(task.id, { status, updatedAt: completedAt });
+      return task;
+    },
+  };
+}
+
 test('629 panel HTTP reads real rescan queue and latest successful crawl', async (t) => {
-  const fixture = createTaskFixture(t);
+  const fixture = createPanelFixture(t);
   const { db, identity, repository } = fixture;
   fixture.addArtist(1, 'Artist');
   db.exec("INSERT INTO source_adapter (source, state) VALUES ('X', 'active'), ('Q', 'disabled')");
   db.exec("INSERT INTO account (artist_id, platform, account_uid) VALUES (1, 'X', '777'), (1, 'Q', '888')");
   const routes = createPanelRoutes({
-    repo: identity, crawlOf: createArtistCrawlRead(db), otherSourceKeys: createPriorityResolver(db).availableSources,
+    repo: identity, readCrawl: () => createArtistCrawlRead(db), otherSourceKeys: createPriorityResolver(db).availableSources,
   });
   const server = createServer(createHandler({ routes }));
   const port = await listenFree(server);
@@ -47,17 +73,21 @@ test('629 panel HTTP reads real rescan queue and latest successful crawl', async
 });
 
 
-test('629 real rescan retries expose the linked task and retire earlier failed attempts', async (t) => {
+test('629 rescan retries keep one linked task visible until success', async (t) => {
   const crawl = setupCrawl(t);
   const { db, queue } = crawl;
-  const read = createArtistCrawlRead(db);
+  const read = id => createArtistCrawlRead(db)(id);
   let attempts = 0;
   let duringRetry;
+  let firstId;
   const engine = createTestEngine(crawl, {
     accountsOf: () => [{ platform: 'Y', accountUid: 'artist' }],
     fetchRecords: async () => {
       attempts += 1;
-      if (attempts === 1) throw new Error('temporary_failure');
+      if (attempts === 1) {
+        firstId = read(1).tasks[0].id;
+        throw new Error('temporary_failure');
+      }
       duringRetry = read(1).tasks;
       return [];
     },
@@ -66,8 +96,8 @@ test('629 real rescan retries expose the linked task and retire earlier failed a
   assert.deepEqual(read(1).tasks.map(({ id, state }) => ({ id, state })), [{ id: null, state: 'queued' }]);
   await engine.enqueueRescan();
   assert.equal(attempts, 2);
-  assert.deepEqual(duringRetry.map(({ id, state }) => ({ id, state })), [{ id: 2, state: 'scanning' }]);
-  assert.equal(parseHash(`#/dashboard/task/${duringRetry[0].id}`).taskId, 2);
+  assert.ok(firstId > 0);
+  assert.deepEqual(duringRetry.map(({ id, state }) => ({ id, state })), [{ id: firstId, state: 'scanning' }]);
   assert.deepEqual(read(1).tasks, []);
 });
 

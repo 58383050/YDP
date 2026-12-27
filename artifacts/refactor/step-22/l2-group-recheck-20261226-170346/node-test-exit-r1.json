@@ -1,0 +1,44 @@
+{
+  "command": "C:\\Program Files\\nodejs\\node.exe --test tests/**/*.test.js tests/**/*.test.mjs",
+  "args": [
+    "--test",
+    "tests/**/*.test.js",
+    "tests/**/*.test.mjs"
+  ],
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "startedAt": "2026-12-26T09:05:27.810Z",
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "timeoutMs": 1200000,
+  "durationMs": 387140,
+  "concurrency": "node-default",
+  "availableParallelism": 14,
+  "port": 15445,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-recheck-20261226-170346\\node-run-r1\\node-data",
+  "summary": {
+    "tests": 4297,
+    "pass": 4293,
+    "fail": 3,
+    "skipped": 1,
+    "todo": 0,
+    "durationMs": 386996.9908,
+    "cancelled": 0
+  },
+  "failures": {
+    "files": [
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js"
+    ],
+    "tests": [
+      "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+      "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+      "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+      "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502"
+    ]
+  },
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-recheck-20261226-170346\\node-test-full-r1.log"
+}

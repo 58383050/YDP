@@ -2,6 +2,7 @@
 // 全账号门槛落 marker；逐账号历史事实由 accountBoundaryOf 注入（未就位不构造本编排）。
 
 import { boundaryOf, allAccountsSucceeded } from './marker.js';
+import { selectedFirst } from '../platform/artist-priority.js';
 
 export function createDpyComputation({ repository, identityRepo, pagesOf, postedAtOf, accountBoundaryOf }) {
   function accountsOfTarget({ artistId, platform }) {
@@ -103,7 +104,7 @@ export function createDpyComputation({ repository, identityRepo, pagesOf, posted
         retryOf,
       });
       const results = [];
-      for (const target of prepared) {
+      for (const target of selectedFirst(prepared, row => row.artistId, selection)) {
         results.push(executeTarget({ computationId, target }));
       }
       return { computationId, decisionSeq, results };
@@ -111,15 +112,16 @@ export function createDpyComputation({ repository, identityRepo, pagesOf, posted
 
     resume() {
       if (accountBoundaryOf == null) return;
-      for (const computation of repository.listRecoverable()) {
-        for (const target of computation.targets.filter((row) => row.status === 'running')) {
-          const verdict = repository.arbitrate({ artistId: target.artistId, platform: target.platform, candidateSeq: computation.decisionSeq });
-          if (verdict === 'superseded') {
-            repository.settleTarget({ computationId: computation.computationId, artistId: target.artistId, platform: target.platform, status: 'superseded' });
-            continue;
-          }
-          executeTarget({ computationId: computation.computationId, target });
+      const running = repository.listRecoverable().flatMap(({ computationId, decisionSeq, targets }) =>
+        targets.filter(row => row.status === 'running').map(target => ({ computationId, decisionSeq, target })));
+      for (const { computationId, decisionSeq, target } of selectedFirst(running, row => row.target.artistId, identityRepo.listSelection())) {
+        const { artistId, platform } = target;
+        const verdict = repository.arbitrate({ artistId, platform, candidateSeq: decisionSeq });
+        if (verdict === 'superseded') {
+          repository.settleTarget({ computationId, artistId, platform, status: 'superseded' });
+          continue;
         }
+        executeTarget({ computationId, target });
       }
     },
   };

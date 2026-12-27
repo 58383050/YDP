@@ -2,7 +2,8 @@
 // 归档目标解析与参与画师视图包含（479）、冲突闸门（495）。
 // 生效归属的写入只经本文件 applyOwnerDecision / restoreOwnershipSnapshot，调用方仅 review.js
 // 结论应用一处（HTTP 层无第二写入口）；绑定事实唯一出处＝identity account 表（[选择] S4）。
-// identityRepo / attributionRepo 均为组合根注入的仓储对象（本文件不 import identity 域）。
+// 主进程注入仓储。只读线程注入本线程的快照连接，仓储不跨线程、不向外暴露。
+import { createAttributionRepository } from './repository.js';
 import { conflict } from '../errors.js';
 import { toFolderName } from '../library/naming.js';
 
@@ -156,17 +157,77 @@ export function sourceProjection(attributionRepo, identityRepo, pid) {
   return facts;
 }
 
-// 552 跨平台展示优先级（判定②）：P>Y>D 独立排序；清单外平台不进入优先判定。
-const PLATFORM_PRIORITY = Object.freeze(['p', 'y', 'd']);
-const priorityOf = (platform) => PLATFORM_PRIORITY.indexOf(platform);
+// 473/479/486 瀑布流只读投影：归属事实按作品身份读回，供瀑布流域经组合根注入消费。
+// 一个作品可有多条同平台来源行（display-source.js:17）：归属行以 pid 为键，Y 独立入库时以 yid 定位。
+// 代表该作品的归属行＝第一条未被判争议/未失效的 P 行；否则第一条有归属的 Y 行。争议 P 行不得
+// 代表作品归属（486），也不得因它改变画师归属或归档目标（F-03）。
+// 只读、无状态；可信社团谓词与归档目标复用本文件唯一实现，不另判一份。
+// 消费方＝waterfall/released-facts（逐行争议位）、waterfall/repository（473/479 视图与社团视图）、
+// download/domain（479 归档目标）。
+export function createAttributionFacts({ db, attributionRepo = createAttributionRepository(db), identityRepo }) {
+  function authoritativeRowOf(sources) {
+    const rows = Array.isArray(sources) ? sources : [];
+    for (const row of rows) {
+      if (row.source !== 'P' || row.status === 'unavailable_confirmed') continue;
+      const attribution = attributionRepo.getAttribution(Number(row.sourcePid));
+      if (attribution && attribution.pLinkState !== 'disputed') return attribution;
+    }
+    for (const row of rows) {
+      if (row.source !== 'Y') continue;
+      const attribution = attributionRepo.getAttributionByYid(String(row.sourcePid));
+      if (attribution && attribution.pLinkState !== 'disputed') return attribution;
+    }
+    return null;
+  }
+  function factsOfAttribution(attribution) {
+    return {
+      pid: attribution.pid,
+      mainArtistId: attribution.mainArtistId,
+      participants: attributionRepo.listParticipants(attribution.pid).map((p) => p.artist_id),
+    };
+  }
+  // 486：逐 P 行的争议位（展示/取件/预览共用 display-source#isUsableSource）。
+  function pLinkStateOf(pid) {
+    return attributionRepo.getAttribution(pid)?.pLinkState ?? null;
+  }
+  function factsOfCard(card) {
+    const attribution = authoritativeRowOf(card?.sources);
+    return attribution ? factsOfAttribution(attribution) : null;
+  }
+  // 479①：按作品身份解析唯一下载归档目标；无可信社团归属→null（沿用画师目录）。
+  function archiveFolderOfCard(card) {
+    const attribution = authoritativeRowOf(card?.sources);
+    if (!attribution) return null;
+    const target = resolveArchiveTarget(attributionRepo, identityRepo, attribution.pid);
+    return target.target === 'undecided' ? null : target.target;
+  }
+  // 479 独立社团视图：该社团名下的全部可信作品 pid（同一可信社团谓词，不另判一份）。
+  function societyPidsOf(societyId) {
+    return attributionRepo.listAttributionsBySociety(societyId)
+      .filter((attribution) => trustedSocietyAttribution(attributionRepo, attribution))
+      .map((attribution) => attribution.pid);
+  }
+  const societyWorksOfArtist = artistId => societyWorksForArtist(attributionRepo, artistId).map(entry => entry.pid);
+  return { pLinkStateOf, factsOfCard, societyPidsOf, societyWorksOfArtist, archiveFolderOfCard };
+}
+
+const DEFAULT_PLATFORM_ORDER = Object.freeze([
+  'p', 'y', 'd',
+  'twitter', 'bluesky', 'skeb', 'misskey', 'pawoo', 'artstation',
+  'deviantart', 'tumblr', 'newgrounds', 'bilibili', 'weibo', 'lofter',
+  'g', 'r34',
+]);
 
 // 552 主来源判定（判定①+②唯一实现）：输入＝repository 读回的持久来源事实投影
 //（sourceWorkId/platform/uploadedAt，uploadedAt＝来源侧原始上传时间，不以本地入库时间代替）。
 // ①同平台重复相同原图→主来源＝uploadedAt 较早者（只认来源侧 uploadedAt，写入顺序不作依据）；
-// ②跨平台 P>Y>D 独立排序；③返回＝主来源标识＋保留关联标识集合（其余来源保留，选择非删除）。
+// ②跨平台按通用来源顺序（默认 P>Y>D→一手站→图站，也可传入外部优先序）排序；
+// ③返回＝主来源标识＋保留关联标识集合（其余来源保留，选择非删除）。
 // 同平台组内有条目缺 uploadedAt 且不止一条时主来源不判定（不猜测），全部关联保留。
-export function resolveMainSource(facts) {
+export function resolveMainSource(facts, order = null) {
   if (facts.length === 0) return { main: null, mainPlatform: null, associated: [] };
+  const effectiveOrder = (order ?? DEFAULT_PLATFORM_ORDER).map((source) => String(source).toLowerCase());
+  const priorityOf = (platform) => effectiveOrder.indexOf(String(platform ?? '').toLowerCase());
   const ranked = [...facts].sort((a, b) => {
     const pa = priorityOf(a.platform);
     const pb = priorityOf(b.platform);

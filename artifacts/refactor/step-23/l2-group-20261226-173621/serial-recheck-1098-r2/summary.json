@@ -1,0 +1,35 @@
+{
+  "files": 1,
+  "totals": {
+    "tests": 7,
+    "pass": 6,
+    "fail": 1,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "passedFiles": [],
+  "failedFiles": [
+    "tests/integration/crawl/1098-catalog-start.test.mjs"
+  ],
+  "records": [
+    {
+      "file": "tests/integration/crawl/1098-catalog-start.test.mjs",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "port": 15326,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-23\\l2-group-20261226-173621\\serial-recheck-1098-r2\\tests__integration__crawl__1098-catalog-start.test.mjs\\node-data",
+      "durationMs": 36861,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-23\\l2-group-20261226-173621\\serial-recheck-1098-r2\\tests__integration__crawl__1098-catalog-start.test.mjs\\test.log",
+      "summary": {
+        "tests": 7,
+        "pass": 6,
+        "fail": 1,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 36726.4509,
+        "cancelled": 0
+      }
+    }
+  ]
+}

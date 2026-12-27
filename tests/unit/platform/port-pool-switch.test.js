@@ -36,7 +36,9 @@ test('92(4) 未过资格与冷却中的口不为凑数参与；实际可用不�
   qualifyAll(pool);
   // 7912 未过资格、7913 冷却中、7914/7915 同失败口受限出口
   pool.setQualification(7912, { ...FULL, cookieAccountUid: '' });
-  await coolDown(pool, 7913, 60000);
+  pool.setQualification(7913, { ...FULL, cookieAccountUid: 'u2' });
+  await coolDown(pool, 7913, 60000, { accountUid: 'u2' });
+  pool.setQualification(7913, FULL);
   pool.setExitMapping(7914, 'up-X');
   pool.setExitMapping(7915, 'up-X');
   const r1 = pool.switchPort({ port: 7911, outcome: 'connection', tried: [7911, 7914], accountUid: 'u1' });
@@ -101,8 +103,10 @@ test('92(6)(7)+818(3) 调度面枚举：含出口归属和隔离证据查询，�
     'existencePorts',
     'exitOwner',
     'exitSharedWithOtherAccount',
+    'hasInFlight',
     'hasQualifiedPort',
     'hasSuccessSince',
+    'queued',
     'run',
     'setExitMapping',
     'setQualification',
@@ -114,7 +118,8 @@ test('92(7) 4 备耗尽或全部冷却：任务留置交既有退避，不虚报
   const pool = createPortPool();
   // 全部冷却：申请留置（不拒绝、不授予）
   qualifyAll(pool);
-  for (const p of LIMITS.PORT_CANDIDATES) await coolDown(pool, p, 60000);
+  await coolDown(pool, 7911, 60000);
+  for (const port of LIMITS.PORT_CANDIDATES) assert.ok(pool.cooldownRemaining(port) > 0);
   const h = pool.acquire(image());
   let resolved = false;
   h.wait.then(() => {

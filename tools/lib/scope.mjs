@@ -1,6 +1,8 @@
 // 派单范围块（BATCH=／SEQ=／MUTATE=）的唯一判据来源：ledger/BATCH_PLAN.csv 的 seq→batch，
 // 加上 tests/ 用例自带的 seq 声明（文件名前缀优先，其次文件头 `seq 620/636/...` 注释）。
 // 不新建手工归属表：路径→批次的每一步都能追到这两处（R8）。
+// BATCH 支持显式多批次列表（`BATCH=B03,B05`）：逐项必须是 BATCH_PLAN.csv 真实批次，不得通配/区间；
+// 每个声明批次都必须有本批真实 SEQ 锚点，路径真实归属须全部落在声明批次内。
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,6 +81,34 @@ export function normPath(p) {
   return p.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\.(js|mjs|cjs|vue)$/, '');
 }
 
+// BATCH= 列表解析：只接受显式逗号分隔的 B<NN>，不接受通配、区间或重复项。
+export function parseBatchList(raw) {
+  const parts = String(raw ?? '').split(',').map((s) => s.trim());
+  const batches = [];
+  const problems = [];
+  for (const p of parts) {
+    if (!p) {
+      problems.push('BATCH 列表含空项');
+      continue;
+    }
+    if (!/^B\d{2}$/.test(p)) {
+      problems.push(`BATCH 项「${p}」不是合法批次（须为 B<NN>）`);
+      continue;
+    }
+    if (batches.includes(p)) {
+      problems.push(`BATCH 重复列出 ${p}`);
+      continue;
+    }
+    batches.push(p);
+  }
+  return { batches, problems };
+}
+
+function declaredBatches(batchOrBatches) {
+  if (Array.isArray(batchOrBatches)) return batchOrBatches.map((b) => String(b).trim()).filter(Boolean);
+  return String(batchOrBatches ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+}
+
 // MUTATE 的规范形：消解 `.`／`..`、折大小写、去扩展名。
 // 判定必须按「实际落到的路径」，不能按字面前缀——否则 `tools/../src/x`、`SRC/x`、`**` 都能绕过 src/ 判定。
 // 返回 { segs, escaped } 或 { error }；`..` 出现在通配段之后无法静态消解，按不可判定拒收。
@@ -137,6 +167,9 @@ const READ_ONLY = [/^_intake(\/|$)/i, /^sources\/frozen(\/|$)/i];
 // 判定一条 MUTATE：返回 { pattern, files, batches, ok, reason }。
 export function judgeMutate(pattern, batch, { seqBatch, pathSeqs }) {
   const raw = pattern.replace(/\\/g, '/');
+  const declared = declaredBatches(batch);
+  const singleBatch = declared.length === 1 ? declared[0] : null;
+  const scopeLabel = singleBatch ?? declared.join(',');
   if (/^[a-zA-Z]:\//.test(raw) || raw.startsWith('/')) {
     return { pattern, files: [], batches: [], ok: false, reason: `仓库外路径不属于任何批次面：${normPath(pattern)}` };
   }
@@ -164,7 +197,8 @@ export function judgeMutate(pattern, batch, { seqBatch, pathSeqs }) {
     const seg = norm.split('/')[1] ?? '';
     const dirBatch = seg.match(/^(B\d{2})$/i);
     if (!dirBatch && (seg === '' || seg === '**' || seg.includes('*'))) {
-      return { pattern, files: [], batches: [], ok: false, reason: `artifacts/ 下跨批次目录，须逐目录列出（如 artifacts/${batch}/**）：${norm}` };
+      const example = singleBatch ?? declared[0] ?? 'B03';
+      return { pattern, files: [], batches: [], ok: false, reason: `artifacts/ 下跨批次目录，须逐目录列出（如 artifacts/${example}/**）：${norm}` };
     }
     if (!dirBatch) {
       return { pattern, files: [], batches: [], ok: true, reason: `批外公共面（artifacts/${seg}/，不含批次归属）` };
@@ -177,8 +211,9 @@ export function judgeMutate(pattern, batch, { seqBatch, pathSeqs }) {
     if (![...seqBatch.values()].includes(b)) {
       return { pattern, files: [], batches: [b], ok: false, reason: `artifacts/${b}/ 不是 ledger/BATCH_PLAN.csv 里的批次` };
     }
-    if (b !== batch) {
-      return { pattern, files: [], batches: [b], ok: false, reason: `该路径归属批次 ${b}（由目录名 artifacts/${b}/ 判定），不是 ${batch}` };
+    if (!declared.includes(b)) {
+      const tail = singleBatch ? `不是 ${singleBatch}` : `不在声明批次 ${scopeLabel}`;
+      return { pattern, files: [], batches: [b], ok: false, reason: `该路径归属批次 ${b}（由目录名 artifacts/${b}/ 判定），${tail}` };
     }
     return { pattern, files: [], batches: [b], ok: true, reason: `归属批次 ${b}（由目录名判定）` };
   }
@@ -210,12 +245,25 @@ export function judgeMutate(pattern, batch, { seqBatch, pathSeqs }) {
   if (unknown.length) {
     return { pattern, files, batches: list, ok: false, reason: `无法推导归属：${unknown.slice(0, 4).join(' / ')}` };
   }
-  if (!batches.has(batch)) {
-    return { pattern, files, batches: list, ok: false, reason: `该路径归属批次 ${list.join('/') || '（空）'}，不是 ${batch}` };
+  if (singleBatch) {
+    if (!batches.has(singleBatch)) {
+      return { pattern, files, batches: list, ok: false, reason: `该路径归属批次 ${list.join('/') || '（空）'}，不是 ${singleBatch}` };
+    }
+    const extra = list.filter((b) => b !== singleBatch);
+    if (extra.length) {
+      return { pattern, files, batches: list, ok: false, reason: `该路径跨批：${list.join('/')}（含 ${extra.join('/')}）` };
+    }
+    return { pattern, files, batches: list, ok: true, reason: `归属批次 ${list.join('/')}` };
   }
-  const extra = list.filter((b) => b !== batch);
-  if (extra.length) {
-    return { pattern, files, batches: list, ok: false, reason: `该路径跨批：${list.join('/')}（含 ${extra.join('/')}）` };
+  const missing = list.filter((b) => !declared.includes(b));
+  if (missing.length) {
+    return {
+      pattern,
+      files,
+      batches: list,
+      ok: false,
+      reason: `该路径归属批次 ${list.join('/')}（含未声明 ${missing.join('/')}），不在声明批次 ${declared.join(',')}`,
+    };
   }
   return { pattern, files, batches: list, ok: true, reason: `归属批次 ${list.join('/')}` };
 }
@@ -263,15 +311,25 @@ export function hasScope(text) {
   return Boolean(s.BATCH) && s.MUTATE.length > 0;
 }
 
-// 三判：BATCH 存在 / SEQ 属 BATCH / MUTATE 归属 == BATCH。
+// 三判：BATCH 存在 / SEQ 属 BATCH / MUTATE 归属 == BATCH（多批次时归属须全部落在声明批次内）。
 export function judgeScope(scope, approvals = []) {
   const { seqBatch, batches } = loadPlan();
   const pathSeqs = loadPathSeqs();
   const problems = [];
-  if (!scope.BATCH) problems.push('缺 BATCH=');
-  else if (!batches.has(scope.BATCH)) problems.push(`BATCH=${scope.BATCH} 不在 ledger/BATCH_PLAN.csv`);
+  let declared = [];
+  if (!scope.BATCH) {
+    problems.push('缺 BATCH=');
+  } else {
+    const parsed = parseBatchList(scope.BATCH);
+    for (const p of parsed.problems) problems.push(p);
+    declared = parsed.batches;
+    for (const b of declared) {
+      if (!batches.has(b)) problems.push(`BATCH=${b} 不在 ledger/BATCH_PLAN.csv`);
+    }
+  }
   if (scope.MUTATE.length === 0) problems.push('缺 MUTATE=');
-  const mutates = scope.MUTATE.map((p) => judgeMutate(p, scope.BATCH, { seqBatch, pathSeqs }));
+  const batchArg = declared.length > 0 ? declared : scope.BATCH;
+  const mutates = scope.MUTATE.map((p) => judgeMutate(p, batchArg, { seqBatch, pathSeqs }));
   // SEQ 只在「有 src/ 路径」时强制：纯基建单的 MUTATE 全在批外公共面，没有 seq 可写，
   // 逼它填一个假 seq 等于污染证据。带 src/ 的单缺 SEQ 仍 FAIL（C3 不松）。
   // 用同一套规范形判「是否落在 src/」：`tools/../src/x`、`SRC/x` 都算，不能只看字面前缀。
@@ -280,20 +338,34 @@ export function judgeScope(scope, approvals = []) {
     return !c.error && c.escaped === 0 && (c.segs[0] ?? '').toLowerCase() === 'src';
   });
   if (scope.SEQ.length === 0 && touchesSrc) problems.push('缺 SEQ=');
+  const sequences = scope.SEQ.flatMap(expandSeq);
   for (const raw of scope.SEQ) {
     for (const seq of expandSeq(raw)) {
       if (!Number.isInteger(seq) || !seqBatch.has(seq)) {
         problems.push(`SEQ ${raw} 不在 ledger/BATCH_PLAN.csv`);
         continue;
       }
-      if (scope.BATCH && seqBatch.get(seq) !== scope.BATCH) {
-        problems.push(`SEQ ${seq} 归属 ${seqBatch.get(seq)}，不是 ${scope.BATCH}`);
+      const owner = seqBatch.get(seq);
+      if (declared.length > 0 && !declared.includes(owner)) {
+        const tail = declared.length === 1 ? `不是 ${declared[0]}` : `不在声明批次 ${declared.join(',')}`;
+        problems.push(`SEQ ${seq} 归属 ${owner}，${tail}`);
       }
     }
   }
-  const sequences = scope.SEQ.flatMap(expandSeq);
-  const applicableApprovals = approvals.filter((approval) => approval.BATCH === scope.BATCH
-    && approval.SEQ.every((seq) => sequences.includes(Number(seq))));
+  // 多批次：每个声明批次都必须有本批真实 SEQ 锚点，禁止拿单批 seq 冒充全范围。
+  if (declared.length > 1) {
+    for (const b of declared) {
+      if (!sequences.some((s) => seqBatch.get(s) === b)) {
+        problems.push(`多批范围缺 ${b} 的真实 SEQ 锚点（不能用其他批次 seq 冒充）`);
+      }
+    }
+  }
+  const applicableApprovals = approvals.filter((approval) => {
+    const aBatches = declaredBatches(approval.BATCH);
+    if (aBatches.length === 0 || !aBatches.every((b) => declared.includes(b))) return false;
+    if (declared.length > 1 && approval.SEQ.length === 0) return false;
+    return approval.SEQ.every((seq) => sequences.includes(Number(seq)));
+  });
   const usedApprovals = [];
   for (const r of mutates) {
     if (r.ok) continue;
@@ -306,7 +378,8 @@ export function judgeScope(scope, approvals = []) {
 
 // 由 BATCH／SEQ／MUTATE 直接产出可粘贴的块（R7：主控不必记格式）。
 export function emitScope({ batch, seq, mutate }) {
-  return ['BATCH=' + batch, 'SEQ=' + seq.join(','), 'MUTATE=' + mutate.join(',')].join('\n');
+  const batchText = Array.isArray(batch) ? batch.join(',') : batch;
+  return ['BATCH=' + batchText, 'SEQ=' + seq.join(','), 'MUTATE=' + mutate.join(',')].join('\n');
 }
 
 // 只给 MUTATE 时自动推 SEQ：取这些路径上所有用例 seq 中属于 batch 的那些（R7）。
@@ -314,11 +387,12 @@ export function deriveSeq(batch, mutate) {
   const { seqBatch } = loadPlan();
   const pathSeqs = loadPathSeqs();
   const out = new Set();
+  const want = new Set(declaredBatches(batch));
   for (const p of mutate) {
     if (/^artifacts\/B\d{2}(\/|$)/.test(normPath(p))) continue; // 产物目录不带 seq，见 judgeMutate
     for (const f of expandMutate(p, pathSeqs)) {
       for (const s of pathSeqs.get(f) ?? []) {
-        if (seqBatch.get(s) === batch) out.add(s);
+        if (want.has(seqBatch.get(s))) out.add(s);
       }
     }
   }

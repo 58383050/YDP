@@ -8,6 +8,7 @@ import { advanceImportedBoundary } from './dpy.js';
 import { matchFileBackedVersions } from './version-match.js';
 import { matchDetachedSimilarityRounds } from './similarity-round-match.js';
 import { advanceImportedSnooze } from './snooze.js';
+import { advanceImportedNewSiteAck } from './new-site-ack.js';
 
 const artist = { artist_id: 'artist' };
 const work = { work_id: 'work' };
@@ -96,4 +97,5 @@ export const importTables = Object.freeze({
   },
   library_repair: { key: ['id'] },
   source_reminder_snooze: { refs: artist, key: ['artist_id', 'platform'], merge: advanceImportedSnooze },
+  artist_new_site_ack: { refs: artist, key: ['artist_id'], merge: advanceImportedNewSiteAck },
 });

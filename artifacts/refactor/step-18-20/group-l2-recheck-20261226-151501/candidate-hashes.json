@@ -1,0 +1,186 @@
+{
+  "files": [
+    {
+      "path": "src/server/backup/check.js",
+      "sourceSha256": "49B1BE23E6AF18F212A6F00E38BDF8A3DEEE30FB99F787038D9D4BAF7EED2DC7",
+      "isolatedSha256": "49B1BE23E6AF18F212A6F00E38BDF8A3DEEE30FB99F787038D9D4BAF7EED2DC7",
+      "equal": true
+    },
+    {
+      "path": "src/server/backup/create.js",
+      "sourceSha256": "29BAFE17D64094939F53D3DD963CAFCB23CE6967287F91193B3FDA3DC457DB94",
+      "isolatedSha256": "29BAFE17D64094939F53D3DD963CAFCB23CE6967287F91193B3FDA3DC457DB94",
+      "equal": true
+    },
+    {
+      "path": "src/server/backup/format.js",
+      "sourceSha256": "D3C32CBF85DB814573B97B6406104C8989A76D7B5497117DDD3258D876AFD486",
+      "isolatedSha256": "D3C32CBF85DB814573B97B6406104C8989A76D7B5497117DDD3258D876AFD486",
+      "equal": true
+    },
+    {
+      "path": "src/server/db.js",
+      "sourceSha256": "7E1BD45E151C298C39B6245567ABCE8F7DC171E311326A4310ABFA92AE68783C",
+      "isolatedSha256": "7E1BD45E151C298C39B6245567ABCE8F7DC171E311326A4310ABFA92AE68783C",
+      "equal": true
+    },
+    {
+      "path": "src/server/import/merge.js",
+      "sourceSha256": "870BC49794FEA5895736EA2BE16970D376CB78A900FD0F7C280A96C88030F494",
+      "isolatedSha256": "870BC49794FEA5895736EA2BE16970D376CB78A900FD0F7C280A96C88030F494",
+      "equal": true
+    },
+    {
+      "path": "src/server/import/plan.js",
+      "sourceSha256": "BA0889D57A0936EFC33ED7E3BB7A82294EBC631399BC2D18E06EED20AFBFBD17",
+      "isolatedSha256": "BA0889D57A0936EFC33ED7E3BB7A82294EBC631399BC2D18E06EED20AFBFBD17",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/new-site-gate.js",
+      "sourceSha256": "DD0201F309736032889F188216841D6003B05FEC2CDF5DCC11BEC0595EFFE00F",
+      "isolatedSha256": "DD0201F309736032889F188216841D6003B05FEC2CDF5DCC11BEC0595EFFE00F",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/pair-store.js",
+      "sourceSha256": "66FD975E50DFD41B08A1D408CB9534E3C2F0CFE8160FAC9AB5428E7100662823",
+      "isolatedSha256": "66FD975E50DFD41B08A1D408CB9534E3C2F0CFE8160FAC9AB5428E7100662823",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/pairing.js",
+      "sourceSha256": "352144B1FC54717AE59E36B8CDD8B64B70439AF8317BC6386A7573D932C3AC24",
+      "isolatedSha256": "352144B1FC54717AE59E36B8CDD8B64B70439AF8317BC6386A7573D932C3AC24",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/runner.js",
+      "sourceSha256": "C1FF43CBC8BB9E97EC50E66DE8F4E69412DA42769CCDB03DE66054C3C8A36ED3",
+      "isolatedSha256": "C1FF43CBC8BB9E97EC50E66DE8F4E69412DA42769CCDB03DE66054C3C8A36ED3",
+      "equal": true
+    },
+    {
+      "path": "src/server/wiring/startup-jobs.js",
+      "sourceSha256": "D8910D32FA3009E47736F73C4D228725C4798C89E700EC3DFAB7623D776D76DE",
+      "isolatedSha256": "D8910D32FA3009E47736F73C4D228725C4798C89E700EC3DFAB7623D776D76DE",
+      "equal": true
+    },
+    {
+      "path": "tools/build-similarity-native.mjs",
+      "sourceSha256": "F50ECE8184E1C1A4C5E03557B9E5DD756C7F0F3C1517DDCB7CA7B71A1153FAD6",
+      "isolatedSha256": "F50ECE8184E1C1A4C5E03557B9E5DD756C7F0F3C1517DDCB7CA7B71A1153FAD6",
+      "equal": true
+    },
+    {
+      "path": "src/server/db/migrations/065_similarity_matrix.sql",
+      "sourceSha256": "292807EC9C11D731641BBFBAFF8A1B8E39EF2268798A4E9DB47128DDB34C5B2C",
+      "isolatedSha256": "292807EC9C11D731641BBFBAFF8A1B8E39EF2268798A4E9DB47128DDB34C5B2C",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/matrix-view.js",
+      "sourceSha256": "F74653AAB8E9A1DCD7E1C5CCE19C5E534B128CEDDA77AEE16C546E9628AF8AE7",
+      "isolatedSha256": "F74653AAB8E9A1DCD7E1C5CCE19C5E534B128CEDDA77AEE16C546E9628AF8AE7",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/matrix.js",
+      "sourceSha256": "7FE2F79380136E62F7A9F18551DD864047B59127012D860036A7B8D0B8C529CB",
+      "isolatedSha256": "7FE2F79380136E62F7A9F18551DD864047B59127012D860036A7B8D0B8C529CB",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/native/matrix.node",
+      "sourceSha256": "525556EA2E9313D4014B954BDDF3F3027E6E678209A2BFB148874BD761737D55",
+      "isolatedSha256": "525556EA2E9313D4014B954BDDF3F3027E6E678209A2BFB148874BD761737D55",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/native/matrix.rs",
+      "sourceSha256": "251FB3C60F55BCEBB23FD8C217BF3B0FCAF0FFA2CAAD1ED755B5BF7BDE77EB92",
+      "isolatedSha256": "251FB3C60F55BCEBB23FD8C217BF3B0FCAF0FFA2CAAD1ED755B5BF7BDE77EB92",
+      "equal": true
+    },
+    {
+      "path": "tests/integration/similarity/step18-20.test.mjs",
+      "sourceSha256": "2FC4E1C49E102B247CF2447FA43EF2F5574E80D979017956C8CB5B73D98A4AA3",
+      "isolatedSha256": "2FC4E1C49E102B247CF2447FA43EF2F5574E80D979017956C8CB5B73D98A4AA3",
+      "equal": true
+    },
+    {
+      "path": "tests/integration/crawl/1033-connected-pairs.test.mjs",
+      "sourceSha256": "F61308F8779D83B1DD17B88EBD365B7367EBCDCE51A95375E0A37BFFD9950797",
+      "isolatedSha256": "F61308F8779D83B1DD17B88EBD365B7367EBCDCE51A95375E0A37BFFD9950797",
+      "equal": true
+    },
+    {
+      "path": "tests/integration/crawl/637-candidate-gate-recovery.test.mjs",
+      "sourceSha256": "32B28DD5D2F138A4EBB4BE16F66D954D8CC22708791420B330565ADBC178724A",
+      "isolatedSha256": "32B28DD5D2F138A4EBB4BE16F66D954D8CC22708791420B330565ADBC178724A",
+      "equal": true
+    },
+    {
+      "path": "tests/integration/server/db.test.js",
+      "sourceSha256": "9C03B9AE4712C6337AA14112A7CE3FC48E9FF81825ACFE26A1376685FFD03A31",
+      "isolatedSha256": "9C03B9AE4712C6337AA14112A7CE3FC48E9FF81825ACFE26A1376685FFD03A31",
+      "equal": true
+    },
+    {
+      "path": "tests/integration/similarity/683-entry-drive.test.js",
+      "sourceSha256": "DC6B7CBB26F41A72EBB0D56F2EFA13F0C01E046D9E0310B34683101C1ADF2AEA",
+      "isolatedSha256": "DC6B7CBB26F41A72EBB0D56F2EFA13F0C01E046D9E0310B34683101C1ADF2AEA",
+      "equal": true
+    },
+    {
+      "path": "tests/unit/similarity/685-paged-history.test.mjs",
+      "sourceSha256": "B12AEA4DBD2F8D7F2C713D760EF710BBBB4A8A6BE6D33188357A07262FA94A38",
+      "isolatedSha256": "B12AEA4DBD2F8D7F2C713D760EF710BBBB4A8A6BE6D33188357A07262FA94A38",
+      "equal": true
+    },
+    {
+      "path": "tests/helpers/completed-pairs.mjs",
+      "sourceSha256": "9406670919532499B49EAB1A8493B20D4AE02B9A88B8658E7E3950437BA904EB",
+      "isolatedSha256": "9406670919532499B49EAB1A8493B20D4AE02B9A88B8658E7E3950437BA904EB",
+      "equal": true
+    }
+  ],
+  "trees": [
+    {
+      "path": "src",
+      "source": {
+        "files": 713,
+        "sha256": "F0D9920CA9F20B98FBC598E3378CABF9502F621B88E1459218DAB0F985063DAD"
+      },
+      "isolated": {
+        "files": 713,
+        "sha256": "F0D9920CA9F20B98FBC598E3378CABF9502F621B88E1459218DAB0F985063DAD"
+      },
+      "equal": true
+    },
+    {
+      "path": "tests",
+      "source": {
+        "files": 1536,
+        "sha256": "E621E7491F84030784CCA53AC1E163CBA4CDE8C5135218D8A05CF877A06D8191"
+      },
+      "isolated": {
+        "files": 1536,
+        "sha256": "E621E7491F84030784CCA53AC1E163CBA4CDE8C5135218D8A05CF877A06D8191"
+      },
+      "equal": true
+    },
+    {
+      "path": "tools",
+      "source": {
+        "files": 28,
+        "sha256": "243BC0D06414A1DB9350F0365884BDF6837CA84CB6BE738DAFE4536F15F11F9C"
+      },
+      "isolated": {
+        "files": 28,
+        "sha256": "243BC0D06414A1DB9350F0365884BDF6837CA84CB6BE738DAFE4536F15F11F9C"
+      },
+      "equal": true
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import { createSimilarityAdmission } from '../../../src/server/similarity/admiss
 
 function admissionWith(env, ensured) {
   return createSimilarityAdmission({
-    executor: { ensure: async (pair) => { ensured.push(pair); } },
+    executor: { ensureBatch: async (pairs) => { ensured.push(...pairs); } },
     admittedPagesOf: env.repository.admittedPagesOf,
     artistOf: env.crawlRepo.artistOfWork,
     coverOf: () => {},

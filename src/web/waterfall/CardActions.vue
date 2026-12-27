@@ -10,7 +10,6 @@
       data-testid="card-rotate"
       aria-label="旋转"
       title="旋转"
-      :style="{ color: foreground || undefined }"
       @click="rotate"
     >
       <RotateIcon />
@@ -34,7 +33,6 @@ export default {
   components: { DownloadTierMenu, RotateIcon },
   props: {
     card: { type: Object, required: true },
-    foreground: { type: String, default: null },
   },
   data() {
     return { downloadIcon, launchIcon };
@@ -61,27 +59,26 @@ export default {
   gap: 4px;
   padding: 2px;
   color: var(--wf-mask-text);
-  background: var(--wf-mask); /* 冻结原件 :66 rgba(0,0,0,.4) */
-  backdrop-filter: blur(10px); /* 冻结原件 :66 */
+  --menu-background: var(--wf-mask);
+  --menu-filter: blur(10px);
+  background: var(--menu-background);
+  backdrop-filter: var(--menu-filter);
   border-radius: 0 0 var(--wf-radius) var(--wf-radius);
   opacity: 0;
   visibility: hidden;
   transition: 0.4s;
-  --dl-menu-radius: var(--wf-pill-radius);
-  --dl-menu-bg: var(--wf-mask-text);
-  --dl-menu-text: var(--wf-download-tier-text);
-  --dl-menu-hover: var(--wf-mask-light);
 }
 .posts-image-actions ::v-deep .card-act {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--dl-menu-radius);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--wf-pill-radius);
   color: inherit;
   cursor: pointer;
 }
-.posts-image-actions ::v-deep .card-act:hover {
+.posts-image-actions ::v-deep .card-act:hover,
+.posts-image-actions ::v-deep .card-act:focus-visible {
   background: var(--wf-mask);
 }
 .posts-image-actions ::v-deep svg {

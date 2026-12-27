@@ -1,14 +1,14 @@
-// Moebooru 家族适配器（Yande.re；Konachan 复用同一端点与正文协议——§11 行 9「同端点同解析器」，
-// 单一解析实现，konachan.js 经本文件构造 .com 客户端，禁止第二套解析）。
 // 协议（§11 行 7）：GET /post.json?tags=&pid=&limit= → 作品（id/md5/file_url/tags/width/height/source）；
 //                   GET /artist.json?name= → 画师；GET /tag.json?name= → 标签。
 // 取数一律经 http-get（唯一出网点）；故障与解析共用同一结果与同一分类（failure.outcomeFromResponse）。
 // baseUrl 注入（组合根/refresh 自 source_adapter.target_domain 提供）；Y 域名只允许 yande.re。
 
-import { httpGet } from '../http-get.js';
+import { httpGet, galleryGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
-import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
-import { workIdOf } from './booru-work-id.js';
+import { externalLinksOfHtml, artistRecordUrls } from '../artist-record-links.js';
+import { postFamily, workIdOf } from './booru-work-id.js';
+import { artistById, artistLookup, artistRecord } from './booru-artist.js';
+import { booruArtistUrl, isYandeArtistWiki } from '../profile.js';
 
 export function toPostedAtMs(raw, unit) {
   if (raw == null || raw === '') return null;
@@ -22,6 +22,15 @@ export function toPostedAtMs(raw, unit) {
 
 // Y 标签分类（include_tags）：响应可能给字符串、名字数组，或名字→类型对象；
 // 查询级 tags 表用于给字符串/数组补类型，不把未出现在本条作品里的标签并入。
+export function galleryTagTypes(post) {
+  const types = {};
+  for (const [key, value] of Object.entries(post)) {
+    if (!key.startsWith('tags_') || typeof value !== 'string') continue;
+    for (const tag of value.split(/\s+/)) types[tag] = key.slice(5);
+  }
+  return types;
+}
+
 function tagFactsOf(rawTags, queryTypes) {
   const typesFrom = (names) => {
     if (!queryTypes || typeof queryTypes !== 'object') return {};
@@ -50,9 +59,9 @@ function tagFactsOf(rawTags, queryTypes) {
   return { tags: [], tagTypes: {} };
 }
 
-export function createMoebooruClient({ origin, headers }) {
+export function createMoebooruClient({ origin, headers, gallery, request = galleryGet }) {
   async function getJson(path, egress) {
-    const res = await httpGet(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
+    const res = await request(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
     const outcome = outcomeFromResponse(res);
     if (outcome !== 'ok') return { ok: false, outcome, retryAfter: res.headers.retryAfter, records: [] };
     let body = null;
@@ -73,6 +82,7 @@ export function createMoebooruClient({ origin, headers }) {
       // 非目录查询保持单页行为与既有请求形状。
       // 每页作品连同该页 tags 分类表一起收集：分页不得用末页分类覆盖前面页的归属
       //（GM-209 seq 604 / GM-309 seq 609：真实标签分类随作品出料，缺失不冒充 general）。
+      const fromGallery = gallery && (fullCatalog || /^id:\d+$/.test(tags));
       const entries = [];
       const seen = new Set();
       let shape = 'array';
@@ -84,7 +94,8 @@ export function createMoebooruClient({ origin, headers }) {
         if (tags) q.set('tags', tags);
         if (startPage != null || fullCatalog) q.set('page', String(page));
         q.set('limit', String(limit));
-        const res = await getJson(`/post.json?${q}`, egress);
+        const res = fromGallery ? await gallery(tags, egress) : await getJson(`/post.json?${q}`, egress);
+
         if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, works: [] };
         // api_version=2&include_tags=1 的正文是 {posts,tags}；旧式/假站点仍可能直接给数组。
         // 正文既非数组也无 posts 数组＝协议不兼容；空数组是合法协议下的空结果，两者不得混为一谈。
@@ -113,10 +124,10 @@ export function createMoebooruClient({ origin, headers }) {
             if (seen.has(sourcePid)) continue;
             seen.add(sourcePid);
           }
-          fresh.push({ post, types: pageTypes, sourcePid });
+          fresh.push({ post, types: fromGallery ? galleryTagTypes(post) : pageTypes, sourcePid });
         }
         entries.push(...fresh);
-        if (!fullCatalog || list.length < limit) break;
+        if (fromGallery || !fullCatalog || list.length < limit) break;
         if (fresh.length === 0) return { ok: false, outcome: 'read_failed', works: [] };
       }
       // 作品身份只认正整数 id：缺 id / null 不得字符串化成 'null'/'undefined' 冒充身份；
@@ -130,6 +141,7 @@ export function createMoebooruClient({ origin, headers }) {
             ?? '';
           return {
             sourcePid: sourcePid ?? '',
+            ...postFamily(post),
             artistTag,
             contentKey: post.md5 ?? null,
             originUrl: post.source ?? null,
@@ -137,8 +149,11 @@ export function createMoebooruClient({ origin, headers }) {
             ...(Object.keys(tagTypes).length > 0 ? { tagTypes } : {}),
             width: post.width ?? null,
             height: post.height ?? null,
-            coverUrl: post.sample_url || null,
+            previewUrl: post.preview_url || null,
+            sampleUrl: post.sample_url || null,
             fileUrl: post.file_url ?? null,
+            fileExt: post.file_ext ?? null,
+            galleryName: post.galleryName,
             fileSize: post.file_size ?? null,
             variants: [
               { type: 'jpeg', url: post.jpeg_url ?? null, size: post.jpeg_file_size ?? null, width: post.jpeg_width ?? null, height: post.jpeg_height ?? null },
@@ -164,22 +179,34 @@ export function createMoebooruClient({ origin, headers }) {
       const res = await getJson(`/post.json?${q}`, egress);
       if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, tags: {} };
       const { posts, tags = {} } = res.body ?? {};
-      if (!verifyId) return { ok: true, outcome: res.outcome, tags };
+      if (!verifyId && posts === undefined) return { ok: true, outcome: res.outcome, tags };
       const matches = Array.isArray(posts) ? posts.filter((post) => workIdOf(post?.id) === String(id)) : [];
       if (matches.length !== 1) return { ok: false, outcome: 'identity_mismatch', tags: {} };
       const [post] = matches;
+      const { tags: orderedTags, tagTypes } = tagFactsOf(post.tags, tags);
       return {
-        ok: true, outcome: res.outcome, tags: tagFactsOf(post.tags, tags).tagTypes,
+        ok: true, outcome: res.outcome, tags: tagTypes, orderedTags,
         work: { originUrl: post.source ?? null, contentKey: post.md5 ?? null, fileUrl: post.file_url ?? null },
       };
+    },
+    async fetchPostByMd5(md5) {
+      const res = await getJson('/post.json?api_version=2&include_tags=1&limit=2&tags=md5%3A' + md5);
+      if (!res.ok) return res;
+      const posts = res.body?.posts;
+      const post = Array.isArray(posts) && posts.length === 1 && posts[0];
+      const id = post && workIdOf(post.id);
+      if (!id || String(post.md5).toLowerCase() !== md5) return { ok: false, outcome: 'identity_mismatch' };
+      const { tags: orderedTags, tagTypes: tags } = tagFactsOf(post.tags, res.body.tags);
+      return { ok: true, id, tags, orderedTags };
+    },
+    async fetchArtistById(id) {
+      const res = await getJson(`/artist.json?id=${id}`);
+      return artistById(res, id);
     },
     async fetchArtist(name, { egress } = {}) {
       const res = await getJson(`/artist.json?name=${encodeURIComponent(name)}`, egress);
       if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, artist: null };
-      // R-07：按名字查询必须精确匹配，近似名不得取首条；查无＝ok:true + artist:null。
-      const rows = Array.isArray(res.body) ? res.body : [];
-      const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));
-      return { ok: true, outcome: res.outcome, artist: row ? { id: String(row.id), name: row.name } : null };
+      return artistLookup(res, name);
     },
     // Artist record urls plus the artist wiki page links. Both are external-link facts;
     // whether any of them identifies a Pixiv account is decided by identity/artist-links.js.
@@ -188,27 +215,24 @@ export function createMoebooruClient({ origin, headers }) {
         return { ok: false, outcome: 'missing_name', urls: [], wikiUrls: [] };
       }
       const record = await getJson(`/artist.json?name=${encodeURIComponent(name)}`, egress);
-      const rows = record.ok && Array.isArray(record.body) ? record.body : [];
-      const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));
-      // A same-name row with another id is a different artist: its urls are not this record's facts.
-      const own = !(row && id != null && String(row.id) !== String(id));
-      const urls = row && own ? recordUrlsOf(row.urls) : [];
-      let wikiUrls = [];
-      let wikiOutcome = null;
-      let wikiRetryAfter;
-      if (id != null) {
-        const page = await httpGet(`${origin}/artist/show/${encodeURIComponent(id)}`, {
-          timeoutMs: 10000, headers, egress,
-        });
-        wikiOutcome = outcomeFromResponse(page);
-        if (wikiOutcome === 'ok') wikiUrls = externalLinksOfHtml(page.body);
-        wikiRetryAfter = page.headers?.retryAfter;
+      const { row, recordId, own } = artistRecord(record, name, id);
+      if (!recordId) {
+        return { ok: record.ok, outcome: record.outcome, retryAfter: record.retryAfter, urls: [], wikiUrls: [] };
       }
+      const links = row && own ? artistRecordUrls(row) : { urls: [] };
+      const page = await httpGet(booruArtistUrl('Y', recordId, origin), {
+        timeoutMs: 10000, headers, egress,
+      });
+      // Y 把画师 ID 页重定向到同名 Wiki。只认当前来源、当前画师的规范地址。
+      const artistWiki = own && isYandeArtistWiki(page.finalUrl, origin, name);
+      const wikiOutcome = outcomeFromResponse(page, { verifyEndpoint: !artistWiki });
+      const wikiUrls = wikiOutcome === 'ok' ? externalLinksOfHtml(page.body) : [];
       return {
         ok: record.ok || wikiOutcome === 'ok',
         outcome: record.ok ? wikiOutcome ?? 'ok' : record.outcome,
-        retryAfter: record.retryAfter ?? wikiRetryAfter,
-        urls,
+        retryAfter: record.retryAfter ?? page.headers?.retryAfter,
+        recordId,
+        ...links,
         wikiUrls,
         wikiOutcome,
       };

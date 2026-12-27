@@ -104,7 +104,7 @@ test('1030 Y 站多标签画师改名：替换匹配标签、保留前缀与其�
       'yande.re 1063243 utazumi_sakurako blue_archive halo.png',
       { oldNames: ['utazumi_sakurako'], standardName: '标准名' },
     ),
-    'yande.re 1063243 标准名 blue_archive halo.png',
+    'yande.re 1063243 blue_archive halo 标准名.png',
   );
   // (2) 旧别名命中
   assert.equal(
@@ -112,7 +112,7 @@ test('1030 Y 站多标签画师改名：替换匹配标签、保留前缀与其�
       'yande.re 1063243 old_alias blue_archive.png',
       { oldNames: ['old_alias'], standardName: '标准名' },
     ),
-    'yande.re 1063243 标准名 blue_archive.png',
+    'yande.re 1063243 blue_archive 标准名.png',
   );
   // (3) 无匹配标签返回 null（不改名）
   assert.equal(
@@ -138,7 +138,7 @@ test('1030 Y 站多标签画师改名：替换匹配标签、保留前缀与其�
   // (6) 已是标准名不重复改
   assert.equal(
     replaceArtistName(
-      'yande.re 1063243 标准名 blue_archive.png',
+      'yande.re 1063243 blue_archive 标准名.png',
       { oldNames: ['old_name'], standardName: '标准名' },
     ),
     null,

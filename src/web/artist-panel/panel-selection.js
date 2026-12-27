@@ -4,7 +4,7 @@
 
 // entries＝PanelList 的当前筛选结果（非视口内已渲染行）；只取画师行，顺序即列表顺序。
 export function selectableIds(entries) {
-  return entries.filter((row) => row.type === 'artist').map((row) => row.artistId);
+  return entries.map((row) => row.artistId);
 }
 
 // 闭区间连选；锚点不在当前可选集合内时退化为只选目标项（不猜锚点位置）。

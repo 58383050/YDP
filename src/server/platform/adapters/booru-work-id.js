@@ -4,3 +4,16 @@
 export function workIdOf(rawId) {
   return typeof rawId === 'number' && Number.isSafeInteger(rawId) && rawId > 0 ? String(rawId) : null;
 }
+
+export function postFamily(post) {
+  const facts = {};
+  if (post.parent_id !== undefined) {
+    const parent = post.parent_id;
+    if (parent == null || parent === 0 || parent === '0' || parent === '') facts.parentId = null;
+    else if (typeof parent === 'string' && /^[1-9]\d*$/.test(parent)) facts.parentId = parent;
+    else if (workIdOf(parent)) facts.parentId = String(parent);
+  }
+  if ([true, 1, '1', 'true'].includes(post.has_children)) facts.hasChildren = true;
+  if ([false, 0, '0', 'false'].includes(post.has_children)) facts.hasChildren = false;
+  return facts;
+}

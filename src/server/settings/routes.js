@@ -13,7 +13,7 @@ export function createSettingsRoutes({ priority, db, prefs }) {
   });
   // 请求体只带用户改过的组；缺的组在同一事务内取当前已存排序。非对象请求体原样交校验拒绝。
   const saveOrders = (body) => withTransaction(db, () => priority.reorderAll(
-    body !== null && typeof body === 'object' && !Array.isArray(body) ? { ...currentOrders(), ...body } : body,
+    body !== null && typeof body === 'object' && !Array.isArray(body) ? { image: priority.orderFor('image'), name: priority.orderFor('name'), ...body } : body,
   ));
   return [
     {

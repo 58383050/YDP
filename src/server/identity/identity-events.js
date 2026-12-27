@@ -43,5 +43,10 @@ export function createIdentityEvents(db) {
       lifetimeDetail(subject), subject, artistRemovalBoundary(artistId)));
   }
 
-  return { addEvent, listEvents, recordArtistRemoval, artistRemovalBoundary, recordBindingRemoval, hasBindingRemoval };
+  function hasEvent(kind, subject, detail) {
+    return Boolean(db.prepare('SELECT 1 FROM identity_event WHERE kind=? AND subject=? AND detail=? LIMIT 1')
+      .get(kind, subject, detail));
+  }
+
+  return { addEvent, listEvents, hasEvent, recordArtistRemoval, artistRemovalBoundary, recordBindingRemoval, hasBindingRemoval };
 }

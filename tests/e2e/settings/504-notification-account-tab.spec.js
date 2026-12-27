@@ -1,12 +1,26 @@
 import { test, expect } from '@playwright/test';
-import { buildCards } from '../../../src/server/notifications/cards.js';
 import { seedWaterfall, startWaterfallEnv } from '../fixtures/waterfall-env.js';
+
+function loginLapseCard(platform, at) {
+  return {
+    code: 'A02',
+    zone: 'important',
+    label: '登录已失效，需要重新登录',
+    key: `A02:${platform}`,
+    count: 1,
+    lastAt: at,
+    state: null,
+    target: { kind: 'platform-login', platform },
+    aggregate: false,
+    rank: 0,
+  };
+}
 
 test('504 A02 opens the account tab above the current gallery and can be opened again', async ({ page }) => {
   const env = await startWaterfallEnv();
   try {
     await seedWaterfall(env, { count: 3 });
-    const cards = buildCards({ loginLapses: [{ platform: 'P', at: 1 }] });
+    const cards = [loginLapseCard('P', 1)];
     await page.route('**/api/notifications', (route) => route.fulfill({ json: { runId: 'settings-test', cards } }));
     const accounts = [['P', '1', 'lapsed'], ['D', '2', 'valid'], ['D', '3', 'unknown']]
       .map(([platform, accountUid, loginState]) => ({ platform, accountUid, platformUsername: 'u', loginState }));

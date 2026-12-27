@@ -15,8 +15,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('215 请求类型在主卡首层直接可读：有请求证据显真实类别，无证据显未知（不猜端口/空闲）', async ({ page }) => {
-  await expect(card(page, 7911).getByTestId('port-card-request-kind')).toHaveText('请求类型 AJAX 请求');
-  await expect(card(page, 7916).getByTestId('port-card-request-kind')).toContainText('未知／未采集');
+  await expect(card(page, 7911).getByTestId('port-card-request-kind')).toHaveText('最近请求 目录/详情');
+  await expect(card(page, 7916).getByTestId('port-card-request-kind')).toHaveCount(0);
+  await expect(card(page, 7911).getByTestId('port-card-inflight')).toContainText('排队 4');
+  await expect(card(page, 7911).getByTestId('port-card-latency')).toContainText('平均 50 ms · 最长 80 ms');
+  await expect(card(page, 7911).getByTestId('port-card-throughput')).toHaveText('速率 86.1%（161/187）');
+  await expect(card(page, 7916).getByTestId('port-card-throughput')).toHaveCount(0);
   // 首层即可读：未展开详情
   await expect(card(page, 7911).getByTestId('port-card-detail')).toHaveCount(0);
 });
@@ -28,13 +32,13 @@ test('219/227 最后更新时间与最后可靠观测时间各自呈现：无观
   await expect(running.getByTestId('port-card-observed-at')).not.toContainText('未知／未采集');
   // 无观测证据：两项都如实未知，不显示伪造时间
   const unknown = card(page, 7916);
-  await expect(unknown.getByTestId('port-card-observed-at')).toContainText('未知／未采集');
+  await expect(unknown.getByTestId('port-card-observed-at')).toHaveCount(0);
   await expect(unknown.getByTestId('port-card-last-update')).toHaveCount(0);
 });
 
 test('226/227/228 双事实并列：无观测＝节点与 Pixiv 访问均未知，不用端口号或空闲臆断', async ({ page }) => {
   const dual = card(page, 7916).getByTestId('port-card-status-dual');
-  await expect(dual).toContainText('未知');
+  await expect(dual).toHaveText('节点待核验 · Pixiv 待核验');
   await expect(dual).not.toContainText('7916');
   await expect(card(page, 7911).getByTestId('port-card-status-dual')).not.toBeEmpty();
 });

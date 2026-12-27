@@ -4,7 +4,7 @@ import { createSimilarityAdmission } from '../../../src/server/similarity/admiss
 
 function admissionOf(ensure) {
   return createSimilarityAdmission({
-    executor: { ensure },
+    executor: { ensureBatch: ensure },
     admittedPagesOf: () => [{ workId: 1, pageKey: null, postedAt: 100 }, { workId: 2, pageKey: null, postedAt: 200 }],
     artistOf: () => 7,
     coverOf: () => {},

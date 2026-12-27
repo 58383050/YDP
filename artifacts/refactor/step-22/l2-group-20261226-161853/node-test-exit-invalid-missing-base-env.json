@@ -1,0 +1,48 @@
+{
+  "command": "C:\\Program Files\\nodejs\\node.exe --test tests/**/*.test.js tests/**/*.test.mjs",
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "startedAt": "2026-12-26T08:38:37.300Z",
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "timeoutMs": 1200000,
+  "durationMs": 416122,
+  "concurrency": "node-default",
+  "availableParallelism": 14,
+  "port": 15238,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\node-run-r2\\node-data",
+  "summary": {
+    "tests": 4296,
+    "pass": 4284,
+    "fail": 7,
+    "skipped": 5,
+    "todo": 0,
+    "durationMs": 415975.5687,
+    "cancelled": 0
+  },
+  "failures": {
+    "files": [
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/library/640-fast-start.test.mjs",
+      "tests/integration/library/640-startup-library-scan.test.mjs",
+      "tests/integration/notifications/1054-unclassified-boundaries.test.mjs"
+    ],
+    "tests": [
+      "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+      "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+      "640 desktop never starts after a failed build or missing manifest",
+      "640 homepage and its static module respond while startup is reading an original",
+      "1054 未分类同原因不跨画师合并，显式错误类型不吞并未分类原因",
+      "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+      "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+      "640 desktop never starts after a failed build or missing manifest",
+      "Windows batch startup after launcher probe",
+      "1054 未分类同原因不跨画师合并，显式错误类型不吞并未分类原因"
+    ]
+  },
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\node-test-full-r2.log"
+}

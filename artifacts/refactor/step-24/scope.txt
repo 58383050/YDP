@@ -1,0 +1,14 @@
+﻿package.json 1629
+启动R275.bat 4646
+src/server/main.js 17289
+src/desktop/.gitignore 15
+src/desktop/Cargo.lock 92071
+src/desktop/Cargo.toml 346
+src/desktop/build.rs 40
+src/desktop/icons/icon.ico 2072
+src/desktop/src/main.rs 1891
+src/desktop/tauri.conf.json 376
+tools/build-desktop.mjs 1387
+tools/desktop-window.cjs 940
+tests/integration/desktop/step24-tauri-shell.test.mjs 6727
+tests/integration/crawl/1098-catalog-start.test.mjs 17706

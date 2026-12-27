@@ -7,7 +7,7 @@
       <datalist id="import-backups">
         <option v-for="item in items" :key="item.file" :value="item.file">{{ item.name }}</option>
       </datalist>
-      <button type="button" class="dm__btn" :disabled="busy || !controls.prepare || !file.trim()"
+      <button type="button" class="yd-action dm__btn" :disabled="busy || !controls.prepare || !file.trim()"
         @click="act('prepare', { file })">检查并预览</button>
     </div>
     <div role="status">{{ statusLabel }}</div>
@@ -32,9 +32,9 @@
       <p>保留当前图库和备份位置。开始导入前会创建安全快照。</p>
     </div>
     <div v-if="controls.confirm || controls.cancel" class="dm__row">
-      <button v-if="status.state === 'prepared'" type="button" class="dm__btn" :disabled="busy || !controls.confirm"
+      <button v-if="status.state === 'prepared'" type="button" class="yd-action dm__btn" :disabled="busy || !controls.confirm"
         @click="confirm">确认导入</button>
-      <button v-if="controls.cancel" type="button" class="dm__btn" :disabled="busy"
+      <button v-if="controls.cancel" type="button" class="yd-action dm__btn" :disabled="busy"
         @click="act('cancel', { requestId: status.requestId })">撤销导入</button>
     </div>
     <div v-if="error || status.error" role="alert">

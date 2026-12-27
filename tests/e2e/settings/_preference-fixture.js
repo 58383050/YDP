@@ -63,9 +63,14 @@ export const test = base.extend({
           prefs: env.db.prepare("SELECT key, value FROM ui_pref WHERE key <> 'waterfall_anchor' ORDER BY key").all(),
           orders: orders(),
         }),
-        pack: (preferences, sourcePriorities = orders()) => ({
-          format: 'grill-me-preferences', formatVersion: 1, preferences, sourcePriorities,
-        }),
+        pack: (preferences, sourcePriorities = orders()) => {
+          const classified = priority.classifiedSources();
+          const tag = sourcePriorities.image.toSorted((a, b) => Number(classified.has(b)) - Number(classified.has(a)));
+          return {
+            format: 'grill-me-preferences', formatVersion: 1, preferences,
+            sourcePriorities: { ...sourcePriorities, tag },
+          };
+        },
         async open() {
           await page.goto(env.baseUrl);
           await expect(page.getByTestId('waterfall-masonry').locator('[data-work-id]')).toHaveCount(12);

@@ -2,7 +2,7 @@
 // GM-131 / G-CAND-500 / G-CAND-507 / GM-009）。夹具经 repository 真实持久投影。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attributionFixture } from '../../integration/attribution/_fixture.js';
+import { attributionFixture } from './_fixture.js';
 import { registerArtist, writeBinding, unbindAccount } from '../../../src/server/identity/binding.js';
 import { renameArtist } from '../../../src/server/identity/names.js';
 import {
@@ -33,6 +33,20 @@ test('552 跨平台 P 优先于更早的 Y：不因 Y 更早改优先级，Y 关
   assert.equal(result.main, 'p-late'); // P>Y>D（判定②独立排序）
   assert.equal(result.mainPlatform, 'p');
   assert.deepEqual(result.associated, ['y-early']);
+});
+
+test('552 跨平台新增站点按通用顺序排序，且支持传入自定义优先序', () => {
+  const facts = [
+    { sourceWorkId: 'g-1', platform: 'g', uploadedAt: '2020-01-01T00:00:00Z' },
+    { sourceWorkId: 'tw-1', platform: 'twitter', uploadedAt: '2026-01-01T00:00:00Z' },
+  ];
+  const defaultRes = resolveMainSource(facts);
+  assert.equal(defaultRes.main, 'tw-1'); // 默认 artistSites 序：一手站 TWITTER 优先于图站 G
+  assert.equal(defaultRes.mainPlatform, 'twitter');
+
+  const customRes = resolveMainSource(facts, ['Y', 'G', 'P', 'D', 'TWITTER']);
+  assert.equal(customRes.main, 'g-1'); // 传入通用顺序时按通用顺序 G > TWITTER
+  assert.equal(customRes.mainPlatform, 'g');
 });
 
 test('479 归档目标：可信社团归属→唯一社团文件夹名（naming 派生），主作者未知不排除', (t) => {

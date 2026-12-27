@@ -1,0 +1,14 @@
+[
+    {
+        "name":  "r275-lab.exe",
+        "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\r275-lab.exe",
+        "bytes":  41701376,
+        "sha256":  "72C46F1769349B992390D1B150BB6216AE00A0A113F0434D2352B04FC96F3317"
+    },
+    {
+        "name":  "native-l0.exe",
+        "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe",
+        "bytes":  1549824,
+        "sha256":  "405D5CB2F83D24D40E356066E442333E01ADFA0750523729A68443F40D987CD6"
+    }
+]

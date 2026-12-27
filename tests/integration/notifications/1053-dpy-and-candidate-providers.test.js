@@ -1,50 +1,71 @@
-// seq 1053 (G29) 与 A04（seq 1046 服务端半区）：DPY 失败目标与绑定候选取自两域真实只读面。
+// seq 1053 (G29) 与 A04（seq 1046 服务端半区，黑盒进程版）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { registerArtist, autoAssociate, confirmCandidate } from '../../../src/server/identity/binding.js';
-import { notificationEnv } from './_fixture.js';
+import { subjectOf } from '../../../src/web/shell/notification-text.js';
+import {
+  startNotificationServer, insertArtist, setCurrentName, insertCandidate,
+  finishCandidateReview, insertDpyTarget, getNotifications,
+} from './_blackbox.js';
 
-const codesOf = async (env, code) => (await env.get('/api/notifications')).cards.filter((card) => card.code === code);
-
-function compute(env, artistId, status, retryOf = null) {
-  const { computationId } = env.dpyRepository.startComputation({ targets: [{ artistId, platform: 'P' }], retryOf });
-  env.dpyRepository.settleTarget({ computationId, artistId, platform: 'P', status });
-  return computationId;
-}
+const codesOf = async (srv, code) => (await getNotifications(srv)).cards.filter((card) => card.code === code);
 
 test('B08-1053 DPY 部分失败出 A15 重要卡，跨重启保留；同序重试成功后消失', async (t) => {
-  const env = notificationEnv(t);
-  const first = await env.boot();
-  const artistId = registerArtist(first.repo);
-  assert.deepEqual(await codesOf(first, 'A15'), []);
-  const failed = compute(first, artistId, 'partial');
-  first.db.close();
+  const srv = await startNotificationServer(t);
+  const db1 = srv.openDb();
+  const artistId = insertArtist(db1);
+  assert.deepEqual(await codesOf(srv, 'A15'), []);
+  const failed = insertDpyTarget(db1, { artistId, platform: 'P', status: 'partial' });
+  db1.close();
 
-  const second = await env.boot();
-  const [card] = await codesOf(second, 'A15');
+  await srv.restart();
+  const db2 = srv.openDb();
+  const [card] = await codesOf(srv, 'A15');
   assert.deepEqual([card.zone, card.key, card.state], ['important', `A15:${artistId}|P`, 'partial']);
-  compute(second, artistId, 'completed', failed);
-  assert.deepEqual(await codesOf(second, 'A15'), []);
+  insertDpyTarget(db2, { artistId, platform: 'P', status: 'completed', retryOf: failed });
+  assert.deepEqual(await codesOf(srv, 'A15'), []);
 });
 
-test('B08-1053 更新决定取代旧失败；画师移除后不再提示', async (t) => {
-  const env = await notificationEnv(t).boot();
-  const artistId = registerArtist(env.repo);
-  compute(env, artistId, 'failed');
-  compute(env, artistId, 'completed');
-  assert.deepEqual(await codesOf(env, 'A15'), []);
-  compute(env, artistId, 'failed');
-  assert.equal((await codesOf(env, 'A15')).length, 1);
-  env.repo.clearForArtist(artistId);
-  assert.deepEqual(await codesOf(env, 'A15'), []);
+test('B08-1053 更新决定取代旧失败；画师移除后不再提示；使用当前画师名', async (t) => {
+  const srv = await startNotificationServer(t);
+  const db = srv.openDb();
+  const artistId = insertArtist(db);
+  setCurrentName(db, artistId, '画师乙', 'manual');
+  insertDpyTarget(db, { artistId, platform: 'P', status: 'failed' });
+  insertDpyTarget(db, { artistId, platform: 'P', status: 'completed' });
+  assert.deepEqual(await codesOf(srv, 'A15'), []);
+  insertDpyTarget(db, { artistId, platform: 'P', status: 'failed' });
+  const cards = await codesOf(srv, 'A15');
+  assert.equal(cards.length, 1);
+  assert.equal(subjectOf(cards[0]), '画师乙 · P');
+  db.prepare('DELETE FROM artist WHERE id = ?').run(artistId);
+  assert.deepEqual(await codesOf(srv, 'A15'), []);
 });
 
-test('B08-1046 弱证据候选出 A04 卡，确认后消失', async (t) => {
-  const env = await notificationEnv(t).boot();
-  const artistId = registerArtist(env.repo);
-  const { candidateId } = autoAssociate(env.repo, { artistId, platform: 'P', accountUid: 'u1' });
-  const [card] = await codesOf(env, 'A04');
-  assert.deepEqual([card.zone, card.target], ['normal', { kind: 'binding-candidate', id: candidateId }]);
-  confirmCandidate(env.repo, candidateId);
-  assert.deepEqual(await codesOf(env, 'A04'), []);
+test('B08-1046 弱证据候选在完整建表核查完成前不出 A04 卡', async (t) => {
+  const srv = await startNotificationServer(t);
+  const db = srv.openDb();
+  const artistId = insertArtist(db);
+  const candidateId = insertCandidate(db, { artistId, platform: 'P', accountUid: 'u1' });
+  assert.ok(candidateId > 0);
+  assert.deepEqual(await codesOf(srv, 'A04'), [], '建表核查完成前不得提前出待确认通知');
+});
+
+test('B08-1046 明确多候选全部出 A04 卡，逐一确认后消失', async (t) => {
+  const srv = await startNotificationServer(t);
+  const db = srv.openDb();
+  const artistId = insertArtist(db);
+  const firstId = insertCandidate(db, { artistId, platform: 'P', accountUid: 'u1' });
+  const secondId = insertCandidate(db, { artistId, platform: 'P', accountUid: 'u2' });
+  finishCandidateReview(db, artistId, 'P');
+  const cards = await codesOf(srv, 'A04');
+  assert.deepEqual(cards.map((card) => card.target.id), [firstId, secondId]);
+  assert.deepEqual(cards[0].target.preview, {
+    artistId, artistName: null, platform: 'P', accountUid: 'u1', displayName: '',
+  });
+  assert.equal(cards[0].zone, 'normal');
+
+  assert.equal((await srv.request('POST', `/api/binding-candidates/${firstId}/confirm`, {})).status, 200);
+  assert.deepEqual((await codesOf(srv, 'A04')).map((card) => card.target.id), [secondId]);
+  assert.equal((await srv.request('POST', `/api/binding-candidates/${secondId}/confirm`, {})).status, 200);
+  assert.deepEqual(await codesOf(srv, 'A04'), []);
 });

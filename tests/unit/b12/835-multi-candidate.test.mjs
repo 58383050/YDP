@@ -35,13 +35,19 @@ test('835 多画师作品：候选全部进人工确认，不写绑定', async (
   assert.deepEqual(y.candidates.map((c) => `${c.platform}:${c.accountUid}`), ['Y:501', 'Y:502']);
   assert.deepEqual(y.candidates.map((c) => c.strength), ['weak', 'weak']);
   assert.deepEqual(y.candidates.map((c) => c.queued), [true, true]);
-  assert.deepEqual(y.candidates.map((c) => c.evidence), [[], []]);
+  assert.deepEqual(y.candidates.map((c) => c.evidence.map(({ kind, tag }) => [kind, tag])), [
+    [['catalog_tag', '画师甲'], ['work_credit', '画师甲']],
+    [['catalog_tag', '画师乙'], ['work_credit', '画师乙']],
+  ]);
   assert.ok(y.candidates.every((c) => c.candidateId > 0));
 
   const d = await post(base, { did: '888', artistId });
   assert.deepEqual(d.candidates.map((c) => `${c.platform}:${c.accountUid}`), ['D:601', 'D:602']);
   assert.deepEqual(d.candidates.map((c) => c.queued), [true, true]);
-  assert.deepEqual(d.candidates.map((c) => c.evidence), [[], []]);
+  assert.deepEqual(d.candidates.map((c) => c.evidence.map(({ kind, tag }) => [kind, tag])), [
+    [['catalog_tag', '画师甲'], ['work_credit', '画师甲']],
+    [['catalog_tag', '画师乙'], ['work_credit', '画师乙']],
+  ]);
 
   assert.deepEqual(repo.listAllAccounts(), [], '多候选不得自动绑定');
   for (const { candidateId, displayName } of [y.candidates[0], d.candidates[0]]) {

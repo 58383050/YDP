@@ -1,0 +1,225 @@
+﻿[
+    {
+        "trial":  "dxgi1",
+        "visible":  "exit=exit code: 0 sampled=true visible=true",
+        "marker":  {
+                       "points":  721,
+                       "skippedModulo256":  0,
+                       "invalid":  0
+                   },
+        "series":  [
+                       {
+                           "source":  "pixel ",
+                           "gt16_67":  0,
+                           "n":  720,
+                           "fps":  143.985,
+                           "p50":  6.995,
+                           "p95":  7.823,
+                           "p99":  8.409,
+                           "max":  9.204,
+                           "ge8":  18
+                       },
+                       {
+                           "source":  "frame_us=",
+                           "gt16_67":  1,
+                           "n":  1462,
+                           "fps":  146.273,
+                           "p50":  6.984,
+                           "p95":  8.353,
+                           "p99":  9.28,
+                           "max":  17.078,
+                           "ge8":  111
+                       }
+                   ],
+        "hardware":  {
+                         "frames":  1409,
+                         "gt16_67":  0,
+                         "n":  1408,
+                         "fps":  144.01525285181398,
+                         "p50":  6.9821,
+                         "p95":  7.4588,
+                         "p99":  7.8381,
+                         "max":  8.1575,
+                         "ge8":  2,
+                         "dupes":  0,
+                         "unmapped":  2,
+                         "unequal":  0,
+                         "holes":  0,
+                         "skips":  0
+                     }
+    },
+    {
+        "trial":  "dxgi2",
+        "visible":  "exit=exit code: 0 sampled=true visible=true",
+        "marker":  {
+                       "points":  720,
+                       "skippedModulo256":  0,
+                       "invalid":  0
+                   },
+        "series":  [
+                       {
+                           "source":  "pixel ",
+                           "gt16_67":  0,
+                           "n":  719,
+                           "fps":  144.007,
+                           "p50":  6.958,
+                           "p95":  7.972,
+                           "p99":  8.457,
+                           "max":  8.924,
+                           "ge8":  30
+                       },
+                       {
+                           "source":  "frame_us=",
+                           "gt16_67":  1,
+                           "n":  1463,
+                           "fps":  146.363,
+                           "p50":  6.966,
+                           "p95":  8.261,
+                           "p99":  9.352,
+                           "max":  17.277,
+                           "ge8":  100
+                       }
+                   ],
+        "hardware":  {
+                         "frames":  1409,
+                         "gt16_67":  0,
+                         "n":  1408,
+                         "fps":  144.0006005479591,
+                         "p50":  6.9783,
+                         "p95":  7.5924,
+                         "p99":  7.8872,
+                         "max":  8.5024,
+                         "ge8":  6,
+                         "dupes":  1,
+                         "unmapped":  1,
+                         "unequal":  0,
+                         "holes":  0,
+                         "skips":  0
+                     }
+    },
+    {
+        "trial":  "dxgi3",
+        "visible":  "exit=exit code: 0 sampled=true visible=true",
+        "marker":  {
+                       "points":  720,
+                       "skippedModulo256":  1,
+                       "invalid":  0
+                   },
+        "series":  [
+                       {
+                           "source":  "pixel ",
+                           "gt16_67":  0,
+                           "n":  719,
+                           "fps":  143.784,
+                           "p50":  6.953,
+                           "p95":  7.877,
+                           "p99":  8.394,
+                           "max":  14.359,
+                           "ge8":  25
+                       },
+                       {
+                           "source":  "frame_us=",
+                           "gt16_67":  1,
+                           "n":  1464,
+                           "fps":  146.446,
+                           "p50":  6.973,
+                           "p95":  8.255,
+                           "p99":  9.03,
+                           "max":  17.328,
+                           "ge8":  98
+                       }
+                   ],
+        "hardware":  {
+                         "frames":  1410,
+                         "gt16_67":  0,
+                         "n":  1409,
+                         "fps":  144.00457004481936,
+                         "p50":  6.9615,
+                         "p95":  7.53,
+                         "p99":  7.7964,
+                         "max":  7.9781,
+                         "ge8":  0,
+                         "dupes":  1,
+                         "unmapped":  1,
+                         "unequal":  0,
+                         "holes":  0,
+                         "skips":  0
+                     }
+    },
+    {
+        "trial":  "screen",
+        "visible":  "exit=exit code: 0 sampled=false visible=false",
+        "marker":  {
+                       "points":  0,
+                       "skippedModulo256":  0,
+                       "invalid":  0
+                   },
+        "series":  [
+                       {
+                           "source":  "frame_us=",
+                           "gt16_67":  1,
+                           "n":  1437,
+                           "fps":  143.775,
+                           "p50":  6.946,
+                           "p95":  8.504,
+                           "p99":  9.241,
+                           "max":  54.262,
+                           "ge8":  128
+                       }
+                   ],
+        "hardware":  {
+                         "frames":  1400,
+                         "gt16_67":  0,
+                         "n":  1399,
+                         "fps":  143.89229015132562,
+                         "p50":  6.9445,
+                         "p95":  6.9914,
+                         "p99":  7.0684,
+                         "max":  13.9106,
+                         "ge8":  1,
+                         "dupes":  2,
+                         "unmapped":  0,
+                         "unequal":  0,
+                         "holes":  0,
+                         "skips":  1
+                     }
+    },
+    {
+        "trial":  "screen-check",
+        "visible":  "exit=exit code: 0 sampled=false visible=false",
+        "marker":  {
+                       "points":  0,
+                       "skippedModulo256":  0,
+                       "invalid":  0
+                   },
+        "series":  [
+                       {
+                           "source":  "frame_us=",
+                           "gt16_67":  1,
+                           "n":  1348,
+                           "fps":  134.874,
+                           "p50":  7.073,
+                           "p95":  9.774,
+                           "p99":  11.435,
+                           "max":  70.957,
+                           "ge8":  320
+                       }
+                   ],
+        "hardware":  {
+                         "frames":  1315,
+                         "gt16_67":  13,
+                         "n":  1279,
+                         "fps":  131.74312480374368,
+                         "p50":  6.9834,
+                         "p95":  14.0006,
+                         "p99":  20.0465,
+                         "max":  21.7423,
+                         "ge8":  109,
+                         "dupes":  37,
+                         "unmapped":  0,
+                         "unequal":  0,
+                         "holes":  35,
+                         "skips":  119
+                     }
+    }
+]

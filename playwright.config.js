@@ -1,12 +1,30 @@
 import { defineConfig, devices } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 // E2E：仅 Chromium（方案 C10）。测试自起服务进程（npm start），页面只访问 127.0.0.1 同源。
-// 端口取 15199：本机动态端口段实测 1024–15000（netsh int ipv4 show dynamicport tcp），
-// 固定端口落在段内会被出网连接当作临时源端口抢占（EACCES，与 tests/integration/_listen.js 同类问题）。
+// 端口默认 15199：现有大量 spec 将 BASE 写成该固定测试端口。tools/validate.mjs 运行前会
+// 选空闲端口并同步改写隔离副本中的 spec 与本文件（R275_E2E_PORT）；直接跑 playwright 时
+// 仍用 15199，且 reuseExistingServer=false，不复用现有服务，也不触碰生产 3001。
+const testPort = Number(process.env.R275_E2E_PORT ?? 15199);
+const runRoot = process.env.R275_E2E_RUN_ROOT
+  ?? path.join(os.tmpdir(), `r275-e2e-${Date.now()}-${process.pid}`);
+const dataDir = process.env.R275_DATA_DIR ?? path.join(runRoot, 'data');
+const screenshots = process.env.R275_E2E_SCREENSHOTS ?? path.join(runRoot, 'screenshots');
+const webRoot = process.env.R275_E2E_WEB_ROOT ?? path.resolve('dist/web');
+mkdirSync(dataDir, { recursive: true });
+mkdirSync(screenshots, { recursive: true });
+// proof.js 与 subprocess fixtures 都读取这些环境变量；配置阶段先固定本轮唯一目录。
+process.env.R275_E2E_RUN_ROOT = runRoot;
+process.env.R275_DATA_DIR = dataDir;
+process.env.R275_E2E_SCREENSHOTS = screenshots;
+process.env.R275_E2E_WEB_ROOT = webRoot;
+
 export default defineConfig({
   testDir: './tests/e2e',
   use: {
-    baseURL: 'http://127.0.0.1:15199',
+    baseURL: `http://127.0.0.1:${testPort}`,
   },
   // [选择] 用系统已安装的 Chrome（channel: 'chrome'）承载端到端验收，而非下载 Playwright 内置浏览器。
   //   理由：本环境已装 Chrome 且无 playwright 浏览器缓存；页面只访问 127.0.0.1 同源，通道与判定无关。
@@ -24,8 +42,13 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], channel: 'chrome' } }],
   webServer: {
     command: 'node src/server/main.js',
-    env: { R275_PORT: '15199' },
-    url: 'http://127.0.0.1:15199/api/health',
+    env: {
+      R275_PORT: String(testPort),
+      R275_DATA_DIR: dataDir,
+      R275_E2E_SCREENSHOTS: screenshots,
+      R275_E2E_WEB_ROOT: webRoot,
+    },
+    url: `http://127.0.0.1:${testPort}/api/health`,
     reuseExistingServer: false,
   },
 });

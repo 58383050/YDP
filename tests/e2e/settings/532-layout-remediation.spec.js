@@ -25,7 +25,6 @@ test('532 F03 切到六列后原滚动锚点仍与视口相交', async ({ page }
     const drawer = page.getByTestId('settings-drawer');
     await drawer.getByTestId('settings-columns').getByRole('button').click();
     await page.getByRole('option', { name: '6 列', exact: true }).click();
-    await drawer.getByTestId('columns-save').click();
     await expect(drawer.getByTestId('columns-message')).toHaveText('列数已保存');
     await expect(grid).toHaveCSS('grid-template-columns', /^(?:[\d.]+px ){5}[\d.]+px$/);
     await drawer.getByTestId('settings-close').click();

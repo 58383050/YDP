@@ -11,7 +11,6 @@ export function portView(port, patch = {}) {
     status: 'running',
     stale: false,
     lastUpdateAt: NOW - 60000,
-    entryPort: port,
     exit: { ip: `203.0.114.${port - 7900}` },
     exitConflict: null,
     isolation: 'unique',
@@ -24,6 +23,7 @@ export function portView(port, patch = {}) {
       covered: true, ok: 3, clientError: 0, serverError: 0,
       rateLimited: 0, networkError: 0, inFlight: 0, lastError: null,
     },
+    throughput: null,
     run: { ok: 3, '4xx': 0, '5xx': 0, '429': 0, network_error: 0, pending: 0 },
     cooldown: null,
     last429: null,
@@ -38,6 +38,8 @@ export function portView(port, patch = {}) {
 const PORTS = [
   // 7911：本口 429 后恢复并切换成功（234）；其余端口不得借用本口事实。
   portView(7911, {
+    queued: 4, latency: { averageMs: 50, maxMs: 80 },
+    throughput: { actual: 161, max: 187, intervalMs: 1600, percent: 86.1 },
     last429: { at: NOW - 120000, recovered: true, switchResult: 'switched' },
     switch: { stage: 'switched-ok', port: 7912 },
     events: [

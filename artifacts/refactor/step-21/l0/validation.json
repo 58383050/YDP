@@ -1,0 +1,124 @@
+{
+  "layer": "l0",
+  "startedAt": "2026-12-26T07:34:52.367Z",
+  "endedAt": "2026-12-26T07:34:56.821Z",
+  "durationMs": 4453,
+  "status": "pass",
+  "scope": {
+    "layer": "l0",
+    "paths": [
+      "src/server/cover/fetcher.js",
+      "src/server/image/format.js",
+      "src/server/similarity/comparator.js",
+      "tests/unit/similarity/681-fingerprint-reuse.test.mjs",
+      "tools/build-similarity-native.mjs",
+      "src/server/image/raster.js",
+      "src/server/similarity/native/dct.rs",
+      "src/server/similarity/native/raster.node",
+      "src/server/similarity/native/raster.rs",
+      "src/server/similarity/native/sampling.rs",
+      "tests/integration/image/step21.test.mjs"
+    ],
+    "tests": [],
+    "negatives": [],
+    "batches": [],
+    "e2e": [],
+    "e2eNone": false,
+    "snapshot": null,
+    "workdir": null,
+    "manualEvidence": null
+  },
+  "commands": [
+    {
+      "id": "git-diff-check",
+      "command": "git",
+      "args": [
+        "diff",
+        "--check"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 176,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l0\\logs\\git-diff-check.log",
+      "parsed": null,
+      "summary": "",
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "git-diff-cached-check",
+      "command": "git",
+      "args": [
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 102,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l0\\logs\\git-diff-cached-check.log",
+      "parsed": null,
+      "summary": "",
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "verify-readers",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/verify-readers.mjs"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 3290,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l0\\logs\\verify-readers.log",
+      "parsed": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null,
+        "durationMs": null
+      },
+      "summary": "",
+      "stdoutTail": "  TEST_ONLY  createStreamHandlers.review-changed  (src/web/shell/stream-wiring.js:27)  src=0 tests=1\n  TEST_ONLY  createStreamHandlers.crawl-changed  (src/web/shell/stream-wiring.js:31)  src=0 tests=1\n  TEST_ONLY  createStreamHandlers.download-changed  (src/web/shell/stream-wiring.js:37)  src=0 tests=2\n  TEST_ONLY  createStreamHandlers.cover-ready  (src/web/shell/stream-wiring.js:39)  src=0 tests=2\n  TEST_ONLY  createStreamHandlers.waterfall-changed  (src/web/shell/stream-wiring.js:41)  src=0 tests=3\n  TEST_ONLY  createStreamHandlers.identity-changed  (src/web/shell/stream-wiring.js:49)  src=0 tests=1\n  TEST_ONLY  createStreamHandlers.notifications-changed  (src/web/shell/stream-wiring.js:50)  src=0 tests=3\nPASS ZERO-READER keys=2667",
+      "stderrTail": ""
+    },
+    {
+      "id": "preflight-jxl",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js",
+        "run",
+        "preflight:jxl"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 866,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l0\\logs\\preflight-jxl.log",
+      "parsed": null,
+      "summary": "",
+      "stdoutTail": "> r275-browse@0.1.0 preflight:jxl\n> node tools/check-jxl-decoder.mjs\nJXL_DECODER_READY command=ffmpeg",
+      "stderrTail": ""
+    }
+  ],
+  "checks": [
+    {
+      "id": "code-size",
+      "status": 0,
+      "checked": 7,
+      "violations": []
+    }
+  ],
+  "manual": [
+    "五项最高要求逐项独立核查：功能完整、模块化四子条与 20 KB、单一规则、无空判、修改空间。",
+    "阶段有效义务逐条审阅：seq、条件、禁止事项、例外与负例均可运行，不以结构 PASS 代替。"
+  ],
+  "manualEvidence": null,
+  "workdir": null,
+  "error": null
+}
