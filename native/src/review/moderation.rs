@@ -145,7 +145,8 @@ pub(super) fn archive(writer: &Writer, id: i64, action: &str) -> Result<Value> {
 }
 
 pub(super) fn binding(writer: &Writer, id: i64, action: &str) -> Result<Value> {
-    let confirm = decision(action)?;
+    let split = action == "split";
+    let confirm = !split && decision(action)?;
     commit(writer, move |db| {
         let status = if confirm { "confirmed" } else { "denied" };
         let (artist, site, uid): (i64, String, String) = db.query_row(
@@ -154,39 +155,72 @@ pub(super) fn binding(writer: &Writer, id: i64, action: &str) -> Result<Value> {
             params![status, id],
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
         )?;
-        let account = if confirm {
+        let (account, owner) = if confirm || split {
             crate::identities::registered(&site)?;
             if uid.trim().is_empty()
                 || db.query_row(
                     "SELECT EXISTS(SELECT 1 FROM account WHERE upper(platform)=upper(?)
                 AND (account_uid=? OR (artist_id=? AND status<>'archived')))",
-                    params![site, uid, artist],
+                    params![site, uid, (!split).then_some(artist)],
                     |r| r.get::<_, bool>(0),
                 )?
             {
                 return Err("账号已关联或同站身份冲突".into());
             }
+            let owner = if split {
+                let name: String = db.query_row(
+                    "SELECT trim(display_name) FROM binding_candidate WHERE id=?",
+                    [id],
+                    |r| r.get(0),
+                )?;
+                if name.is_empty() || db.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM society_account WHERE platform=? AND account_uid=?)",
+                    params![site,uid], |r| r.get::<_,bool>(0))? {
+                    return Err("缺少个人身份或账号属于社团".into());
+                }
+                db.execute("INSERT INTO artist(status) VALUES('confirmed')", [])?;
+                let owner = db.last_insert_rowid();
+                db.execute(
+                    "INSERT INTO artist_name(artist_id,name,kind,source) VALUES(?,?,'current',?)",
+                    params![owner, name, site],
+                )?;
+                let select_only: bool = db.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM ui_pref WHERE key='import_select_only_new_artist' AND value='true')",
+                    [], |r| r.get(0))?;
+                if select_only {
+                    db.execute("DELETE FROM artist_selection", [])?;
+                    db.execute("INSERT INTO artist_selection(artist_id) VALUES(?)", [owner])?;
+                }
+                owner
+            } else {
+                artist
+            };
             let account: i64 = db.query_row(
                 "INSERT INTO account(artist_id,platform,account_uid,display_name,binding_evidence)
-                SELECT artist_id,platform,account_uid,display_name,evidence FROM binding_candidate
-                WHERE id=? AND EXISTS(SELECT 1 FROM artist WHERE id=artist_id) RETURNING id",
-                [id],
+                SELECT ?1,platform,account_uid,display_name,evidence FROM binding_candidate
+                WHERE id=?2 AND EXISTS(SELECT 1 FROM artist WHERE id=artist_id) RETURNING id",
+                [owner, id],
                 |r| r.get(0),
             )?;
-            db.execute("UPDATE artist SET status='confirmed' WHERE id=?", [artist])?;
+            if confirm {
+                db.execute("UPDATE artist SET status='confirmed' WHERE id=?", [owner])?;
+            }
             db.execute(
                 "INSERT OR IGNORE INTO artist_fetch_scope(artist_id) VALUES(?)",
-                [artist],
+                [owner],
             )?;
-            Some(account)
+            (Some(account), Some(owner))
         } else {
-            None
+            (None, None)
         };
         db.execute(
             "INSERT INTO identity_event(kind,subject,detail) VALUES('binding_review',?,?)",
-            params![format!("candidate:{id}"), status],
+            params![
+                format!("candidate:{id}"),
+                if split { "split" } else { status }
+            ],
         )?;
-        Ok(json!({"id":id,"status":status,"accountId":account}))
+        Ok(json!({"id":id,"status":status,"accountId":account,"artistId":owner}))
     })
 }
 

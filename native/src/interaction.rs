@@ -1,7 +1,7 @@
 use crate::{
     Result,
     catalog::Policy,
-    sample::{Snapshot, reader},
+    sample::{CardId, Snapshot, reader},
     theme::Display,
 };
 use eframe::egui;
@@ -10,30 +10,31 @@ use r275_lab::{matrix, storage::Writer};
 use std::{sync::mpsc, thread};
 
 pub struct Detail {
-    pub id: u32,
-    pub sources: String,
+    pub id: CardId,
+    pub tag_source: String,
     pub tags: Vec<(String, Option<String>)>,
     pub artist: String,
-    pub peers: Vec<u32>,
+    pub peers: Vec<CardId>,
 }
 
-fn detail(id: u32) -> Result<Detail> {
+fn detail(card: CardId) -> Result<Detail> {
+    let id = card.work;
+    let key = card.page.map(|n| format!("p{n}")).unwrap_or_default();
     let db = reader()?;
     db.execute_batch("BEGIN")?;
     let policy = Policy::read(&db)?;
-    let sources = policy.sources(&db, id)?;
+    let tag_source = policy.tag_source(&db, id)?;
     let mut names = vec![];
     let mut stmt=db.prepare("SELECT DISTINCT w.artist_id FROM crawl_work w JOIN artist_selection s ON w.artist_id=s.artist_id WHERE w.work_id=? AND w.release_state IN ('released','partial_released')")?;
     let mut peers = std::collections::BTreeSet::new();
     for artist in stmt.query_map([id], |r| r.get(0))? {
         let artist = artist?;
         names.push(policy.display_name(&db, artist)?);
-        peers.extend(matrix::related(&db, artist, id.into())?);
+        for (work, page) in matrix::related_pages(&db, artist, id.into(), Some(&key))? {
+            peers.insert(CardId::from_key(work.try_into()?, &page));
+        }
     }
-    let peers = peers
-        .into_iter()
-        .map(u32::try_from)
-        .collect::<std::result::Result<_, _>>()?;
+    let peers = peers.into_iter().collect();
     drop(stmt);
     let mut tags = vec![];
     let mut query=db.prepare("SELECT DISTINCT t.value,m.meta_source,a.target_domain
@@ -53,8 +54,8 @@ fn detail(id: u32) -> Result<Detail> {
     }
     db.execute_batch("COMMIT")?;
     Ok(Detail {
-        id,
-        sources,
+        id: card,
+        tag_source,
         peers,
         artist: names.join(" · "),
         tags,
@@ -94,7 +95,7 @@ pub enum Request {
     Display(Display, bool),
     Filter(r275_lab::filters::Filters),
     Refresh,
-    Inspect(u32, u64),
+    Inspect(CardId, u64),
 }
 
 impl Request {
@@ -180,7 +181,7 @@ pub struct Actions {
     pub revision: u64,
     pub detail: Option<Detail>,
     pub hd: hd::Loader,
-    requested: Option<u32>,
+    requested: Option<CardId>,
     epoch: u64,
 }
 
@@ -245,8 +246,8 @@ impl Actions {
     pub fn update(
         &mut self,
         snapshot: &mut Snapshot,
-        id: Option<u32>,
-        following: &[u32],
+        id: Option<CardId>,
+        following: &[CardId],
         status: &mut String,
     ) -> Result<()> {
         self.hd.update(snapshot, id, following, self.revision)?;

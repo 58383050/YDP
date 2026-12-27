@@ -1,0 +1,23 @@
+{
+  "timestampUtc": "2026-12-27T05:06:27.598Z",
+  "sourceRoot": "D:\\program files\\tools\\codeg-YDP",
+  "fixedWorkdir": "D:\\tmp\\r275-l2-runner",
+  "production": {
+    "process": null,
+    "listener": {}
+  },
+  "productionDbMetadata": {
+    "path": "D:\\program files\\tools\\codeg-YDP\\.data\\r275.db",
+    "bytes": 8773267456,
+    "mtimeUtc": "2026-12-26T08:08:23.138Z",
+    "isDirectory": false
+  },
+  "productionDbUnchanged": true,
+  "productionListenerUnchanged": true,
+  "candidateCount": 142,
+  "sourceUnchangedCount": 142,
+  "runnerUnchangedCount": 142,
+  "equalCount": 142,
+  "mismatches": [],
+  "runnerNativeFileCount": 142
+}

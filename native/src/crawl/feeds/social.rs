@@ -66,6 +66,7 @@ pub(super) fn twitter(
             }
         }
         posts.push(Post {
+            published: None,
             pid: id.to_string(),
             origin: format!("https://x.com/i/status/{id}"),
             count: Some(count),
@@ -132,6 +133,7 @@ pub(super) fn weibo(
             return None;
         }
         posts.push(Post {
+            published: None,
             origin: format!("https://weibo.com/status/{pid}"),
             pid,
             tags: vec![],
@@ -203,6 +205,7 @@ pub(super) fn tumblr(
             continue;
         }
         posts.push(Post {
+            published: None,
             pid: format!("{uid}~{id}"),
             origin: format!("https://{uid}.tumblr.com/post/{id}"),
             tags: tags(&row["tags"])?,

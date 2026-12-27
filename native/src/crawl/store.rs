@@ -54,6 +54,50 @@ pub(crate) fn public_port(db: &Connection, site: &str, wanted: Option<u16>) -> R
     Err("public port not enabled for anonymous catalog".into())
 }
 
+fn same_binding(progress: &Value, expected: &Value) -> bool {
+    ["site", "uid", "lane", "local", "port"]
+        .iter()
+        .all(|key| progress[*key] == expected[*key])
+}
+
+// A new incremental batch may take over an unfinished directory scan.
+// Keep previous HTTP observations in their original rounds. The compare
+// and hand-off run in the same writer transaction as creation of the new task.
+fn resume_pending(db: &Connection, artist: i64, scope: &str, next: &mut Value) -> Result<u32> {
+    let previous = db
+        .query_row(
+            "SELECT t.id,t.status,t.scope,t.progress_json,t.fail_count FROM crawl_task t
+         JOIN crawl_round r ON r.id=t.round_id WHERE t.artist_id=? AND r.kind='incremental'
+         AND r.batch_id LIKE 'native/%' AND json_extract(t.progress_json,'$.account')=?
+         ORDER BY t.id DESC LIMIT 1",
+            params![artist, next["account"].as_i64()],
+            |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, String>(2)?,
+                    r.get::<_, String>(3)?,
+                    r.get::<_, u32>(4)?,
+                ))
+            },
+        )
+        .optional()?;
+    let Some((task, status, kind, raw, fails)) = previous else {
+        return Ok(0);
+    };
+    if !matches!(status.as_str(), "queued" | "failed_retryable") || kind != scope {
+        return Ok(0);
+    }
+    let mut prior: Value = serde_json::from_str(&raw)?;
+    if !same_binding(&prior, next) {
+        return Ok(0);
+    }
+    db.execute("UPDATE crawl_task SET status='yielding' WHERE id=?", [task])?;
+    prior["previous"] = json!(task);
+    *next = prior;
+    Ok(fails)
+}
+
 pub(super) fn prepare(
     db: &Connection,
     opt: &Options,
@@ -111,32 +155,33 @@ pub(super) fn prepare(
         }
         let lane = clock::key(&site, port, false);
         let spacing = clock::interval(&site, false)?;
+        let binding = json!({"account":id,"site":site,"uid":uid,"lane":lane,
+            "local":opt.fixture.is_some(),"port":port});
         let (task, progress, fails, running) = if resume {
             let (task, p, status, fails, owner) =
                 existing.remove(&id).ok_or("batch accounts changed")?;
-            if p["site"] != site
-                || p["uid"] != uid
-                || owner != artist
-                || p["lane"] != lane
-                || p["local"] != opt.fixture.is_some()
-                || p["port"] != port
-            {
+            if owner != artist || !same_binding(&p, &binding) {
                 return Err("checkpoint binding changed".into());
             }
-            if matches!(status.as_str(), "done" | "failed_terminal") {
+            if matches!(status.as_str(), "done" | "failed_terminal" | "yielding") {
                 continue;
             }
             (task, p, fails, status == "running")
         } else {
-            let p = json!({"account":id,"site":site,"uid":uid,"cursor":1,"lane":lane,"local":opt.fixture.is_some(),"port":port});
+            let mut p = binding;
+            p["cursor"] = json!(1);
             let scope = if opt.rescan || !full {
                 "full_history"
             } else {
                 "incremental"
             };
-            db.execute("INSERT INTO crawl_task(round_id,artist_id,tier,scope,progress_json,created_at,updated_at)
-                VALUES(?,?,?,?,?,?,?)",params![round,artist,if selected{1}else{2},scope,p.to_string(),at,at])?;
-            (db.last_insert_rowid(), p, 0, false)
+            let mut fails = 0;
+            if !opt.rescan {
+                fails = resume_pending(db, artist, scope, &mut p)?;
+            }
+            db.execute("INSERT INTO crawl_task(round_id,artist_id,tier,scope,progress_json,fail_count,created_at,updated_at)
+                VALUES(?,?,?,?,?,?,?,?)",params![round,artist,if selected{1}else{2},scope,p.to_string(),fails,at,at])?;
+            (db.last_insert_rowid(), p, fails, false)
         };
         if !clocks.contains_key(&lane) {
             let last = db
@@ -191,10 +236,10 @@ fn check_binding(db: &Connection, j: &Job, public: bool) -> Result<()> {
 
 pub(super) fn claim(db: &Connection, j: &Job, public: bool) -> Result<()> {
     check_binding(db, j, public)?;
-    db.execute(
-        "UPDATE crawl_task SET status='running',updated_at=?,tier=? WHERE id=?",
-        params![now(), if j.selected { 1 } else { 2 }, j.task],
-    )?;
+    if db.execute(
+        "UPDATE crawl_task SET status='running',updated_at=?,tier=? WHERE id=? AND status IN ('queued','running','failed_retryable') AND progress_json=?",
+        params![now(), if j.selected { 1 } else { 2 }, j.task, j.progress.to_string()],
+    )? != 1 { return Err("checkpoint transferred".into()); }
     Ok(())
 }
 
@@ -219,6 +264,15 @@ fn admit(db: &Connection, j: &Job, p: &Post, at: i64) -> Result<()> {
         )?;
         (w, "candidate")
     };
+    if let Some(raw) = &p.published {
+        db.execute(
+            "UPDATE work_source SET posted_at=coalesce(
+                CASE WHEN source='Y' THEN CAST(?1 AS INTEGER)*1000
+                     ELSE round(unixepoch(?1,'subsec')*1000) END,posted_at)
+             WHERE work_id=?2 AND source=?3 AND source_pid=?4",
+            params![raw, work, j.site, p.pid],
+        )?;
+    }
     db.execute(
         "INSERT INTO crawl_work(round_id,source,work_id,artist_id,release_state,created_at)
         VALUES(?,?,?,?,?,?) ON CONFLICT(round_id,source,work_id) DO NOTHING",
@@ -284,10 +338,34 @@ pub(super) fn finish(
         "UPDATE crawl_task SET status=?,progress_json=?,fail_count=?,updated_at=? WHERE id=?",
         params![status, j.progress.to_string(), j.fails, at, j.task],
     )?;
+    if matches!(status, "done" | "failed_terminal") {
+        let mut previous = j.progress["previous"].as_i64();
+        while let Some(id) = previous {
+            let (round, parent) = db.query_row(
+                "UPDATE crawl_task SET status=?,updated_at=? WHERE id=? AND status='yielding'
+                RETURNING round_id,json_extract(progress_json,'$.previous')",
+                params![status, at, id],
+                |r| Ok((r.get::<_, i64>(0)?, r.get(1)?)),
+            )?;
+            settle(db, round)?;
+            previous = parent;
+        }
+        if status == "done" {
+            db.execute(
+                "UPDATE account SET first_full_done=1 WHERE id=? AND first_full_done=0",
+                [j.progress["account"].as_i64()],
+            )?;
+        }
+        settle(db, j.round)?;
+    }
+    Ok(matches!(status, "queued" | "failed_retryable").then_some(j))
+}
+
+fn settle(db: &Connection, round: i64) -> Result<()> {
     db.execute(
         "UPDATE crawl_round SET status='settling' WHERE id=?1 AND NOT EXISTS
         (SELECT 1 FROM crawl_task WHERE round_id=?1 AND status NOT IN ('done','failed_terminal'))",
-        [j.round],
+        [round],
     )?;
-    Ok(matches!(status, "queued" | "failed_retryable").then_some(j))
+    Ok(())
 }

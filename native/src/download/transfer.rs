@@ -126,13 +126,14 @@ async fn receive(
 pub async fn preview(
     db: &Connection,
     work: u32,
+    index: u32,
     site: &str,
 ) -> Result<Option<image::DynamicImage>> {
-    if let Some(local) = files::original(db, work)? {
+    if let Some(local) = files::original(db, work, index)? {
         return Ok(Some(local));
     }
-    let page = super::naming::Page::read(db, work.into(), 0, Some(site))?;
-    let Some(url) = page.origin.filter(|_| page.available) else {
+    let page = super::naming::Page::read(db, work.into(), index, Some(site))?;
+    let Some(url) = page.original_url() else {
         return Ok(None);
     };
     let route = Route::read(db, &url, site)?;

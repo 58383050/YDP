@@ -1,0 +1,34 @@
+{
+    "fixedWorkdir":  "D:\\tmp\\r275-l2-runner",
+    "scopeFile":  "artifacts/refactor/pure-rust-parity/scope-b7.txt",
+    "reusedExistingDirectory":  true,
+    "fullCopyPerformed":  false,
+    "incremental":  {
+                        "checked":  152,
+                        "copiedCount":  0,
+                        "copied":  [
+
+                                   ],
+                        "unchangedCount":  152,
+                        "scopeOnly":  true
+                    },
+    "runnerNativeFilesBefore":  152,
+    "runnerNativeFilesAfter":  152,
+    "runnerNativeExtrasAfter":  [
+
+                                ],
+    "runnerNativeMissingAfter":  [
+
+                                 ],
+    "allRunnerHashesEqualSource":  true,
+    "sizeGate":  {
+                     "checkedNonLockFiles":  151,
+                     "limitBytes":  20000,
+                     "overLimitCount":  0,
+                     "largest":  {
+                                     "path":  "native/tests/download.rs",
+                                     "bytes":  19635,
+                                     "over20000":  false
+                                 }
+                 }
+}

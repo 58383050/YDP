@@ -115,6 +115,7 @@ pub(super) fn overlay(
     if let Some(status) = status {
         let (label, color) = match status {
             "completed" => ("已保存", Color32::from_rgb(31, 122, 77)),
+            "deleted" => ("图片已删除", Color32::from_rgb(100, 100, 100)),
             "failed" => ("下载失败", Color32::from_rgb(192, 57, 43)),
             other => (
                 match other {
@@ -159,10 +160,10 @@ pub(super) fn actions(
     ui: &mut egui::Ui,
     p: &egui::Painter,
     rect: Rect,
-    id: u32,
+    id: CardId,
     link: Option<&str>,
     turn: &mut u8,
-    menu: &mut Option<(u32, Rect)>,
+    menu: &mut Option<(CardId, Rect)>,
 ) -> bool {
     let mut download = false;
     let strip = Rect::from_min_size(rect.left_bottom() - vec2(0., 40.), vec2(rect.width(), 40.));
@@ -299,7 +300,7 @@ pub(super) fn floating(g: &mut Gallery, ctx: &egui::Context) {
     }
 }
 
-pub(super) fn tier_menu(g: &mut Gallery, ctx: &egui::Context) -> Option<(u32, u8)> {
+pub(super) fn tier_menu(g: &mut Gallery, ctx: &egui::Context) -> Option<(CardId, u8)> {
     let (id, button) = g.bar.tiers?;
     let above = button.top() - navigation::BAR;
     let below = ctx.screen_rect().bottom() - button.bottom();

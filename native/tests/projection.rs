@@ -52,7 +52,7 @@ fn source_projection_filters_inactive_and_disproved_names_and_keeps_fixed_subseq
         INSERT INTO source_priority(dimension,source,position) VALUES
          ('image','D',0),('image','G',1),('image','P',2),('image','S',3),('image','Y',4),
          ('name','P',0),('name','D',1),('name','Y',2);
-        INSERT INTO work_source(work_id,source,source_pid) VALUES(1,'D','d'),(1,'P','p'),(1,'S','s');
+        INSERT INTO work_source(work_id,source,source_pid,posted_at) VALUES(1,'D','d',1),(1,'P','p',1),(1,'S','s',1);
         UPDATE work_source SET status='unavailable_confirmed' WHERE work_id=1 AND source='Y';
     ").unwrap();
     let projection = run(root, &["headless", "open"]);
@@ -90,7 +90,7 @@ fn hidden_tags_and_version_filters_change_projection_without_deleting_work() {
     let root = dir.path();
     let db = Connection::open(root.join("sample.db")).unwrap();
     db.execute_batch(r#"
-      INSERT INTO work_source(work_id,source,source_pid) VALUES(1,'D','d1');
+      INSERT INTO work_source(work_id,source,source_pid,posted_at) VALUES(1,'D','d1',1);
       INSERT INTO work_meta(work_id,tags_json,updated_at) VALUES(1,'["Springtime"]',1),(2,'{"tags":["SPRING"]}',1);
       INSERT INTO work_version(work_id,source,source_pid,resolution,created_at)
       VALUES (1,'Y','1','800x600',1),(1,'D','d1','1600x900',1),(2,'Y','2','1800x600',1),(3,'Y','3',NULL,1),

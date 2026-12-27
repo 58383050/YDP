@@ -1,6 +1,6 @@
 use super::*;
 use tokio::sync::watch;
-type Target = (u32, String);
+type Target = (CardId, String);
 type Plan = (u64, u64, usize, Vec<Target>);
 type Frame = (u64, Option<egui::TextureHandle>, &'static str);
 
@@ -45,11 +45,11 @@ impl Loader {
     pub(super) fn update(
         &mut self,
         snapshot: &Snapshot,
-        id: Option<u32>,
-        following: &[u32],
+        id: Option<CardId>,
+        following: &[CardId],
         revision: u64,
     ) -> Result<()> {
-        let lookup = |n: u32| {
+        let lookup = |n: CardId| {
             snapshot
                 .cards
                 .get(&n)
@@ -138,7 +138,7 @@ async fn load(
             }
             let request = async {
                 let db = reader()?;
-                r275_lab::download::preview(&db, id, &site).await
+                r275_lab::download::preview(&db, id.work, id.page.unwrap_or(0), &site).await
             };
             let reply = tokio::select! {
                 biased;

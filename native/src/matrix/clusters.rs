@@ -188,7 +188,8 @@ fn order(
         latest AS (SELECT CASE WHEN artist_id=?1 AND ?2 IS NOT NULL THEN ?2 ELSE
             (SELECT id FROM similarity_round WHERE artist_id=a.artist_id AND status='completed'
              ORDER BY completed_seq DESC LIMIT 1) END AS id FROM artists a)
-        SELECT c.id,m.work_id,m.page_key,m.qualified_new FROM latest
+        SELECT c.id,m.work_id,m.page_key,m.qualified_new,
+            m.work_id=c.anchor_work_id AND m.page_key IS c.anchor_page_key FROM latest
         JOIN similarity_cluster c ON c.round_id=latest.id JOIN similarity_cluster_member m ON m.cluster_id=c.id
         ORDER BY c.id")?;
     let mut rows = q.query(params![artist, replace])?;
@@ -203,25 +204,49 @@ fn order(
             i
         });
         let key = aliases.get(&p).unwrap_or(&p);
-        let (prior, new) = membership.entry(key.clone()).or_insert((id, false));
+        let (prior, new, anchor) = membership.entry(key.clone()).or_insert((id, false, false));
         let other = root(&mut parent, *prior);
         parent[other] = root(&mut parent, id);
         *new |= key == &p && r.get::<_, bool>(3)?;
+        *anchor |= key == &p && r.get::<_, bool>(4)?;
     }
-    let mut groups = BTreeMap::<usize, (Vec<usize>, Option<i64>)>::new();
+    let mut out = Vec::with_capacity(stream.len());
+    visit_blocks(
+        stream.len(),
+        |i| stream[i].1,
+        |i| membership.get(&stream[i].0).map(|&(id, new, anchor)| {
+            (root(&mut parent, id), new, anchor)
+        }),
+        |block| out.extend_from_slice(block),
+    );
+    Ok(out)
+}
+
+/// Consume the visible, chronological stream as indivisible blocks. Membership
+/// gives the cluster, new-image qualification and explicit anchor for this page.
+pub fn visit_blocks<K: Eq + std::hash::Hash>(
+    len: usize,
+    date: impl Fn(usize) -> Option<i64>,
+    mut membership: impl FnMut(usize) -> Option<(K, bool, bool)>,
+    mut emit: impl FnMut(&[usize]),
+) {
+    let mut groups = HashMap::<K, (Vec<usize>, Option<i64>, Option<usize>)>::new();
     let mut singles = vec![];
-    for (i, (p, date)) in stream.iter().enumerate() {
-        if let Some(&(id, new)) = membership.get(p) {
-            let (block, time) = groups.entry(root(&mut parent, id)).or_default();
+    for i in 0..len {
+        if let Some((id, new, anchor)) = membership(i) {
+            let (block, time, position) = groups.entry(id).or_default();
+            if anchor {
+                *position = Some(block.len());
+            }
             block.push(i);
             if new {
-                *time = (*time).max(*date);
+                *time = (*time).max(date(i));
             }
         } else {
             singles.push(i);
         }
     }
-    groups.retain(|_, (block, _)| {
+    groups.retain(|_, (block, _, _)| {
         if block.len() == 1 {
             singles.push(block[0]);
             false
@@ -231,34 +256,35 @@ fn order(
     });
     singles.sort_unstable();
     // Place timed blocks before the next newer single. Undated groups
-    // stay at their first member's position. Within a block keep base order.
+    // keep their visible anchor. A filtered anchor cannot supply a sort key.
     let mut timed = vec![];
     let mut at = BTreeMap::new();
-    for (block, time) in groups.into_values() {
+    for (mut block, time, anchor) in groups.into_values() {
         if let Some(time) = time {
-            let gap = singles.partition_point(|&i| stream[i].1.is_some_and(|t| t <= time));
+            let gap = singles.partition_point(|&i| date(i).is_some_and(|t| t <= time));
             timed.push((gap, time, block));
         } else {
+            if let Some(offset) = anchor {
+                block[..=offset].rotate_right(1);
+            }
             at.insert(block[0], block);
         }
     }
     timed.sort_unstable_by_key(|(gap, time, block)| (*gap, *time, block[0]));
     let mut timed = timed.into_iter().peekable();
-    let mut out = Vec::with_capacity(stream.len());
     let mut gap = 0;
-    for i in 0..stream.len() {
+    for i in 0..len {
         if singles.get(gap) == Some(&i) {
             while timed.peek().is_some_and(|t| t.0 == gap) {
-                out.extend(timed.next().unwrap().2);
+                emit(&timed.next().unwrap().2);
             }
-            out.push(i);
+            emit(&[i]);
             gap += 1;
         } else if let Some(block) = at.remove(&i) {
-            out.extend(block);
+            emit(&block);
         }
     }
     for (_, _, block) in timed {
-        out.extend(block);
+        emit(&block);
     }
-    Ok(out)
 }

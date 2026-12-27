@@ -59,8 +59,10 @@ impl Management {
             .map(|h| h.join().map_err(|_| "management stopped"))
             .transpose()?;
         let service = self.service.map(Service::shutdown).transpose();
-        if let Some(reply) = work {
-            reply?;
+        if let Some(Err(error)) = work
+            && !error.is::<storage::ImportCancelled>()
+        {
+            return Err(error);
         }
         service?;
         Ok(())
@@ -153,13 +155,10 @@ impl Management {
 fn board(g: &mut Gallery, ui: &mut egui::Ui) {
     let m = &mut g.management;
     ui.horizontal(|ui| {
-        if ui
-            .selectable_value(&mut m.history, false, "本次任务")
-            .clicked()
-            | ui.selectable_value(&mut m.history, true, "历史记录")
-                .clicked()
-        {
-            m.next = None
+        ui.label("本次任务");
+        ui.toggle_value(&mut m.history, "本次完成记录");
+        if let Some(total) = m.board["badge"]["completed"].as_u64() {
+            ui.label(total.to_string());
         }
         if ui.button("同步文件名").clicked()
             && let Err(e) = m.download(&g.runtime, vec!["sync".into()])
@@ -171,6 +170,7 @@ fn board(g: &mut Gallery, ui: &mut egui::Ui) {
     let mut count = 0;
     for task in ["running", "history"]
         .into_iter()
+        .filter(|k| *k == "running" || m.history)
         .flat_map(|k| m.board[k].as_array().into_iter().flatten())
     {
         count += 1;
@@ -193,6 +193,7 @@ fn board(g: &mut Gallery, ui: &mut egui::Ui) {
             ui.label(match state {
                 "running" => "下载中",
                 "pending" => "排队中",
+                "completed" if task["present"] == false => "图片已删除",
                 "completed" => "已完成",
                 "failed" => "失败",
                 _ => state,
@@ -227,7 +228,11 @@ fn board(g: &mut Gallery, ui: &mut egui::Ui) {
         }
     }
     if count == 0 {
-        ui.weak("暂无下载任务");
+        ui.weak(if m.board["badge"]["completed"].as_u64().unwrap_or_default() > 0 {
+            "本次下载已完成"
+        } else {
+            "暂无下载任务"
+        });
     }
     if let Some(args) = action
         && let Err(e) = m.download(&g.runtime, args)
@@ -289,26 +294,26 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
     m.downloads.retain(|rx| {
         match rx.try_recv() {
             Ok(Ok(v)) if v["running"].is_array() => {
-                if !m.history {
-                    g.data.downloads.clear();
-                    for item in ["history", "running"]
-                        .into_iter()
-                        .flat_map(|k| v[k].as_array().into_iter().flatten())
+                g.data.downloads.clear();
+                for item in ["history", "running"]
+                    .into_iter()
+                    .flat_map(|k| v[k].as_array().into_iter().flatten())
+                {
+                    if let Some(page) = item["pageIndex"].as_u64()
+                        && let Some(id) = item["workId"].as_u64()
+                        && let Some(status) = item["status"].as_str()
                     {
-                        if item["pageIndex"] == 0
-                            && let Some(id) = item["workId"].as_u64()
-                            && let Some(status) = item["status"].as_str()
-                        {
-                            let state = if item["error"] == "waiting_for_source" {
-                                "waiting"
-                            } else {
-                                status
-                            };
-                            g.data.downloads.insert(id as u32, state.into());
-                        }
+                        let state = if item["error"] == "waiting_for_source" {
+                            "waiting"
+                        } else if item["present"] == false {
+                            "deleted"
+                        } else {
+                            status
+                        };
+                        g.data.downloads.insert((id as u32, page as u32), state.into());
                     }
-                    ctx.request_repaint();
                 }
+                ctx.request_repaint();
                 m.board = v;
             }
             Ok(Ok(_)) => m.next = None,
@@ -320,8 +325,7 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
     });
     let watching = m.service.is_some()
         && g.bar.panel.is_none()
-        && (m.history
-            || m.board["running"].as_array().is_some_and(|v| !v.is_empty())
+        && (m.board["running"].as_array().is_some_and(|v| !v.is_empty())
             || m.board.is_null());
     let poll = if watching {
         Some(Panel::Downloads)
@@ -334,17 +338,7 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
             && m.ready()
         {
             if panel == Panel::Downloads {
-                if watching {
-                    m.history = false;
-                }
-                m.download(
-                    &g.runtime,
-                    vec![if m.history {
-                        "history".into()
-                    } else {
-                        "panel".into()
-                    }],
-                )?
+                m.download(&g.runtime, vec!["panel".into()])?
             } else {
                 m.run(&g.runtime, vec!["monitor".into()])
             }

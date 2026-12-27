@@ -1,11 +1,16 @@
 //! Geometry is shared between the desktop and the off-screen painter.
-use crate::sample::Snapshot;
+use crate::sample::{CardId, Snapshot};
 use eframe::egui::{Rect, pos2, vec2};
 
 const GAP: f32 = 8.;
 pub const RADIUS: f32 = 4.;
 
-pub fn layout(data: &Snapshot, viewport: f32, width: f32, ids: &[u32]) -> (Vec<(u32, Rect)>, f32) {
+pub fn layout(
+    data: &Snapshot,
+    viewport: f32,
+    width: f32,
+    ids: &[CardId],
+) -> (Vec<(CardId, Rect)>, f32) {
     let mut cards = Vec::with_capacity(ids.len());
     let style = data.display;
     let available = ids.iter().map(|&id| {
@@ -21,7 +26,7 @@ pub fn layout(data: &Snapshot, viewport: f32, width: f32, ids: &[u32]) -> (Vec<(
         let mut top = 0.;
         let mut row = vec![];
         let mut sum = 0.;
-        let mut flush = |row: &mut Vec<(u32, f32)>, sum: f32, last: bool| {
+        let mut flush = |row: &mut Vec<(CardId, f32)>, sum: f32, last: bool| {
             let room = width - GAP * (row.len() - 1) as f32;
             let scale = room / sum;
             let height = base * if last { scale.min(1.) } else { scale };
@@ -79,7 +84,7 @@ pub fn layout(data: &Snapshot, viewport: f32, width: f32, ids: &[u32]) -> (Vec<(
 pub struct Window {
     pub first: usize,
     key: Option<(usize, usize, u64, f32, crate::theme::Display)>,
-    cards: Vec<(u32, Rect)>,
+    cards: Vec<(CardId, Rect)>,
     bottoms: Vec<f32>,
     total: f32,
 }
@@ -113,7 +118,7 @@ impl Window {
         self.total
     }
 
-    pub fn visible(&self, from: f32, to: f32) -> impl Iterator<Item = (u32, Rect)> + '_ {
+    pub fn visible(&self, from: f32, to: f32) -> impl Iterator<Item = (CardId, Rect)> + '_ {
         let start = self.bottoms.partition_point(|y| *y < from);
         self.cards[start..]
             .iter()

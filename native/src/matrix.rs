@@ -1,6 +1,7 @@
 //! Schema 065. Tiles are authoritative in SQLite. Only disposable projections live outside WAL.
 mod admit;
 mod clusters;
+pub use clusters::visit_blocks;
 mod dedup;
 mod fingerprint;
 pub(crate) use fingerprint::Print;
@@ -36,6 +37,21 @@ pub fn migrate_when_idle(writer: &Writer, mut permit: impl FnMut() -> Result<()>
 /// Work-level detail projection. Keep the graph page-granular until the last
 /// SELECT so unrelated pages in a multi-page peer do not bridge two clusters.
 pub fn related(db: &Connection, artist_id: i64, work_id: i64) -> Result<Vec<i64>> {
+    Ok(related_pages(db, artist_id, work_id, None)?
+        .into_iter()
+        .map(|(id, _)| id)
+        .collect::<std::collections::BTreeSet<_>>()
+        .into_iter()
+        .collect())
+}
+
+/// A missing filter requests all starting pages. The empty key means a single-image post.
+pub fn related_pages(
+    db: &Connection,
+    artist_id: i64,
+    work_id: i64,
+    key: Option<&str>,
+) -> Result<Vec<(i64, String)>> {
     let mut q = db.prepare_cached("
         WITH RECURSIVE latest AS (
             SELECT id FROM similarity_round WHERE artist_id=?1 AND status='completed'
@@ -50,13 +66,15 @@ pub fn related(db: &Connection, artist_id: i64, work_id: i64) -> Result<Vec<i64>
         ), links(a,k,b,l) AS (
             SELECT a,k,b,l FROM edges UNION ALL SELECT b,l,a,k FROM edges
         ), connected(id,key) AS (
-            SELECT b,l FROM links WHERE a=?2
+            SELECT b,l FROM links WHERE a=?2 AND (?3 IS NULL OR k=?3)
             UNION
             SELECT b,l FROM connected JOIN links ON a=id AND k=key
         )
-        SELECT DISTINCT id FROM connected WHERE id<>?2 ORDER BY id")?;
-    Ok(q.query_map([artist_id, work_id], |row| row.get(0))?
-        .collect::<rusqlite::Result<_>>()?)
+        SELECT id,key FROM connected WHERE id<>?2 ORDER BY id,key")?;
+    Ok(q.query_map((artist_id, work_id, key), |row| {
+        Ok((row.get(0)?, row.get(1)?))
+    })?
+    .collect::<rusqlite::Result<_>>()?)
 }
 
 fn page(id: &str, key: &str) -> Result<Page> {

@@ -40,8 +40,10 @@ impl Manager {
                 self.epoch
             )
         };
-        let mut stmt=self.db.prepare(&format!("SELECT id,work_id,page_index,status,attempts,last_error,lossy,target_rel_path,file_size,source,angle
-            FROM download_task WHERE {filter} ORDER BY id"))?;
+        let mut stmt=self.db.prepare(&format!("SELECT id,work_id,page_index,status,attempts,last_error,lossy,target_rel_path,file_size,source,angle,
+            CASE WHEN status='completed' THEN (SELECT present FROM local_file f
+                WHERE f.artist_id=t.artist_id AND f.rel_path=t.target_rel_path AND f.owned) END
+            FROM download_task t WHERE {filter} ORDER BY id"))?;
         let mut rows = stmt.query([])?;
         let (mut running, mut history, mut failed) = (vec![], vec![], 0usize);
         while let Some(row) = rows.next()? {
@@ -56,6 +58,8 @@ impl Manager {
             if status == "completed" {
                 if persistent {
                     view["present"] = json!(files::present(&path)?)
+                } else if let Some(present) = row.get::<_, Option<bool>>(11)? {
+                    view["present"] = json!(present)
                 }
                 history.push(view)
             } else {
@@ -318,9 +322,11 @@ impl Manager {
         if !p.available {
             return Err("source temporarily unavailable".into());
         }
-        let original = url
-            .or_else(|| p.origin.clone())
-            .ok_or("original URL unavailable")?;
+        let original = url.or_else(|| p.original_url()).ok_or(if page > 0 {
+            "explicit page URL required"
+        } else {
+            "original URL unavailable"
+        })?;
         let original_ext = Route::read(&self.db, &original, &p.site)?.ext;
         if page > 0 && p.origin.as_deref() == Some(&original) {
             return Err("explicit page URL required".into());

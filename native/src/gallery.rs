@@ -6,7 +6,13 @@ mod navigation;
 mod notices;
 mod preview;
 mod replay;
-use crate::{Result, cache::Cache, interaction::Request, sample::Snapshot, waterfall};
+use crate::{
+    Result,
+    cache::Cache,
+    interaction::Request,
+    sample::{CardId, Snapshot},
+    waterfall,
+};
 use eframe::egui::{self, Color32, Key, Pos2, Rect, vec2};
 use navigation::{Bar, Panel};
 pub use replay::replay;
@@ -22,12 +28,12 @@ pub struct Gallery {
     page: usize,
     return_page: usize,
     window: waterfall::Window,
-    detail: Option<u32>,
+    detail: Option<CardId>,
     viewer: preview::Viewer,
     keys: hotkeys::Bindings,
     offset: f32,
-    visited: HashSet<u32>,
-    turns: std::collections::HashMap<u32, u8>,
+    visited: HashSet<CardId>,
+    turns: std::collections::HashMap<CardId, u8>,
     pub visible: usize,
     pub painted: usize,
     pub bar: Bar,
@@ -64,18 +70,19 @@ impl Gallery {
     }
     pub fn finish(mut self) -> Result<()> {
         self.runtime.busy.send_replace(false);
+        self.runtime.writer.close_imports();
         let management = self.management.finish();
         let view = self.actions.finish();
         let drained = self.runtime.finish();
         management.and(view).and(drained)
     }
-    fn ids(&self) -> &[u32] {
+    fn ids(&self) -> &[CardId] {
         self.data.pages.get(self.page).map_or(&[], Vec::as_slice)
     }
     pub fn ready(&self) -> bool {
         self.actions.ready() && self.cache.ready()
     }
-    fn sequence(&self) -> Vec<u32> {
+    fn sequence(&self) -> Vec<CardId> {
         self.data
             .pages
             .iter()
@@ -85,7 +92,7 @@ impl Gallery {
             .copied()
             .collect()
     }
-    fn peers(&self, id: u32) -> Vec<u32> {
+    fn peers(&self, id: CardId) -> Vec<CardId> {
         self.actions
             .detail
             .as_ref()
@@ -107,7 +114,7 @@ impl Gallery {
         let mut line = format!(
             "page={p}/{n} count={} first={} painted={}",
             ids.len(),
-            ids.first().unwrap_or(&0),
+            ids.first().map_or(0, |id| id.work),
             self.painted > 0
         );
         if let Some(id) = self.detail {
@@ -115,15 +122,20 @@ impl Gallery {
                 " detail={id} similar={}",
                 self.peers(id)
                     .iter()
-                    .map(u32::to_string)
+                    .map(CardId::to_string)
                     .collect::<Vec<_>>()
                     .join(",")
             );
         }
         if let Some(detail) = &self.actions.detail {
             line += &format!(
-                " {} original={}",
-                detail.sources,
+                " image={} tags={} original={}",
+                self.data
+                    .cards
+                    .get(&detail.id)
+                    .and_then(|c| c.source.as_deref())
+                    .unwrap_or("-"),
+                detail.tag_source,
                 self.actions.hd.image.is_some()
             )
         }
@@ -410,7 +422,10 @@ impl Gallery {
                         rect,
                         data,
                         self.data.display,
-                        self.data.downloads.get(&id).map(String::as_str),
+                        self.data
+                            .downloads
+                            .get(&(id.work, id.page.unwrap_or(0)))
+                            .map(String::as_str),
                     );
                     if self.bar.panel.is_none()
                         && (response.contains_pointer()
@@ -459,7 +474,12 @@ impl Gallery {
             self.bar.tiers = None;
             self.bar.panel = Some(Panel::Downloads);
             let angle = u16::from(self.turns.get(&id).copied().unwrap_or_default()) * 90;
-            let mut args = vec!["add".into(), id.to_string(), format!("angle={angle}")];
+            let mut args = vec![
+                "add".into(),
+                id.work.to_string(),
+                format!("angle={angle}"),
+                format!("page={}", id.page.unwrap_or(0)),
+            ];
             if let Some((_, tier)) = chosen {
                 args.push(format!("tier={tier}"));
             }

@@ -197,6 +197,9 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) -> Result<()> {
     }
     shown.sort_by(|a, b| b.3.cmp(&a.3).then_with(|| a.4.cmp(&b.4)));
     if !list.hidden {
+        if list.mode == 1 {
+            ui.label(format!("待人工确认 {} 位画师", shown.len()));
+        }
         ui.horizontal_wrapped(|ui| {
             if list.mode == 0 && term.is_empty() {
                 ui.label(format!("已选 {total}"));

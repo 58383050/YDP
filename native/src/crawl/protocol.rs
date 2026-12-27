@@ -16,6 +16,7 @@ pub(super) struct Post {
     pub origin: String,
     pub tags: Vec<String>,
     pub count: Option<i64>,
+    pub published: Option<String>,
 }
 
 pub(super) struct Reply {
@@ -214,6 +215,12 @@ fn post(site: &str, row: &Value) -> Option<Post> {
         origin,
         tags,
         count: row["pageCount"].as_i64(),
+        published: match site {
+            "P" => row["uploadDate"].as_str().map(str::to_owned),
+            "D" => row["created_at"].as_str().map(str::to_owned),
+            "Y" => row["created_at"].as_i64().map(|n| n.to_string()),
+            _ => None,
+        },
     })
 }
 

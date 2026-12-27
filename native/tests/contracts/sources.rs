@@ -3,8 +3,8 @@ use super::*;
 const NAMES: &str = r#"INSERT INTO artist_name(id,artist_id,name,source) VALUES
     (2,1,'Dan','D'),(3,1,'Pix','P'),(4,1,'Wiki','ywiki');
     UPDATE artist SET source_names='{"ywiki":4,"y":1,"d":2,"p":3}' WHERE id=1;"#;
-const POSTS: &str = "INSERT INTO work_source(work_id,source,source_pid)
-    VALUES(1,'P','101'),(1,'D','102');";
+const POSTS: &str = "INSERT INTO work_source(work_id,source,source_pid,posted_at)
+    VALUES(1,'P','101',1),(1,'D','102',1);";
 
 #[test]
 fn wiki_name_wins_then_falsified_names_fall_through_in_name_order() {
@@ -71,7 +71,7 @@ fn inactive_and_unverified_sites_cannot_occupy_an_active_image_slot() {
         "INSERT INTO source_adapter(source,state,target_domain)
         VALUES('S','pending_verification','https://www.sakugabooru.com');
         INSERT INTO source_priority(dimension,source,position) VALUES('image','S',-1);
-        INSERT INTO work_source(work_id,source,source_pid) VALUES(1,'S','20');",
+        INSERT INTO work_source(work_id,source,source_pid,posted_at) VALUES(1,'S','20',1);",
     );
     frame(root, &["open", "visible=Y 1"], &["image=Y tags=Y"]);
     inject(
@@ -91,7 +91,7 @@ fn a_first_party_image_slot_does_not_displace_an_available_classified_tag_source
     let dir = seeded(
         "INSERT INTO source_adapter(source,state) VALUES('ARTSTATION','active');
         INSERT INTO source_priority(dimension,source,position) VALUES('image','ARTSTATION',-1);
-        INSERT INTO work_source(work_id,source,source_pid) VALUES(1,'ARTSTATION','a1');",
+        INSERT INTO work_source(work_id,source,source_pid,posted_at) VALUES(1,'ARTSTATION','a1',1);",
     );
     let root = dir.path();
     frame(root, &["open"], &["image=ARTSTATION tags=Y"]);
@@ -113,7 +113,7 @@ fn fixed_subsequence_survives_reversed_legacy_positions_without_moving_an_extra_
         INSERT INTO source_adapter(source,state,target_domain)
         VALUES('S','active','https://www.sakugabooru.com');
         INSERT INTO source_priority(dimension,source,position) VALUES('image','S',1);
-        INSERT INTO work_source(work_id,source,source_pid) VALUES(1,'S','50');",
+        INSERT INTO work_source(work_id,source,source_pid,posted_at) VALUES(1,'S','50',1);",
     );
     frame(root, &["open", "visible=Y 1"], &["image=Y tags=Y"]);
     inject(

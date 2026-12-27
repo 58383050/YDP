@@ -5,7 +5,7 @@ use std::{
     time::{Duration, UNIX_EPOCH},
 };
 
-fn artists() -> TempDir {
+pub(super) fn artists() -> TempDir {
     seeded(
         "INSERT INTO artist(id,status) VALUES(2,'confirmed'),(3,'confirmed'),(4,'confirmed');
         INSERT INTO artist_name(artist_id,name,kind) VALUES
@@ -19,7 +19,7 @@ fn artists() -> TempDir {
     )
 }
 
-const SEARCH: &str = "label=画师名 / 别名 / UID";
+pub(super) const SEARCH: &str = "label=画师名 / 别名 / UID";
 
 #[test]
 fn natural_order_and_registered_folder_time_are_independent_of_insertion_order() {

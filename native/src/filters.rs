@@ -96,19 +96,6 @@ impl Filters {
         matches(&self.tree["root"], size)
     }
 
-    pub fn image(&self, db: &Connection, id: u32, source: &str) -> Result<bool> {
-        if self.tree["enabled"] != true {
-            return Ok(true);
-        }
-        let mut q =
-            db.prepare_cached("SELECT resolution FROM work_version WHERE work_id=? AND source=?")?;
-        for row in q.query_map((id, source), |r| r.get::<_, Option<String>>(0))? {
-            if self.admits(row?.as_deref()) {
-                return Ok(true);
-            }
-        }
-        Ok(false)
-    }
     pub fn install(&self, db: &Connection) -> Result<(bool, bool)> {
         let excluded = self
             .words

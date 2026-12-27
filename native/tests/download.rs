@@ -1,6 +1,7 @@
 mod archive;
 mod loopback;
 mod originals;
+mod receipts;
 use rusqlite::Connection;
 use serde_json::{Value, json};
 use std::{

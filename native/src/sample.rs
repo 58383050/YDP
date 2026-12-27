@@ -43,7 +43,7 @@ pub fn seed(migrations: &Path) -> Result<()> {
     for id in 1..=161u32 {
         tx.execute("INSERT INTO work(id,created_at) VALUES(?1,?1)", [id])?;
         tx.execute(
-            "INSERT INTO work_source(work_id,source,source_pid) VALUES(?1,'Y',?1)",
+            "INSERT INTO work_source(work_id,source,source_pid,posted_at) VALUES(?1,'Y',?1,?1)",
             [id],
         )?;
         tx.execute(
@@ -82,7 +82,33 @@ pub fn seed(migrations: &Path) -> Result<()> {
     Ok(())
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub struct CardId {
+    pub work: u32,
+    pub page: Option<u32>,
+}
+
+impl CardId {
+    pub fn from_key(work: u32, key: &str) -> Self {
+        Self {
+            work,
+            page: key.strip_prefix('p').and_then(|n| n.parse().ok()),
+        }
+    }
+}
+
+impl std::fmt::Display for CardId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.work)?;
+        if let Some(index) = self.page {
+            write!(f, ":p{index}")?;
+        }
+        Ok(())
+    }
+}
+
 pub struct Card {
+    pub total: Option<u32>,
     pub source: Option<String>,
     pub resolution: Option<String>,
     pub link: Option<String>,
@@ -94,13 +120,13 @@ pub struct Card {
 pub struct Snapshot {
     pub new_site: std::collections::HashMap<i64, new_site::Summary>,
     pub only: Option<i64>,
-    pub downloads: std::collections::HashMap<u32, String>,
-    pub cards: std::collections::HashMap<u32, Card>,
+    pub downloads: std::collections::HashMap<(u32, u32), String>,
+    pub cards: std::collections::HashMap<CardId, Card>,
     pub converting: bool,
     pub artists: Vec<(i64, String, bool)>,
     pub filters: r275_lab::filters::Filters,
     pub display: crate::theme::Display,
-    pub pages: Vec<Vec<u32>>,
+    pub pages: Vec<Vec<CardId>>,
 }
 
 pub fn reader() -> Result<Connection> {
@@ -135,44 +161,59 @@ impl Snapshot {
             artists.push((id, policy.display_name(&db, id)?, selected));
         }
         let new_site = new_site::summaries(&db)?;
+        let scope = if only.is_some() {
+            new_site::CLUSTER_SCOPE
+        } else {
+            "SELECT *,0 AS original FROM eligible WHERE NOT downloaded AND fits"
+        };
         let mut query = db.prepare(&format!(
             "WITH unread AS ({}), current AS (
                 SELECT s.artist_id,(SELECT id FROM similarity_round r
                 WHERE r.artist_id=s.artist_id AND status='completed'
                 ORDER BY completed_seq DESC LIMIT 1) AS id FROM artist_selection s
-            ), members AS (
-                SELECT m.work_id,c.artist_id,c.anchor_work_id FROM similarity_cluster_member m
-                JOIN similarity_cluster c ON c.id=m.cluster_id JOIN current ON current.id=c.round_id
-            ), shown AS (
-                SELECT w.work_id,coalesce(min(m.anchor_work_id),w.work_id) AS anchor
+            ), released AS (
+                SELECT DISTINCT w.work_id,w.artist_id
                 FROM artist_selection s JOIN crawl_work w ON w.artist_id=s.artist_id
-                LEFT JOIN members m ON m.work_id=w.work_id AND m.artist_id=w.artist_id
                 WHERE w.release_state IN ('released','partial_released')
-                AND (?5 IS NULL OR w.id IN (SELECT id FROM unread WHERE artist_id=?5))
-                AND (NOT ?3 OR EXISTS(SELECT 1 FROM work_version v WHERE v.work_id=w.work_id AND allowed_size(v.resolution)))
+                AND (?5 IS NULL OR w.artist_id=?5)
                 AND (NOT ?4 OR NOT EXISTS(SELECT 1 FROM work_meta m WHERE m.work_id=w.work_id AND blocked(m.tags_json)))
-                AND NOT EXISTS(SELECT 1 FROM work_version v JOIN local_file f ON f.version_id=v.id
-                    WHERE v.work_id=w.work_id AND f.owned AND (NOT ?1 OR f.present))
-                GROUP BY w.work_id
-            ), keys AS (SELECT work_id FROM shown UNION SELECT anchor FROM shown),
-            picked AS MATERIALIZED (
-                SELECT k.work_id,src.source,src.source_pid,src.origin_url,src.posted_at,site.target_domain,pr.key AS priority
-                FROM keys k LEFT JOIN work_source src ON src.id=(
+            ), members AS (
+                SELECT m.work_id,m.page_key,c.artist_id,c.id AS cluster_id,m.qualified_new,
+                    m.work_id=c.anchor_work_id AND m.page_key IS c.anchor_page_key AS is_anchor
+                FROM similarity_cluster_member m JOIN similarity_cluster c ON c.id=m.cluster_id
+                JOIN current ON current.id=c.round_id
+            ), eligible AS (
+                SELECT w.work_id,v.page_key,min(m.cluster_id) AS cluster_id,m.qualified_new,m.is_anchor,
+                    sum(NOT ?3 OR allowed_size(v.resolution) AND v.id IS NOT NULL)>0 AS fits,
+                    EXISTS(SELECT 1 FROM work_version ver JOIN local_file f ON f.version_id=ver.id
+                        WHERE ver.work_id=w.work_id AND ver.page_key IS v.page_key AND f.owned
+                        AND (NOT ?1 OR f.present)) AS downloaded
+                FROM released w LEFT JOIN work_version v ON v.work_id=w.work_id
+                LEFT JOIN members m ON m.work_id=w.work_id AND m.artist_id=w.artist_id AND m.page_key IS v.page_key
+                GROUP BY w.work_id,v.page_key
+            ), shown AS ({scope}), picked AS MATERIALIZED (
+                SELECT k.*,src.source,src.source_pid,src.origin_url,src.posted_at,src.image_count,
+                    site.target_domain,pr.key AS priority
+                FROM shown k LEFT JOIN work_source src ON src.id=(
                 SELECT t.id FROM work_source t JOIN json_each(?2) p ON p.value=t.source
                 WHERE t.work_id=k.work_id AND t.status='available'
-                AND (NOT ?3 OR EXISTS(SELECT 1 FROM work_version v WHERE v.work_id=t.work_id AND v.source=t.source AND allowed_size(v.resolution))) ORDER BY p.key,t.id LIMIT 1)
+                AND ((NOT ?3 AND k.page_key IS NULL) OR EXISTS(SELECT 1 FROM work_version v
+                    WHERE v.work_id=t.work_id AND v.source=t.source AND v.source_pid=t.source_pid
+                    AND v.page_key IS k.page_key AND (NOT ?3 OR k.original OR allowed_size(v.resolution))))
+                ORDER BY p.key,t.id LIMIT 1)
             LEFT JOIN json_each(?2) pr ON pr.value=src.source
             LEFT JOIN source_adapter site ON site.source=src.source)
-            SELECT a.work_id,a.anchor,card.source,card.source_pid,card.target_domain,
-                (SELECT resolution FROM work_version v WHERE v.work_id=a.work_id
-                 AND v.source=card.source AND v.source_pid=card.source_pid
-                 AND (NOT ?3 OR allowed_size(v.resolution)) ORDER BY v.id LIMIT 1),card.origin_url
-            FROM shown a JOIN work u ON u.id=a.anchor
-            JOIN picked sort ON sort.work_id=a.anchor JOIN picked card ON card.work_id=a.work_id
-            ORDER BY coalesce(sort.posted_at,u.created_at),sort.priority,
-                CAST(sort.source_pid AS INTEGER),a.anchor,a.work_id",new_site::UNREAD))?;
+            SELECT card.work_id,card.cluster_id,card.source,card.source_pid,card.target_domain,
+                (SELECT resolution FROM work_version v WHERE v.work_id=card.work_id
+                 AND v.source=card.source AND v.source_pid=card.source_pid AND v.page_key IS card.page_key
+                 AND (NOT ?3 OR card.original OR allowed_size(v.resolution)) ORDER BY v.id LIMIT 1),card.origin_url,
+                 card.page_key,card.posted_at,card.image_count,card.qualified_new,card.is_anchor
+            FROM picked card
+            ORDER BY card.posted_at IS NULL,card.posted_at,card.priority,
+                CAST(card.source_pid AS INTEGER),card.work_id,card.page_key IS NULL,
+                CAST(substr(card.page_key,2) AS INTEGER)",new_site::UNREAD))?;
         let mut cards = std::collections::HashMap::new();
-        let mut chunks: Vec<(u32, Vec<u32>)> = vec![];
+        let mut stream = Vec::new();
         for row in query.query_map(
             rusqlite::params![display.strict, policy.image_order()?, sizes, blocked, only],
             |r| {
@@ -182,10 +223,17 @@ impl Snapshot {
                 let backlink = r
                     .get::<_, Option<String>>(6)?
                     .filter(|s| s.starts_with("https://"));
+                let raw: Option<String> = r.get(7)?;
+                let membership = match r.get::<_, Option<i64>>(1)? {
+                    Some(cluster) => Some((cluster, r.get(10)?, r.get(11)?)),
+                    None => None,
+                };
                 Ok((
-                    r.get::<_, u32>(0)?,
-                    r.get::<_, u32>(1)?,
+                    CardId::from_key(r.get(0)?, raw.as_deref().unwrap_or_default()),
+                    r.get::<_, Option<i64>>(8)?,
+                    membership,
                     Card {
+                        total: r.get(9)?,
                         source,
                         link,
                         pid,
@@ -196,29 +244,35 @@ impl Snapshot {
                 ))
             },
         )? {
-            let (id, anchor, card) = row?;
+            let (id, date, membership, card) = row?;
             cards.insert(id, card);
-            if chunks.last().is_none_or(|(key, _)| *key != anchor) {
-                chunks.push((anchor, vec![]))
-            }
-            chunks.last_mut().unwrap().1.push(id);
+            stream.push((id, date, membership));
         }
         let mut active=db.prepare(
-            "SELECT work_id,status FROM download_task WHERE status IN ('pending','running','failed')
-            AND page_index=0 UNION ALL SELECT work_id,'waiting' FROM download_deferred WHERE active=1 AND page_key=''")?;
+            "SELECT work_id,page_index,status FROM download_task WHERE status IN ('pending','running','failed')
+            UNION ALL SELECT work_id,0,'waiting' FROM download_deferred WHERE active=1 AND page_key=''")?;
         let downloads = active
-            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .query_map([], |r| Ok(((r.get(0)?, r.get(1)?), r.get(2)?)))?
             .collect::<rusqlite::Result<_>>()?;
-        let mut pages: Vec<Vec<u32>> = vec![];
-        for (_, ids) in chunks {
-            for id in &ids {
-                cards.get_mut(id).unwrap().group = ids.len();
-            }
-            if pages.last().is_none_or(|p| p.len() + ids.len() > PAGE_SIZE) {
-                pages.push(vec![])
-            }
-            pages.last_mut().unwrap().extend(ids);
-        }
+        let mut pages: Vec<Vec<CardId>> = vec![];
+        r275_lab::matrix::visit_blocks(
+            stream.len(),
+            |i| stream[i].1,
+            |i| stream[i].2,
+            |block| {
+                if pages.last().is_none_or(|p| p.len() + block.len() > PAGE_SIZE) {
+                    pages.push(Vec::with_capacity(PAGE_SIZE));
+                }
+                let page = pages.last_mut().unwrap();
+                for &i in block {
+                    let id = stream[i].0;
+                    if block.len() > 1 {
+                        cards.get_mut(&id).unwrap().group = block.len();
+                    }
+                    page.push(id);
+                }
+            },
+        );
         let converting = db.query_row(
             "SELECT EXISTS(SELECT 1 FROM similarity_conversion)",
             [],

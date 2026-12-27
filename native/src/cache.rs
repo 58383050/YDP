@@ -1,3 +1,4 @@
+use crate::sample::CardId;
 use eframe::egui::{self, ColorImage, TextureHandle};
 use std::{
     collections::HashMap,
@@ -12,8 +13,10 @@ use std::{
 type Frame = std::result::Result<Option<ColorImage>, String>;
 
 const CAP: usize = 10 * 1024 * 1024;
-fn decode(id: u32, edge: u32) -> Frame {
-    let path = r275_lab::media::cover_path(id.into(), None).map_err(|e| e.to_string())?;
+fn decode(id: CardId, edge: u32) -> Frame {
+    let path =
+        r275_lab::media::cover_path(id.work.into(), id.page.map(|n| format!("p{n}")).as_deref())
+            .map_err(|e| e.to_string())?;
     let frame = match r275_lab::media::load(path, 2048) {
         Ok(frame) => frame,
         Err(e)
@@ -39,12 +42,12 @@ fn decode(id: u32, edge: u32) -> Frame {
 // @state-holder Texture residency belongs to one immutable snapshot and one device.
 // Only sync() mutates it. Dropping the receiver releases the bounded worker.
 pub struct Cache {
-    handles: HashMap<u32, (TextureHandle, u64)>,
-    request: mpsc::Sender<(usize, u32, Vec<u32>)>,
-    ready: mpsc::Receiver<(usize, u32, Frame)>,
+    handles: HashMap<CardId, (TextureHandle, u64)>,
+    request: mpsc::Sender<(usize, u32, Vec<CardId>)>,
+    ready: mpsc::Receiver<(usize, CardId, Frame)>,
     generation: Arc<AtomicUsize>,
-    pub absent: std::collections::HashSet<u32>,
-    wanted: Vec<u32>,
+    pub absent: std::collections::HashSet<CardId>,
+    wanted: Vec<CardId>,
     edge: u32,
     tick: u64,
     pub bytes: usize,
@@ -54,7 +57,7 @@ pub struct Cache {
 
 impl Cache {
     pub fn new(ctx: egui::Context) -> Self {
-        let (request, rx) = mpsc::channel::<(usize, u32, Vec<u32>)>();
+        let (request, rx) = mpsc::channel::<(usize, u32, Vec<CardId>)>();
         let (tx, ready) = mpsc::sync_channel(11);
         let generation = Arc::new(AtomicUsize::new(0));
         let latest = generation.clone();
@@ -86,7 +89,7 @@ impl Cache {
         }
     }
 
-    pub fn get(&self, id: u32) -> Option<&TextureHandle> {
+    pub fn get(&self, id: CardId) -> Option<&TextureHandle> {
         self.handles.get(&id).map(|t| &t.0)
     }
 
@@ -102,7 +105,7 @@ impl Cache {
             .iter()
             .all(|id| self.handles.contains_key(id) || self.absent.contains(id))
     }
-    pub fn request(&mut self, ids: &[u32]) -> crate::Result<()> {
+    pub fn request(&mut self, ids: &[CardId]) -> crate::Result<()> {
         if ids.len() * 4 * (self.edge as usize).pow(2) > CAP {
             self.edge = ((CAP / 4 / ids.len()) as f64).sqrt().floor().max(1.) as u32;
             self.refresh();
@@ -123,7 +126,7 @@ impl Cache {
         }
         Ok(())
     }
-    pub fn sync(&mut self, ctx: &egui::Context, ids: &[u32]) -> crate::Result<()> {
+    pub fn sync(&mut self, ctx: &egui::Context, ids: &[CardId]) -> crate::Result<()> {
         self.tick += 1;
         self.request(ids)?;
         for id in ids {

@@ -45,6 +45,7 @@ pub(super) fn deviantart(
             _ => return None,
         };
         posts.push(Post {
+            published: None,
             pid: id.to_string(),
             origin: format!("https://www.deviantart.com/deviation/{id}"),
             count: Some(1),
@@ -101,6 +102,7 @@ pub(super) fn newgrounds(
                 return None;
             }
             posts.push(Post {
+                published: None,
                 pid: format!("{uid}~{slug_id}"),
                 origin: format!("https://www.newgrounds.com/art/view/{uid}/{slug_id}"),
                 tags: vec![],
@@ -170,6 +172,7 @@ pub(super) fn lofter(
         }
         let key = format!("{blog:x}_{id:x}");
         posts.push(Post {
+            published: None,
             pid: format!("{uid}~{key}"),
             origin: format!("https://{uid}.lofter.com/post/{key}"),
             tags: vec![],
@@ -220,6 +223,7 @@ pub(super) fn skeb(
             }
             if count > 0 {
                 posts.push(Post {
+                    published: None,
                     pid: format!("{uid}~{id}"),
                     origin: format!("https://skeb.jp/@{uid}/works/{id}"),
                     count: Some(count),

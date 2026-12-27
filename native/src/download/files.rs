@@ -301,14 +301,18 @@ pub(super) fn sync(m: &Manager) -> Result<Value> {
 
 /// Resolve only a completed local download. A URL or an arbitrary relative
 /// path supplied by the view is never a valid source for the detail viewer.
-pub(super) fn original(db: &Connection, work: u32) -> Result<Option<image::DynamicImage>> {
+pub(super) fn original(
+    db: &Connection,
+    work: u32,
+    index: u32,
+) -> Result<Option<image::DynamicImage>> {
     let path: Option<String> = db
         .query_row(
             "SELECT t.target_rel_path FROM download_task t
         JOIN local_file f ON t.artist_id=f.artist_id AND f.rel_path=t.target_rel_path
-        WHERE t.work_id=? AND t.page_index=0 AND t.status='completed'
+        WHERE t.work_id=? AND t.page_index=? AND t.status='completed'
         AND f.present AND f.owned AND f.content_key=t.content_key ORDER BY t.id DESC LIMIT 1",
-            [work],
+            [work, index],
             |r| r.get(0),
         )
         .optional()?;

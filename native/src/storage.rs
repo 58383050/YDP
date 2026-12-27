@@ -24,6 +24,17 @@ use std::{
     time::Duration,
 };
 
+#[derive(Debug)]
+pub struct ImportCancelled;
+
+impl std::fmt::Display for ImportCancelled {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("409 import cancelled on exit")
+    }
+}
+
+impl std::error::Error for ImportCancelled {}
+
 type Receipt = mpsc::Receiver<Result<()>>;
 type Job = Box<dyn FnOnce(&Connection) -> Result<()> + Send>;
 
@@ -55,6 +66,7 @@ struct Queue {
     epochs: VecDeque<Epoch>,
     outstanding: usize,
     phase: Phase,
+    imports_closed: bool,
 }
 
 enum Work {
@@ -64,6 +76,11 @@ enum Work {
 
 impl Queue {
     fn next(&mut self) -> Option<Work> {
+        while self.epochs.front().is_some_and(|e| {
+            e.foreground.is_empty() && e.background.is_empty() && e.import.is_none()
+        }) {
+            self.epochs.pop_front();
+        }
         let epoch = self.epochs.front_mut()?;
         if let Some(entry) = epoch.foreground.pop_front() {
             return Some(Work::Single(entry));
@@ -138,6 +155,9 @@ impl Writer {
         if queue.phase != Phase::Open {
             return Err("409 writer draining or closed".into());
         }
+        if lane.is_none() && queue.imports_closed {
+            return Err(ImportCancelled.into());
+        }
         let capacity = if lane == Some(false) { 1024 } else { 1152 };
         if queue.outstanding >= capacity {
             return Err("503 write queue full".into());
@@ -155,6 +175,24 @@ impl Writer {
         queue.outstanding += 1;
         self.shared.changed.notify_one();
         Ok(receipt)
+    }
+
+    /// Stop management admission before joining the desktop worker. Imports
+    /// already taken by the writer finish under their existing transaction.
+    pub fn close_imports(&self) {
+        let mut queue = self.shared.queue.lock().unwrap();
+        queue.imports_closed = true;
+        let cancelled: Vec<_> = queue
+            .epochs
+            .iter_mut()
+            .filter_map(|e| e.import.take())
+            .collect();
+        queue.outstanding -= cancelled.len();
+        self.shared.changed.notify_all();
+        drop(queue);
+        for entry in cancelled {
+            let _ = entry.reply.send(Err(ImportCancelled.into()));
+        }
     }
 
     /// S12 after explicit confirmation and submission of progress writes.

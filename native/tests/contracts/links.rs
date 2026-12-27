@@ -46,7 +46,7 @@ fn pixiv_and_danbooru_use_the_selected_post_identity_including_leading_zeroes() 
 fn tag_on_pixiv_image_opens_the_classified_site_without_filtering_the_reader() {
     let dir = seeded(
         r#"UPDATE work_source SET source='P',source_pid='314' WHERE work_id=1;
-        INSERT INTO work_source(work_id,source,source_pid) VALUES(1,'D','19');
+        INSERT INTO work_source(work_id,source,source_pid,posted_at) VALUES(1,'D','19',1);
         INSERT INTO work_meta(work_id,tags_json,meta_source,updated_at)
         VALUES(1,'{"tags":["a/b&c"]}','D',1);"#,
     );
@@ -147,7 +147,7 @@ fn insecure_or_credentialed_backlinks_are_not_offered_in_preview() {
 fn alternate_source_after_permanent_loss_owns_the_only_post_link() {
     let dir = seeded(
         "UPDATE work_source SET status='unavailable_confirmed' WHERE work_id=1;
-        INSERT INTO work_source(work_id,source,source_pid) VALUES(1,'P','81'),(1,'D','82');",
+        INSERT INTO work_source(work_id,source,source_pid,posted_at) VALUES(1,'P','81',1),(1,'D','82',1);",
     );
     frame(
         dir.path(),

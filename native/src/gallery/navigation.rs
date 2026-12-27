@@ -18,7 +18,7 @@ pub enum Panel {
 #[derive(Default)]
 pub struct Bar {
     pub panel: Option<Panel>,
-    pub tiers: Option<(u32, Rect)>,
+    pub tiers: Option<(CardId, Rect)>,
     draft: String,
     page_field: Option<egui::Id>,
     hidden: bool,

@@ -88,8 +88,14 @@ impl Page {
             "SELECT s.source,source_pid,origin_url,status='available',image_count
             FROM work_source s LEFT JOIN json_each(?3) p ON p.value=s.source
             WHERE work_id=?1 AND ((?2 IS NULL AND status!='unavailable_confirmed') OR s.source=?2)
-            ORDER BY coalesce(p.key,999),s.id LIMIT 1",
-            params![work, site, crate::catalog::Policy::read(db)?.image_order()?],
+            AND (?4=0 OR s.source='P')
+            ORDER BY coalesce(p.key,999),status!='available',s.id LIMIT 1",
+            params![
+                work,
+                site,
+                crate::catalog::Policy::read(db)?.image_order()?,
+                index
+            ],
             |r| {
                 Ok((
                     r.get::<_, String>(0)?,
@@ -104,7 +110,6 @@ impl Page {
             .lines()
             .any(|line| line.split('\t').next() == Some(&site))
             || count.is_some_and(|n| index >= n)
-            || index > 0 && site != "P"
         {
             return Err("unsupported page or source".into());
         }
@@ -154,6 +159,23 @@ impl Page {
             version: version.0,
             key: version.1,
         })
+    }
+
+    // Only a page-specific Pixiv filename identifies a sibling original.
+    // A post link or arbitrary p0 URL cannot supply another page.
+    pub fn original_url(&self) -> Option<String> {
+        let raw = self.origin.as_ref().filter(|_| self.available)?;
+        if self.index == 0 {
+            return Some(raw.clone());
+        }
+        let mut url = url::Url::parse(raw).ok()?;
+        let (folder, name) = url.path().rsplit_once('/')?;
+        let (stem, ext) = name.rsplit_once('.')?;
+        if stem != format!("{}_p0", self.pid) {
+            return None;
+        }
+        url.set_path(&format!("{folder}/{}_p{}.{ext}", self.pid, self.index));
+        Some(url.into())
     }
 
     pub fn path(&self, ext: &str, tier: Option<u8>) -> String {

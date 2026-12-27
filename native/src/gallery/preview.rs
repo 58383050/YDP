@@ -12,7 +12,7 @@ enum Mode {
 // @state-holder The list order and input gates belong to this opening of the preview.
 #[derive(Default)]
 pub(super) struct Viewer {
-    pub(super) sequence: Vec<u32>,
+    pub(super) sequence: Vec<CardId>,
     mode: Option<Mode>,
     pan: Vec2,
     hidden: bool,
@@ -24,7 +24,7 @@ pub(super) struct Viewer {
 }
 
 impl Viewer {
-    pub(super) fn following(&self, id: Option<u32>, style: crate::theme::Display) -> &[u32] {
+    pub(super) fn following(&self, id: Option<CardId>, style: crate::theme::Display) -> &[CardId] {
         if !style.preload {
             return &[];
         }
@@ -33,7 +33,7 @@ impl Viewer {
         };
         &self.sequence[i + 1..(i + 1 + style.ahead).min(self.sequence.len())]
     }
-    pub(super) fn contains(&self, id: u32) -> bool {
+    pub(super) fn contains(&self, id: CardId) -> bool {
         self.sequence.contains(&id)
     }
 }
@@ -46,7 +46,7 @@ pub(super) fn consume_escape(g: &mut Gallery) {
     g.viewer.ignore_escape = true;
 }
 
-pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) -> Option<u32> {
+pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) -> Option<CardId> {
     let id = g.detail?;
     let ctx = ui.ctx().clone();
     let screen = ctx.screen_rect();
@@ -213,6 +213,11 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) -> Option<u32> {
                                 let source = card.source.as_deref().unwrap_or_default();
                                 let pid = card.pid.as_deref().unwrap_or_default();
                                 ui.hyperlink_to(format!("{source} {pid}"), url);
+                            }
+                            if let (Some(index), Some(total)) = (id.page, card.total)
+                                && total > 1
+                            {
+                                ui.label(format!("第 {} / {} 张", index + 1, total));
                             }
                             if let Some(size) = &card.resolution {
                                 ui.label(size);

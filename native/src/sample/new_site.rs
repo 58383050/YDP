@@ -16,6 +16,22 @@ pub(super) const UNREAD: &str = "SELECT w.id,w.work_id,w.artist_id,w.source,w.re
         AND prior.work_id=w.work_id AND prior.release_state IN ('released','partial_released')
         AND (prior.round_id,prior.id)<(w.round_id,w.id))";
 
+// A page belongs to one cluster in the published round. Only admitted unread
+// pages seed it. A present original can accompany a seed even below the size limit.
+pub(super) const CLUSTER_SCOPE: &str = "
+    WITH pages AS (
+        SELECT *,fits AND NOT downloaded AND work_id IN
+            (SELECT work_id FROM unread WHERE artist_id=?5) AS seed
+        FROM eligible
+    )
+    SELECT e.*,NOT fits AS original FROM pages e
+    WHERE seed
+       OR (cluster_id IN (SELECT cluster_id FROM pages WHERE seed AND cluster_id IS NOT NULL)
+           AND (fits OR EXISTS (
+               SELECT 1 FROM work_version v JOIN local_file f ON f.version_id=v.id
+               WHERE v.work_id=e.work_id AND v.page_key IS e.page_key
+               AND f.artist_id=?5 AND f.owned AND f.present)))";
+
 pub(super) fn summaries(db: &Connection) -> Result<HashMap<i64, Summary>> {
     let mut query = db.prepare(&format!(
         "SELECT artist_id,count(*),max(released_at),group_concat(DISTINCT source)

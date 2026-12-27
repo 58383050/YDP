@@ -361,6 +361,7 @@ pub(super) fn decode(job: &Job, data: &Value) -> Option<Page> {
     };
     let mut add = |pid: String, origin: String, count: i64| {
         posts.push(Post {
+            published: None,
             pid,
             origin,
             tags: vec![],
@@ -499,6 +500,7 @@ pub(super) fn decode(job: &Job, data: &Value) -> Option<Page> {
                     return None;
                 }
                 posts.push(Post {
+                    published: None,
                     pid: id.into(),
                     origin: format!("https://www.artstation.com/artwork/{id}"),
                     tags: vec![],

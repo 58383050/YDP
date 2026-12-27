@@ -116,26 +116,16 @@ impl Policy {
         Ok(serde_json::to_string(&self.images)?)
     }
 
-    pub fn sources(&self, db: &Connection, work: u32) -> Result<String> {
+    pub fn tag_source(&self, db: &Connection, work: u32) -> Result<String> {
         let valid = db
             .prepare("SELECT source FROM work_source WHERE work_id=?1 AND status='available'")?
             .query_map([work], |r| r.get::<_, String>(0))?
             .collect::<rusqlite::Result<HashSet<_>>>()?;
-        let pick = |order: &[String]| {
-            order
-                .iter()
-                .find(|s| valid.contains(*s))
-                .cloned()
-                .unwrap_or_else(|| "-".into())
-        };
-        let filters = crate::filters::Filters::read(db)?;
-        let mut image = "-";
-        for site in &self.images {
-            if valid.contains(site) && filters.image(db, work, site)? {
-                image = site;
-                break;
-            }
-        }
-        Ok(format!("image={} tags={}", image, pick(&self.tags)))
+        Ok(self
+            .tags
+            .iter()
+            .find(|s| valid.contains(*s))
+            .cloned()
+            .unwrap_or_else(|| "-".into()))
     }
 }

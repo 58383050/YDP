@@ -1,3 +1,4 @@
+use super::CardId;
 use eframe::egui;
 use serde_json::Value;
 
@@ -17,7 +18,7 @@ pub(super) enum Jump {
     Task(i64),
     Batch(i64),
     Download(String),
-    Work(u32),
+    Work(CardId),
 }
 
 pub(super) fn show(
@@ -143,6 +144,13 @@ pub(super) fn show(
                             }
                             "A03" | "A04" => {
                                 let archive = key == "A03";
+                                if !archive && ui.button("拒绝并独立建档").clicked() {
+                                    action = Some(vec![
+                                        "binding".into(),
+                                        item["id"].to_string(),
+                                        "split".into(),
+                                    ]);
+                                }
                                 for (label, op) in [
                                     (
                                         if archive {
@@ -192,7 +200,10 @@ pub(super) fn show(
                                 if let Some(n) = item["workId"].as_u64()
                                     && ui.button(format!("查看作品 #{n}")).clicked()
                                 {
-                                    target.jump = Some(Jump::Work(n as u32));
+                                    target.jump = Some(Jump::Work(CardId::from_key(
+                                        n as u32,
+                                        item["page"].as_str().unwrap_or_default(),
+                                    )));
                                 }
                             }
                             _ => {
