@@ -10,6 +10,7 @@ mod batch_evidence;
 mod ownership;
 mod checkpoints;
 mod paged_history;
+mod proxy_routes;
 use std::{
     io::{BufRead, BufReader, Write},
     net::{TcpListener, TcpStream},
@@ -335,15 +336,8 @@ fn pixiv_profile_uses_the_response_deadline_without_replaying_a_limited_lookup()
 // F462:90 / F099:148. Use a request budget as a deterministic yield point.
 #[test]
 fn a_forty_artist_rescan_rechecks_selection_before_claiming_the_next_slot() {
-    let dir = library();
+    let (dir, accounts) = forty_artists();
     let root = dir.path();
-    inject(root, "WITH RECURSIVE ids(n) AS (VALUES(4) UNION ALL SELECT n+1 FROM ids WHERE n<40)
-        INSERT INTO artist(id,status) SELECT n,'confirmed' FROM ids;
-        INSERT INTO artist_fetch_scope SELECT id FROM artist WHERE id BETWEEN 3 AND 40;
-        INSERT INTO account(id,artist_id,platform,account_uid)
-        SELECT 100+id,id,'Y','guest'||id FROM artist WHERE id BETWEEN 3 AND 40");
-    let mut accounts = vec!["1".to_string(), "2".to_string()];
-    accounts.extend((103..=140).map(|id| id.to_string()));
     let ids = accounts.iter().map(String::as_str).collect::<Vec<_>>();
     let listener = loopback::listen().unwrap();
     for (index, (owner, tag)) in [(1,"picked"),(40,"guest40"),(2,"second")].into_iter().enumerate() {
@@ -358,4 +352,106 @@ fn a_forty_artist_rescan_rechecks_selection_before_claiming_the_next_slot() {
             (index+1) as u64);
         assert!(tasks.iter().any(|t| t["artist"] == owner && t["requests"] == 1));
     }
+}
+
+fn forty_artists() -> (TempDir, Vec<String>) {
+    let dir = library();
+    let root = dir.path();
+    inject(root, "WITH RECURSIVE ids(n) AS (VALUES(4) UNION ALL SELECT n+1 FROM ids WHERE n<40)
+        INSERT INTO artist(id,status) SELECT n,'confirmed' FROM ids;
+        INSERT INTO artist_fetch_scope SELECT id FROM artist WHERE id BETWEEN 3 AND 40;
+        INSERT INTO account(id,artist_id,platform,account_uid)
+        SELECT 100+id,id,'Y','guest'||id FROM artist WHERE id BETWEEN 3 AND 40");
+    let mut accounts = vec!["1".to_string(), "2".to_string()];
+    accounts.extend((103..=140).map(|id| id.to_string()));
+    (dir, accounts)
+}
+
+// F099:148. Hold all four Y requests so the change cannot race a free slot.
+#[test]
+fn live_selection_claims_the_first_released_slot_in_the_same_rescan() {
+    let (d, accounts) = forty_artists();
+    let root = d.path();
+    let listener = loopback::listen().unwrap();
+    let endpoint = route(&listener);
+    let mut args = vec!["crawl","rescan","history",&endpoint,"5"];
+    args.extend(accounts.iter().map(String::as_str));
+    let batch = thread::scope(|s| {
+        let task = s.spawn(|| json(root, &args));
+        let mut held = Vec::new();
+        for tag in ["picked","second","guest3","guest4"] {
+            let (line, socket) = accept(&listener);
+            assert!(line.contains(&format!("tags={tag} ")), "{line}");
+            held.push(socket);
+        }
+        inject(root, "BEGIN; DELETE FROM artist_selection;
+            INSERT INTO artist_selection VALUES(40); COMMIT");
+        let live = monitor(root);
+        assert_eq!(live["tasks"].as_array().unwrap().iter()
+            .filter(|t| t["status"] == "running").count(), 4);
+        reply(held.pop().unwrap(), "200 OK", "[]");
+        let (line, next) = accept(&listener);
+        assert!(line.contains("tags=guest40 "), "{line}");
+        held.push(next);
+        for socket in held {
+            reply(socket, "200 OK", "[]");
+        }
+        task.join().unwrap()
+    });
+    let tasks = batch["tasks"].as_array().unwrap();
+    assert_eq!(tasks.len(), 40);
+    for t in tasks {
+        let served = matches!(t["artist"].as_i64().unwrap(), 1..=4 | 40);
+        assert_eq!(t["requests"], u8::from(served), "{t}");
+        assert_eq!(t["status"] == "done", served, "{t}");
+    }
+    assert_eq!(monitor(root), batch);
+}
+
+// 239: actual HTTP status handling and the persisted route deadline.
+#[test]
+fn origin_errors_leave_the_next_catalog_owner_eligible_on_the_same_route() {
+    for code in [401,403,404,500] {
+        let d = library();
+        inject(d.path(), "DELETE FROM artist_selection");
+        let listener = loopback::listen().unwrap();
+        let endpoint = route(&listener);
+        let batch = thread::scope(|s| {
+            let task = s.spawn(|| json(d.path(), &["crawl","rescan","history",&endpoint,"2","1","2"]));
+            let (line, first) = accept(&listener);
+            assert!(line.contains("tags=picked"));
+            reply(first, &format!("{code} Error"), "{}");
+            let (line, next) = accept(&listener);
+            assert!(line.contains("tags=second"));
+            reply(next, "200 OK", "[]");
+            task.join().unwrap()
+        });
+        let rows = &batch["tasks"];
+        assert_eq!(rows[0]["last"]["result"], format!("http_{code}"));
+        assert_eq!(rows[0]["last"]["clock"]["cool"], 0);
+        assert_eq!(rows[1]["status"], "done");
+        assert_eq!(rows[0]["last"]["lane"], rows[1]["last"]["lane"]);
+    }
+}
+
+#[test]
+fn a_rate_limited_route_defers_even_a_newly_selected_peer_across_reopen() {
+    let d = library();
+    let listener = loopback::listen().unwrap();
+    let endpoint = route(&listener);
+    let drain = || json(d.path(), &["crawl","rescan","history",&endpoint,"2","1","2"]);
+    let batch = thread::scope(|s| {
+        let task = s.spawn(&drain);
+        let (line, first) = accept(&listener);
+        assert!(line.contains("tags=picked"));
+        reply(first, "429 Too Many Requests\r\nRetry-After: 90", "{}");
+        task.join().unwrap()
+    });
+    let first = &batch["tasks"][0]["last"];
+    assert_eq!(first["result"], "http_429");
+    assert_eq!(first["clock"]["cool"].as_i64().unwrap()-first["end"].as_i64().unwrap(), 90000);
+    assert_eq!(batch["tasks"][1]["requests"], 0);
+    inject(d.path(), "UPDATE artist_selection SET artist_id=2 WHERE artist_id=1");
+    assert_eq!(drain(), batch);
+    assert_eq!(listener.accept().unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
 }

@@ -323,3 +323,28 @@ fn cached_page_survives_selection_and_detail_round_trips_while_rescan_is_held() 
         "right","visible=Y 42","back","previous","next"],
         &["page=2/4 count=40 first=41 ", "panel=None"]);
 }
+
+// P25-02/05/07: the pending request is released only after the final paint.
+#[test]
+fn similarity_jumps_stay_interactive_while_the_catalog_is_waiting() {
+    for operation in ["run","rescan"] {
+        during_request(operation, &["open","visible=Y 1","label=相似 #2","visible=Y 2",
+            "label=相似 #1","visible=Y 1"], &["detail=1 ", "similar=2 "]);
+    }
+}
+
+#[test]
+fn leaving_an_old_detail_for_the_last_page_paints_only_the_current_neighbor() {
+    for operation in ["run","rescan"] {
+        during_request(operation, &["open","right","visible=Y 2","back","next","next","next",
+            "open","visible=Y 121","right","visible=Y 122","idle","left","visible=Y 121"],
+            &["page=4/4 count=40 first=121 ", "detail=121 "]);
+    }
+}
+
+#[test]
+fn cancelling_a_marker_prompt_during_rescan_restores_page_navigation() {
+    during_request("rescan", &["right-click=110,155","label=设置历史标记点",
+        "visible=确认更新","next","back","next","open","visible=Y 41"],
+        &["page=2/4 count=40 first=41 ", "detail=41 "]);
+}

@@ -1,0 +1,10 @@
+{
+    "method":  "raw text comparison (avoids PowerShell 7 ConvertFrom-Json ISO date auto-conversion)",
+    "targetRawEqual":  true,
+    "targetBeforeRaw":  "\"target\": {\r\n    \"path\": \"D:\\\\tmp\\\\r275-l2-runner\\\\target\",\r\n    \"exists\": true,\r\n    \"files\": 2115,\r\n    \"bytes\": 634911180,\r\n    \"latestWriteTimeUtc\": \"2026-12-27T11:02:15.4458649Z\"\r\n  }",
+    "targetAfterRaw":  "\"target\": {\r\n    \"path\": \"D:\\\\tmp\\\\r275-l2-runner\\\\target\",\r\n    \"exists\": true,\r\n    \"files\": 2115,\r\n    \"bytes\": 634911180,\r\n    \"latestWriteTimeUtc\": \"2026-12-27T11:02:15.4458649Z\"\r\n  }",
+    "parityTargetRawEqual":  false,
+    "productionDbRawEqual":  true,
+    "productionDbBeforeRaw":  "\"productionDb\": {\r\n    \"exists\": true,\r\n    \"length\": 8794128384,\r\n    \"lastWriteTimeUtc\": \"2026-12-27T05:24:04.4182478Z\"\r\n  }",
+    "productionDbAfterRaw":  "\"productionDb\": {\r\n    \"exists\": true,\r\n    \"length\": 8794128384,\r\n    \"lastWriteTimeUtc\": \"2026-12-27T05:24:04.4182478Z\"\r\n  }"
+}

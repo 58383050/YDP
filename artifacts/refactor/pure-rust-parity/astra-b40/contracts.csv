@@ -1,0 +1,16 @@
+ID,SourceKeys,Rust,Line,Test,Expected
+B40-01,940:147 940:179,native/tests/contracts/album_sources.rs,120,unresolved_short_links_and_site_aliases_do_not_absorb_album_pages,短链及 Y/D 别名独立，重开保留三页和来源原串
+B40-02,F331:172,native/tests/contracts/album_sources.rs,143,a_status_without_a_photo_number_does_not_choose_a_sibling,无 photo 序号的 Y 回链与两张推文图片均独立
+B40-03,F099:148 F462:90,native/tests/contracts/catalog.rs,372,live_selection_claims_the_first_released_slot_in_the_same_rescan,40 人同轮占满四个 Y 请求，切换后下一位为 40，前五项各一次
+B40-04,F256:291,native/tests/contracts/catalog.rs,413,origin_errors_leave_the_next_catalog_owner_eligible_on_the_same_route,401/403/404/500 不冻结同路下一人
+B40-05,F256:224 F256:273,native/tests/contracts/catalog.rs,438,a_rate_limited_route_defers_even_a_newly_selected_peer_across_reopen,429 后改选同路另一人，重开仍无请求
+B40-06,F303:140 F303:273,native/tests/contracts/catalog/proxy_routes.rs,34,repeated_proxy_tunnel_failures_cool_only_the_faulting_listener,两次 CONNECT 故障后冷却该端口，显式另选端口仍可连接
+B40-07,F260:223 F256:273,native/tests/contracts/catalog/proxy_routes.rs,59,a_live_listener_cannot_replace_a_disabled_unbound_or_reserved_route,禁用、未绑定和违反固定端口规则均无连接和任务
+B40-08,F024:128 84H:195,native/tests/contracts/dimensions/combined.rs,99,rejected_filter_write_never_publishes_half_a_settings_change,标签或分辨率保存失败，两值回滚，重开后可重试
+B40-09,F024:102,native/tests/contracts/dimensions/combined.rs,113,closed_drawer_receives_the_new_list_and_axis_without_an_explicit_refresh,提交首帧关窗，空闲后详情与重开名单一致
+B40-10,F024:80 84U:161,native/tests/contracts/dimensions/combined.rs,127,cancelling_a_stale_two_field_draft_keeps_both_external_values,另一窗口读取外部提交，本地保留两项草稿，取消不覆盖
+B40-11,F039:51 F039:153,native/tests/contracts/foreground_catalog.rs,329,similarity_jumps_stay_interactive_while_the_catalog_is_waiting,目录响应未放行时完成相似详情往返
+B40-12,F039:103 F462:7,native/tests/contracts/foreground_catalog.rs,337,leaving_an_old_detail_for_the_last_page_paints_only_the_current_neighbor,切走旧详情后尾页及邻图可画出
+B40-13,F039:51,native/tests/contracts/foreground_catalog.rs,346,cancelling_a_marker_prompt_during_rescan_restores_page_navigation,重扫未返回时取消标记确认后翻页进详情
+B40-14,F180:143 F180:185,native/tests/contracts/identity.rs,396,two_same_name_credits_keep_distinct_owners_and_the_manual_catalog_account,同名两人两种显式拆分次序，原主手工账号、社交账号及选中保持
+B40-15,F179:41 F179:51,native/tests/contracts/identity.rs,428,reviewing_a_new_persons_pixiv_candidates_never_confirms_a_competing_uid,拆分后双 P 候选留待审核，单 P 显式确认后归新人

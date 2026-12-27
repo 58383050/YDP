@@ -1,0 +1,47 @@
+{
+  "fixedRunner": "D:\\tmp\\r275-l2-runner",
+  "scopePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b40.txt",
+  "scopeSha256": "EFEB838D7CEA51CEEE8618AA774F681DC761E6ED5D6D21C589E2CDA76E80BDD5",
+  "scopeCount": 289,
+  "copiedCount": 6,
+  "copied": [
+    {
+      "path": "native/tests/contracts/album_sources.rs",
+      "reason": "hash",
+      "before": "E26ECC9A60BD18C0E45C273D3BDA24283C4275C0CA271518EE3402ADCFE73BD2",
+      "after": "48FA5D2C859D37351F5B04645E56FC9FC2FD126F9CC0ED6AEC51E8D8D2C87436"
+    },
+    {
+      "path": "native/tests/contracts/catalog.rs",
+      "reason": "hash",
+      "before": "6969B3AC6676B4F94E21469C72A5E6323397963FF73BA84444C385252D06FF39",
+      "after": "11B1C7381AE3A01888900CB1DDAAB176A6FB81C7302974997A96F5B2ED755E8E"
+    },
+    {
+      "path": "native/tests/contracts/catalog/proxy_routes.rs",
+      "reason": "missing",
+      "sha256": "FEB56EFA15171D1F0B64A64D470F5DD7D0BB9354A3D05FFD01BC0351A7EA46F8"
+    },
+    {
+      "path": "native/tests/contracts/dimensions/combined.rs",
+      "reason": "hash",
+      "before": "49435CB0981561F010717FAA6D1E0A87C6ABABF1B4EA3D2A76C98E1297C0DA5C",
+      "after": "E0B4DE0830C5D3FD3C60EB72C07CC869E8C9D7B71C969AE302FCB949209D8FCD"
+    },
+    {
+      "path": "native/tests/contracts/foreground_catalog.rs",
+      "reason": "hash",
+      "before": "B060EAE6F6B8FA8AFD516FEFFE1BF8020D3F042E580DAC6F4018305698CB8743",
+      "after": "CAEF9F20D60E31B3FF4DD25D60F470D9A80456ED8D2478D7F5B11E45776E4A4F"
+    },
+    {
+      "path": "native/tests/contracts/identity.rs",
+      "reason": "hash",
+      "before": "DA00A54D878F660C7A60240E304DF959A63132665D2532EE7CA8B560FD2B8429",
+      "after": "FDE94FB5A7F11A6E53270FA73F34058762DFA3422891AD42A3CE3AD1EB9425C3"
+    }
+  ],
+  "unchangedCount": 283,
+  "missingSources": [],
+  "missingSourceCount": 0
+}

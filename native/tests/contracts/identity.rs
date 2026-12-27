@@ -390,3 +390,70 @@ fn a_fileless_catalog_split_initializes_the_name_and_leaves_the_next_candidate_p
     assert_eq!(count("SELECT count(*) FROM artist_folder WHERE artist_id=?"), 0);
     assert_eq!(json(root, &["review","binding","18","reject"])["status"], "denied");
 }
+
+// 551: no profile discovery is assumed. Exercise independent review decisions.
+#[test]
+fn two_same_name_credits_keep_distinct_owners_and_the_manual_catalog_account() {
+    for (first, second) in [("17","18"),("18","17")] {
+        let d = seeded(LOCAL);
+        let root = d.path();
+        inject(root, "INSERT INTO binding_candidate(id,artist_id,platform,account_uid,display_name,evidence)
+            VALUES(17,1,'Y','417','Orchid','[]'),(18,1,'Y','418','Orchid','[]');
+            INSERT INTO account(artist_id,platform,account_uid,binding_origin)
+            VALUES(1,'P','710','manual'),(1,'BILIBILI','902','auto')");
+        let split = |id: &str| json(root, &["review","binding",id,"split"])["artistId"].as_i64().unwrap();
+        let a = split(first);
+        assert!(!command(root, &["review","binding",first,"split"]).status.success());
+        let b = split(second);
+        assert_ne!(a,b);
+        assert!(a != 1 && b != 1);
+        run(root, &["storage","backup","observed.db"]);
+        let db = Connection::open(root.join("observed.db")).unwrap();
+        for (uid, owner) in [("home".to_string(),1),(format!("4{first}"),a),(format!("4{second}"),b)] {
+            let found: i64 = db.query_row("SELECT artist_id FROM account WHERE platform='Y'
+                AND account_uid=?", [uid], |r| r.get(0)).unwrap();
+            assert_eq!(found,owner);
+        }
+        let count = |sql| db.query_row(sql, [], |r| r.get::<_,i64>(0)).unwrap();
+        assert_eq!(count("SELECT count(*) FROM account WHERE artist_id=1 AND
+            ((platform='P' AND account_uid='710' AND binding_origin='manual') OR
+             (platform='BILIBILI' AND account_uid='902' AND binding_origin='auto'))"),2);
+        assert_eq!(count("SELECT count(*) FROM artist_folder WHERE artist_id<>1"),0);
+        assert_eq!(count("SELECT count(*) FROM artist_selection WHERE artist_id=1"),1);
+    }
+}
+
+// 549: start after discovery and supply the candidate set as input.
+#[test]
+fn reviewing_a_new_persons_pixiv_candidates_never_confirms_a_competing_uid() {
+    for competing in [false,true] {
+        let d = seeded("INSERT INTO binding_candidate(id,artist_id,platform,account_uid,display_name,evidence)
+            VALUES(17,1,'Y','41950','sarena','[]')");
+        let root = d.path();
+        let owner = json(root, &["review","binding","17","split"])["artistId"].as_i64().unwrap();
+        let candidate = |id, uid| inject(root, &format!("INSERT INTO binding_candidate
+            (id,artist_id,platform,account_uid,display_name,evidence)
+            VALUES({id},{owner},'P','{uid}','sarena','[]')"));
+        candidate(18,9368614);
+        if competing {
+            candidate(19,75736365);
+            let feed = json(root, &["review","feed"]);
+            let items = feed["cards"][0]["items"].as_array().unwrap();
+            assert_eq!(items.len(),2);
+            for uid in ["9368614","75736365"] {
+                assert!(items.iter().any(|item| item["artistId"] == owner && item["uid"] == uid));
+            }
+        } else {
+            assert_eq!(json(root, &["review","binding","18","confirm"])["status"],"confirmed");
+        }
+        run(root, &["storage","backup","observed.db"]);
+        let db = Connection::open(root.join("observed.db")).unwrap();
+        let count = |sql| db.query_row(sql, [owner], |r| r.get::<_,i64>(0)).unwrap();
+        assert_eq!(count("SELECT count(*) FROM account WHERE artist_id=? AND platform='Y'
+            AND account_uid='41950'"),1);
+        assert_eq!(count("SELECT count(*) FROM account WHERE artist_id=? AND platform='P'"),
+            i64::from(!competing));
+        assert_eq!(count("SELECT count(*) FROM binding_candidate WHERE artist_id=?
+            AND platform='P' AND status='pending'"), if competing {2} else {0});
+    }
+}

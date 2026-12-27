@@ -1,0 +1,340 @@
+{
+  "exitCode": 101,
+  "durationMs": 518243,
+  "summaryCount": 27,
+  "suiteLineCount": 27,
+  "passed": 3244,
+  "failed": 1,
+  "ignored": 0,
+  "measured": 0,
+  "filtered": 0,
+  "total": 3245,
+  "namedPassLines": 3244,
+  "namedFailLines": 1,
+  "namedIgnoredLines": 0,
+  "paritySuite": {
+    "suite": "tests\\parity.rs",
+    "status": "FAILED",
+    "passed": 2133,
+    "failed": 1,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 0,
+    "seconds": 380.38
+  },
+  "ledgerSuite": {
+    "suite": "tests\\ledger.rs",
+    "status": "ok",
+    "passed": 855,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 0,
+    "seconds": 0.91
+  },
+  "otherPassed": 256,
+  "failedNames": [
+    "contracts::foreground_catalog::leaving_an_old_detail_for_the_last_page_paints_only_the_current_neighbor"
+  ],
+  "ignoredNames": [],
+  "b40Test": {
+    "contractRowCount": 15,
+    "uniqueTestNameCount": 15,
+    "newTestCount": 15,
+    "newTestsPassed": 14,
+    "newTestsMissing": [
+      "leaving_an_old_detail_for_the_last_page_paints_only_the_current_neighbor"
+    ],
+    "failed": [
+      "contracts::foreground_catalog::leaving_an_old_detail_for_the_last_page_paints_only_the_current_neighbor"
+    ],
+    "matchedNames": [
+      "contracts::album_sources::unresolved_short_links_and_site_aliases_do_not_absorb_album_pages",
+      "contracts::album_sources::a_status_without_a_photo_number_does_not_choose_a_sibling",
+      "contracts::catalog::live_selection_claims_the_first_released_slot_in_the_same_rescan",
+      "contracts::catalog::origin_errors_leave_the_next_catalog_owner_eligible_on_the_same_route",
+      "contracts::catalog::a_rate_limited_route_defers_even_a_newly_selected_peer_across_reopen",
+      "contracts::catalog::proxy_routes::repeated_proxy_tunnel_failures_cool_only_the_faulting_listener",
+      "contracts::catalog::proxy_routes::a_live_listener_cannot_replace_a_disabled_unbound_or_reserved_route",
+      "contracts::dimensions::combined::rejected_filter_write_never_publishes_half_a_settings_change",
+      "contracts::dimensions::combined::closed_drawer_receives_the_new_list_and_axis_without_an_explicit_refresh",
+      "contracts::dimensions::combined::cancelling_a_stale_two_field_draft_keeps_both_external_values",
+      "contracts::foreground_catalog::similarity_jumps_stay_interactive_while_the_catalog_is_waiting",
+      "contracts::foreground_catalog::cancelling_a_marker_prompt_during_rescan_restores_page_navigation",
+      "contracts::identity::two_same_name_credits_keep_distinct_owners_and_the_manual_catalog_account",
+      "contracts::identity::reviewing_a_new_persons_pixiv_candidates_never_confirms_a_competing_uid"
+    ]
+  },
+  "suites": [
+    {
+      "suite": "src\\lib.rs",
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 0.0
+    },
+    {
+      "suite": "src\\bin\\native-l0.rs",
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 0.0
+    },
+    {
+      "suite": "src\\main.rs",
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 0.0
+    },
+    {
+      "suite": "tests\\authorization.rs",
+      "status": "ok",
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 0.21
+    },
+    {
+      "suite": "tests\\combined.rs",
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 1.47
+    },
+    {
+      "suite": "tests\\crawl.rs",
+      "status": "ok",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 4.69
+    },
+    {
+      "suite": "tests\\crawl_catalog.rs",
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 7.23
+    },
+    {
+      "suite": "tests\\desktop.rs",
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 1.51
+    },
+    {
+      "suite": "tests\\download.rs",
+      "status": "ok",
+      "passed": 96,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 13.07
+    },
+    {
+      "suite": "tests\\gallery.rs",
+      "status": "ok",
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 3.34
+    },
+    {
+      "suite": "tests\\gate.rs",
+      "status": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 0.1
+    },
+    {
+      "suite": "tests\\latency.rs",
+      "status": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 18.77
+    },
+    {
+      "suite": "tests\\ledger.rs",
+      "status": "ok",
+      "passed": 855,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 0.91
+    },
+    {
+      "suite": "tests\\login.rs",
+      "status": "ok",
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 3.56
+    },
+    {
+      "suite": "tests\\matrix.rs",
+      "status": "ok",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 1.0
+    },
+    {
+      "suite": "tests\\pairs_pixels.rs",
+      "status": "ok",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 1.49
+    },
+    {
+      "suite": "tests\\pairs_round.rs",
+      "status": "ok",
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 4.9
+    },
+    {
+      "suite": "tests\\parity.rs",
+      "status": "FAILED",
+      "passed": 2133,
+      "failed": 1,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 380.38
+    },
+    {
+      "suite": "tests\\projection.rs",
+      "status": "ok",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 1.66
+    },
+    {
+      "suite": "tests\\review.rs",
+      "status": "ok",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 2.46
+    },
+    {
+      "suite": "tests\\review_misc.rs",
+      "status": "ok",
+      "passed": 34,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 18.14
+    },
+    {
+      "suite": "tests\\scale.rs",
+      "status": "ok",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 1.53
+    },
+    {
+      "suite": "tests\\static_formats.rs",
+      "status": "ok",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 2.53
+    },
+    {
+      "suite": "tests\\storage.rs",
+      "status": "ok",
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 2.82
+    },
+    {
+      "suite": "tests\\storage_full.rs",
+      "status": "ok",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 3.86
+    },
+    {
+      "suite": "tests\\storage_package.rs",
+      "status": "ok",
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 3.75
+    },
+    {
+      "suite": "doctests:r275_lab",
+      "status": "ok",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "measured": 0,
+      "filtered": 0,
+      "seconds": 0.0
+    }
+  ]
+}

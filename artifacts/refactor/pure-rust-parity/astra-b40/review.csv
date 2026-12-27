@@ -1,0 +1,70 @@
+Key,Source,B40Related,ComparisonScopeOrRemaining
+F024:17,tests/e2e/settings/resolution-filter.spec.js:17,,全树原操作序列
+F024:80,tests/e2e/settings/resolution-filter.spec.js:80,B40-10,偏好包导入、保留提示及撤销
+F024:102,tests/e2e/settings/resolution-filter.spec.js:102,B40-09,人为阻塞回执、正在保存提示、手动关闭与原像素值
+F024:128,tests/e2e/settings/resolution-filter.spec.js:128,B40-08,读取重试、非法像素及保存失败
+F039:29,tests/integration/b03/perf-step25-red.test.js:29,,快捷方式到首图预算
+F039:51,tests/integration/b03/perf-step25-red.test.js:51,B40-11 B40-13,同一预览队列的抢占顺序
+F039:71,tests/integration/b03/perf-step25-red.test.js:71,,20 个请求一次取图
+F039:84,tests/integration/b03/perf-step25-red.test.js:84,,HTTP p95 和事件循环上限
+F039:103,tests/integration/b03/perf-step25-red.test.js:103,B40-12,当前与废弃详情排队顺序
+F039:132,tests/integration/b03/perf-step25-red.test.js:132,,空闲进程复用
+F039:153,tests/integration/b03/perf-step25-red.test.js:153,B40-11,512 对批写让行
+F039:171,tests/integration/b03/perf-step25-red.test.js:171,,批处理封面错误上报
+F099:6,tests/integration/crawl/rescan-sweep-perf.test.mjs:6,,事务内扫描成本
+F099:93,tests/integration/crawl/rescan-sweep-perf.test.mjs:93,,连续通知唤醒合并
+F099:148,tests/integration/crawl/rescan-sweep-perf.test.mjs:148,B40-03,跨站积压及增量结束后的延迟唤醒
+F179:34,tests/integration/identity/549-split-discovery.test.mjs:34,,B39 已有无图标准名，本轮未重跑
+F179:41,tests/integration/identity/549-split-discovery.test.mjs:41,B40-15,仅发现新人、竞争 UID 均待定
+F179:51,tests/integration/identity/549-split-discovery.test.mjs:51,B40-15,唯一核实 P 自动绑定
+F180:34,tests/integration/identity/551-catalog-multi-account-split.test.mjs:34,,自动按署名分离、旧目录及包迁移、零图解绑和发现
+F180:143,tests/integration/identity/551-catalog-multi-account-split.test.mjs:143,B40-14,完整扫描后解绑、共享链接保留
+F180:185,tests/integration/identity/551-catalog-multi-account-split.test.mjs:185,B40-14,独有 P 随迁或解绑，手工及共享 P 留原主
+F256:184,tests/integration/platform/239-node-429-failover.test.mjs:184,,按优先级切换空闲节点
+F256:224,tests/integration/platform/239-node-429-failover.test.mjs:224,B40-05,全冷却免写与到期唤醒
+F256:273,tests/integration/platform/239-node-429-failover.test.mjs:273,B40-05 B40-07,固定节点禁止自动切换
+F256:291,tests/integration/platform/239-node-429-failover.test.mjs:291,B40-04,控制器零切换
+F256:305,tests/integration/platform/239-node-429-failover.test.mjs:305,,候选核验与并发合并
+F256:339,tests/integration/platform/239-node-429-failover.test.mjs:339,,外部手改及取消
+F256:371,tests/integration/platform/239-node-429-failover.test.mjs:371,,真实端口池选择及节点状态
+F260:67,tests/integration/platform/239-startup-port-fast-retry.test.mjs:67,,固定口短重试
+F260:125,tests/integration/platform/239-startup-port-fast-retry.test.mjs:125,,次数上限及十分钟稳态
+F260:189,tests/integration/platform/239-startup-port-fast-retry.test.mjs:189,,候选与健康口并存
+F260:223,tests/integration/platform/239-startup-port-fast-retry.test.mjs:223,B40-07,429、地址冲突等禁止重试
+F260:263,tests/integration/platform/239-startup-port-fast-retry.test.mjs:263,,重试中 429 停止
+F260:304,tests/integration/platform/239-startup-port-fast-retry.test.mjs:304,,手动核验和取消
+F289:35,tests/integration/platform/clash-listener-sync-mihomo.test.mjs:35,,隔离内核真实监听及二次幂等
+F303:25,tests/integration/platform/weibo-deviantart-verify-and-failover.test.mjs:25,,微博 AJAX 登录探活
+F303:72,tests/integration/platform/weibo-deviantart-verify-and-failover.test.mjs:72,,DA 会话页和 403
+F303:118,tests/integration/platform/weibo-deviantart-verify-and-failover.test.mjs:118,,失效与连接失败分类
+F303:140,tests/integration/platform/weibo-deviantart-verify-and-failover.test.mjs:140,B40-06,切换节点、出口缓存和旧代理回收
+F303:273,tests/integration/platform/weibo-deviantart-verify-and-failover.test.mjs:273,B40-06,非 P 实际接线
+F331:68,tests/integration/similarity/work-dedup-backfill-meta.test.mjs:68,,在盘历史摘要、转无损、跨源及异画师
+F331:172,tests/integration/similarity/work-dedup-backfill-meta.test.mjs:172,B40-02,从回链推导页号、无 P 归并、一手站回链及免重下
+F462:7,tests/unit/perf/r6-startup.test.mjs:7,B40-12,慢封面与废弃读取回收
+F462:34,tests/unit/perf/r6-startup.test.mjs:34,,身份枚举与派发让行
+F462:68,tests/unit/perf/r6-startup.test.mjs:68,,回执预热和回滚隔离
+F462:90,tests/unit/perf/r6-startup.test.mjs:90,B40-03,全队列 40 人全部去重及完成
+940:32,tests/integration/b12/940-y-d-backlink-merges-p-work.test.mjs:32,,940 Y 语言段作品页回链：并入 P work，页号待定，origin_url 保留原串
+940:48,tests/integration/b12/940-y-d-backlink-merges-p-work.test.mjs:48,,940 D 旧式 member_illust.php?mode=medium&illust_id= 回链：并入 P work，页号待定
+940:70,tests/integration/b12/940-y-d-backlink-merges-p-work.test.mjs:70,,940 Y 旧图片域名 i2.pixiv.net /img/<旧目录>/<pid>_pN：并入 P work 且页号 p1
+940:88,tests/integration/b12/940-y-d-backlink-merges-p-work.test.mjs:88,,940 带哈希 CDN 缩略图回链：并入 P work 且页号取 _p2
+940:106,tests/integration/b12/940-y-d-backlink-merges-p-work.test.mjs:106,,940 CDN 尺寸后缀缩略图（非哈希）回链：页号仍取 _p2，不丢页
+940:124,tests/integration/b12/940-y-d-backlink-merges-p-work.test.mjs:124,,940 同一 PID 多条回链只归同一个 work，不重复建 work；各自原串可回查
+940:147,tests/integration/b12/940-y-d-backlink-merges-p-work.test.mjs:147,B40-01,940 /i/<PID> 短链只作待核线索：无可信终点时始终为独立 work
+940:179,tests/integration/b12/940-y-d-backlink-merges-p-work.test.mjs:179,B40-01,940 Y/D 站点别名不是 Pixiv 归同证据：有 P work 时仍建独立 work
+84H:74,tests/integration/settings/84-preference-package-http.test.mjs:74,,84 HTTP 导出覆盖全部可迁移偏好键，值经预览与应用后逐字到达新环境
+84H:100,tests/integration/settings/84-preference-package-http.test.mjs:100,,84 HTTP 只导出用户设置过的项，未设置项不以缺省值冒充
+84H:107,tests/integration/settings/84-preference-package-http.test.mjs:107,,84 HTTP 冲突逐项反馈，只覆盖明确选择的项
+84H:143,tests/integration/settings/84-preference-package-http.test.mjs:143,,84 HTTP 两端来源集合不同时来源排序列为不支持，其余偏好照常应用
+84H:165,tests/integration/settings/84-preference-package-http.test.mjs:165,,84 HTTP 不兼容的包、非法值、非法排序与非法选择清单返回 400 且零写入
+84H:195,tests/integration/settings/84-preference-package-http.test.mjs:195,B40-08,84 HTTP 应用中途写入失败时整次回滚
+84H:214,tests/integration/settings/84-preference-package-http.test.mjs:214,,84 组合根接线：运行中的应用可导出与应用偏好包，导入来源排序走既有名称重算
+84U:43,tests/e2e/settings/84-preference-overlap.spec.js:43,,84 键位保存在途时导入落库，后到的保存只改用户动过的动作
+84U:65,tests/e2e/settings/84-preference-overlap.spec.js:65,,84 导入在途时先保存键位：随后到达的导入按所选整项覆盖，界面一致
+84U:83,tests/e2e/settings/84-preference-overlap.spec.js:83,,84 键位保存在途时继续编辑另一动作，返回后该草稿仍在
+84U:100,tests/e2e/settings/84-preference-overlap.spec.js:100,,84 键位重读失败一次后，服务端当前值允许的改动可以保存
+84U:130,tests/e2e/settings/84-preference-overlap.spec.js:130,,84 真实重键仍被拒绝，草稿保留、库不变
+84U:161,tests/e2e/settings/84-preference-overlap.spec.js:161,B40-10,84 设置抽屉载入旧名单后导入落库，${title}只作用于该词
+84U:177,tests/e2e/settings/84-preference-overlap.spec.js:177,,84 来源排序保存在途时导入落库，未编辑组保持导入值
+84U:203,tests/e2e/settings/84-preference-overlap.spec.js:203,,84 导入在途时未改列数、点保存未改过的缓存上限：不发请求，导入值保留

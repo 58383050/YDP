@@ -1213,3 +1213,13 @@
 - **静态实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b39/check-handoff.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b39/native-l0-handoff.txt) 288/288，[仓库 L0](../../refactor/pure-rust-parity/astra-b39/l0-handoff/validation.json) 14 条路径 PASS，通用尺寸 checked=0。9 个变动 Rust 文件最大 14,580 B。
 - **进行中 / WARNING**　[报告](../../refactor/pure-rust-parity/astra-test-migration-b39.md)区分部分迁移和剩余条件。551 按署名自动拆分与解绑、真实节点及登录治理、历史摘要及回链自动对页、偏好包回执和同轮抢占仍待核。原速率与实机 WARNING 保留。未完成全部语义等价核验。
 - **待验证**　Astra 未跑行为或全量测试。下一步由 Group 按[同步清单](../../refactor/pure-rust-parity/scope-b39.txt)隔离验证，预计 3,230 项。B39 未验收、未提交、未发布。
+
+### 2026-12-28 B40 同轮抢占、代理与 UI 契约
+
+- **已完成**　B39 已由 Group 复跑 3,230/3,230 并提交 main 4b6ec185。B40 [对照 14 份文件的 69 个声明](../../refactor/pure-rust-parity/astra-b40/review.csv)，新增 [15 个黑盒测试](../../refactor/pure-rust-parity/astra-b40/contracts.csv)，关联 24 个声明。未改产品。
+- **静态实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b40/check-final.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b40/native-l0.txt) 289/289 OK。6 个变动 Rust 文件最大 18,359 B。[仓库 L0](../../refactor/pure-rust-parity/astra-b40/l0-final/validation.json)11 条路径 PASS，通用尺寸 checked=0。
+- **进行中 / WARNING**　[报告](../../refactor/pure-rust-parity/astra-test-migration-b40.md)记录同轮切换、代理 CONNECT、回链负例、草稿和绘制先后。自动署名拆分、真实换节点与登录治理、历史自动对页、偏好包回执、跨站唤醒和实机性能仍未闭合。保留原速率及实机 WARNING。
+- **修复前门禁失败**　[Group 实测](../../refactor/pure-rust-parity/group-rust-b40-report.md) 3,244/3,245 PASS。唯一失败为 B40-12，末页右移至 Y 122 后立即左移，未满足 0.5 秒按键间隔。
+- **已修正测试时序**　foreground_catalog.rs 在确认 Y 122 可见后、左移前加入一次 idle，回放时钟推进 4 秒。保留 run、rescan 两种场景及 Y 121 回显和末页断言。未改产品。[同步清单](../../refactor/pure-rust-parity/scope-b40.txt)已更新为 12,232 B。
+- **修复后静态检查**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b40-12-fix/check.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b40-12-fix/native-l0.txt) 289/289 OK，[仓库 L0](../../refactor/pure-rust-parity/astra-b40-12-fix/l0/validation.json) 3 条路径 PASS。
+- **待验证**　本轮未运行行为测试或全量测试，待 Group 按更新后的清单隔离复跑 B40。原 WARNING 保留。未验收、未提交、未发布。

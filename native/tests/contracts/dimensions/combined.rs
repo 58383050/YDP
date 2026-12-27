@@ -92,3 +92,52 @@ fn discarding_a_toggle_does_not_reveal_hidden_versions_or_erase_a_saved_negation
     );
     apply(&d, &["visible=排除以下条件", COPY, "copied=rain"], &[5, 6]);
 }
+
+// 84 rollback and 04-01 save failure. The trigger refuses only a real
+// attempted replacement. A fresh view must still see both old settings.
+#[test]
+fn rejected_filter_write_never_publishes_half_a_settings_change() {
+    for key in ["waterfall_blacklist","waterfall_resolution_filter"] {
+        let d = tagged();
+        inject(d.path(), &format!("CREATE TRIGGER refuse_pref BEFORE UPDATE ON ui_pref
+            WHEN NEW.key='{key}' BEGIN SELECT RAISE(ABORT,'save refused'); END;"));
+        edit(&d, &[SELECT,"paste=fog","label=高",SAVE], &["panel=None","count=1 first=7 "]);
+        order(&d, &[7]);
+        inject(d.path(), "DROP TRIGGER refuse_pref");
+        apply(&d, &[COPY,"copied=rain",SELECT,"paste=fog","label=高"], &[4]);
+        apply(&d, &[COPY,"copied=fog","label=宽"], &[3]);
+    }
+}
+
+#[test]
+fn closed_drawer_receives_the_new_list_and_axis_without_an_explicit_refresh() {
+    let d = tagged();
+    let log = run(d.path(), &["headless","viewport=1200x2200","settings",
+        "label=标签与分辨率筛选",SELECT,"paste=fog","label=高",
+        "first-frame=label=应用筛选并返回首页","idle","open","visible=Y 4"]);
+    let first = log.lines().find(|line| line.starts_with("first ")).unwrap();
+    assert!(first.contains("panel=None"), "{log}");
+    let last = log.lines().filter(|line| line.starts_with("peak=")).next_back().unwrap();
+    assert!(last.contains("count=1 first=4 ") && last.contains("detail=4 "), "{log}");
+    order(&d, &[4]);
+    apply(&d, &[COPY,"copied=fog","label=宽"], &[3]);
+}
+
+#[test]
+fn cancelling_a_stale_two_field_draft_keeps_both_external_values() {
+    let d = tagged();
+    let log = crate::contracts::seeking::checkpoint(&d,
+        &["viewport=1200x2200","settings","label=标签与分辨率筛选",
+            SELECT,"paste=snow","label=反选"],
+        r#"BEGIN;
+        UPDATE ui_pref SET value='["fog"]' WHERE key='waterfall_blacklist';
+        UPDATE ui_pref SET value='{"enabled":true,"root":{"kind":"cmp","axis":"height","op":"gte","value":1700}}'
+            WHERE key='waterfall_resolution_filter';
+        COMMIT;"#,
+        Some(&["open","visible=Y 4"]), &[COPY,"copied=snow","visible=排除以下条件","back"]);
+    let (other, local) = log.split_once("checkpoint").unwrap();
+    assert!(other.contains("detail=4 "), "{log}");
+    assert!(local.contains("panel=None"), "{log}");
+    order(&d, &[4]);
+    apply(&d, &[COPY,"copied=fog","absent=排除以下条件","label=宽"], &[3]);
+}

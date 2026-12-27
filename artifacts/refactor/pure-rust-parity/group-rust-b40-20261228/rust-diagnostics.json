@@ -1,0 +1,14 @@
+{
+  "warningCount": 0,
+  "errorCount": 3,
+  "panicCount": 1,
+  "warnings": [],
+  "errors": [
+    "Error: \"没有可见控件 Y 121\"",
+    "error: test failed, to rerun pass `--test parity`",
+    "error: 1 target failed:"
+  ],
+  "panics": [
+    "thread 'contracts::foreground_catalog::leaving_an_old_detail_for_the_last_page_paints_only_the_current_neighbor' (49876) panicked at tests\\contracts\\foreground_catalog.rs:290:34:"
+  ]
+}
