@@ -224,3 +224,8 @@ fn reviewed_archive_exit_does_not_rewrite_other_persistent_records() {
         assert_eq!(pref, "true", "EA-SUP-11");
     }
 }
+
+sources! {
+    cross_site_image_order, "EA-552", "disabled","","1","Y 1","P 101","image=Y tags=Y","Dan";
+    confirmed_loss, "EA-598", "disabled","P","1","Y 1","D 102","image=Y tags=Y","Dan";
+}

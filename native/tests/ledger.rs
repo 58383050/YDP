@@ -361,3 +361,4 @@ visual_choices! {
 mod task_rules;
 mod result_rules;
 mod notice_rules;
+mod effective;

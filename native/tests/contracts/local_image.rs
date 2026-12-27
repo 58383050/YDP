@@ -169,3 +169,38 @@ fn an_unrelated_works_original_is_never_reused_between_detail_pages() {
         &["detail=2 ", "original=false"],
     );
 }
+
+// The desktop must use the actual linked bytes even when the ordinary cover
+// has disappeared. Regenerating a persistent thumbnail is a separate contract.
+fn missing_cover(ea: &str, width: u32, height: u32) {
+    let d = originals();
+    save(&d, width, height);
+    let root = d.path();
+    let original = root.join("originals/studio/saved.png");
+    let before = fs::read(&original).unwrap();
+    fs::remove_file(root.join("covers/1.webp")).unwrap();
+    let paths = transport::observe(
+        |_, _| (503, vec![]),
+        |port| {
+            inject(root, &format!(
+                "UPDATE work_source SET origin_url='http://127.0.0.1:{port}/remote.webp'
+                 WHERE work_id=1;"
+            ));
+            let screen = gui(root, &["next", "label=只看新站", "open", "visible=Y 1"]);
+            assert!(screen.contains(&format!("original=true pixels={width}x{height}")), "{ea} {screen}");
+            assert_eq!(fs::read(&original).unwrap(), before, "{ea}");
+            assert_eq!(json(root, &["download", "history"])["history"], serde_json::json!([]), "{ea}");
+        },
+    );
+    assert!(paths.is_empty(), "{ea} {paths:?}");
+}
+
+#[test]
+fn missing_thumbnail_keeps_the_complete_original_available() {
+    missing_cover("EA-742", 37, 29);
+}
+
+#[test]
+fn reuse_reads_actual_pixels_instead_of_trusting_the_cached_size() {
+    missing_cover("EA-883", 43, 61);
+}

@@ -240,3 +240,28 @@ fn confirmed_startup_switch_routes_background_requests_to_selected_library() {
     assert_eq!(v["tasks"][0]["status"], "done");
     assert_eq!(c, ["/post.json?page=1&limit=100&tags=later"]);
 }
+
+#[test]
+fn startup_catalog_does_not_require_a_full_scan_before_navigation() {
+    dashboard_return("EA-661", "run", &[
+        "open", "visible=Y 41", "right", "visible=Y 42", "idle", "left", "visible=Y 41", "back",
+    ]);
+}
+
+#[test]
+fn rate_limited_startup_keeps_cached_detail_and_other_site_available() {
+    let d = library();
+    fetch(d.path(), "limited", &["11"], "1", |_| (429, ""));
+    let paths = desktop(
+        &d,
+        &["next", "open", "visible=Y 41", "right", "visible=Y 42", "back",
+          "crawl", "visible=目录任务", "back", "click=110,155", "visible=Y 41"],
+        &["page=2/4 count=40 first=41 ", "detail=41 ", "painted=true"],
+        &["11", "12"],
+    );
+    assert_eq!(paths, ["/posts.json?page=1&limit=100&tags=alice"], "EA-LAT-M06-01");
+    let v = json(d.path(), &["crawl", "monitor", "background"]);
+    assert_eq!(v["tasks"][0]["requests"], 0, "EA-LAT-M06-01");
+    assert_eq!(v["tasks"][1]["requests"], 1, "EA-LAT-M06-01");
+    assert_eq!(v["tasks"][1]["status"], "done", "EA-LAT-M06-01");
+}

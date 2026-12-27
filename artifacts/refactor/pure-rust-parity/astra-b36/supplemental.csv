@@ -1,0 +1,8 @@
+Source,TestId,Observed,Remaining,Status
+tests/integration/crawl/1098-catalog-start.test.mjs,contracts::catalog::paged_history::danbooru_short_tail_survives_restart,D 两页 21 件与空页结束，逐次重启及幂等重放,未验证自动绑定补扫和后台目录竞争,未运行
+tests/integration/crawl/1098-catalog-start.test.mjs,contracts::catalog::paged_history::danbooru_rejects_partial_second_page,无效尾页原子拒绝，原页重试，保留前页,原生按页码，未核 JS 游标协议,未运行
+tests/e2e/waterfall/dashboard-switch-cover-keepalive.spec.js,contracts::foreground_catalog::startup_catalog_does_not_require_a_full_scan_before_navigation,双来源启动中往返详情、仪表盘、卡片位置和请求数,浏览器封面句柄与时间未测,未运行
+docs/dashboard-switch-cover-slowdown-diagnostics.md,contracts::foreground_catalog::startup_catalog_does_not_require_a_full_scan_before_navigation,核对返回后卡片序列、绘制及后台请求,未测长时延迟、WAL 和端口事件量,未运行
+tests/e2e/dashboard/654-dashboard-exit.spec.js,contracts::foreground_catalog::rate_limited_startup_keeps_cached_detail_and_other_site_available,Y 限流时退出仪表盘后重开第二页首图，D 独立执行,未测真实键盘和浏览器,未运行
+tests/integration/cover/742-local-resize-and-pixiv-aspect.test.js,contracts::local_image::missing_thumbnail_keeps_the_complete_original_available,无普通封面时按本地原图实际宽高查看且无远端请求,未核缩放写回及 P URL,未运行
+tests/unit/b12/883-cover-reuses-local-original.test.mjs,contracts::local_image::reuse_reads_actual_pixels_instead_of_trusting_the_cached_size,本地尺寸变更、文件不改、无下载历史和网络回源,未核内容键命中和缩略图复用,未运行

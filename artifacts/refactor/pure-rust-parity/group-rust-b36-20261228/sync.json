@@ -1,0 +1,91 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b36.txt",
+    "scopeSha256":  "91A3D4B1BC761316F16D73BC1333EE264912B4519498DDD7D79DF5CC157BBE9E",
+    "scopeCount":  273,
+    "copiedCount":  14,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/catalog.rs",
+                       "reason":  "hash",
+                       "before":  "EB608BBDE487BAE5C64F4428B60071093B27341C96B32D60B76593D002C50DA1",
+                       "after":  "D6CDF449DEBDABC9C64AA4FFC930672E22DBC4179B125659E72AEB43378791D8"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/ownership.rs",
+                       "reason":  "hash",
+                       "before":  "FE38C2AA9366AFF6A911339DBB04F089CBBC49E55362C3296F07FD058A7DAA32",
+                       "after":  "4A85ECEED6F3A7923A75803693A517754F4A85FDCDE1DC8923A8B7AB25EA1B42"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/paged_history.rs",
+                       "reason":  "missing",
+                       "sha256":  "205A7AECF2C2A4636C4F1546FA2DBB5440594DFE82A4A04846D12E272C241100"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/participants.rs",
+                       "reason":  "hash",
+                       "before":  "58CE5C53F4C414093D771C46C771DDC9A041204CF7462C66F6FE10C00C7CE6BB",
+                       "after":  "5FB1DAEE6E45AADF1E6092DEE08945294FB20E0942F7801D1D46362625B3E00C"
+                   },
+                   {
+                       "path":  "native/tests/contracts/foreground_catalog.rs",
+                       "reason":  "hash",
+                       "before":  "0F0FFF1767D6E68B3FE18FC3539AF6794CF38B5E1DEA79DE4B996EFA0950787E",
+                       "after":  "0884F5187B58B892D3913CBB31B57C6C573EA3D738252F21D50C5A8F42227E13"
+                   },
+                   {
+                       "path":  "native/tests/contracts/local_image.rs",
+                       "reason":  "hash",
+                       "before":  "98E639CA83805EF12273ACB35F7AFE97F97E10F5FA4E73A0186276F662876678",
+                       "after":  "404427FEEA723B06F3780ADE586E5DDFDAA51AABD6F500A8F12E263CBCAAB705"
+                   },
+                   {
+                       "path":  "native/tests/contracts/priority_boundaries.rs",
+                       "reason":  "hash",
+                       "before":  "51CAB4C2E048EBC07EAC56BC22DB5DC8A120E46AEA613B993F502E9FCC937062",
+                       "after":  "8C428D9F984BEB91BBF740BBC19014562FC14032F12FF0808BB6B5647ED2C444"
+                   },
+                   {
+                       "path":  "native/tests/effective/artists.rs",
+                       "reason":  "missing",
+                       "sha256":  "E36697506AFB7D39E9537BACFBBB4114B91A6989867D9760F598CB2815A91F3E"
+                   },
+                   {
+                       "path":  "native/tests/effective/dashboard.rs",
+                       "reason":  "missing",
+                       "sha256":  "C47EC050B16CED0D04252A2AA761B8913FD533201C834CC2D5B4F65B64001A69"
+                   },
+                   {
+                       "path":  "native/tests/effective/gallery.rs",
+                       "reason":  "missing",
+                       "sha256":  "A20FEAC041B2E26E2A9A081655DC71AEFCD0DDCEC7D59AF1C04217C1EB80CECC"
+                   },
+                   {
+                       "path":  "native/tests/effective/governance.rs",
+                       "reason":  "missing",
+                       "sha256":  "9796B80754359DA9971A4360D6B66C428D5C59C11C3EC44D5F63F956D454A452"
+                   },
+                   {
+                       "path":  "native/tests/effective/mod.rs",
+                       "reason":  "missing",
+                       "sha256":  "7B20C90A06C29BE57F1FCC5C1E73F7EAA157720855BD1D1E7BAEC378354EDC4B"
+                   },
+                   {
+                       "path":  "native/tests/effective/rulings.rs",
+                       "reason":  "missing",
+                       "sha256":  "B03F9479487E7D3D3C91B4B4A45F4709AE414414CB0F6B48B6349767EE168F8E"
+                   },
+                   {
+                       "path":  "native/tests/ledger.rs",
+                       "reason":  "hash",
+                       "before":  "155C5B4B751543077E1FD716D69934A9A4E94356AEE113AD390E70936E1C93EE",
+                       "after":  "10D864EABB7BD2E43F4134E34E9976E81F8C03E3DEADEC607E3663B3D5A701BC"
+                   }
+               ],
+    "unchangedCount":  259,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

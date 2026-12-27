@@ -226,3 +226,7 @@ cohorts! {
     away_participants, "EA-412-01", ["2","5"], "5", "viewport=850x900";
     away_peer_two_sites, "EA-412-02", ["2","7","1"], "1", "viewport=1500x960";
 }
+
+cohorts! {
+    picked_before_three_background_sites, "EA-SUP-05", ["3","2","8","5"], "5", "viewport=850x900";
+}

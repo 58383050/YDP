@@ -1,0 +1,16 @@
+{
+    "warningCount":  0,
+    "errorCount":  3,
+    "panicCount":  1,
+    "warnings":  [
+
+                 ],
+    "errors":  [
+                   "Error: \"没有可见控件 Y 41\"",
+                   "error: test failed, to rerun pass `--test parity`",
+                   "error: 1 target failed:"
+               ],
+    "panics":  [
+                   "thread \u0027contracts::foreground_catalog::startup_catalog_does_not_require_a_full_scan_before_navigation\u0027 (38064) panicked at tests\\desktop_fixture\\mod.rs:12:5:"
+               ]
+}

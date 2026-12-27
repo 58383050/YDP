@@ -1,0 +1,11 @@
+main 67e3f248
+B34 mapped 1900 + B35 153 + B36 260 = 2313 distinct effective IDs
+B36 vs B35 unmapped: identical sets, no duplicates, 0 remaining
+242 numbered obligations (EA-97 includes seq 1085) + 18 later decisions
+260 independent ledger test IDs, 260 file/line references, 260 unique matrix rows
+seq 420-430: 82 total, 21 previously linked, 61 added
+248 rules only, 12 rules + partial behavior, 2 supplemental behavior cases
+37 read-only hashes match workspace and fixed runner (including effective matrix)
+273 scope entries, 273 native-l0 OK rows, 273 L0 paths, checked=0 in generic size check
+maximum Rust 19804, maximum changed Rust 16609
+No behavioral test executed. Expected Group count 3156 = 855 ledger + 2067 parity + 234 other.

@@ -1,0 +1,2268 @@
+{
+    "assertionRowCount":  260,
+    "effectiveTotal":  260,
+    "effectivePassed":  260,
+    "effectiveFailed":  0,
+    "effectiveMissing":  0,
+    "effectiveFailedIds":  [
+
+                           ],
+    "effectiveMissingIds":  [
+
+                            ],
+    "behaviorRowCount":  14,
+    "behaviorTotal":  14,
+    "behaviorPassed":  14,
+    "behaviorFailed":  0,
+    "behaviorMissing":  0,
+    "behaviorFailedIds":  [
+
+                          ],
+    "behaviorMissingIds":  [
+
+                           ],
+    "supplementalRowCount":  7,
+    "supplementalTotal":  6,
+    "supplementalPassed":  6,
+    "supplementalFailed":  0,
+    "supplementalMissing":  0,
+    "supplementalFailedIds":  [
+
+                              ],
+    "supplementalMissingIds":  [
+
+                               ],
+    "newEntryTotal":  274,
+    "effectiveRows":  [
+                          {
+                              "testId":  "effective::artists::verified_home",
+                              "ea":  "EA-3-01",
+                              "rule":  "G-CAND-03",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::fast_scroll",
+                              "ea":  "EA-122",
+                              "rule":  "G-CAND-129",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::normal_row",
+                              "ea":  "EA-123",
+                              "rule":  "G-CAND-130",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::manage_sources",
+                              "ea":  "EA-126",
+                              "rule":  "G-CAND-133",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::disabled_schedule",
+                              "ea":  "EA-146-01",
+                              "rule":  "G-CAND-153",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::calendar_example",
+                              "ea":  "EA-146-02",
+                              "rule":  "G-CAND-153",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::same_identity",
+                              "ea":  "EA-146-03",
+                              "rule":  "G-CAND-153",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::separate_snooze",
+                              "ea":  "EA-146-04",
+                              "rule":  "G-CAND-153",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::intervals",
+                              "ea":  "EA-147",
+                              "rule":  "G-CAND-154",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::verified_response",
+                              "ea":  "EA-148",
+                              "rule":  "G-CAND-155",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::inconclusive",
+                              "ea":  "EA-149",
+                              "rule":  "G-CAND-156",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::offline_replay",
+                              "ea":  "EA-150",
+                              "rule":  "G-CAND-157",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::retry_clock",
+                              "ea":  "EA-151",
+                              "rule":  "G-CAND-158",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::real_request",
+                              "ea":  "EA-152",
+                              "rule":  "G-CAND-159",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::missed_checks",
+                              "ea":  "EA-153",
+                              "rule":  "G-CAND-160",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::first_wait",
+                              "ea":  "EA-154",
+                              "rule":  "G-CAND-161",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::redirect",
+                              "ea":  "EA-155",
+                              "rule":  "G-CAND-162",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::final_identity",
+                              "ea":  "EA-156",
+                              "rule":  "G-CAND-163",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::lawful_session",
+                              "ea":  "EA-157",
+                              "rule":  "G-CAND-164",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::platform_specific",
+                              "ea":  "EA-158",
+                              "rule":  "G-CAND-165",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::normal_commit",
+                              "ea":  "EA-159",
+                              "rule":  "G-CAND-166",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::already_disabled",
+                              "ea":  "EA-161",
+                              "rule":  "G-CAND-168",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::latest_disable",
+                              "ea":  "EA-164",
+                              "rule":  "G-CAND-172",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::rolling_day",
+                              "ea":  "EA-167",
+                              "rule":  "G-CAND-175",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::durable_gate",
+                              "ea":  "EA-169",
+                              "rule":  "G-CAND-177",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::probe_scope",
+                              "ea":  "EA-171",
+                              "rule":  "G-CAND-179",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::popover_height",
+                              "ea":  "EA-467-01",
+                              "rule":  "G-CAND-488",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::popover_side",
+                              "ea":  "EA-468-01",
+                              "rule":  "G-CAND-489",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::popover_scroll",
+                              "ea":  "EA-468-03",
+                              "rule":  "G-CAND-489",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::close_gestures",
+                              "ea":  "EA-469-01",
+                              "rule":  "G-CAND-490",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::delayed_close",
+                              "ea":  "EA-469-02",
+                              "rule":  "G-CAND-490",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::single_popover",
+                              "ea":  "EA-470-03",
+                              "rule":  "G-CAND-491",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::follow_anchor",
+                              "ea":  "EA-471-01",
+                              "rule":  "G-CAND-492",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::anchor_gone",
+                              "ea":  "EA-471-02",
+                              "rule":  "G-CAND-492",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::nested_scroll",
+                              "ea":  "EA-471-03",
+                              "rule":  "G-CAND-492",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::identity_boundary",
+                              "ea":  "EA-471-04",
+                              "rule":  "G-CAND-492",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::mixed_rows",
+                              "ea":  "EA-474-01",
+                              "rule":  "G-CAND-495",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::sidebar_scope",
+                              "ea":  "EA-474-02",
+                              "rule":  "G-CAND-495",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::former_member",
+                              "ea":  "EA-477-02",
+                              "rule":  "G-CAND-498",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::correct_pid",
+                              "ea":  "EA-482-01",
+                              "rule":  "G-CAND-503",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::hide_dispute",
+                              "ea":  "EA-486-01",
+                              "rule":  "G-CAND-507",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::unlink",
+                              "ea":  "EA-488-01",
+                              "rule":  "G-CAND-509",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::separate_replace",
+                              "ea":  "EA-488-03",
+                              "rule":  "G-CAND-509",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::undo",
+                              "ea":  "EA-492-02",
+                              "rule":  "G-CAND-513",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::review_boundary",
+                              "ea":  "EA-492-04",
+                              "rule":  "G-CAND-513",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::no_new_layout",
+                              "ea":  "EA-493-04",
+                              "rule":  "G-CAND-514",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::society_exception",
+                              "ea":  "EA-495-04",
+                              "rule":  "G-CAND-516",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::competing_groups",
+                              "ea":  "EA-496-01",
+                              "rule":  "G-CAND-517",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::toolbar_motion",
+                              "ea":  "EA-506-04",
+                              "rule":  "G-CAND-527",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::no_presumed_acceptance",
+                              "ea":  "EA-506-05",
+                              "rule":  "G-CAND-527",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::solo_scope",
+                              "ea":  "EA-511-05",
+                              "rule":  "G-CAND-532",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::society_row",
+                              "ea":  "EA-512-01",
+                              "rule":  "G-CAND-533",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::main_row",
+                              "ea":  "EA-512-02",
+                              "rule":  "G-CAND-533",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::preserve_sidebar",
+                              "ea":  "EA-512-04",
+                              "rule":  "G-CAND-533",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::strong_link",
+                              "ea":  "EA-539",
+                              "rule":  "GM-003",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::unlink_artist",
+                              "ea":  "EA-542",
+                              "rule":  "GM-009",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::readd_artist",
+                              "ea":  "EA-546",
+                              "rule":  "GM-065",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::unknown_folder",
+                              "ea":  "EA-547",
+                              "rule":  "GM-073",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::earliest_upload",
+                              "ea":  "EA-552",
+                              "rule":  "GM-131",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::extra_account",
+                              "ea":  "EA-553",
+                              "rule":  "GM-132",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::rename_history",
+                              "ea":  "EA-556",
+                              "rule":  "GM-213",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::unarchive",
+                              "ea":  "EA-559",
+                              "rule":  "GM-238",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::periodic_check",
+                              "ea":  "EA-560",
+                              "rule":  "GM-239",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::catch_up",
+                              "ea":  "EA-561",
+                              "rule":  "GM-240",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::remove_folder",
+                              "ea":  "EA-570",
+                              "rule":  "GM-061",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::discover_folder",
+                              "ea":  "EA-571",
+                              "rule":  "GM-062",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::sync_scope",
+                              "ea":  "EA-574",
+                              "rule":  "GM-079",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::cache_cleanup",
+                              "ea":  "EA-576",
+                              "rule":  "GM-142",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::switch_root",
+                              "ea":  "EA-580",
+                              "rule":  "GM-173",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::stop_one_artist",
+                              "ea":  "EA-581",
+                              "rule":  "GM-175",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::purge_history",
+                              "ea":  "EA-582",
+                              "rule":  "GM-226",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::remove_now",
+                              "ea":  "EA-583",
+                              "rule":  "GM-227",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::open_preview",
+                              "ea":  "EA-584",
+                              "rule":  "GM-228",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::pause_rename",
+                              "ea":  "EA-590",
+                              "rule":  "GM-290",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::retry_rename",
+                              "ea":  "EA-591",
+                              "rule":  "GM-291",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::artists::centered_modal",
+                              "ea":  "EA-1009",
+                              "rule":  "F17-UI04-SOURCE-UI01",
+                              "module":  "artists",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::expand_card",
+                              "ea":  "EA-225",
+                              "rule":  "G-CAND-233",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::regular_width",
+                              "ea":  "EA-240",
+                              "rule":  "G-CAND-252",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::narrow_width",
+                              "ea":  "EA-245",
+                              "rule":  "G-CAND-257",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::footer_area",
+                              "ea":  "EA-253",
+                              "rule":  "G-CAND-266",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::footer_content",
+                              "ea":  "EA-254",
+                              "rule":  "G-CAND-267",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::interview_gate",
+                              "ea":  "EA-256",
+                              "rule":  "G-CAND-269",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::defer_html",
+                              "ea":  "EA-257",
+                              "rule":  "G-CAND-270",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::no_close",
+                              "ea":  "EA-420-01",
+                              "rule":  "G-CAND-437",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::expiry",
+                              "ea":  "EA-420-02",
+                              "rule":  "G-CAND-437",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::filters",
+                              "ea":  "EA-420-03",
+                              "rule":  "G-CAND-437",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::container",
+                              "ea":  "EA-420-04",
+                              "rule":  "G-CAND-437",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::close_scope",
+                              "ea":  "EA-420-06",
+                              "rule":  "G-CAND-437",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::locate_failure",
+                              "ea":  "EA-421-01",
+                              "rule":  "G-CAND-438",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::click_required",
+                              "ea":  "EA-421-02",
+                              "rule":  "G-CAND-438",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::original_clock",
+                              "ea":  "EA-421-03",
+                              "rule":  "G-CAND-438",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::visible_only",
+                              "ea":  "EA-421-04",
+                              "rule":  "G-CAND-438",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::failure_controls",
+                              "ea":  "EA-421-05",
+                              "rule":  "G-CAND-438",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::feedback_scope",
+                              "ea":  "EA-421-07",
+                              "rule":  "G-CAND-438",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::replace_text",
+                              "ea":  "EA-422-01",
+                              "rule":  "G-CAND-439",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::one_line",
+                              "ea":  "EA-422-02",
+                              "rule":  "G-CAND-439",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::nonblocking",
+                              "ea":  "EA-422-03",
+                              "rule":  "G-CAND-439",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::preserve_lifetime",
+                              "ea":  "EA-422-04",
+                              "rule":  "G-CAND-439",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::layout_scope",
+                              "ea":  "EA-422-05",
+                              "rule":  "G-CAND-439",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::motion",
+                              "ea":  "EA-422-06",
+                              "rule":  "G-CAND-439",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::hold_failure",
+                              "ea":  "EA-423-01",
+                              "rule":  "G-CAND-440",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::three_seconds",
+                              "ea":  "EA-423-02",
+                              "rule":  "G-CAND-440",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::validity",
+                              "ea":  "EA-423-03",
+                              "rule":  "G-CAND-440",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::success_only",
+                              "ea":  "EA-423-04",
+                              "rule":  "G-CAND-440",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::long_names",
+                              "ea":  "EA-423-05",
+                              "rule":  "G-CAND-440",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::no_restore",
+                              "ea":  "EA-423-06",
+                              "rule":  "G-CAND-440",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::retry_target",
+                              "ea":  "EA-424-01",
+                              "rule":  "G-CAND-441",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::recheck",
+                              "ea":  "EA-424-02",
+                              "rule":  "G-CAND-441",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::retry_success",
+                              "ea":  "EA-424-03",
+                              "rule":  "G-CAND-441",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::no_reset",
+                              "ea":  "EA-424-04",
+                              "rule":  "G-CAND-441",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::expired",
+                              "ea":  "EA-424-05",
+                              "rule":  "G-CAND-441",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::retry_scope",
+                              "ea":  "EA-424-06",
+                              "rule":  "G-CAND-441",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::hover_target",
+                              "ea":  "EA-425-01",
+                              "rule":  "G-CAND-446",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::contrast",
+                              "ea":  "EA-425-02",
+                              "rule":  "G-CAND-446",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::no_shift",
+                              "ea":  "EA-425-03",
+                              "rule":  "G-CAND-446",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::hover_pause",
+                              "ea":  "EA-425-04",
+                              "rule":  "G-CAND-446",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::highlight_motion",
+                              "ea":  "EA-425-06",
+                              "rule":  "G-CAND-446",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::fade_out",
+                              "ea":  "EA-426-01",
+                              "rule":  "G-CAND-447",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::immediate_removal",
+                              "ea":  "EA-426-02",
+                              "rule":  "G-CAND-447",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::reading_anchor",
+                              "ea":  "EA-426-03",
+                              "rule":  "G-CAND-447",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::last_notice",
+                              "ea":  "EA-426-04",
+                              "rule":  "G-CAND-447",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::removal_scope",
+                              "ea":  "EA-426-07",
+                              "rule":  "G-CAND-447",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::fade_in",
+                              "ea":  "EA-427-01",
+                              "rule":  "G-CAND-448",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::independent_start",
+                              "ea":  "EA-427-02",
+                              "rule":  "G-CAND-448",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::no_steal",
+                              "ea":  "EA-427-03",
+                              "rule":  "G-CAND-448",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::first_notice",
+                              "ea":  "EA-427-04",
+                              "rule":  "G-CAND-448",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::hover_isolation",
+                              "ea":  "EA-427-05",
+                              "rule":  "G-CAND-448",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::insertion_scope",
+                              "ea":  "EA-427-07",
+                              "rule":  "G-CAND-448",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::grow",
+                              "ea":  "EA-428-01",
+                              "rule":  "G-CAND-449",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::parallel_motion",
+                              "ea":  "EA-428-02",
+                              "rule":  "G-CAND-449",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::real_time",
+                              "ea":  "EA-428-03",
+                              "rule":  "G-CAND-449",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::preserve_scroll",
+                              "ea":  "EA-428-04",
+                              "rule":  "G-CAND-449",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::thin_thumb",
+                              "ea":  "EA-428-05",
+                              "rule":  "G-CAND-449",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::withdrawals",
+                              "ea":  "EA-428-06",
+                              "rule":  "G-CAND-449",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::height_scope",
+                              "ea":  "EA-428-07",
+                              "rule":  "G-CAND-449",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::reserve_track",
+                              "ea":  "EA-429-01",
+                              "rule":  "G-CAND-450",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::hidden_thumb",
+                              "ea":  "EA-429-02",
+                              "rule":  "G-CAND-450",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::geometry",
+                              "ea":  "EA-429-03",
+                              "rule":  "G-CAND-450",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::ellipsis",
+                              "ea":  "EA-429-04",
+                              "rule":  "G-CAND-450",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::existing_height",
+                              "ea":  "EA-429-05",
+                              "rule":  "G-CAND-450",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::result_scope",
+                              "ea":  "EA-430-01",
+                              "rule":  "G-CAND-451",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::tab_boundary",
+                              "ea":  "EA-430-02",
+                              "rule":  "G-CAND-451",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::reading_position",
+                              "ea":  "EA-430-04",
+                              "rule":  "G-CAND-451",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::overview_limits",
+                              "ea":  "EA-430-06",
+                              "rule":  "G-CAND-451",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::rescan_confirmation",
+                              "ea":  "EA-625",
+                              "rule":  "GM-219",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::shared_fifo",
+                              "ea":  "EA-633",
+                              "rule":  "GM-241",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::overlapping_scans",
+                              "ea":  "EA-634",
+                              "rule":  "GM-242",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::concurrent_discovery",
+                              "ea":  "EA-639",
+                              "rule":  "GM-327",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::retention",
+                              "ea":  "EA-825",
+                              "rule":  "GM-164",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::log_search",
+                              "ea":  "EA-827",
+                              "rule":  "GM-166",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::admission_pipeline",
+                              "ea":  "EA-1033",
+                              "rule":  "G05",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::dashboard::dimensions_first",
+                              "ea":  "EA-1038",
+                              "rule":  "G11",
+                              "module":  "dashboard",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::supported_accounts",
+                              "ea":  "EA-88",
+                              "rule":  "G-CAND-94",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::foreground_transfer",
+                              "ea":  "EA-94",
+                              "rule":  "G-CAND-100",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::dedicated_details",
+                              "ea":  "EA-95",
+                              "rule":  "G-CAND-101",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::isolated_details",
+                              "ea":  "EA-96",
+                              "rule":  "G-CAND-102",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::lifo_budget",
+                              "ea":  "EA-97",
+                              "rule":  "G-CAND-103",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::background_limits",
+                              "ea":  "EA-98",
+                              "rule":  "G-CAND-104",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::temporary_failure",
+                              "ea":  "EA-598",
+                              "rule":  "GM-076",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::resume_login",
+                              "ea":  "EA-813",
+                              "rule":  "GM-135",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::multi_client",
+                              "ea":  "EA-814",
+                              "rule":  "GM-174",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::disconnected_view",
+                              "ea":  "EA-815",
+                              "rule":  "GM-178",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::failed_actions",
+                              "ea":  "EA-816",
+                              "rule":  "GM-179",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::foreground_priority",
+                              "ea":  "EA-818",
+                              "rule":  "GM-188",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::loopback",
+                              "ea":  "EA-822",
+                              "rule":  "GM-212",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::manual_launch",
+                              "ea":  "EA-823",
+                              "rule":  "GM-214",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::browser_start",
+                              "ea":  "EA-824",
+                              "rule":  "GM-215",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::shared_pool",
+                              "ea":  "EA-1084",
+                              "rule":  "R09-IMAGE-SHARED-03",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::split_login",
+                              "ea":  "EA-1095",
+                              "rule":  "S08",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::translation",
+                              "ea":  "EA-41",
+                              "rule":  "G-CAND-46",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::overflow_hint",
+                              "ea":  "EA-459-01",
+                              "rule":  "G-CAND-480",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::snap",
+                              "ea":  "EA-460-01",
+                              "rule":  "G-CAND-481",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::snap_motion",
+                              "ea":  "EA-460-03",
+                              "rule":  "G-CAND-481",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::hover",
+                              "ea":  "EA-461-01",
+                              "rule":  "G-CAND-482",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::affordance",
+                              "ea":  "EA-461-03",
+                              "rule":  "G-CAND-482",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::pressed",
+                              "ea":  "EA-463-01",
+                              "rule":  "G-CAND-484",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::stable_bounds",
+                              "ea":  "EA-463-02",
+                              "rule":  "G-CAND-484",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::cancel_press",
+                              "ea":  "EA-463-03",
+                              "rule":  "G-CAND-484",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::no_latch",
+                              "ea":  "EA-464-01",
+                              "rule":  "G-CAND-485",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::visual_scope",
+                              "ea":  "EA-464-03",
+                              "rule":  "G-CAND-485",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::upload_time",
+                              "ea":  "EA-644",
+                              "rule":  "GM-020",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::resume_nearby",
+                              "ea":  "EA-651",
+                              "rule":  "GM-052",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::clear_cover",
+                              "ea":  "EA-655",
+                              "rule":  "GM-083",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::prefill",
+                              "ea":  "EA-661",
+                              "rule":  "GM-148",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::reveal_local",
+                              "ea":  "EA-696",
+                              "rule":  "GM-114",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::reuse_complete",
+                              "ea":  "EA-704",
+                              "rule":  "GM-203",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::reuse_inflight",
+                              "ea":  "EA-705",
+                              "rule":  "GM-204",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::close_preview",
+                              "ea":  "EA-706",
+                              "rule":  "GM-205",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::resume_dpy",
+                              "ea":  "EA-758",
+                              "rule":  "GM-122",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::restart_filters",
+                              "ea":  "EA-1073",
+                              "rule":  "RUN-07",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::keep_features",
+                              "ea":  "EA-124-02",
+                              "rule":  "G-CAND-131",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::exclude_shell",
+                              "ea":  "EA-125-01",
+                              "rule":  "G-CAND-132",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::stop_removed",
+                              "ea":  "EA-719",
+                              "rule":  "GM-088",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::regenerate_local",
+                              "ea":  "EA-742",
+                              "rule":  "GM-147",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::targeted_clear",
+                              "ea":  "EA-743",
+                              "rule":  "GM-149",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::lazy_rebuild",
+                              "ea":  "EA-745",
+                              "rule":  "GM-229",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::visible_first",
+                              "ea":  "EA-746",
+                              "rule":  "GM-230",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::retry_cover",
+                              "ea":  "EA-747",
+                              "rule":  "GM-305",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::no_eager_fill",
+                              "ea":  "EA-750",
+                              "rule":  "GM-313",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::suspicious",
+                              "ea":  "EA-798",
+                              "rule":  "GM-266",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::postpone_review",
+                              "ea":  "EA-799",
+                              "rule":  "GM-267",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::skip_pending",
+                              "ea":  "EA-801",
+                              "rule":  "GM-269",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::single_retry",
+                              "ea":  "EA-803",
+                              "rule":  "GM-271",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::none_selected",
+                              "ea":  "EA-805",
+                              "rule":  "GM-274",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::select_visible",
+                              "ea":  "EA-806",
+                              "rule":  "GM-275",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::cumulative",
+                              "ea":  "EA-807",
+                              "rule":  "GM-276",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::clear_visible",
+                              "ea":  "EA-808",
+                              "rule":  "GM-277",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::gallery::no_reconfirm",
+                              "ea":  "EA-809",
+                              "rule":  "GM-278",
+                              "module":  "gallery",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::deferred_choice",
+                              "ea":  "EA-1011",
+                              "rule":  "F17-UI01-NAVIGATION-REGRILL-01",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::decision_order",
+                              "ea":  "EA-1076",
+                              "rule":  "RUN-10",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::withdrawn_items",
+                              "ea":  "EA-1077",
+                              "rule":  "RUN-11",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::legacy_baseline",
+                              "ea":  "EA-1029",
+                              "rule":  "G01",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::disambiguate_questions",
+                              "ea":  "EA-1037",
+                              "rule":  "G10",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::compare_locked",
+                              "ea":  "EA-1042",
+                              "rule":  "G04-SOURCE-AUDIT",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::audit_candidates",
+                              "ea":  "EA-1060",
+                              "rule":  "G-FEAT-ARCHIVE-20261026",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::evidence_before_question",
+                              "ea":  "EA-1061",
+                              "rule":  "G-GRILL-BATCH-DETAIL-20261026",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::cross_feature_batch",
+                              "ea":  "EA-1062",
+                              "rule":  "G-GRILL-BATCH-DETAIL-20261026-ADDENDUM",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::outline_first",
+                              "ea":  "EA-1063",
+                              "rule":  "G-GOV-ARCH-CODE-QUALITY-20261029",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::preview_gate",
+                              "ea":  "EA-1064",
+                              "rule":  "G-GOV-UI-PREIMPLEMENTATION-20261029",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::missing_list",
+                              "ea":  "EA-503-01",
+                              "rule":  "G-CAND-524",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::list_scope",
+                              "ea":  "EA-503-05",
+                              "rule":  "G-CAND-524",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::management_entry",
+                              "ea":  "EA-520-01",
+                              "rule":  "G-CAND-541",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::import_fairness",
+                              "ea":  "EA-785",
+                              "rule":  "GM-255",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::request_replacement",
+                              "ea":  "EA-790",
+                              "rule":  "GM-260",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::no_sidebar",
+                              "ea":  "EA-1049",
+                              "rule":  "G25",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::no_notifications",
+                              "ea":  "EA-1050",
+                              "rule":  "G26",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::preferences",
+                              "ea":  "EA-84",
+                              "rule":  "G-CAND-90",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::save_draft",
+                              "ea":  "EA-515-01",
+                              "rule":  "G-CAND-536",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::discard_draft",
+                              "ea":  "EA-515-02",
+                              "rule":  "G-CAND-536",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::keyboard_order",
+                              "ea":  "EA-516-03",
+                              "rule":  "G-CAND-537",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::home_evidence",
+                              "ea":  "EA-830",
+                              "rule":  "PF-002",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::incremental",
+                              "ea":  "EA-863",
+                              "rule":  "PF-035",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::original_cover",
+                              "ea":  "EA-883",
+                              "rule":  "PF-055",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::selection_translation",
+                              "ea":  "EA-894",
+                              "rule":  "PF-066",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::creator_tags",
+                              "ea":  "EA-896",
+                              "rule":  "PF-068",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::missing_bulk",
+                              "ea":  "EA-898",
+                              "rule":  "PF-070",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::source_filter",
+                              "ea":  "EA-917",
+                              "rule":  "PF-089",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::feedback_position",
+                              "ea":  "EA-920",
+                              "rule":  "PF-092",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::same_creator",
+                              "ea":  "EA-941",
+                              "rule":  "PF-113",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::new_directory",
+                              "ea":  "EA-943",
+                              "rule":  "PF-115",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::extra_sites",
+                              "ea":  "EA-960",
+                              "rule":  "FS012",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::governance::health_recovery",
+                              "ea":  "EA-985",
+                              "rule":  "FS037",
+                              "module":  "governance",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::sup_03",
+                              "ea":  "EA-SUP-03",
+                              "rule":  "B04",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::sup_05",
+                              "ea":  "EA-SUP-05",
+                              "rule":  "B04",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_adj_03",
+                              "ea":  "EA-LAT-ADJ-03",
+                              "rule":  "B03",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_adj_07",
+                              "ea":  "EA-LAT-ADJ-07",
+                              "rule":  "B05",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_adj_08",
+                              "ea":  "EA-LAT-ADJ-08",
+                              "rule":  "B05",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_adj_10",
+                              "ea":  "EA-LAT-ADJ-10",
+                              "rule":  "B05",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_adj_11",
+                              "ea":  "EA-LAT-ADJ-11",
+                              "rule":  "B07",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_adj_12",
+                              "ea":  "EA-LAT-ADJ-12",
+                              "rule":  "B07",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_adj_15",
+                              "ea":  "EA-LAT-ADJ-15",
+                              "rule":  "B07",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_adj_16",
+                              "ea":  "EA-LAT-ADJ-16",
+                              "rule":  "B12",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_m04_04",
+                              "ea":  "EA-LAT-M04-04",
+                              "rule":  "B05",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_m04_05",
+                              "ea":  "EA-LAT-M04-05",
+                              "rule":  "B05",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_m06_01",
+                              "ea":  "EA-LAT-M06-01",
+                              "rule":  "B12",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_m06_03",
+                              "ea":  "EA-LAT-M06-03",
+                              "rule":  "B12",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_m06_04",
+                              "ea":  "EA-LAT-M06-04",
+                              "rule":  "B12",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_naming",
+                              "ea":  "EA-LAT-NAMING",
+                              "rule":  "B06",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_gate",
+                              "ea":  "EA-LAT-GATE",
+                              "rule":  "B12",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          },
+                          {
+                              "testId":  "effective::rulings::lat_acct_03",
+                              "ea":  "EA-LAT-ACCT-03",
+                              "rule":  "B03",
+                              "module":  "rulings",
+                              "passed":  true,
+                              "failed":  false
+                          }
+                      ],
+    "behaviorRows":  [
+                         {
+                             "ea":  "EA-88",
+                             "testId":  "contracts::catalog::ownership::registered_extra_only",
+                             "path":  "native/tests/contracts/catalog/ownership.rs#L140",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "EA-468-03",
+                             "testId":  "contracts::catalog::ownership::no_excluded_account",
+                             "path":  "native/tests/contracts/catalog/ownership.rs#L141",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "EA-470-03",
+                             "testId":  "contracts::catalog::ownership::reject_excluded_before_fetch",
+                             "path":  "native/tests/contracts/catalog/ownership.rs#L142",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "EA-471-04",
+                             "testId":  "contracts::catalog::ownership::no_phantom_owner",
+                             "path":  "native/tests/contracts/catalog/ownership.rs#L143",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "EA-SUP-05",
+                             "testId":  "contracts::catalog::participants::picked_before_three_background_sites",
+                             "path":  "native/tests/contracts/catalog/participants.rs#L231",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "EA-552",
+                             "testId":  "contracts::priority_boundaries::cross_site_image_order",
+                             "path":  "native/tests/contracts/priority_boundaries.rs#L229",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "EA-598",
+                             "testId":  "contracts::priority_boundaries::confirmed_loss",
+                             "path":  "native/tests/contracts/priority_boundaries.rs#L230",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "EA-661",
+                             "testId":  "contracts::foreground_catalog::startup_catalog_does_not_require_a_full_scan_before_navigation",
+                             "path":  "native/tests/contracts/foreground_catalog.rs#L245",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "EA-LAT-M06-01",
+                             "testId":  "contracts::foreground_catalog::rate_limited_startup_keeps_cached_detail_and_other_site_available",
+                             "path":  "native/tests/contracts/foreground_catalog.rs#L252",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "EA-742",
+                             "testId":  "contracts::local_image::missing_thumbnail_keeps_the_complete_original_available",
+                             "path":  "native/tests/contracts/local_image.rs#L199",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "EA-883",
+                             "testId":  "contracts::local_image::reuse_reads_actual_pixels_instead_of_trusting_the_cached_size",
+                             "path":  "native/tests/contracts/local_image.rs#L204",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "danbooru_short_tail_survives_restart",
+                             "testId":  "contracts::catalog::paged_history::danbooru_short_tail_survives_restart",
+                             "path":  "native/tests/contracts/catalog/paged_history.rs#L82",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "danbooru_rejects_partial_second_page",
+                             "testId":  "contracts::catalog::paged_history::danbooru_rejects_partial_second_page",
+                             "path":  "native/tests/contracts/catalog/paged_history.rs#L87",
+                             "passed":  true,
+                             "failed":  false
+                         },
+                         {
+                             "ea":  "EA-1033",
+                             "testId":  "contracts::catalog::paged_history::yande_keeps_one_record_per_work_across_retry",
+                             "path":  "native/tests/contracts/catalog/paged_history.rs#L92",
+                             "passed":  true,
+                             "failed":  false
+                         }
+                     ],
+    "supplementalDetails":  [
+                                {
+                                    "source":  "tests/integration/crawl/1098-catalog-start.test.mjs",
+                                    "testId":  "contracts::catalog::paged_history::danbooru_rejects_partial_second_page",
+                                    "observed":  "无效尾页原子拒绝，原页重试，保留前页",
+                                    "associationRows":  1,
+                                    "passed":  true,
+                                    "failed":  false
+                                },
+                                {
+                                    "source":  "tests/integration/crawl/1098-catalog-start.test.mjs",
+                                    "testId":  "contracts::catalog::paged_history::danbooru_short_tail_survives_restart",
+                                    "observed":  "D 两页 21 件与空页结束，逐次重启及幂等重放",
+                                    "associationRows":  1,
+                                    "passed":  true,
+                                    "failed":  false
+                                },
+                                {
+                                    "source":  "tests/e2e/dashboard/654-dashboard-exit.spec.js",
+                                    "testId":  "contracts::foreground_catalog::rate_limited_startup_keeps_cached_detail_and_other_site_available",
+                                    "observed":  "Y 限流时退出仪表盘后重开第二页首图，D 独立执行",
+                                    "associationRows":  1,
+                                    "passed":  true,
+                                    "failed":  false
+                                },
+                                {
+                                    "source":  "tests/e2e/waterfall/dashboard-switch-cover-keepalive.spec.js",
+                                    "testId":  "contracts::foreground_catalog::startup_catalog_does_not_require_a_full_scan_before_navigation",
+                                    "observed":  "双来源启动中往返详情、仪表盘、卡片位置和请求数",
+                                    "associationRows":  2,
+                                    "passed":  true,
+                                    "failed":  false
+                                },
+                                {
+                                    "source":  "tests/integration/cover/742-local-resize-and-pixiv-aspect.test.js",
+                                    "testId":  "contracts::local_image::missing_thumbnail_keeps_the_complete_original_available",
+                                    "observed":  "无普通封面时按本地原图实际宽高查看且无远端请求",
+                                    "associationRows":  1,
+                                    "passed":  true,
+                                    "failed":  false
+                                },
+                                {
+                                    "source":  "tests/unit/b12/883-cover-reuses-local-original.test.mjs",
+                                    "testId":  "contracts::local_image::reuse_reads_actual_pixels_instead_of_trusting_the_cached_size",
+                                    "observed":  "本地尺寸变更、文件不改、无下载历史和网络回源",
+                                    "associationRows":  1,
+                                    "passed":  true,
+                                    "failed":  false
+                                }
+                            ]
+}

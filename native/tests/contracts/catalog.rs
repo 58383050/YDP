@@ -9,6 +9,7 @@ mod admissions;
 mod batch_evidence;
 mod ownership;
 mod checkpoints;
+mod paged_history;
 use std::{
     io::{BufRead, BufReader, Write},
     net::{TcpListener, TcpStream},

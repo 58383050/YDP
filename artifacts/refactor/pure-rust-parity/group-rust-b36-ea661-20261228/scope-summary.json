@@ -1,0 +1,64 @@
+{
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b36.txt",
+    "scopeSha256":  "5330AB3135BE74AA528F33CCC68AA233B284FE08BCC7878AB28C556E19AE8512",
+    "scopeCount":  273,
+    "uniqueCount":  273,
+    "duplicateCount":  0,
+    "duplicates":  [
+
+                   ],
+    "previousScope":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b35.txt",
+    "previousCount":  266,
+    "addedCount":  7,
+    "addedPaths":  [
+                       "native/tests/contracts/catalog/paged_history.rs",
+                       "native/tests/effective/artists.rs",
+                       "native/tests/effective/dashboard.rs",
+                       "native/tests/effective/gallery.rs",
+                       "native/tests/effective/governance.rs",
+                       "native/tests/effective/mod.rs",
+                       "native/tests/effective/rulings.rs"
+                   ],
+    "removedCount":  0,
+    "removedPaths":  [
+
+                     ],
+    "changedCount":  7,
+    "changedEntries":  [
+                           {
+                               "path":  "native/tests/contracts/catalog.rs",
+                               "before":  10263,
+                               "after":  10282
+                           },
+                           {
+                               "path":  "native/tests/contracts/catalog/ownership.rs",
+                               "before":  6624,
+                               "after":  6895
+                           },
+                           {
+                               "path":  "native/tests/contracts/catalog/participants.rs",
+                               "before":  11082,
+                               "after":  11195
+                           },
+                           {
+                               "path":  "native/tests/contracts/foreground_catalog.rs",
+                               "before":  7649,
+                               "after":  8685
+                           },
+                           {
+                               "path":  "native/tests/contracts/local_image.rs",
+                               "before":  4606,
+                               "after":  5989
+                           },
+                           {
+                               "path":  "native/tests/contracts/priority_boundaries.rs",
+                               "before":  9182,
+                               "after":  9377
+                           },
+                           {
+                               "path":  "native/tests/ledger.rs",
+                               "before":  16594,
+                               "after":  16609
+                           }
+                       ]
+}

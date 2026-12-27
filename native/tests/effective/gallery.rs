@@ -1,0 +1,64 @@
+clauses! { "B02";
+    supported_accounts, "EA-88", "G-CAND-94";
+    foreground_transfer, "EA-94", "G-CAND-100";
+    dedicated_details, "EA-95", "G-CAND-101";
+    isolated_details, "EA-96", "G-CAND-102";
+    lifo_budget, "EA-97", "G-CAND-103";
+    background_limits, "EA-98", "G-CAND-104";
+    temporary_failure, "EA-598", "GM-076";
+    resume_login, "EA-813", "GM-135";
+    multi_client, "EA-814", "GM-174";
+    disconnected_view, "EA-815", "GM-178";
+    failed_actions, "EA-816", "GM-179";
+    foreground_priority, "EA-818", "GM-188";
+    loopback, "EA-822", "GM-212";
+    manual_launch, "EA-823", "GM-214";
+    browser_start, "EA-824", "GM-215";
+    shared_pool, "EA-1084", "R09-IMAGE-SHARED-03";
+    split_login, "EA-1095", "S08";
+}
+
+clauses! { "B05";
+    translation, "EA-41", "G-CAND-46";
+    overflow_hint, "EA-459-01", "G-CAND-480";
+    snap, "EA-460-01", "G-CAND-481";
+    snap_motion, "EA-460-03", "G-CAND-481";
+    hover, "EA-461-01", "G-CAND-482";
+    affordance, "EA-461-03", "G-CAND-482";
+    pressed, "EA-463-01", "G-CAND-484";
+    stable_bounds, "EA-463-02", "G-CAND-484";
+    cancel_press, "EA-463-03", "G-CAND-484";
+    no_latch, "EA-464-01", "G-CAND-485";
+    visual_scope, "EA-464-03", "G-CAND-485";
+    upload_time, "EA-644", "GM-020";
+    resume_nearby, "EA-651", "GM-052";
+    clear_cover, "EA-655", "GM-083";
+    prefill, "EA-661", "GM-148";
+    reveal_local, "EA-696", "GM-114";
+    reuse_complete, "EA-704", "GM-203";
+    reuse_inflight, "EA-705", "GM-204";
+    close_preview, "EA-706", "GM-205";
+    resume_dpy, "EA-758", "GM-122";
+    restart_filters, "EA-1073", "RUN-07";
+    keep_features, "EA-124-02", "G-CAND-131";
+    exclude_shell, "EA-125-01", "G-CAND-132";
+}
+
+clauses! { "B06";
+    stop_removed, "EA-719", "GM-088";
+    regenerate_local, "EA-742", "GM-147";
+    targeted_clear, "EA-743", "GM-149";
+    lazy_rebuild, "EA-745", "GM-229";
+    visible_first, "EA-746", "GM-230";
+    retry_cover, "EA-747", "GM-305";
+    no_eager_fill, "EA-750", "GM-313";
+    suspicious, "EA-798", "GM-266";
+    postpone_review, "EA-799", "GM-267";
+    skip_pending, "EA-801", "GM-269";
+    single_retry, "EA-803", "GM-271";
+    none_selected, "EA-805", "GM-274";
+    select_visible, "EA-806", "GM-275";
+    cumulative, "EA-807", "GM-276";
+    clear_visible, "EA-808", "GM-277";
+    no_reconfirm, "EA-809", "GM-278";
+}

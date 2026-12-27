@@ -1163,3 +1163,17 @@
 - **B35 静态完成**　[报告](../../refactor/pure-rust-parity/astra-test-migration-b35.md)和[增量索引](../../refactor/pure-rust-parity/astra-b35/ea-index.csv)新增 153 条，结合 B34 累计表共关联 2,053/2,313，[剩余 260 条](../../refactor/pure-rust-parity/astra-b35/unmapped.csv)。[cargo check --tests](../../refactor/pure-rust-parity/astra-b35/check.txt) 最终退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b35/native-l0.txt) 266/266，[仓库 L0](../../refactor/pure-rust-parity/astra-b35/l0/validation.json) PASS。
 - **WARNING**　145 条仅核规则，8 条另有部分参与者行为断言。新增双来源重扫与仪表盘反复退出场景。独立成果页新增提示、定位、筛选、倒计时、滚动及布局未实测，长时性能及 tests/docs 余项待核。
 - **待 Group 复跑**　按[清单](../../refactor/pure-rust-parity/scope-b35.txt)隔离同步，预计 2,882 项，新增 164 项。后续 seq 420–430。无新增阻塞或待裁决。Astra 未运行行为、全量或 release 测试，未验收、未提交、未发布。
+
+### 2026-12-28 · B36 纯 Rust 契约迁移 · 剩余 11 个模块
+
+- **B35 已复跑通过**　[Group 报告](../../refactor/pure-rust-parity/group-rust-b35-report.md) 2,882/2,882，main 67e3f248。
+- **B36 静态完成**　[迁移报告](../../refactor/pure-rust-parity/astra-test-migration-b36.md)与[增量索引](../../refactor/pure-rust-parity/astra-b36/ea-index.csv)新增 260 条独立规则契约，含 seq 420–430 余下 61 条。累计关联 2,313/2,313，未映射 0。[cargo check --tests](../../refactor/pure-rust-parity/astra-b36/check.txt) 退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b36/native-l0.txt) 273/273，[仓库 L0](../../refactor/pure-rust-parity/astra-b36/l0/validation.json) PASS。
+- **WARNING**　248 条仅核交付规则，12 条另有部分行为断言。补充 D 分页与坏页重试。成果页交互、三档调度、探活、持久封面重建、实机性能和 tests/docs 余项仍待验证。规则关联不代表产品通过。
+- **待 Group 复跑**　按[清单](../../refactor/pure-rust-parity/scope-b36.txt)同步并校验含有效矩阵在内的 37 个只读输入，预计 3,156 项。继续补齐行为缺口。无新增阻塞或待裁决。Astra 未运行行为、全量或 release 测试，未验收、未提交、未发布。
+
+### 2026-12-28 · B36 EA-661（seq 661）导航契约修正
+
+- **修前 FAIL**　[Group 门禁](../../refactor/pure-rust-parity/group-rust-b36-report.md) 3,155/3,156，隔离复跑仍停在 Y 42。GM-148 要求启动无全量加载前置条件。EA-698 要求 500 ms 内连续按键只走一步，visible 探针不推进时间。
+- **已修测试**　确认 Y 42 后加入 idle 推进模拟时钟，再按左键验证 Y 41。首次打开和右移前未加等待，后台请求、页面恢复断言保留。产品未改。[清单](../../refactor/pure-rust-parity/scope-b36.txt) 更新为 8,685 字节（foreground_catalog.rs）。
+- **静态验证**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b36-ea661/check.txt) 退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b36-ea661/native-l0.txt) 273/273，[仓库 L0](../../refactor/pure-rust-parity/astra-b36-ea661/l0-final/validation.json) PASS（通用尺寸 checked=0）。
+- **待 Group 复跑**　按更新清单隔离同步，复核 EA-661 和 B36 门禁。Astra 未运行行为测试，启动耗时未实测。未验收、未提交、未发布。

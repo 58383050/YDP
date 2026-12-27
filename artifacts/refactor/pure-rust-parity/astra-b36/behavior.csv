@@ -1,0 +1,15 @@
+EA,TestId,Path
+EA-88,contracts::catalog::ownership::registered_extra_only,native/tests/contracts/catalog/ownership.rs#L140
+EA-468-03,contracts::catalog::ownership::no_excluded_account,native/tests/contracts/catalog/ownership.rs#L141
+EA-470-03,contracts::catalog::ownership::reject_excluded_before_fetch,native/tests/contracts/catalog/ownership.rs#L142
+EA-471-04,contracts::catalog::ownership::no_phantom_owner,native/tests/contracts/catalog/ownership.rs#L143
+EA-SUP-05,contracts::catalog::participants::picked_before_three_background_sites,native/tests/contracts/catalog/participants.rs#L231
+EA-552,contracts::priority_boundaries::cross_site_image_order,native/tests/contracts/priority_boundaries.rs#L229
+EA-598,contracts::priority_boundaries::confirmed_loss,native/tests/contracts/priority_boundaries.rs#L230
+EA-661,contracts::foreground_catalog::startup_catalog_does_not_require_a_full_scan_before_navigation,native/tests/contracts/foreground_catalog.rs#L245
+EA-LAT-M06-01,contracts::foreground_catalog::rate_limited_startup_keeps_cached_detail_and_other_site_available,native/tests/contracts/foreground_catalog.rs#L252
+EA-742,contracts::local_image::missing_thumbnail_keeps_the_complete_original_available,native/tests/contracts/local_image.rs#L199
+EA-883,contracts::local_image::reuse_reads_actual_pixels_instead_of_trusting_the_cached_size,native/tests/contracts/local_image.rs#L204
+danbooru_short_tail_survives_restart,contracts::catalog::paged_history::danbooru_short_tail_survives_restart,native/tests/contracts/catalog/paged_history.rs#L82
+danbooru_rejects_partial_second_page,contracts::catalog::paged_history::danbooru_rejects_partial_second_page,native/tests/contracts/catalog/paged_history.rs#L87
+EA-1033,contracts::catalog::paged_history::yande_keeps_one_record_per_work_across_retry,native/tests/contracts/catalog/paged_history.rs#L92

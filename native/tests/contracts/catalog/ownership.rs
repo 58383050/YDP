@@ -135,3 +135,10 @@ sources! {
     independent_guest_results, "EA-433-02", "5","3",2,"unregistered","rescan";
     no_batch_substitution, "EA-436-03", "1","6",2,"K","run";
 }
+
+sources! {
+    registered_extra_only, "EA-88", "6","3",2,"unregistered","run";
+    no_excluded_account, "EA-468-03", "5","3",2,"K","rescan";
+    reject_excluded_before_fetch, "EA-470-03", "3","5",1,"K","run";
+    no_phantom_owner, "EA-471-04", "1","7",2,"K","rescan";
+}

@@ -1,0 +1,20 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b36.txt",
+    "scopeSha256":  "5330AB3135BE74AA528F33CCC68AA233B284FE08BCC7878AB28C556E19AE8512",
+    "scopeCount":  273,
+    "copiedCount":  1,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/foreground_catalog.rs",
+                       "reason":  "hash",
+                       "before":  "0884F5187B58B892D3913CBB31B57C6C573EA3D738252F21D50C5A8F42227E13",
+                       "after":  "8E904F295C16BFCFB7B72C0A3D5FE66969D6BAB62D14FB1DC803EAE1563A36C4"
+                   }
+               ],
+    "unchangedCount":  272,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}
