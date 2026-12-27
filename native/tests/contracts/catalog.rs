@@ -22,7 +22,7 @@ fn route(listener: &TcpListener) -> String {
     format!("local:{}", listener.local_addr().unwrap().port())
 }
 
-fn accept(listener: &TcpListener) -> (String, TcpStream) {
+pub(super) fn accept(listener: &TcpListener) -> (String, TcpStream) {
     listener.set_nonblocking(true).unwrap();
     let deadline = Instant::now() + Duration::from_secs(8);
     let socket = loop {
@@ -44,7 +44,7 @@ fn accept(listener: &TcpListener) -> (String, TcpStream) {
     (line, socket)
 }
 
-fn reply(mut socket: TcpStream, status: &str, body: &str) {
+pub(super) fn reply(mut socket: TcpStream, status: &str, body: &str) {
     write!(socket,"HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",body.len()).unwrap();
 }
 

@@ -1,0 +1,42 @@
+[
+  {
+    "command": [
+      "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+      "test",
+      "--release",
+      "--locked",
+      "--manifest-path",
+      "native/Cargo.toml",
+      "--test",
+      "parity",
+      "contracts::startup_switch::failed_sidecar_move_restores_already_moved_files",
+      "--",
+      "--nocapture"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "exitCode": 101,
+    "durationMs": 2464,
+    "stdoutLog": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b15-20261227\\logs\\recheck-single.stdout.log",
+    "stderrLog": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b15-20261227\\logs\\recheck-single.stderr.log"
+  },
+  {
+    "command": [
+      "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+      "test",
+      "--release",
+      "--locked",
+      "--manifest-path",
+      "native/Cargo.toml",
+      "--test",
+      "parity",
+      "contracts::startup_switch::",
+      "--",
+      "--nocapture"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "exitCode": 101,
+    "durationMs": 3488,
+    "stdoutLog": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b15-20261227\\logs\\recheck-module.stdout.log",
+    "stderrLog": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b15-20261227\\logs\\recheck-module.stderr.log"
+  }
+]

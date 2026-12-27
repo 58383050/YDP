@@ -1,0 +1,15 @@
+{
+    "previousPassed":  1060,
+    "previousFailed":  1,
+    "currentPassedContains":  1060,
+    "missingCount":  0,
+    "missing":  [
+
+                ],
+    "prevFailedNowPass":  [
+                              "contracts::fresh_filter::bulk_cancel_preserves_hidden_checks_and_unread_state_across_restart"
+                          ],
+    "prevFailedStillFail":  [
+
+                            ]
+}

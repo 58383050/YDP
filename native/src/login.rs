@@ -33,7 +33,7 @@ fn vault() -> Vault {
 }
 
 /// Only identifiers are returned. Credentials remain in the per-instance vault.
-pub fn bindings() -> Result<Vec<u64>> {
+pub fn bindings() -> Result<Vec<(u64, String)>> {
     let vault = vault();
     if !vault.0.try_exists()? {
         return Ok(Vec::new());
@@ -41,16 +41,18 @@ pub fn bindings() -> Result<Vec<u64>> {
     let db =
         rusqlite::Connection::open_with_flags(vault.0, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let mut q = db.prepare(
-        "SELECT binding FROM simulation WHERE binding LIKE 'BILIBILI:%:0' ORDER BY binding",
+        "SELECT binding,sealed FROM simulation WHERE binding LIKE 'BILIBILI:%:0' ORDER BY binding",
     )?;
     let mut ids = vec![];
-    for binding in q.query_map([], |r| r.get::<_, String>(0))? {
-        let binding = binding?;
+    for binding in q.query_map([], |r| {
+        Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?))
+    })? {
+        let (binding, sealed) = binding?;
         if let Some(id) = binding
             .strip_prefix("BILIBILI:")
             .and_then(|s| s.strip_suffix(":0"))
         {
-            ids.push(uid(id)?);
+            ids.push((uid(id)?, Vault::revision(&sealed)));
         }
     }
     Ok(ids)
@@ -68,6 +70,7 @@ pub fn execute(args: &[String]) -> Result<Option<u64>> {
         }
         [site] => (site, None, "scan"),
         [site, id] => (site, Some(uid(id)?), "scan"),
+        [action, site, id, _] if action == "forget" => (site, Some(uid(id)?), "forget"),
         [action, site, id] if matches!(action.as_str(), "check" | "forget") => {
             (site, Some(uid(id)?), action.as_str())
         }
@@ -80,7 +83,7 @@ pub fn execute(args: &[String]) -> Result<Option<u64>> {
     let vault = vault();
     if let ("forget", Some(id)) = (action, expected) {
         if !vault
-            .forget(&target(id).binding())
+            .forget(&target(id).binding(), args.get(3).map(String::as_str))
             .map_err(|_| "无法移除本地授权")?
         {
             return Err("未找到本地授权".into());
@@ -153,6 +156,9 @@ async fn cancelled(window: &Window) {
 async fn authorize(vault: &Vault, endpoint: &str, expected: Option<u64>) -> Result<u64> {
     let window = Window::open()?;
     loop {
+        let previous = expected
+            .map(|uid| vault.sealed(&target(uid).binding()))
+            .transpose()?;
         let result = tokio::select! {
             biased;
             _ = cancelled(&window) => return Err(CANCEL.into()),
@@ -173,7 +179,14 @@ async fn authorize(vault: &Vault, endpoint: &str, expected: Option<u64>) -> Resu
                 bytes: &bytes,
             };
             sessions
-                .accept(grant, Instant::now(), vault, |_, _| Ok(identity))
+                .accept(grant, Instant::now(), vault, |_, _| {
+                    if let Some(old) = previous
+                        && vault.sealed(&account.binding())? != old
+                    {
+                        return Err("authorization changed during login".into());
+                    }
+                    Ok(identity)
+                })
                 .map_err(|_| "无法加密或提交授权，原账号未更改".into())
         });
         match result {

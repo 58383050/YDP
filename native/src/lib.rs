@@ -143,11 +143,12 @@ impl Sessions {
         if grant.kind != target.kind()? || grant.bytes.is_empty() {
             return Err("凭证类型不符".into());
         }
+        let prior = vault.sealed(&target.binding())?;
         let identity = verify(target, grant.bytes)?;
         if identity.uid != target.uid || !identity.read_allowed {
             return Err("身份或读取权限不符".into());
         }
-        vault.commit(&target.binding(), grant.bytes)?;
+        vault.commit(&target.binding(), grant.bytes, prior.as_deref())?;
         Ok(target)
     }
 }

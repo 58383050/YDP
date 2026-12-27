@@ -33,7 +33,7 @@ pub(super) fn index(names: Vec<(i64, String)>) -> Result<Value> {
         .collect();
     let db = crate::sample::reader()?;
     let mut q=db.prepare("SELECT a.id,f.rel_path,
-        (SELECT group_concat(name,' / ') FROM artist_name WHERE artist_id=a.id AND is_falsified=0),
+        (SELECT json_group_array(name) FROM artist_name WHERE artist_id=a.id AND is_falsified=0),
         (SELECT group_concat(platform||':'||account_uid,' ') FROM account WHERE artist_id=a.id AND status!='archived'),
         EXISTS(SELECT 1 FROM account c WHERE c.artist_id=a.id AND (c.status='pending_archive'
             OR EXISTS(SELECT 1 FROM account_fault h WHERE h.account_id=c.id AND h.state='open'))),
@@ -46,14 +46,16 @@ pub(super) fn index(names: Vec<(i64, String)>) -> Result<Value> {
             Ok((
                 r.get::<_, i64>(0)?,
                 r.get::<_, Option<String>>(1)?,
+                r.get::<_, String>(2)?,
                 json!({
-                    "names":r.get::<_,Option<String>>(2)?,"accounts":r.get::<_,Option<String>>(3)?,
+                    "accounts":r.get::<_,Option<String>>(3)?,
                     "issue":r.get::<_,bool>(4)?,"todo":r.get::<_,Option<i64>>(5)?
                 }),
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    for (id, path, mut row) in rows {
+    for (id, path, raw_names, mut row) in rows {
+        row["names"] = serde_json::from_str(&raw_names)?;
         if let Some(path) =
             path.filter(|s| !s.is_empty() && !s.contains(['/', '\\', ':']) && s != "." && s != "..")
             && let Ok(meta) =
@@ -91,12 +93,14 @@ impl List {
     }
 }
 
+fn names(row: &Value) -> impl Iterator<Item = &str> {
+    row["names"].as_array().into_iter().flatten().filter_map(Value::as_str)
+}
+
 fn matches(row: &Value, name: &str, term: &str) -> bool {
     if term.is_empty()
         || name.to_lowercase().contains(term)
-        || row["names"]
-            .as_str()
-            .is_some_and(|s| s.to_lowercase().contains(term))
+        || names(row).any(|s| s.to_lowercase().contains(term))
     {
         return true;
     }
@@ -231,7 +235,7 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) -> Result<()> {
         && let Some(row) = list.index.get(&id)
     {
         ui.horizontal_wrapped(|ui| {
-            ui.label(row["names"].as_str().unwrap_or_default());
+            ui.label(names(row).collect::<Vec<_>>().join(" / "));
             ui.label(row["accounts"].as_str().unwrap_or_default());
             if ui.button("收起").clicked() {
                 list.history = None;

@@ -1,0 +1,2180 @@
+{
+  "root": "D:\\tmp\\r275-l2-runner\\tmp\\b15-sidecar-repro-e0f79fc5",
+  "steps": [
+    {
+      "id": "seed",
+      "args": [
+        "seed",
+        "D:\\program files\\tools\\codeg-YDP\\src\\server\\db\\migrations"
+      ],
+      "exitCode": 0,
+      "durationMs": 510,
+      "stdout": "schema=65 published=160\n",
+      "stderr": null
+    },
+    {
+      "id": "backup-chosen",
+      "args": [
+        "storage",
+        "backup",
+        "chosen.db"
+      ],
+      "exitCode": 0,
+      "durationMs": 163,
+      "stdout": "storage ok sqlite=3.55.0\n",
+      "stderr": null
+    },
+    {
+      "id": "backup-latest",
+      "args": [
+        "storage",
+        "backup",
+        "latest.db"
+      ],
+      "exitCode": 0,
+      "durationMs": 138,
+      "stdout": "storage ok sqlite=3.55.0\n",
+      "stderr": null
+    },
+    {
+      "id": "switch",
+      "args": [
+        "headless",
+        "--restore",
+        "chosen.db",
+        "safety"
+      ],
+      "exitCode": 1,
+      "durationMs": 193,
+      "stdout": null,
+      "stderr": "Error: Os { code: 32, kind: Uncategorized, message: \"另一个程序正在使用此文件，进程无法访问。\" }\n"
+    },
+    {
+      "id": "headless-after",
+      "args": [
+        "headless"
+      ],
+      "exitCode": 1,
+      "durationMs": 146,
+      "stdout": null,
+      "stderr": "Error: SqliteFailure(Error { code: ReadOnly, extended_code: 776 }, Some(\"attempt to write a readonly database\"))\n"
+    },
+    {
+      "id": "check-after",
+      "args": [
+        "storage",
+        "check"
+      ],
+      "exitCode": 0,
+      "durationMs": 106,
+      "stdout": "storage ok sqlite=3.55.0\n",
+      "stderr": null
+    }
+  ],
+  "treeBeforeSwitch": [
+    {
+      "path": "backup-chosen.stderr.txt",
+      "length": 0
+    },
+    {
+      "path": "backup-chosen.stdout.txt",
+      "length": 25
+    },
+    {
+      "path": "backup-latest.stderr.txt",
+      "length": 0
+    },
+    {
+      "path": "backup-latest.stdout.txt",
+      "length": 25
+    },
+    {
+      "path": "chosen.db",
+      "length": 684032
+    },
+    {
+      "path": "covers/1.webp",
+      "length": 1316
+    },
+    {
+      "path": "covers/10.webp",
+      "length": 1318
+    },
+    {
+      "path": "covers/100.webp",
+      "length": 1334
+    },
+    {
+      "path": "covers/101.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/102.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/103.webp",
+      "length": 1362
+    },
+    {
+      "path": "covers/104.webp",
+      "length": 1260
+    },
+    {
+      "path": "covers/105.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/106.webp",
+      "length": 1350
+    },
+    {
+      "path": "covers/107.webp",
+      "length": 1360
+    },
+    {
+      "path": "covers/108.webp",
+      "length": 1268
+    },
+    {
+      "path": "covers/109.webp",
+      "length": 1316
+    },
+    {
+      "path": "covers/11.webp",
+      "length": 1312
+    },
+    {
+      "path": "covers/110.webp",
+      "length": 1380
+    },
+    {
+      "path": "covers/111.webp",
+      "length": 1380
+    },
+    {
+      "path": "covers/112.webp",
+      "length": 1278
+    },
+    {
+      "path": "covers/113.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/114.webp",
+      "length": 1366
+    },
+    {
+      "path": "covers/115.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/116.webp",
+      "length": 1284
+    },
+    {
+      "path": "covers/117.webp",
+      "length": 1350
+    },
+    {
+      "path": "covers/118.webp",
+      "length": 1350
+    },
+    {
+      "path": "covers/119.webp",
+      "length": 1346
+    },
+    {
+      "path": "covers/12.webp",
+      "length": 1324
+    },
+    {
+      "path": "covers/120.webp",
+      "length": 1288
+    },
+    {
+      "path": "covers/121.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/122.webp",
+      "length": 1334
+    },
+    {
+      "path": "covers/123.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/124.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/125.webp",
+      "length": 1336
+    },
+    {
+      "path": "covers/126.webp",
+      "length": 1332
+    },
+    {
+      "path": "covers/127.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/128.webp",
+      "length": 1334
+    },
+    {
+      "path": "covers/129.webp",
+      "length": 1346
+    },
+    {
+      "path": "covers/13.webp",
+      "length": 1310
+    },
+    {
+      "path": "covers/130.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/131.webp",
+      "length": 1364
+    },
+    {
+      "path": "covers/132.webp",
+      "length": 1300
+    },
+    {
+      "path": "covers/133.webp",
+      "length": 1314
+    },
+    {
+      "path": "covers/134.webp",
+      "length": 1336
+    },
+    {
+      "path": "covers/135.webp",
+      "length": 1374
+    },
+    {
+      "path": "covers/136.webp",
+      "length": 1266
+    },
+    {
+      "path": "covers/137.webp",
+      "length": 1280
+    },
+    {
+      "path": "covers/138.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/139.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/14.webp",
+      "length": 1304
+    },
+    {
+      "path": "covers/140.webp",
+      "length": 1270
+    },
+    {
+      "path": "covers/141.webp",
+      "length": 1280
+    },
+    {
+      "path": "covers/142.webp",
+      "length": 1362
+    },
+    {
+      "path": "covers/143.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/144.webp",
+      "length": 1366
+    },
+    {
+      "path": "covers/145.webp",
+      "length": 1278
+    },
+    {
+      "path": "covers/146.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/147.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/148.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/149.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/15.webp",
+      "length": 1312
+    },
+    {
+      "path": "covers/150.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/151.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/152.webp",
+      "length": 1330
+    },
+    {
+      "path": "covers/153.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/154.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/155.webp",
+      "length": 1330
+    },
+    {
+      "path": "covers/156.webp",
+      "length": 1342
+    },
+    {
+      "path": "covers/157.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/158.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/159.webp",
+      "length": 1368
+    },
+    {
+      "path": "covers/16.webp",
+      "length": 1316
+    },
+    {
+      "path": "covers/160.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/17.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/18.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/19.webp",
+      "length": 1338
+    },
+    {
+      "path": "covers/2.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/20.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/21.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/22.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/23.webp",
+      "length": 1372
+    },
+    {
+      "path": "covers/24.webp",
+      "length": 1256
+    },
+    {
+      "path": "covers/25.webp",
+      "length": 1376
+    },
+    {
+      "path": "covers/26.webp",
+      "length": 1374
+    },
+    {
+      "path": "covers/27.webp",
+      "length": 1388
+    },
+    {
+      "path": "covers/28.webp",
+      "length": 1280
+    },
+    {
+      "path": "covers/29.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/3.webp",
+      "length": 1370
+    },
+    {
+      "path": "covers/30.webp",
+      "length": 1362
+    },
+    {
+      "path": "covers/31.webp",
+      "length": 1360
+    },
+    {
+      "path": "covers/32.webp",
+      "length": 1270
+    },
+    {
+      "path": "covers/33.webp",
+      "length": 1354
+    },
+    {
+      "path": "covers/34.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/35.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/36.webp",
+      "length": 1302
+    },
+    {
+      "path": "covers/37.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/38.webp",
+      "length": 1334
+    },
+    {
+      "path": "covers/39.webp",
+      "length": 1332
+    },
+    {
+      "path": "covers/4.webp",
+      "length": 1336
+    },
+    {
+      "path": "covers/40.webp",
+      "length": 1314
+    },
+    {
+      "path": "covers/41.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/42.webp",
+      "length": 1318
+    },
+    {
+      "path": "covers/43.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/44.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/45.webp",
+      "length": 1336
+    },
+    {
+      "path": "covers/46.webp",
+      "length": 1342
+    },
+    {
+      "path": "covers/47.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/48.webp",
+      "length": 1296
+    },
+    {
+      "path": "covers/49.webp",
+      "length": 1304
+    },
+    {
+      "path": "covers/5.webp",
+      "length": 1272
+    },
+    {
+      "path": "covers/50.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/51.webp",
+      "length": 1378
+    },
+    {
+      "path": "covers/52.webp",
+      "length": 1288
+    },
+    {
+      "path": "covers/53.webp",
+      "length": 1300
+    },
+    {
+      "path": "covers/54.webp",
+      "length": 1366
+    },
+    {
+      "path": "covers/55.webp",
+      "length": 1386
+    },
+    {
+      "path": "covers/56.webp",
+      "length": 1288
+    },
+    {
+      "path": "covers/57.webp",
+      "length": 1298
+    },
+    {
+      "path": "covers/58.webp",
+      "length": 1372
+    },
+    {
+      "path": "covers/59.webp",
+      "length": 1366
+    },
+    {
+      "path": "covers/6.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/60.webp",
+      "length": 1254
+    },
+    {
+      "path": "covers/61.webp",
+      "length": 1304
+    },
+    {
+      "path": "covers/62.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/63.webp",
+      "length": 1350
+    },
+    {
+      "path": "covers/64.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/65.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/66.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/67.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/68.webp",
+      "length": 1318
+    },
+    {
+      "path": "covers/69.webp",
+      "length": 1312
+    },
+    {
+      "path": "covers/7.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/70.webp",
+      "length": 1306
+    },
+    {
+      "path": "covers/71.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/72.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/73.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/74.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/75.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/76.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/77.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/78.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/79.webp",
+      "length": 1374
+    },
+    {
+      "path": "covers/8.webp",
+      "length": 1338
+    },
+    {
+      "path": "covers/80.webp",
+      "length": 1338
+    },
+    {
+      "path": "covers/81.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/82.webp",
+      "length": 1360
+    },
+    {
+      "path": "covers/83.webp",
+      "length": 1382
+    },
+    {
+      "path": "covers/84.webp",
+      "length": 1312
+    },
+    {
+      "path": "covers/85.webp",
+      "length": 1310
+    },
+    {
+      "path": "covers/86.webp",
+      "length": 1346
+    },
+    {
+      "path": "covers/87.webp",
+      "length": 1368
+    },
+    {
+      "path": "covers/88.webp",
+      "length": 1316
+    },
+    {
+      "path": "covers/89.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/9.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/90.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/91.webp",
+      "length": 1354
+    },
+    {
+      "path": "covers/92.webp",
+      "length": 1346
+    },
+    {
+      "path": "covers/93.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/94.webp",
+      "length": 1332
+    },
+    {
+      "path": "covers/95.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/96.webp",
+      "length": 1332
+    },
+    {
+      "path": "covers/97.webp",
+      "length": 1330
+    },
+    {
+      "path": "covers/98.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/99.webp",
+      "length": 1340
+    },
+    {
+      "path": "latest.db",
+      "length": 684032
+    },
+    {
+      "path": "sample.db",
+      "length": 684032
+    },
+    {
+      "path": "sample.db-journal",
+      "length": 7
+    },
+    {
+      "path": "sample.db-shm",
+      "length": 32768
+    },
+    {
+      "path": "sample.db-wal",
+      "length": 0
+    },
+    {
+      "path": "seed.stderr.txt",
+      "length": 0
+    },
+    {
+      "path": "seed.stdout.txt",
+      "length": 24
+    }
+  ],
+  "treeAfterSwitch": [
+    {
+      "path": "backup-chosen.stderr.txt",
+      "length": 0
+    },
+    {
+      "path": "backup-chosen.stdout.txt",
+      "length": 25
+    },
+    {
+      "path": "backup-latest.stderr.txt",
+      "length": 0
+    },
+    {
+      "path": "backup-latest.stdout.txt",
+      "length": 25
+    },
+    {
+      "path": "chosen.db",
+      "length": 684032
+    },
+    {
+      "path": "covers/1.webp",
+      "length": 1316
+    },
+    {
+      "path": "covers/10.webp",
+      "length": 1318
+    },
+    {
+      "path": "covers/100.webp",
+      "length": 1334
+    },
+    {
+      "path": "covers/101.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/102.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/103.webp",
+      "length": 1362
+    },
+    {
+      "path": "covers/104.webp",
+      "length": 1260
+    },
+    {
+      "path": "covers/105.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/106.webp",
+      "length": 1350
+    },
+    {
+      "path": "covers/107.webp",
+      "length": 1360
+    },
+    {
+      "path": "covers/108.webp",
+      "length": 1268
+    },
+    {
+      "path": "covers/109.webp",
+      "length": 1316
+    },
+    {
+      "path": "covers/11.webp",
+      "length": 1312
+    },
+    {
+      "path": "covers/110.webp",
+      "length": 1380
+    },
+    {
+      "path": "covers/111.webp",
+      "length": 1380
+    },
+    {
+      "path": "covers/112.webp",
+      "length": 1278
+    },
+    {
+      "path": "covers/113.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/114.webp",
+      "length": 1366
+    },
+    {
+      "path": "covers/115.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/116.webp",
+      "length": 1284
+    },
+    {
+      "path": "covers/117.webp",
+      "length": 1350
+    },
+    {
+      "path": "covers/118.webp",
+      "length": 1350
+    },
+    {
+      "path": "covers/119.webp",
+      "length": 1346
+    },
+    {
+      "path": "covers/12.webp",
+      "length": 1324
+    },
+    {
+      "path": "covers/120.webp",
+      "length": 1288
+    },
+    {
+      "path": "covers/121.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/122.webp",
+      "length": 1334
+    },
+    {
+      "path": "covers/123.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/124.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/125.webp",
+      "length": 1336
+    },
+    {
+      "path": "covers/126.webp",
+      "length": 1332
+    },
+    {
+      "path": "covers/127.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/128.webp",
+      "length": 1334
+    },
+    {
+      "path": "covers/129.webp",
+      "length": 1346
+    },
+    {
+      "path": "covers/13.webp",
+      "length": 1310
+    },
+    {
+      "path": "covers/130.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/131.webp",
+      "length": 1364
+    },
+    {
+      "path": "covers/132.webp",
+      "length": 1300
+    },
+    {
+      "path": "covers/133.webp",
+      "length": 1314
+    },
+    {
+      "path": "covers/134.webp",
+      "length": 1336
+    },
+    {
+      "path": "covers/135.webp",
+      "length": 1374
+    },
+    {
+      "path": "covers/136.webp",
+      "length": 1266
+    },
+    {
+      "path": "covers/137.webp",
+      "length": 1280
+    },
+    {
+      "path": "covers/138.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/139.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/14.webp",
+      "length": 1304
+    },
+    {
+      "path": "covers/140.webp",
+      "length": 1270
+    },
+    {
+      "path": "covers/141.webp",
+      "length": 1280
+    },
+    {
+      "path": "covers/142.webp",
+      "length": 1362
+    },
+    {
+      "path": "covers/143.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/144.webp",
+      "length": 1366
+    },
+    {
+      "path": "covers/145.webp",
+      "length": 1278
+    },
+    {
+      "path": "covers/146.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/147.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/148.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/149.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/15.webp",
+      "length": 1312
+    },
+    {
+      "path": "covers/150.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/151.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/152.webp",
+      "length": 1330
+    },
+    {
+      "path": "covers/153.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/154.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/155.webp",
+      "length": 1330
+    },
+    {
+      "path": "covers/156.webp",
+      "length": 1342
+    },
+    {
+      "path": "covers/157.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/158.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/159.webp",
+      "length": 1368
+    },
+    {
+      "path": "covers/16.webp",
+      "length": 1316
+    },
+    {
+      "path": "covers/160.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/17.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/18.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/19.webp",
+      "length": 1338
+    },
+    {
+      "path": "covers/2.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/20.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/21.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/22.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/23.webp",
+      "length": 1372
+    },
+    {
+      "path": "covers/24.webp",
+      "length": 1256
+    },
+    {
+      "path": "covers/25.webp",
+      "length": 1376
+    },
+    {
+      "path": "covers/26.webp",
+      "length": 1374
+    },
+    {
+      "path": "covers/27.webp",
+      "length": 1388
+    },
+    {
+      "path": "covers/28.webp",
+      "length": 1280
+    },
+    {
+      "path": "covers/29.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/3.webp",
+      "length": 1370
+    },
+    {
+      "path": "covers/30.webp",
+      "length": 1362
+    },
+    {
+      "path": "covers/31.webp",
+      "length": 1360
+    },
+    {
+      "path": "covers/32.webp",
+      "length": 1270
+    },
+    {
+      "path": "covers/33.webp",
+      "length": 1354
+    },
+    {
+      "path": "covers/34.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/35.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/36.webp",
+      "length": 1302
+    },
+    {
+      "path": "covers/37.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/38.webp",
+      "length": 1334
+    },
+    {
+      "path": "covers/39.webp",
+      "length": 1332
+    },
+    {
+      "path": "covers/4.webp",
+      "length": 1336
+    },
+    {
+      "path": "covers/40.webp",
+      "length": 1314
+    },
+    {
+      "path": "covers/41.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/42.webp",
+      "length": 1318
+    },
+    {
+      "path": "covers/43.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/44.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/45.webp",
+      "length": 1336
+    },
+    {
+      "path": "covers/46.webp",
+      "length": 1342
+    },
+    {
+      "path": "covers/47.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/48.webp",
+      "length": 1296
+    },
+    {
+      "path": "covers/49.webp",
+      "length": 1304
+    },
+    {
+      "path": "covers/5.webp",
+      "length": 1272
+    },
+    {
+      "path": "covers/50.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/51.webp",
+      "length": 1378
+    },
+    {
+      "path": "covers/52.webp",
+      "length": 1288
+    },
+    {
+      "path": "covers/53.webp",
+      "length": 1300
+    },
+    {
+      "path": "covers/54.webp",
+      "length": 1366
+    },
+    {
+      "path": "covers/55.webp",
+      "length": 1386
+    },
+    {
+      "path": "covers/56.webp",
+      "length": 1288
+    },
+    {
+      "path": "covers/57.webp",
+      "length": 1298
+    },
+    {
+      "path": "covers/58.webp",
+      "length": 1372
+    },
+    {
+      "path": "covers/59.webp",
+      "length": 1366
+    },
+    {
+      "path": "covers/6.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/60.webp",
+      "length": 1254
+    },
+    {
+      "path": "covers/61.webp",
+      "length": 1304
+    },
+    {
+      "path": "covers/62.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/63.webp",
+      "length": 1350
+    },
+    {
+      "path": "covers/64.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/65.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/66.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/67.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/68.webp",
+      "length": 1318
+    },
+    {
+      "path": "covers/69.webp",
+      "length": 1312
+    },
+    {
+      "path": "covers/7.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/70.webp",
+      "length": 1306
+    },
+    {
+      "path": "covers/71.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/72.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/73.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/74.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/75.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/76.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/77.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/78.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/79.webp",
+      "length": 1374
+    },
+    {
+      "path": "covers/8.webp",
+      "length": 1338
+    },
+    {
+      "path": "covers/80.webp",
+      "length": 1338
+    },
+    {
+      "path": "covers/81.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/82.webp",
+      "length": 1360
+    },
+    {
+      "path": "covers/83.webp",
+      "length": 1382
+    },
+    {
+      "path": "covers/84.webp",
+      "length": 1312
+    },
+    {
+      "path": "covers/85.webp",
+      "length": 1310
+    },
+    {
+      "path": "covers/86.webp",
+      "length": 1346
+    },
+    {
+      "path": "covers/87.webp",
+      "length": 1368
+    },
+    {
+      "path": "covers/88.webp",
+      "length": 1316
+    },
+    {
+      "path": "covers/89.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/9.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/90.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/91.webp",
+      "length": 1354
+    },
+    {
+      "path": "covers/92.webp",
+      "length": 1346
+    },
+    {
+      "path": "covers/93.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/94.webp",
+      "length": 1332
+    },
+    {
+      "path": "covers/95.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/96.webp",
+      "length": 1332
+    },
+    {
+      "path": "covers/97.webp",
+      "length": 1330
+    },
+    {
+      "path": "covers/98.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/99.webp",
+      "length": 1340
+    },
+    {
+      "path": "latest.db",
+      "length": 684032
+    },
+    {
+      "path": "safety/selected.db",
+      "length": 684032
+    },
+    {
+      "path": "sample.db",
+      "length": 684032
+    },
+    {
+      "path": "sample.db-journal",
+      "length": 7
+    },
+    {
+      "path": "sample.db-shm",
+      "length": 32768
+    },
+    {
+      "path": "sample.db-wal",
+      "length": 0
+    },
+    {
+      "path": "sample.db.writer.lock",
+      "length": 0
+    },
+    {
+      "path": "seed.stderr.txt",
+      "length": 0
+    },
+    {
+      "path": "seed.stdout.txt",
+      "length": 24
+    },
+    {
+      "path": "switch.stderr.txt",
+      "length": 117
+    },
+    {
+      "path": "switch.stdout.txt",
+      "length": 0
+    }
+  ],
+  "treeAfterHeadless": [
+    {
+      "path": "backup-chosen.stderr.txt",
+      "length": 0
+    },
+    {
+      "path": "backup-chosen.stdout.txt",
+      "length": 25
+    },
+    {
+      "path": "backup-latest.stderr.txt",
+      "length": 0
+    },
+    {
+      "path": "backup-latest.stdout.txt",
+      "length": 25
+    },
+    {
+      "path": "check-after.stderr.txt",
+      "length": 0
+    },
+    {
+      "path": "check-after.stdout.txt",
+      "length": 25
+    },
+    {
+      "path": "chosen.db",
+      "length": 684032
+    },
+    {
+      "path": "covers/1.webp",
+      "length": 1316
+    },
+    {
+      "path": "covers/10.webp",
+      "length": 1318
+    },
+    {
+      "path": "covers/100.webp",
+      "length": 1334
+    },
+    {
+      "path": "covers/101.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/102.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/103.webp",
+      "length": 1362
+    },
+    {
+      "path": "covers/104.webp",
+      "length": 1260
+    },
+    {
+      "path": "covers/105.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/106.webp",
+      "length": 1350
+    },
+    {
+      "path": "covers/107.webp",
+      "length": 1360
+    },
+    {
+      "path": "covers/108.webp",
+      "length": 1268
+    },
+    {
+      "path": "covers/109.webp",
+      "length": 1316
+    },
+    {
+      "path": "covers/11.webp",
+      "length": 1312
+    },
+    {
+      "path": "covers/110.webp",
+      "length": 1380
+    },
+    {
+      "path": "covers/111.webp",
+      "length": 1380
+    },
+    {
+      "path": "covers/112.webp",
+      "length": 1278
+    },
+    {
+      "path": "covers/113.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/114.webp",
+      "length": 1366
+    },
+    {
+      "path": "covers/115.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/116.webp",
+      "length": 1284
+    },
+    {
+      "path": "covers/117.webp",
+      "length": 1350
+    },
+    {
+      "path": "covers/118.webp",
+      "length": 1350
+    },
+    {
+      "path": "covers/119.webp",
+      "length": 1346
+    },
+    {
+      "path": "covers/12.webp",
+      "length": 1324
+    },
+    {
+      "path": "covers/120.webp",
+      "length": 1288
+    },
+    {
+      "path": "covers/121.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/122.webp",
+      "length": 1334
+    },
+    {
+      "path": "covers/123.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/124.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/125.webp",
+      "length": 1336
+    },
+    {
+      "path": "covers/126.webp",
+      "length": 1332
+    },
+    {
+      "path": "covers/127.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/128.webp",
+      "length": 1334
+    },
+    {
+      "path": "covers/129.webp",
+      "length": 1346
+    },
+    {
+      "path": "covers/13.webp",
+      "length": 1310
+    },
+    {
+      "path": "covers/130.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/131.webp",
+      "length": 1364
+    },
+    {
+      "path": "covers/132.webp",
+      "length": 1300
+    },
+    {
+      "path": "covers/133.webp",
+      "length": 1314
+    },
+    {
+      "path": "covers/134.webp",
+      "length": 1336
+    },
+    {
+      "path": "covers/135.webp",
+      "length": 1374
+    },
+    {
+      "path": "covers/136.webp",
+      "length": 1266
+    },
+    {
+      "path": "covers/137.webp",
+      "length": 1280
+    },
+    {
+      "path": "covers/138.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/139.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/14.webp",
+      "length": 1304
+    },
+    {
+      "path": "covers/140.webp",
+      "length": 1270
+    },
+    {
+      "path": "covers/141.webp",
+      "length": 1280
+    },
+    {
+      "path": "covers/142.webp",
+      "length": 1362
+    },
+    {
+      "path": "covers/143.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/144.webp",
+      "length": 1366
+    },
+    {
+      "path": "covers/145.webp",
+      "length": 1278
+    },
+    {
+      "path": "covers/146.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/147.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/148.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/149.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/15.webp",
+      "length": 1312
+    },
+    {
+      "path": "covers/150.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/151.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/152.webp",
+      "length": 1330
+    },
+    {
+      "path": "covers/153.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/154.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/155.webp",
+      "length": 1330
+    },
+    {
+      "path": "covers/156.webp",
+      "length": 1342
+    },
+    {
+      "path": "covers/157.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/158.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/159.webp",
+      "length": 1368
+    },
+    {
+      "path": "covers/16.webp",
+      "length": 1316
+    },
+    {
+      "path": "covers/160.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/17.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/18.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/19.webp",
+      "length": 1338
+    },
+    {
+      "path": "covers/2.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/20.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/21.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/22.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/23.webp",
+      "length": 1372
+    },
+    {
+      "path": "covers/24.webp",
+      "length": 1256
+    },
+    {
+      "path": "covers/25.webp",
+      "length": 1376
+    },
+    {
+      "path": "covers/26.webp",
+      "length": 1374
+    },
+    {
+      "path": "covers/27.webp",
+      "length": 1388
+    },
+    {
+      "path": "covers/28.webp",
+      "length": 1280
+    },
+    {
+      "path": "covers/29.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/3.webp",
+      "length": 1370
+    },
+    {
+      "path": "covers/30.webp",
+      "length": 1362
+    },
+    {
+      "path": "covers/31.webp",
+      "length": 1360
+    },
+    {
+      "path": "covers/32.webp",
+      "length": 1270
+    },
+    {
+      "path": "covers/33.webp",
+      "length": 1354
+    },
+    {
+      "path": "covers/34.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/35.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/36.webp",
+      "length": 1302
+    },
+    {
+      "path": "covers/37.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/38.webp",
+      "length": 1334
+    },
+    {
+      "path": "covers/39.webp",
+      "length": 1332
+    },
+    {
+      "path": "covers/4.webp",
+      "length": 1336
+    },
+    {
+      "path": "covers/40.webp",
+      "length": 1314
+    },
+    {
+      "path": "covers/41.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/42.webp",
+      "length": 1318
+    },
+    {
+      "path": "covers/43.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/44.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/45.webp",
+      "length": 1336
+    },
+    {
+      "path": "covers/46.webp",
+      "length": 1342
+    },
+    {
+      "path": "covers/47.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/48.webp",
+      "length": 1296
+    },
+    {
+      "path": "covers/49.webp",
+      "length": 1304
+    },
+    {
+      "path": "covers/5.webp",
+      "length": 1272
+    },
+    {
+      "path": "covers/50.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/51.webp",
+      "length": 1378
+    },
+    {
+      "path": "covers/52.webp",
+      "length": 1288
+    },
+    {
+      "path": "covers/53.webp",
+      "length": 1300
+    },
+    {
+      "path": "covers/54.webp",
+      "length": 1366
+    },
+    {
+      "path": "covers/55.webp",
+      "length": 1386
+    },
+    {
+      "path": "covers/56.webp",
+      "length": 1288
+    },
+    {
+      "path": "covers/57.webp",
+      "length": 1298
+    },
+    {
+      "path": "covers/58.webp",
+      "length": 1372
+    },
+    {
+      "path": "covers/59.webp",
+      "length": 1366
+    },
+    {
+      "path": "covers/6.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/60.webp",
+      "length": 1254
+    },
+    {
+      "path": "covers/61.webp",
+      "length": 1304
+    },
+    {
+      "path": "covers/62.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/63.webp",
+      "length": 1350
+    },
+    {
+      "path": "covers/64.webp",
+      "length": 1352
+    },
+    {
+      "path": "covers/65.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/66.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/67.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/68.webp",
+      "length": 1318
+    },
+    {
+      "path": "covers/69.webp",
+      "length": 1312
+    },
+    {
+      "path": "covers/7.webp",
+      "length": 1348
+    },
+    {
+      "path": "covers/70.webp",
+      "length": 1306
+    },
+    {
+      "path": "covers/71.webp",
+      "length": 1328
+    },
+    {
+      "path": "covers/72.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/73.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/74.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/75.webp",
+      "length": 1326
+    },
+    {
+      "path": "covers/76.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/77.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/78.webp",
+      "length": 1356
+    },
+    {
+      "path": "covers/79.webp",
+      "length": 1374
+    },
+    {
+      "path": "covers/8.webp",
+      "length": 1338
+    },
+    {
+      "path": "covers/80.webp",
+      "length": 1338
+    },
+    {
+      "path": "covers/81.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/82.webp",
+      "length": 1360
+    },
+    {
+      "path": "covers/83.webp",
+      "length": 1382
+    },
+    {
+      "path": "covers/84.webp",
+      "length": 1312
+    },
+    {
+      "path": "covers/85.webp",
+      "length": 1310
+    },
+    {
+      "path": "covers/86.webp",
+      "length": 1346
+    },
+    {
+      "path": "covers/87.webp",
+      "length": 1368
+    },
+    {
+      "path": "covers/88.webp",
+      "length": 1316
+    },
+    {
+      "path": "covers/89.webp",
+      "length": 1358
+    },
+    {
+      "path": "covers/9.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/90.webp",
+      "length": 1344
+    },
+    {
+      "path": "covers/91.webp",
+      "length": 1354
+    },
+    {
+      "path": "covers/92.webp",
+      "length": 1346
+    },
+    {
+      "path": "covers/93.webp",
+      "length": 1340
+    },
+    {
+      "path": "covers/94.webp",
+      "length": 1332
+    },
+    {
+      "path": "covers/95.webp",
+      "length": 1322
+    },
+    {
+      "path": "covers/96.webp",
+      "length": 1332
+    },
+    {
+      "path": "covers/97.webp",
+      "length": 1330
+    },
+    {
+      "path": "covers/98.webp",
+      "length": 1320
+    },
+    {
+      "path": "covers/99.webp",
+      "length": 1340
+    },
+    {
+      "path": "headless-after.stderr.txt",
+      "length": 113
+    },
+    {
+      "path": "headless-after.stdout.txt",
+      "length": 0
+    },
+    {
+      "path": "latest.db",
+      "length": 684032
+    },
+    {
+      "path": "safety/selected.db",
+      "length": 684032
+    },
+    {
+      "path": "sample.db",
+      "length": 684032
+    },
+    {
+      "path": "sample.db.writer.lock",
+      "length": 0
+    },
+    {
+      "path": "seed.stderr.txt",
+      "length": 0
+    },
+    {
+      "path": "seed.stdout.txt",
+      "length": 24
+    },
+    {
+      "path": "switch.stderr.txt",
+      "length": 117
+    },
+    {
+      "path": "switch.stdout.txt",
+      "length": 0
+    }
+  ]
+}

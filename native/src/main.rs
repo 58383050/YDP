@@ -19,6 +19,17 @@ use r275_lab::Result;
 fn main() -> Result<()> {
     let start = std::time::Instant::now();
     let args: Vec<_> = std::env::args().skip(1).collect();
+    let args = if let [entry, flag, source, safety, rest @ ..] = args.as_slice()
+        && matches!(entry.as_str(), "headless" | "browse")
+        && flag == "--restore"
+    {
+        r275_lab::storage::switch_library(source.as_ref(), safety.as_ref())?;
+        let mut launch = vec![entry.clone()];
+        launch.extend_from_slice(rest);
+        launch
+    } else {
+        args
+    };
     let mode = args.first().map_or("browse", String::as_str);
     match mode {
         "sites" => print!("{}", r275_lab::SITES),

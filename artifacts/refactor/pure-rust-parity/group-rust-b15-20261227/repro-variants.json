@@ -1,0 +1,43 @@
+[
+  {
+    "name": "remove-shm-wal",
+    "removed": [
+      "sample.db-shm",
+      "sample.db-wal"
+    ],
+    "switchExit": 1,
+    "headlessExit": 1,
+    "headlessOut": null,
+    "headlessErr": "Error: SqliteFailure(Error { code: ReadOnly, extended_code: 776 }, Some(\"attempt to write a readonly database\"))\n"
+  },
+  {
+    "name": "remove-journal",
+    "removed": [
+      "sample.db-journal"
+    ],
+    "switchExit": 1,
+    "headlessExit": 0,
+    "headlessOut": "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \n",
+    "headlessErr": null
+  },
+  {
+    "name": "remove-all-three",
+    "removed": [
+      "sample.db-journal",
+      "sample.db-shm",
+      "sample.db-wal"
+    ],
+    "switchExit": 1,
+    "headlessExit": 0,
+    "headlessOut": "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \n",
+    "headlessErr": null
+  },
+  {
+    "name": "remove-none",
+    "removed": [],
+    "switchExit": 1,
+    "headlessExit": 1,
+    "headlessOut": null,
+    "headlessErr": "Error: SqliteFailure(Error { code: ReadOnly, extended_code: 776 }, Some(\"attempt to write a readonly database\"))\n"
+  }
+]

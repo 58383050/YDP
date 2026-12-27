@@ -205,6 +205,64 @@ fn invalid_checks_corruption_and_wrong_version_never_publish() -> Result<()> {
 }
 
 #[test]
+fn migration_safety_includes_committed_wal_and_preserves_sparse_rowids() -> Result<()> {
+    let (dir, path) = fixture(64)?;
+    let live = Connection::open(&path)?;
+    live.execute_batch(
+        "PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0;
+         INSERT INTO events(id,value) VALUES(500,123);",
+    )?;
+    assert!(dir.path().join("sample.db-wal").metadata()?.len() > 32);
+    let safety = dir.path().join("before.db");
+    migrate(&path, &safety)?;
+    live.execute("UPDATE events SET value=456 WHERE id=500", [])?;
+    let old = Connection::open(&safety)?;
+    let mode: String = old.query_row("PRAGMA journal_mode", [], |r| r.get(0))?;
+    let version: i32 = old.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    let value: i32 = old.query_row("SELECT value FROM events WHERE rowid=500", [], |r| r.get(0))?;
+    assert_eq!((version, mode.as_str(), value), (64, "delete", 123));
+    assert_eq!(values(&path)?, [456]);
+    Ok(())
+}
+
+#[test]
+fn reserved_safety_sidecar_blocks_schema_change_until_retry() -> Result<()> {
+    let (dir, path) = fixture(64)?;
+    let safety = dir.path().join("before.db");
+    let reserved = dir.path().join("before.db.partial-wal");
+    fs::write(&reserved, b"occupied")?;
+    assert!(migrate(&path, &safety).is_err());
+    assert_eq!(fs::read(&reserved)?, b"occupied");
+    assert!(!safety.exists());
+    assert!(!dir.path().join("before.db.partial").exists());
+    let db = Connection::open(&path)?;
+    assert_eq!(db.query_row("PRAGMA user_version", [], |r| r.get::<_, i32>(0))?, 64);
+    assert!(!db.table_exists(None, "similarity_page")?);
+    drop(db);
+    fs::remove_file(reserved)?;
+    migrate(&path, &safety)?;
+    assert!(Connection::open(&path)?.table_exists(None, "similarity_page")?);
+    Ok(())
+}
+
+#[test]
+fn failed_snapshot_integrity_check_leaves_no_published_migration_copy() -> Result<()> {
+    let (dir, path) = fixture(64)?;
+    let safety = dir.path().join("before.db");
+    Connection::open(&path)?.execute_batch(
+        "PRAGMA ignore_check_constraints=ON; INSERT INTO events(value) VALUES(-1);",
+    )?;
+    assert!(migrate(&path, &safety).is_err());
+    assert!(!safety.exists());
+    assert!(!dir.path().join("before.db.partial").exists());
+    assert_eq!(values(&path)?, [-1]);
+    Connection::open(&path)?.execute("DELETE FROM events", [])?;
+    migrate(&path, &safety)?;
+    assert!(safety.is_file());
+    Ok(())
+}
+
+#[test]
 fn migration_captures_real_rowid_ceiling_and_preserves_safety_copy() -> Result<()> {
     let (dir, path) = fixture(64)?;
     assert!(Writer::open(&path).is_err());

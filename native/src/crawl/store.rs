@@ -63,7 +63,12 @@ fn same_binding(progress: &Value, expected: &Value) -> bool {
 // A new incremental batch may take over an unfinished directory scan.
 // Keep previous HTTP observations in their original rounds. The compare
 // and hand-off run in the same writer transaction as creation of the new task.
-fn resume_pending(db: &Connection, artist: i64, scope: &str, next: &mut Value) -> Result<u32> {
+fn resume_pending(
+    db: &Connection,
+    artist: i64,
+    scope: &str,
+    next: &mut Value,
+) -> Result<(u32, bool)> {
     let previous = db
         .query_row(
             "SELECT t.id,t.status,t.scope,t.progress_json,t.fail_count FROM crawl_task t
@@ -83,25 +88,39 @@ fn resume_pending(db: &Connection, artist: i64, scope: &str, next: &mut Value) -
         )
         .optional()?;
     let Some((task, status, kind, raw, fails)) = previous else {
-        return Ok(0);
+        return Ok((0, false));
     };
-    if !matches!(status.as_str(), "queued" | "failed_retryable") || kind != scope {
-        return Ok(0);
+    if !matches!(status.as_str(), "queued" | "running" | "failed_retryable") || kind != scope {
+        return Ok((0, false));
     }
     let mut prior: Value = serde_json::from_str(&raw)?;
     if !same_binding(&prior, next) {
-        return Ok(0);
+        return Ok((0, false));
     }
+    ensure_free(db, task)?;
     db.execute("UPDATE crawl_task SET status='yielding' WHERE id=?", [task])?;
     prior["previous"] = json!(task);
     *next = prior;
-    Ok(fails)
+    Ok((fails, status == "running"))
+}
+
+fn ensure_free(db: &Connection, task: i64) -> Result<()> {
+    if db
+        .prepare("SELECT 1 FROM catalog_claim WHERE id=?")?
+        .exists([task])?
+    {
+        return Err("catalog request in flight".into());
+    }
+    Ok(())
 }
 
 pub(super) fn prepare(
     db: &Connection,
     opt: &Options,
 ) -> Result<(Vec<Job>, HashMap<String, Clock>)> {
+    // @state-holder A writer can serve the dashboard and startup concurrently. Its TEMP
+    // table dies with the connection, unlike the durable running status.
+    db.execute_batch("CREATE TEMP TABLE IF NOT EXISTS catalog_claim(id INTEGER PRIMARY KEY)")?;
     let at = now();
     let kind = if opt.rescan {
         "full-rescan"
@@ -166,6 +185,7 @@ pub(super) fn prepare(
             if matches!(status.as_str(), "done" | "failed_terminal" | "yielding") {
                 continue;
             }
+            ensure_free(db, task)?;
             (task, p, fails, status == "running")
         } else {
             let mut p = binding;
@@ -175,13 +195,14 @@ pub(super) fn prepare(
             } else {
                 "incremental"
             };
-            let mut fails = 0;
-            if !opt.rescan {
-                fails = resume_pending(db, artist, scope, &mut p)?;
-            }
+            let (fails, interrupted) = if opt.rescan {
+                (0, false)
+            } else {
+                resume_pending(db, artist, scope, &mut p)?
+            };
             db.execute("INSERT INTO crawl_task(round_id,artist_id,tier,scope,progress_json,fail_count,created_at,updated_at)
                 VALUES(?,?,?,?,?,?,?,?)",params![round,artist,if selected{1}else{2},scope,p.to_string(),fails,at,at])?;
-            (db.last_insert_rowid(), p, fails, false)
+            (db.last_insert_rowid(), p, fails, interrupted)
         };
         if !clocks.contains_key(&lane) {
             let last = db
@@ -236,6 +257,7 @@ fn check_binding(db: &Connection, j: &Job, public: bool) -> Result<()> {
 
 pub(super) fn claim(db: &Connection, j: &Job, public: bool) -> Result<()> {
     check_binding(db, j, public)?;
+    db.execute("INSERT INTO catalog_claim VALUES(?)", [j.task])?;
     if db.execute(
         "UPDATE crawl_task SET status='running',updated_at=?,tier=? WHERE id=? AND status IN ('queued','running','failed_retryable') AND progress_json=?",
         params![now(), if j.selected { 1 } else { 2 }, j.task, j.progress.to_string()],
@@ -243,7 +265,7 @@ pub(super) fn claim(db: &Connection, j: &Job, public: bool) -> Result<()> {
     Ok(())
 }
 
-fn admit(db: &Connection, j: &Job, p: &Post, at: i64) -> Result<()> {
+fn admit(db: &Connection, j: &Job, p: &Post, at: i64) -> Result<Option<i64>> {
     let prior = db
         .query_row(
             "SELECT work_id FROM work_source WHERE source=? AND source_pid=?",
@@ -264,13 +286,19 @@ fn admit(db: &Connection, j: &Job, p: &Post, at: i64) -> Result<()> {
         )?;
         (w, "candidate")
     };
-    if let Some(raw) = &p.published {
+    let published = match &p.published {
+        Some(raw) if j.site == "Y" => raw.parse::<i64>().ok().and_then(|s| s.checked_mul(1000)),
+        Some(raw) => db.query_row(
+            "SELECT CAST(round(unixepoch(?,'subsec')*1000) AS INTEGER)",
+            [raw],
+            |r| r.get(0),
+        )?,
+        None => None,
+    };
+    if let Some(date) = published {
         db.execute(
-            "UPDATE work_source SET posted_at=coalesce(
-                CASE WHEN source='Y' THEN CAST(?1 AS INTEGER)*1000
-                     ELSE round(unixepoch(?1,'subsec')*1000) END,posted_at)
-             WHERE work_id=?2 AND source=?3 AND source_pid=?4",
-            params![raw, work, j.site, p.pid],
+            "UPDATE work_source SET posted_at=? WHERE work_id=? AND source=? AND source_pid=?",
+            params![date, work, j.site, p.pid],
         )?;
     }
     db.execute(
@@ -278,7 +306,7 @@ fn admit(db: &Connection, j: &Job, p: &Post, at: i64) -> Result<()> {
         VALUES(?,?,?,?,?,?) ON CONFLICT(round_id,source,work_id) DO NOTHING",
         params![j.round, j.site, work, j.artist, state, at],
     )?;
-    Ok(())
+    Ok(published)
 }
 
 pub(super) fn finish(
@@ -298,9 +326,15 @@ pub(super) fn finish(
     if !current {
         return Err("stale catalog response".into());
     }
+    db.execute("DELETE FROM catalog_claim WHERE id=?", [j.task])?;
     let status = if let Some(page) = reply.page {
         for p in &page.posts {
-            admit(db, &j, p, at)?
+            // Only a timestamp from this response proves remote coverage.
+            if let Some(date) = admit(db, &j, p, at)?
+                && j.progress["oldest"].as_i64().is_none_or(|old| date < old)
+            {
+                j.progress["oldest"] = json!(date);
+            }
         }
         event["count"] = json!(page.posts.len());
         j.fails = 0;

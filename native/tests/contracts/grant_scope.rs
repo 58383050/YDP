@@ -2,10 +2,10 @@ use super::*;
 use r275_lab::{Grant, Identity, Sessions, Target, Ticket, Vault};
 use std::time::{Duration, Instant};
 
-fn target(site: &'static str, uid: u64, port: Option<u16>) -> Target {
+pub(super) fn target(site: &'static str, uid: u64, port: Option<u16>) -> Target {
     Target { site, uid, port }
 }
-fn store(root: &Path) -> Vault {
+pub(super) fn store(root: &Path) -> Vault {
     Vault(root.join("r275-authorization.sqlite3"))
 }
 fn accept(s: &mut Sessions, ticket: Ticket, at: Instant, v: &Vault, bytes: &[u8]) -> bool {
@@ -26,7 +26,7 @@ fn accept(s: &mut Sessions, ticket: Ticket, at: Instant, v: &Vault, bytes: &[u8]
     )
     .is_ok()
 }
-fn save(v: &Vault, t: Target, bytes: &[u8]) {
+pub(super) fn save(v: &Vault, t: Target, bytes: &[u8]) {
     let mut s = Sessions::default();
     let at = Instant::now();
     let key = s.begin(t, at).unwrap();

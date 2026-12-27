@@ -146,7 +146,7 @@ fn a_corrupt_or_future_backup_cannot_be_compared_or_restored() {
     frame(root, &[], &["artist=Studio 01 ", "count=40 "]);
 }
 
-fn daily(root: &Path) -> std::path::PathBuf {
+pub(super) fn daily(root: &Path) -> std::path::PathBuf {
     assert_eq!(run(root, &["storage", "daily"]).trim(), "saved");
     fs::read_dir(root.join("backups"))
         .unwrap()

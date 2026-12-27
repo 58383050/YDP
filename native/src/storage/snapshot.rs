@@ -43,13 +43,7 @@ fn schema(db: &Connection, accepted: &[i32]) -> Result<i32> {
 
 pub(super) fn exclusive(path: &Path, version: i32) -> Result<(Connection, File)> {
     let path = path.canonicalize()?;
-    // Lock a stable sidecar, never SQLite's own byte-range locking area.
-    let lease = File::options()
-        .create(true)
-        .truncate(false)
-        .write(true)
-        .open(sibling(&path, ".writer.lock"))?;
-    lease.try_lock()?;
+    let lease = writer_lock(&path)?;
     let db = existing(&path)?;
     schema(&db, &[version])?;
     db.busy_timeout(Duration::from_secs(5))?;
@@ -64,6 +58,47 @@ pub(super) fn exclusive(path: &Path, version: i32) -> Result<(Connection, File)>
          PRAGMA cache_size=-4096;",
     )?;
     Ok((db, lease))
+}
+
+fn writer_lock(path: &Path) -> Result<File> {
+    // Lock a stable sidecar, never SQLite's own byte-range locking area.
+    let lease = File::options()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(sibling(path, ".writer.lock"))?;
+    lease.try_lock()?;
+    Ok(lease)
+}
+
+// Explicit offline startup selection. Stage beside the old files and never
+// overwrite a previous safety directory. The old DB can be unreadable.
+pub fn switch_library(selected: &Path, safety: &Path) -> Result<()> {
+    let live = Path::new("sample.db");
+    let _lease = writer_lock(&live.canonicalize()?)?;
+    fs::create_dir(safety)?;
+    let staged = safety.join("selected.db");
+    restore(selected, &staged)?;
+    super::inspect(&staged, None)?;
+    let mut moved = Vec::new();
+    let result = (|| -> Result<()> {
+        for suffix in ["-journal", "-shm", "-wal", ""] {
+            let source = sibling(live, suffix);
+            if source.try_exists()? {
+                let saved = safety.join(&source);
+                fs::rename(&source, &saved)?;
+                moved.push((source, saved));
+            }
+        }
+        fs::rename(&staged, live)?;
+        Ok(())
+    })();
+    if result.is_err() {
+        for (source, saved) in moved.into_iter().rev() {
+            fs::rename(saved, source)?;
+        }
+    }
+    result
 }
 
 pub(super) fn verify(db: &Connection, version: i32) -> Result<()> {

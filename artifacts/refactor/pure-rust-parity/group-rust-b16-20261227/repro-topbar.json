@@ -1,0 +1,34 @@
+{
+  "purpose": "Raw sampling of the shared failure message in B16 parity failures",
+  "binary": "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\r275-lab.exe",
+  "tempDirs": [
+    "D:\\tmp\\r275-b16-repro-1cf41c3a"
+  ],
+  "setup": [
+    "seed <repo>/src/server/db/migrations",
+    "inject artists() + shared() SQL from native/tests/contracts/artists.rs and filtered_counts.rs",
+    "seed default state has artist_selection = [1] (artist 1 name = Studio 01)"
+  ],
+  "samples": [
+    {
+      "selection": [1],
+      "actions": ["artists", "label=画师名 / 别名 / UID", "paste=shared", "visible=Studio 01|Artist 5|Artist 10"],
+      "exitCode": 0,
+      "fact": "Studio 01 label is visible above Artist 5 and Artist 10 (top bar single-selection display), not in the sorted sidebar list"
+    },
+    {
+      "selection": [1],
+      "actions": ["artists", "label=画师名 / 别名 / UID", "paste=shared", "visible=Artist 5|Artist 10", "absent=Artist 2", "absent=Studio 01"],
+      "exitCode": 1,
+      "stderr": "Error: \"意外显示 Studio 01\"",
+      "fact": "Matches the three failing parity tests"
+    },
+    {
+      "selection": [1, 2],
+      "actions": ["artists", "label=画师名 / 别名 / UID", "paste=shared", "visible=Artist 5|Artist 10", "absent=Studio 01"],
+      "exitCode": 0,
+      "fact": "With two selected artists the top bar no longer shows the single artist name and absent=Studio 01 passes"
+    }
+  ],
+  "note": "Raw fact only; root cause and attribution are for Astra."
+}

@@ -1,0 +1,94 @@
+{
+    "capturedAtUtc":  "2026-12-27T10:31:01.1076195Z",
+    "isolatedDir":  "D:\\tmp\\r275-b17-repro-3",
+    "seedExit":  0,
+    "injectExit":  0,
+    "exactSequence":  {
+                          "actions":  [
+                                          "artists",
+                                          "label=画师名 / 别名 / UID",
+                                          "paste=Batch",
+                                          "label=用户名",
+                                          "hover=200,450",
+                                          "scroll=-850",
+                                          "absent=Batch 005",
+                                          "scroll=1200",
+                                          "visible=Batch 005"
+                                      ],
+                          "exitCode":  1,
+                          "output":  [
+                                         "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01,Batch 084 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                         "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01,Batch 084 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                         "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01,Batch 084 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                         "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01,Batch 084 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                         "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01,Batch 084 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                         "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01,Batch 084 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                         "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01,Batch 084 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                         "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01,Batch 084 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                         "Error: \"没有可见控件 Batch 005\""
+                                     ]
+                      },
+    "visibleSweep":  {
+                         "baseline":  [
+                                          "Batch 005",
+                                          "Batch 006",
+                                          "Batch 007",
+                                          "Batch 008",
+                                          "Batch 009",
+                                          "Batch 010",
+                                          "Batch 011",
+                                          "Batch 012",
+                                          "Batch 013",
+                                          "Batch 014",
+                                          "Batch 015",
+                                          "Batch 016",
+                                          "Batch 017"
+                                      ],
+                         "after_scroll_minus_850":  [
+                                                        "Batch 011",
+                                                        "Batch 012",
+                                                        "Batch 013",
+                                                        "Batch 014",
+                                                        "Batch 015",
+                                                        "Batch 016",
+                                                        "Batch 017",
+                                                        "Batch 018",
+                                                        "Batch 019",
+                                                        "Batch 020",
+                                                        "Batch 021",
+                                                        "Batch 022",
+                                                        "Batch 023"
+                                                    ],
+                         "after_plus_1200":  [
+                                                 "Batch 009",
+                                                 "Batch 010",
+                                                 "Batch 011",
+                                                 "Batch 012",
+                                                 "Batch 013",
+                                                 "Batch 014",
+                                                 "Batch 015",
+                                                 "Batch 016",
+                                                 "Batch 017",
+                                                 "Batch 018",
+                                                 "Batch 019",
+                                                 "Batch 020",
+                                                 "Batch 021",
+                                                 "Batch 022"
+                                             ],
+                         "after_second_plus_1200":  [
+                                                        "Batch 005",
+                                                        "Batch 006",
+                                                        "Batch 007",
+                                                        "Batch 008",
+                                                        "Batch 009",
+                                                        "Batch 010",
+                                                        "Batch 011",
+                                                        "Batch 012",
+                                                        "Batch 013",
+                                                        "Batch 014",
+                                                        "Batch 015",
+                                                        "Batch 016",
+                                                        "Batch 017"
+                                                    ]
+                     }
+}

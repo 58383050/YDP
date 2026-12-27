@@ -76,8 +76,8 @@ fn outcome(good: usize, total: usize) -> &'static str {
     }
 }
 
-// The writer commits the decision and all receipts together. A local account
-// contributes only after its initial full crawl has finished.
+// Use the latest matching catalog checkpoint. Imported accounts without
+// native receipts still carry their original full-history completion flag.
 fn settle(db: &Connection, targets: Vec<Target>) -> Result<Value> {
     let seq = targets[0].seq;
     let at = now();
@@ -97,9 +97,18 @@ fn settle(db: &Connection, targets: Vec<Target>) -> Result<Value> {
     } in targets
     {
         let total=db.execute("INSERT INTO dpy_account_result(computation_id,artist_id,platform,account_uid,ok,reason)
-            SELECT ?,artist_id,platform,account_uid,first_full_done,
-            CASE WHEN first_full_done=0 THEN 'full_crawl_pending' END FROM account
-            WHERE artist_id=? AND platform=? AND status!='archived'",params![batch,artist,site])?;
+            SELECT ?1,artist_id,platform,account_uid,ok,
+            CASE WHEN NOT ok THEN 'full_crawl_pending' END FROM (
+              SELECT a.*,coalesce((
+                SELECT json_extract(t.progress_json,'$.site') IS a.platform
+                    AND json_extract(t.progress_json,'$.uid') IS a.account_uid
+                    AND (t.status='done' OR coalesce(json_extract(t.progress_json,'$.oldest')<=?4,0))
+                FROM crawl_task t JOIN crawl_round r ON r.id=t.round_id
+                WHERE t.artist_id=a.artist_id AND r.batch_id LIKE 'native/%'
+                AND json_extract(t.progress_json,'$.account')=a.id
+                ORDER BY t.id DESC LIMIT 1),a.first_full_done) ok
+              FROM account a WHERE artist_id=?2 AND platform=?3 AND status!='archived'
+            )",params![batch,artist,site,date])?;
         let failed = db
             .prepare(
                 "SELECT account_uid FROM dpy_account_result

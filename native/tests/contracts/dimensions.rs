@@ -1,6 +1,10 @@
 use super::*;
 use serde_json::json;
 
+mod editor;
+mod pages;
+mod predicates;
+
 fn filtered(root: Value) -> TempDir {
     let rule = json!({"enabled":true,"root":root});
     seeded(&format!(

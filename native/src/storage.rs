@@ -109,6 +109,7 @@ struct Shared {
 // @state-holder One owner per open database. Worker owns the connection and
 // file lease. Explicit shutdown joins it, dropping the handle also seals input.
 pub struct Writer {
+    pub(crate) path: std::path::PathBuf,
     shared: Arc<Shared>,
     worker: Option<JoinHandle<Result<()>>>,
 }
@@ -116,6 +117,7 @@ pub struct Writer {
 impl Writer {
     pub fn open(path: &Path) -> Result<Self> {
         let (db, lease) = snapshot::exclusive(path, 65)?;
+        let path = std::path::PathBuf::from(db.path().ok_or("missing database path")?);
         let shared = Arc::new(Shared::default());
         let queue = shared.clone();
         let worker = thread::Builder::new()
@@ -125,6 +127,7 @@ impl Writer {
                 worker::serve(db, &queue)
             })?;
         Ok(Self {
+            path,
             shared,
             worker: Some(worker),
         })
@@ -241,7 +244,7 @@ impl Drop for Writer {
 }
 
 pub(crate) use snapshot::upgrade;
-pub use snapshot::{backup, restore};
+pub use snapshot::{backup, restore, switch_library};
 
 fn token(db: &Connection, source: &str) -> Result<String> {
     use sha2::{Digest, Sha256};

@@ -78,9 +78,9 @@ pub(super) fn read(writer: &storage::Writer, action: &[String]) -> Result<Value>
         "site":r.get::<_,String>(0)?,"uid":r.get::<_,String>(1)?,"name":r.get::<_,String>(2)?,
         "id":r.get::<_,Option<i64>>(5)?,"status":r.get::<_,String>(3)?,"health":r.get::<_,Option<String>>(4)?
     })))?.collect::<rusqlite::Result<Vec<_>>>()?;
-    for id in r275_lab::login::bindings()? {
+    for (id,revision) in r275_lab::login::bindings()? {
         let uid = id.to_string();
-        rows.push(json!({"site":"BILIBILI","uid":uid,"native":true,"verified":verified==Some(id)}));
+        rows.push(json!({"site":"BILIBILI","uid":uid,"revision":revision,"native":true,"verified":verified==Some(id)}));
     }
     Ok(json!({"accounts":rows,"removed":action.first().is_some_and(|v|v=="forget" || v=="revoke")}))
 }
@@ -137,7 +137,12 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
                 && account["id"].is_number()
                 && account["health"].is_null()
                 && account["status"] == "active";
-            let identity = (site.to_owned(), uid.to_owned(), account["id"].to_string());
+            let revision = if native {
+                account["revision"].as_str().unwrap().to_owned()
+            } else {
+                account["id"].to_string()
+            };
+            let identity = (site.to_owned(), uid.to_owned(), revision);
             let status = if native {
                 if account["verified"] == true && m.error.is_empty() {
                     "已验证"
@@ -194,16 +199,13 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
                             state.remove = None;
                         }
                         if ui.button("确认移除").clicked() {
-                            let mut args = vec![
+                            request = Some(vec![
                                 "accounts".into(),
                                 if native { "forget" } else { "revoke" }.into(),
                                 site.into(),
                                 uid.into(),
-                            ];
-                            if revoke {
-                                args.push(identity.2.clone());
-                            }
-                            request = Some(args);
+                                identity.2.clone(),
+                            ]);
                             state.remove = None;
                         }
                     });

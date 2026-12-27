@@ -1,0 +1,17 @@
+{
+    "previousPassed":  961,
+    "previousFailed":  3,
+    "currentPassedContains":  961,
+    "missingCount":  0,
+    "missing":  [
+
+                ],
+    "prevFailedNowPass":  [
+                              "contracts::filtered_counts::repeated_all_and_cancel_are_idempotent_with_overlapping_aliases",
+                              "contracts::filtered_counts::replacing_scope_by_name_does_not_select_the_alias_peer",
+                              "contracts::live_search::date_sort_keeps_only_matching_owners_and_uses_name_for_ties"
+                          ],
+    "prevFailedStillFail":  [
+
+                            ]
+}

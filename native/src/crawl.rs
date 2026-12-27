@@ -129,7 +129,7 @@ async fn drain(
     let mut active = HashMap::<String, usize>::new();
     let mut workers = JoinSet::new();
     let mut remaining = opt.limit;
-    let reader = Connection::open_with_flags("sample.db", OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let reader = Connection::open_with_flags(&writer.path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     let mut selection = reader.prepare("SELECT artist_id FROM artist_selection")?;
     loop {
         let at = now();
@@ -262,5 +262,5 @@ pub fn run(writer: &Writer, args: &[String], mut foreground: watch::Receiver<boo
                 .map_err(|_| "scheduler closed")?;
             drain(writer, &opt, foreground).await
         })?;
-    monitor(Path::new("sample.db"), &opt.batch)
+    monitor(&writer.path, &opt.batch)
 }

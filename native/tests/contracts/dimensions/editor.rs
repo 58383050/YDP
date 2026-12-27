@@ -1,0 +1,118 @@
+use super::*;
+use crate::contracts::placement::order;
+
+const PANEL: [&str; 3] = ["viewport=1200x2400", "settings", "label=标签与分辨率筛选"];
+const APPLY: &str = "label=应用筛选并返回首页";
+
+fn edit(d: &TempDir, actions: &[&str], expected: &[u32]) {
+    let mut steps = PANEL.to_vec();
+    steps.extend_from_slice(actions);
+    steps.push(APPLY);
+    frame(
+        d.path(),
+        &steps,
+        &[
+            "panel=None",
+            &format!("page=1/1 count={} first={} ", expected.len(), expected[0]),
+        ],
+    );
+    order(d, expected);
+}
+
+#[test]
+fn switching_axis_retains_the_exact_pixel_value_across_restarts() {
+    let d = filtered(cmp("width", "eq", 1700));
+    edit(&d, &["label=高"], &[4]);
+    edit(&d, &["label=宽"], &[3, 7]);
+}
+
+#[test]
+fn changing_the_lower_bound_to_an_upper_bound_retains_equality() {
+    let d = filtered(cmp("height", "gte", 770));
+    edit(&d, &["label=≤"], &[3, 7]);
+}
+
+#[test]
+fn changing_a_ceiling_to_equality_drops_only_the_smaller_values() {
+    let d = filtered(cmp("width", "lte", 770));
+    edit(&d, &["label=="], &[4]);
+}
+
+#[test]
+fn increasing_the_allowed_range_reinstates_larger_heights() {
+    let d = filtered(cmp("height", "eq", 1700));
+    edit(&d, &["label=≥"], &[4, 5]);
+}
+
+#[test]
+fn negating_and_unwrapping_a_single_root_restores_the_original_comparison() {
+    let d = filtered(cmp("width", "eq", 1700));
+    edit(&d, &["label=反选", "visible=排除以下条件"], &[4, 5, 6]);
+    edit(
+        &d,
+        &["visible=排除以下条件", "label=反选", "absent=排除以下条件"],
+        &[3, 7],
+    );
+}
+
+#[test]
+fn disabled_root_is_retained_for_later_reactivation() {
+    let d = filtered(cmp("height", "eq", 770));
+    edit(&d, &["label=启用条件"], &[3, 4, 5, 6, 7]);
+    edit(&d, &["label=启用条件"], &[3]);
+}
+
+#[test]
+fn switching_any_to_all_preserves_the_two_comparisons() {
+    let d = filtered(json!({"kind":"group","enabled":true,"op":"or","children":[
+        cmp("width","gte",770),cmp("height","gte",1700)]}));
+    edit(&d, &["label=全部满足"], &[4]);
+}
+
+#[test]
+fn deleting_the_last_child_keeps_the_first_comparison() {
+    let d = filtered(json!({"kind":"group","enabled":true,"op":"and","children":[
+        cmp("width","gte",770),cmp("height","gte",1700)]}));
+    edit(
+        &d,
+        &["label=移除此条件", "visible=移除此条件"],
+        &[3, 4, 6, 7],
+    );
+}
+
+#[test]
+fn adding_a_comparison_and_switching_it_to_zero_ceiling_excludes_every_known_size() {
+    let d = filtered(json!({"kind":"group","enabled":true,"op":"and","children":[]}));
+    let mut steps = PANEL.to_vec();
+    steps.extend(["label=加宽高条件", "visible=移除此条件", "label=≤", APPLY]);
+    frame(d.path(), &steps, &["page=0/0 count=0 first=0 "]);
+    edit(&d, &["label=移除此条件"], &[3, 4, 5, 6, 7]);
+}
+
+#[test]
+fn an_added_empty_group_survives_save_and_can_be_removed() {
+    let d = filtered(json!({"kind":"group","enabled":true,"op":"and","children":[]}));
+    edit(
+        &d,
+        &["label=加条件组", "visible=移除此条件"],
+        &[3, 4, 5, 6, 7],
+    );
+    edit(
+        &d,
+        &[
+            "visible=移除此条件",
+            "label=移除此条件",
+            "absent=移除此条件",
+        ],
+        &[3, 4, 5, 6, 7],
+    );
+}
+
+#[test]
+fn closing_after_axis_and_operator_edits_discards_both_changes() {
+    let d = filtered(cmp("width", "eq", 1700));
+    let mut steps = PANEL.to_vec();
+    steps.extend(["label=高", "label=≤", "back"]);
+    frame(d.path(), &steps, &["panel=None", "count=2 first=3 "]);
+    order(&d, &[3, 7]);
+}

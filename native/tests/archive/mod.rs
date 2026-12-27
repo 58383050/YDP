@@ -1,4 +1,6 @@
 use super::*;
+mod site_names;
+mod tag_names;
 
 // The path in the request receipt, the completion and the actual file must agree.
 fn saved(dir: &TempDir, expected: &str) {

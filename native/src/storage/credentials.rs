@@ -129,7 +129,7 @@ pub(super) fn capture(root: &Path, stage: &Path, db: &Connection) -> Result<()> 
     }
     if db.prepare("SELECT 1 FROM platform_credential UNION ALL SELECT 1 FROM port_account WHERE cipher IS NOT NULL OR email IS NOT NULL")?.exists([])?{
         let mut raw=fs::read(root.join("credential.key"))?;
-        let result=Vault(stage.join(SEALED)).commit(BINDING,&raw);
+        let result=Vault(stage.join(SEALED)).commit(BINDING,&raw,None);
         wipe(&mut raw);
         result?;
     }

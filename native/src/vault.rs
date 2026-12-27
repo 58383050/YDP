@@ -54,21 +54,32 @@ fn protect(input: &[u8], binding: &str, seal: bool) -> Result<Vec<u8>> {
 pub struct Vault(pub std::path::PathBuf);
 
 impl Vault {
-    pub(crate) fn commit(&self, binding: &str, grant: &[u8]) -> Result<()> {
+    pub(crate) fn commit(&self, binding: &str, grant: &[u8], prior: Option<&[u8]>) -> Result<()> {
         let sealed = protect(grant, binding, true)?;
         let db = Connection::open(&self.0)?;
         db.execute_batch(
             "CREATE TABLE IF NOT EXISTS simulation(binding TEXT PRIMARY KEY,sealed BLOB NOT NULL)",
         )?;
-        db.execute(
-            "INSERT INTO simulation VALUES(?1,?2)
-            ON CONFLICT(binding) DO UPDATE SET sealed=excluded.sealed",
-            params![binding, sealed],
-        )?;
+        let changed = match prior {
+            None => db.execute(
+                "INSERT OR IGNORE INTO simulation VALUES(?,?)",
+                params![binding, sealed],
+            )?,
+            Some(old) => db.execute(
+                "UPDATE simulation SET sealed=? WHERE binding=? AND sealed=?",
+                params![sealed, binding, old],
+            )?,
+        };
+        if changed != 1 {
+            return Err("authorization changed during verification".into());
+        }
         Ok(())
     }
 
-    pub(crate) fn restore(&self, binding: &str) -> Result<Option<Vec<u8>>> {
+    pub(crate) fn sealed(&self, binding: &str) -> Result<Option<Vec<u8>>> {
+        if !self.0.try_exists()? {
+            return Ok(None);
+        }
         let db = Connection::open_with_flags(&self.0, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
         let row: Option<Vec<u8>> = db
             .query_row(
@@ -77,12 +88,35 @@ impl Vault {
                 |r| r.get(0),
             )
             .optional()?;
-        row.map(|bytes| protect(&bytes, binding, false)).transpose()
+        Ok(row)
     }
 
-    pub(crate) fn forget(&self, binding: &str) -> Result<bool> {
+    pub(crate) fn restore(&self, binding: &str) -> Result<Option<Vec<u8>>> {
+        self.sealed(binding)?
+            .map(|bytes| protect(&bytes, binding, false))
+            .transpose()
+    }
+
+    pub(crate) fn forget(&self, binding: &str, expected: Option<&str>) -> Result<bool> {
         let db = Connection::open_with_flags(&self.0, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE)?;
-        Ok(db.execute("DELETE FROM simulation WHERE binding=?1", [binding])? == 1)
+        let Some(old) = self.sealed(binding)? else {
+            return Ok(false);
+        };
+        if expected.is_some_and(|revision| revision != Self::revision(&old)) {
+            return Ok(false);
+        }
+        Ok(db.execute(
+            "DELETE FROM simulation WHERE binding=? AND sealed=?",
+            params![binding, old],
+        )? == 1)
+    }
+
+    pub(crate) fn revision(bytes: &[u8]) -> String {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(bytes)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect()
     }
 
     pub fn matches(&self, binding: &str, expected: &[u8]) -> Result<bool> {
