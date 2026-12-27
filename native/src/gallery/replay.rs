@@ -23,6 +23,15 @@ pub fn replay(
     actions: &[String],
     render: bool,
 ) -> Result<()> {
+    window(data.0, data.1.into(), actions, render)
+}
+
+fn window(
+    snapshot: Snapshot,
+    runtime: std::sync::Arc<crate::runtime::Runtime>,
+    actions: &[String],
+    render: bool,
+) -> Result<()> {
     let ctx = egui::Context::default();
     crate::theme::fonts(&ctx)?;
     let (mut width, mut height) = (1200, 800);
@@ -32,10 +41,11 @@ pub fn replay(
         vec![]
     };
     let mut surface = crate::raster::Raster::default();
-    let mut gallery = Gallery::new(&ctx, data)?;
+    let mut gallery = Gallery::window(&ctx, snapshot, runtime)?;
     ctx.style_mut(|style| style.animation_time = 0.0);
     let mut labels: Vec<(String, Pos2)> = vec![];
     let mut links = Vec::new();
+    let mut copied = None;
     for action in std::iter::once("start").chain(actions.iter().map(String::as_str)) {
         let locate = |text: &str| {
             labels
@@ -73,6 +83,42 @@ pub fn replay(
             };
             if !matches {
                 return Err(format!("外链目标不符，收到 {} 个打开请求", links.len()).into());
+            }
+            continue;
+        }
+        if action == "geometry" {
+            for (id, rect) in gallery.window.visible(0., f32::MAX) {
+                println!(
+                    "card={id} {} {} {} {}",
+                    rect.left(),
+                    rect.top(),
+                    rect.width(),
+                    rect.height()
+                );
+            }
+            continue;
+        }
+        if action == "checkpoint" {
+            use std::io::{self, Write};
+            // Keep this frame frozen while another view uses the same single writer.
+            loop {
+                println!("checkpoint");
+                io::stdout().flush()?;
+                let mut line = String::new();
+                if io::stdin().read_line(&mut line)? == 0 {
+                    return Err("replay input closed".into());
+                }
+                if line.trim() == "continue" {
+                    break;
+                }
+                let steps: Vec<String> = serde_json::from_str(&line)?;
+                window(Snapshot::open()?, gallery.runtime.clone(), &steps, false)?;
+            }
+            continue;
+        }
+        if let Some(expected) = action.strip_prefix("copied=") {
+            if copied.take().as_deref() != Some(expected) {
+                return Err("clipboard output differs".into());
             }
             continue;
         }
@@ -207,6 +253,8 @@ pub fn replay(
             for command in &output.platform_output.commands {
                 if let egui::OutputCommand::OpenUrl(link) = command {
                     links.push(link.url.clone());
+                } else if let egui::OutputCommand::CopyText(text) = command {
+                    copied = Some(text.clone());
                 }
             }
             if render {

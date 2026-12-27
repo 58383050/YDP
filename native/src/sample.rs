@@ -1,3 +1,4 @@
+mod boundary;
 pub(crate) mod new_site;
 use crate::Result;
 use image::{Rgb, RgbImage};
@@ -161,13 +162,18 @@ impl Snapshot {
             artists.push((id, policy.display_name(&db, id)?, selected));
         }
         let new_site = new_site::summaries(&db)?;
+        let boundary = if only.is_none() && display.strict {
+            boundary::STRICT
+        } else {
+            ""
+        };
         let scope = if only.is_some() {
             new_site::CLUSTER_SCOPE
         } else {
             "SELECT *,0 AS original FROM eligible WHERE NOT downloaded AND fits"
         };
         let mut query = db.prepare(&format!(
-            "WITH unread AS ({}), current AS (
+            "WITH first_site AS ({}), unread AS ({}), current AS (
                 SELECT s.artist_id,(SELECT id FROM similarity_round r
                 WHERE r.artist_id=s.artist_id AND status='completed'
                 ORDER BY completed_seq DESC LIMIT 1) AS id FROM artist_selection s
@@ -177,7 +183,7 @@ impl Snapshot {
                 WHERE w.release_state IN ('released','partial_released')
                 AND (?5 IS NULL OR w.artist_id=?5)
                 AND (NOT ?4 OR NOT EXISTS(SELECT 1 FROM work_meta m WHERE m.work_id=w.work_id AND blocked(m.tags_json)))
-            ), members AS (
+            ), admitted AS (SELECT * FROM released e {boundary}), members AS (
                 SELECT m.work_id,m.page_key,c.artist_id,c.id AS cluster_id,m.qualified_new,
                     m.work_id=c.anchor_work_id AND m.page_key IS c.anchor_page_key AS is_anchor
                 FROM similarity_cluster_member m JOIN similarity_cluster c ON c.id=m.cluster_id
@@ -188,7 +194,7 @@ impl Snapshot {
                     EXISTS(SELECT 1 FROM work_version ver JOIN local_file f ON f.version_id=ver.id
                         WHERE ver.work_id=w.work_id AND ver.page_key IS v.page_key AND f.owned
                         AND (NOT ?1 OR f.present)) AS downloaded
-                FROM released w LEFT JOIN work_version v ON v.work_id=w.work_id
+                FROM admitted w LEFT JOIN work_version v ON v.work_id=w.work_id
                 LEFT JOIN members m ON m.work_id=w.work_id AND m.artist_id=w.artist_id AND m.page_key IS v.page_key
                 GROUP BY w.work_id,v.page_key
             ), shown AS ({scope}), picked AS MATERIALIZED (
@@ -211,7 +217,7 @@ impl Snapshot {
             FROM picked card
             ORDER BY card.posted_at IS NULL,card.posted_at,card.priority,
                 CAST(card.source_pid AS INTEGER),card.work_id,card.page_key IS NULL,
-                CAST(substr(card.page_key,2) AS INTEGER)",new_site::UNREAD))?;
+                CAST(substr(card.page_key,2) AS INTEGER)",new_site::FIRST_SITE,new_site::UNREAD))?;
         let mut cards = std::collections::HashMap::new();
         let mut stream = Vec::new();
         for row in query.query_map(

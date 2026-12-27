@@ -1,0 +1,98 @@
+﻿{
+    "exitCode":  101,
+    "summaryCount":  26,
+    "passed":  609,
+    "failed":  6,
+    "ignored":  0,
+    "measured":  0,
+    "total":  615,
+    "namedTestLines":  615,
+    "parity":  {
+                   "passed":  454,
+                   "failed":  6,
+                   "total":  460
+               },
+    "modules":  [
+                    {
+                        "module":  "watermark",
+                        "total":  9,
+                        "passed":  9,
+                        "failed":  0,
+                        "ignored":  0
+                    },
+                    {
+                        "module":  "receipts",
+                        "total":  11,
+                        "passed":  11,
+                        "failed":  0,
+                        "ignored":  0
+                    },
+                    {
+                        "module":  "columns",
+                        "total":  10,
+                        "passed":  8,
+                        "failed":  2,
+                        "ignored":  0
+                    },
+                    {
+                        "module":  "layout",
+                        "total":  13,
+                        "passed":  9,
+                        "failed":  4,
+                        "ignored":  0
+                    },
+                    {
+                        "module":  "display",
+                        "total":  7,
+                        "passed":  7,
+                        "failed":  0,
+                        "ignored":  0
+                    }
+                ],
+    "b9New":  {
+                  "passed":  38,
+                  "failed":  6,
+                  "total":  44
+              },
+    "priorTests":  {
+                       "passed":  571,
+                       "failed":  0,
+                       "total":  571
+                   },
+    "b8Recheck":  [
+                      {
+                          "name":  "contracts::watermark::a_third_batch_remains_visible_after_out_of_order_confirmations",
+                          "status":  "ok"
+                      },
+                      {
+                          "name":  "contracts::watermark::an_older_reader_finishing_last_cannot_move_the_watermark_backwards",
+                          "status":  "ok"
+                      },
+                      {
+                          "name":  "contracts::watermark::concurrent_acknowledgements_of_the_same_snapshot_are_idempotent",
+                          "status":  "ok"
+                      }
+                  ],
+    "failedTests":  [
+                        "contracts::columns::automatic_tracks_follow_the_viewport_across_breakpoints",
+                        "contracts::columns::resizing_back_to_a_narrow_window_reflows_the_existing_page",
+                        "contracts::layout::completed_row_fills_width_and_last_portrait_keeps_base_scale",
+                        "contracts::layout::missing_dimensions_have_positive_equal_placeholders",
+                        "contracts::layout::shortest_column_wins_and_equal_heights_choose_the_leftmost",
+                        "contracts::layout::tall_cover_stays_visible_while_following_cards_are_below_the_viewport"
+                    ],
+    "targetedReruns":  {
+                           "columns":  {
+                                           "exitCode":  101,
+                                           "passed":  8,
+                                           "failed":  2,
+                                           "total":  10
+                                       },
+                           "layout":  {
+                                          "exitCode":  101,
+                                          "passed":  9,
+                                          "failed":  4,
+                                          "total":  13
+                                      }
+                       }
+}

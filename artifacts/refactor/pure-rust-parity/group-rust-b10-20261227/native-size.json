@@ -1,0 +1,17 @@
+﻿{
+    "limitBytes":  20000,
+    "scopeCount":  164,
+    "checkedCount":  163,
+    "violations":  [
+
+                   ],
+    "maxNonExempt":  {
+                         "path":  "native/tests/download.rs",
+                         "bytes":  19635,
+                         "manifestBytes":  19635,
+                         "exempt":  false
+                     },
+    "manifestMismatches":  [
+
+                           ]
+}

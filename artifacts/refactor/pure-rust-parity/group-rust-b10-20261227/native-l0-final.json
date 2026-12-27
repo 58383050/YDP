@@ -1,0 +1,10 @@
+﻿{
+    "exitCode":  0,
+    "durationMs":  120,
+    "outputLines":  164,
+    "okLines":  164,
+    "scopeRows":  164,
+    "binarySha256":  "405D5CB2F83D24D40E356066E442333E01ADFA0750523729A68443F40D987CD6",
+    "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b10-20261227\\logs\\native-l0-final.stdout.log",
+    "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b10-20261227\\logs\\native-l0-final.stderr.log"
+}

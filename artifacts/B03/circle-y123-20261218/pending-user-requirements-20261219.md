@@ -904,3 +904,21 @@
 - **已完成**　[报告](../../refactor/pure-rust-parity/astra-test-migration-b7.md) · [同步清单](../../refactor/pure-rust-parity/scope-b7.txt)。[Group B6](../../refactor/pure-rust-parity/group-rust-b6-report.md) 458/459，原失败已改为区分导航栏名称与未读筛选列表，保留已选统计与页码。补充异常筛选人数、已完成相似轮的新站同簇展示。
 - **本轮实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b7/cargo-check-final.log)、[native-l0 152/152](../../refactor/pure-rust-parity/astra-b7/native-l0.log)、[仓库 L0](../../refactor/pure-rust-parity/astra-b7/l0/report.md) 均退出 0。通用尺寸 checked=0，Rust 由 native-l0 覆盖。未跑行为测试、全量或压测。
 - **待验证**　原失败和[新增 50 项](../../refactor/pure-rust-parity/astra-b7/contracts.csv)交 Group 隔离全量复跑。[七批索引](../../refactor/pure-rust-parity/astra-b7/ea-index.csv)本批部分关联 18 条 EA，首次关联 6 条，累计 276/2313，余 2037 条未映射。**进行中**　运行中轮与本地重复组闭包、真实原图、并发已读、DPY、剪贴板及前批剩余项。**WARNING**　历史相似成员按钮偶发缺失及 Node 并发记录保留。无新增待裁决。未验收、未暂存、未提交、未发布，未触生产服务和数据库。
+
+## 2026-12-27 纯 Rust 测试迁移 B8 · Astra Medium
+
+- **已完成**　基线 849396d，[Group B7](../../refactor/pure-rust-parity/group-rust-b7-report.md) 509/509。B8 编写 62 条契约，覆盖新站跨组闭包、真实原图、并发水位、严格 DPY 与黑名单剪贴板。[报告](../../refactor/pure-rust-parity/astra-test-migration-b8.md) · [同步清单](../../refactor/pure-rust-parity/scope-b8.txt) · [逐项对应](../../refactor/pure-rust-parity/astra-b8/contracts.csv)。
+- **本轮实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b8/cargo-check-b8.log)、[native-l0 158/158](../../refactor/pure-rust-parity/astra-b8/native-l0-final.log)、[仓库 L0](../../refactor/pure-rust-parity/astra-b8/l0-final/report.md) 均退出 0。通用尺寸 checked=0，Rust 尺寸由 native-l0 覆盖。未跑行为、全量或压测。
+- **待验证**　Group 隔离全量预计 571 项。[八批索引](../../refactor/pure-rust-parity/astra-b8/ea-index.csv)本批部分关联 14 条 EA，首次关联 5 条，累计 281/2313，余 2032 条未映射。**进行中**　跨平台折叠、实时重排、DPY 人工确认与重试、系统剪贴板、实机视觉及前批余项。**WARNING**　保留历史相似成员按钮偶发缺失及 Node 并发记录。无新增待裁决。未验收、未暂存、未提交、未发布。
+
+## 2026-12-27 纯 Rust 测试迁移 B9 · Astra Medium
+
+- **已完成**　[Group B8](../../refactor/pure-rust-parity/group-rust-b8-report.md) 568/571。三项 watermark 失败均涉及第二进程争抢写锁。回放已改为独立窗口快照共享单写者。新增 44 条新站、列数、排版与尺寸契约，修正旧横排基准宽度越界读取。[报告](../../refactor/pure-rust-parity/astra-test-migration-b9.md) · [清单](../../refactor/pure-rust-parity/scope-b9.txt) · [逐项对应](../../refactor/pure-rust-parity/astra-b9/contracts.csv)。
+- **本轮实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b9/cargo-check-final.log)、[native-l0 162/162](../../refactor/pure-rust-parity/astra-b9/native-l0.log)、[仓库 L0](../../refactor/pure-rust-parity/astra-b9/l0/report.md) 均退出 0。通用尺寸 checked=0，由 native-l0 检查 Rust。未跑行为、全量或压测。
+- **阻塞待复验**　Group 按清单执行隔离 Rust 门禁，预计 615 项，重点复验原三项及新增 44 项。[九批索引](../../refactor/pure-rust-parity/astra-b9/ea-index.csv) 部分关联 7 条，首次关联 6 条，累计 287/2313，余 2026 条未映射。**进行中**　滚动锚点、跨平台折叠、实时重排、DPY 人工确认与重试、系统剪贴板和实机视觉。**WARNING**　保留相似成员按钮偶发缺失及 Node 并发记录。无新增待裁决。未验收、未暂存、未提交、未发布。
+
+## 2026-12-27 纯 Rust 测试迁移 B10 · Astra Medium
+
+- **已完成**　[Group B9](../../refactor/pure-rust-parity/group-rust-b9-report.md) 609/615，watermark 9/9。修正 6 条列数、排版与长图夹具或参照值，新增 40 条分页、页码输入和几何契约，未改产品。[报告](../../refactor/pure-rust-parity/astra-test-migration-b10.md) · [清单](../../refactor/pure-rust-parity/scope-b10.txt) · [逐项对应](../../refactor/pure-rust-parity/astra-b10/contracts.csv)。
+- **本轮实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b10/cargo-check.log)、[native-l0 164/164](../../refactor/pure-rust-parity/astra-b10/native-l0.log)、[仓库 L0](../../refactor/pure-rust-parity/astra-b10/l0/report.md) 均退出 0。通用尺寸 checked=0，Rust 由 native-l0 检查。未运行行为、全量或压测。
+- **阻塞待复验**　Group 按清单复验原 6 项、新增 40 项与完整 Rust 回归，预计 655 项。[十批索引](../../refactor/pure-rust-parity/astra-b10/ea-index.csv) 本批部分关联 21 条，首次关联 3 条，累计 290/2313，余 2023 条未映射。**进行中**　未知末页、异步跳转、IME、滚动锚点及前批余项。**WARNING**　保留相似成员按钮偶发缺失及 Node 并发记录。无新增待裁决。未验收、未暂存、未提交、未发布。

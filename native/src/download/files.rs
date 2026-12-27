@@ -308,18 +308,23 @@ pub(super) fn original(
 ) -> Result<Option<image::DynamicImage>> {
     let path: Option<String> = db
         .query_row(
-            "SELECT t.target_rel_path FROM download_task t
+            "SELECT path FROM (
+        SELECT t.target_rel_path AS path,0 AS priority,t.id AS seq FROM download_task t
         JOIN local_file f ON t.artist_id=f.artist_id AND f.rel_path=t.target_rel_path
-        WHERE t.work_id=? AND t.page_index=? AND t.status='completed'
-        AND f.present AND f.owned AND f.content_key=t.content_key ORDER BY t.id DESC LIMIT 1",
+        WHERE t.work_id=?1 AND t.page_index=?2 AND t.status='completed'
+        AND f.present AND f.owned AND f.content_key=t.content_key
+        UNION ALL
+        SELECT f.rel_path,1,v.id FROM work_version v JOIN local_file f ON f.version_id=v.id
+        WHERE v.work_id=?1 AND coalesce(v.page_key,'p0')='p'||?2 AND f.present AND f.owned
+        AND EXISTS (SELECT 1 FROM crawl_work w WHERE w.work_id=v.work_id AND w.artist_id=f.artist_id
+            AND w.release_state IN ('released','partial_released'))
+        ) ORDER BY priority,seq DESC LIMIT 1",
             [work, index],
             |r| r.get(0),
         )
         .optional()?;
     let Some(path) = path else { return Ok(None) };
     let absolute = checked(ROOT, &path, false)?;
-    if !absolute.try_exists()? {
-        return Ok(None);
-    }
+    // Once a local original is selected, a read failure must not switch sources.
     Ok(Some(crate::media::load(&absolute, 8192)?))
 }

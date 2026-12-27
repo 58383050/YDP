@@ -1,0 +1,47 @@
+{
+    "fixedWorkdir":  "D:\\tmp\\r275-l2-runner",
+    "scopeFile":  "artifacts/refactor/pure-rust-parity/scope-b8.txt",
+    "reusedExistingDirectory":  true,
+    "fullCopyPerformed":  false,
+    "incremental":  {
+                        "checked":  158,
+                        "copiedCount":  14,
+                        "copied":  [
+                                       "native/src/download/files.rs",
+                                       "native/src/filters.rs",
+                                       "native/src/gallery.rs",
+                                       "native/src/gallery/manage/filters.rs",
+                                       "native/src/gallery/replay.rs",
+                                       "native/src/sample.rs",
+                                       "native/src/sample/boundary.rs",
+                                       "native/src/sample/new_site.rs",
+                                       "native/tests/contracts/clipboard.rs",
+                                       "native/tests/contracts/closure.rs",
+                                       "native/tests/contracts/dpy.rs",
+                                       "native/tests/contracts/local_image.rs",
+                                       "native/tests/contracts/mod.rs",
+                                       "native/tests/contracts/watermark.rs"
+                                   ],
+                        "unchangedCount":  144,
+                        "scopeOnly":  true
+                    },
+    "runnerNativeFilesBefore":  152,
+    "runnerNativeFilesAfter":  158,
+    "runnerNativeExtrasAfter":  [
+
+                                ],
+    "runnerNativeMissingAfter":  [
+
+                                 ],
+    "allRunnerHashesEqualSource":  true,
+    "sizeGate":  {
+                     "checkedNonLockFiles":  157,
+                     "limitBytes":  20000,
+                     "overLimitCount":  0,
+                     "largest":  {
+                                     "path":  "native/tests/download.rs",
+                                     "bytes":  19635,
+                                     "over20000":  false
+                                 }
+                 }
+}

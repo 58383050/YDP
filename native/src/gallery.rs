@@ -24,7 +24,7 @@ pub struct Gallery {
     pub cache: Cache,
     actions: crate::interaction::Actions,
     status: String,
-    runtime: crate::runtime::Runtime,
+    runtime: std::sync::Arc<crate::runtime::Runtime>,
     page: usize,
     return_page: usize,
     window: waterfall::Window,
@@ -43,6 +43,14 @@ impl Gallery {
     pub fn new(
         ctx: &egui::Context,
         (data, runtime): (Snapshot, crate::runtime::Runtime),
+    ) -> Result<Self> {
+        Self::window(ctx, data, runtime.into())
+    }
+
+    fn window(
+        ctx: &egui::Context,
+        data: Snapshot,
+        runtime: std::sync::Arc<crate::runtime::Runtime>,
     ) -> Result<Self> {
         let mut cache = Cache::new(ctx.clone());
         cache.request(data.pages.first().map_or(&[], Vec::as_slice))?;
@@ -69,11 +77,14 @@ impl Gallery {
         })
     }
     pub fn finish(mut self) -> Result<()> {
-        self.runtime.busy.send_replace(false);
-        self.runtime.writer.close_imports();
+        let owner = std::sync::Arc::into_inner(self.runtime);
+        if let Some(runtime) = &owner {
+            runtime.busy.send_replace(false);
+            runtime.writer.close_imports();
+        }
         let management = self.management.finish();
         let view = self.actions.finish();
-        let drained = self.runtime.finish();
+        let drained = owner.map_or(Ok(()), crate::runtime::Runtime::finish);
         management.and(view).and(drained)
     }
     fn ids(&self) -> &[CardId] {
@@ -137,7 +148,11 @@ impl Gallery {
                     .unwrap_or("-"),
                 detail.tag_source,
                 self.actions.hd.image.is_some()
-            )
+            );
+            if let Some(image) = &self.actions.hd.image {
+                let [w, h] = image.size();
+                line += &format!(" pixels={w}x{h}");
+            }
         }
         let name = self
             .data

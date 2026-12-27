@@ -71,14 +71,16 @@ impl Filters {
             tree,
         })
     }
-    pub fn save(&self, db: &Connection) -> Result<()> {
+    pub fn tags(&self) -> Vec<&str> {
         let mut seen = HashSet::new();
-        let words = self
-            .words
+        self.words
             .lines()
             .map(str::trim)
             .filter(|s| !s.is_empty() && seen.insert(*s))
-            .collect::<Vec<_>>();
+            .collect()
+    }
+    pub fn save(&self, db: &Connection) -> Result<()> {
+        let words = self.tags();
         for (key, value) in [
             ("waterfall_blacklist", serde_json::to_string(&words)?),
             ("waterfall_resolution_filter", self.tree.to_string()),

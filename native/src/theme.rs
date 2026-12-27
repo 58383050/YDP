@@ -34,6 +34,7 @@ impl Display {
                 .unwrap_or(0),
             base: get("waterfall_justified_base_width")?
                 .and_then(|v| v.parse().ok())
+                .filter(|v| (100..=1200).contains(v))
                 .unwrap_or(340),
             preload: get("waterfall_full_img_preload")?.as_deref() == Some("true"),
             ahead: get("waterfall_preload_num")?

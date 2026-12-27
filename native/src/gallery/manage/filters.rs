@@ -67,7 +67,22 @@ fn condition(ui: &mut egui::Ui, node: &mut Value) {
 
 pub(super) fn editor(ui: &mut egui::Ui, filters: &mut Filters) -> bool {
     ui.label("隐藏标签 · 每行一个，忽略大小写，整词匹配");
-    ui.text_edit_multiline(&mut filters.words);
+    let mut edit = egui::TextEdit::multiline(&mut filters.words).show(ui);
+    ui.horizontal(|ui| {
+        if ui.button("全选名单").clicked() {
+            edit.response.request_focus();
+            edit.state
+                .cursor
+                .set_char_range(Some(egui::text::CCursorRange::two(
+                    egui::text::CCursor::new(0),
+                    egui::text::CCursor::new(filters.words.chars().count()),
+                )));
+            edit.state.store(ui.ctx(), edit.response.id);
+        }
+        if ui.button("复制名单").clicked() {
+            ui.ctx().copy_text(filters.tags().join("\n"));
+        }
+    });
     let tree = &mut filters.tree;
     let mut enabled = tree["enabled"] == true;
     if ui.checkbox(&mut enabled, "按来源版本筛选分辨率").changed() {
