@@ -139,6 +139,8 @@ macro_rules! bindings {
 }
 
 bindings! {
+    evidence_not_membership, "EA-476-03", "D", "member", true, true;
+    manual_import_protected, "EA-LAT-ADJ-02", "P", "899", false, true;
     stable_display_collision, "EA-58", "P", "811", true, true;
     person_and_collective, "EA-472-03", "D", "unit", true, false;
     no_membership_by_name, "EA-477-01", "P", "813", true, false;

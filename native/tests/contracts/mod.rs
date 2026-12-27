@@ -5,6 +5,8 @@ use std::path::Path;
 use tempfile::TempDir;
 
 mod accounts;
+mod account_signals;
+mod roster;
 mod inventory;
 mod album_blocks;
 mod append;

@@ -1,0 +1,52 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b32.txt",
+    "scopeSha256":  "EB6DDF2EB19BD3F35DFDF11B5ED942E6B81859188A81BABA02B00D427CAF0502",
+    "scopeCount":  262,
+    "copiedCount":  7,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/account_signals.rs",
+                       "reason":  "missing",
+                       "sha256":  "C1EAB73053F2D08AFCB5B51EFB0B265ACB7565CD91AD18EA27B9E516FC2021FA"
+                   },
+                   {
+                       "path":  "native/tests/contracts/attribution.rs",
+                       "reason":  "hash",
+                       "before":  "ED5A79BDB1579830ED680741771415CF843F039CE33C2BE815CF8D381B2F79F1",
+                       "after":  "EAFD41ECAADE72A014F706D65CF8AC4D7CC634D7FEB957D7283197360DB7DDFF"
+                   },
+                   {
+                       "path":  "native/tests/contracts/binding_scope.rs",
+                       "reason":  "hash",
+                       "before":  "547DEE9DF74F222104D983AB3F638D230D4307670FBCC0F93E633FDBE6455D03",
+                       "after":  "6F72606C589BDE930909EB8E60254F46A8AF4C55DACD31A8CB342635C8B9497D"
+                   },
+                   {
+                       "path":  "native/tests/contracts/mod.rs",
+                       "reason":  "hash",
+                       "before":  "87FBCA8757E6BB5A829C4A56CE815DFFAE39C2A953A5F1F132775AE00509B51F",
+                       "after":  "D5378BE982CB48DB065DA1B0A32EF40EE49E6CF3B8944533F9469AA73027CDCF"
+                   },
+                   {
+                       "path":  "native/tests/contracts/roster.rs",
+                       "reason":  "missing",
+                       "sha256":  "7AB4CA6C17CEC17B573BD1CFA089ABC66008DA08F788A0ACDC8E49B4016D8254"
+                   },
+                   {
+                       "path":  "native/tests/handoff/mod.rs",
+                       "reason":  "missing",
+                       "sha256":  "E64AD31B3B93C4B496442269A03A93BFC5711C556E9801678A95D096B5CDED1F"
+                   },
+                   {
+                       "path":  "native/tests/ledger.rs",
+                       "reason":  "missing",
+                       "sha256":  "8D74880CC722ECF2D77533B4E6ABFB77330713F30A422CCB51B39254C4F7B380"
+                   }
+               ],
+    "unchangedCount":  255,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

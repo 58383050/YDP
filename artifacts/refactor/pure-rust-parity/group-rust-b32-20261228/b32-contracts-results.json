@@ -1,0 +1,3648 @@
+{
+    "associationRowCount":  187,
+    "associationRowsPassed":  187,
+    "associationRowsFailed":  0,
+    "uniqueTotal":  187,
+    "passed":  187,
+    "failed":  0,
+    "missing":  0,
+    "failedIds":  [
+
+                  ],
+    "missingIds":  [
+
+                   ],
+    "passedIds":  [
+                      "absent_source",
+                      "alias_stage",
+                      "artist_exceptions",
+                      "border_width",
+                      "canceled_question",
+                      "card_density",
+                      "card_handoff",
+                      "card_reflow",
+                      "change_owner",
+                      "clock_origin",
+                      "combined_signals",
+                      "content_closed",
+                      "contracts::account_signals::concurrent_owner",
+                      "contracts::account_signals::confirmed_homepage",
+                      "contracts::account_signals::dark_fault",
+                      "contracts::account_signals::dark_independent",
+                      "contracts::account_signals::dark_pair",
+                      "contracts::account_signals::dark_remaining",
+                      "contracts::account_signals::fault_survives",
+                      "contracts::account_signals::identity_survives",
+                      "contracts::account_signals::independent_identity",
+                      "contracts::account_signals::keep_both_states",
+                      "contracts::account_signals::light_fault",
+                      "contracts::account_signals::light_pair",
+                      "contracts::account_signals::light_single_to_none",
+                      "contracts::account_signals::pending_after_fault",
+                      "contracts::account_signals::persistent_warning",
+                      "contracts::account_signals::row_and_issue",
+                      "contracts::account_signals::same_account",
+                      "contracts::account_signals::separate_resolution",
+                      "contracts::account_signals::single_after_dual",
+                      "contracts::account_signals::unresolved_identity",
+                      "contracts::attribution::disputed_folder",
+                      "contracts::attribution::future_download_only",
+                      "contracts::attribution::unapproved_original",
+                      "contracts::binding_scope::evidence_not_membership",
+                      "contracts::binding_scope::manual_import_protected",
+                      "contracts::roster::committed_only",
+                      "contracts::roster::committed_state",
+                      "contracts::roster::dismiss_panel",
+                      "contracts::roster::filter_removes_owner",
+                      "contracts::roster::full_value",
+                      "contracts::roster::history_independent",
+                      "contracts::roster::last_of_many",
+                      "contracts::roster::main_accounts",
+                      "contracts::roster::main_and_extra",
+                      "contracts::roster::narrow_last",
+                      "contracts::roster::no_hover_action",
+                      "contracts::roster::no_rebinding",
+                      "contracts::roster::peer_issue",
+                      "contracts::roster::removed_account",
+                      "contracts::roster::replace_owner",
+                      "contracts::roster::return_after_filter",
+                      "contracts::roster::same_prefix",
+                      "contracts::roster::sorting_scope",
+                      "contracts::roster::sources_reachable",
+                      "contracts::roster::suffix_search",
+                      "contracts::roster::valid_only",
+                      "contracts::roster::viewport_owner",
+                      "correction_preserved",
+                      "dark_surface",
+                      "dot_bounds",
+                      "dot_position",
+                      "drag_boundary",
+                      "drawer_limits",
+                      "editing_closed",
+                      "event_anchor",
+                      "event_rank",
+                      "exclusive_detail",
+                      "exclusive_event",
+                      "expiry",
+                      "explicit_save",
+                      "fault_color",
+                      "filter_count",
+                      "filter_height",
+                      "filter_title",
+                      "filter_wrap",
+                      "final_authority",
+                      "first_event",
+                      "five_seconds",
+                      "group_inheritance",
+                      "handoff::excluded_shell",
+                      "handoff::frozen_origin",
+                      "handoff::preserved_bytes",
+                      "handoff::same_reading_copy",
+                      "handoff::separate_acceptance",
+                      "handoff_metadata",
+                      "height_scope",
+                      "hidden_target",
+                      "historical_ban",
+                      "history_closed",
+                      "history_collapse",
+                      "history_parallel",
+                      "history_sort",
+                      "hover_pause",
+                      "identity_color",
+                      "implementation_gate",
+                      "independent_notice",
+                      "independent_scroll",
+                      "inherited_detail",
+                      "invalid_branches",
+                      "light_surface",
+                      "live_event",
+                      "long_name_exception",
+                      "long_name_stage",
+                      "manual_move",
+                      "manual_source",
+                      "merged_event",
+                      "metric_groups",
+                      "metric_order",
+                      "metric_reflow",
+                      "metrics_stage",
+                      "narrow_layout",
+                      "new_problem",
+                      "next_notice",
+                      "next_task",
+                      "no_backfill",
+                      "no_extra_keys",
+                      "no_guessed_removals",
+                      "notice_activation",
+                      "notice_end",
+                      "notice_limit",
+                      "notice_name",
+                      "notice_position",
+                      "notice_resize",
+                      "old_ai_detection",
+                      "old_ai_exclusion",
+                      "old_ai_filter",
+                      "overview_override",
+                      "per_artist_notice",
+                      "permanent_ban",
+                      "planning_only",
+                      "post_withdrawal",
+                      "prior_decisions",
+                      "priority_order",
+                      "protected_features",
+                      "recovery_chain",
+                      "recovery_steps",
+                      "recovery_summary",
+                      "related_collections",
+                      "reopening",
+                      "repeated_click",
+                      "retained_bans",
+                      "retained_order",
+                      "rolling_decisions",
+                      "rolling_package",
+                      "round_override",
+                      "round_scope",
+                      "saved_ratio",
+                      "scope_correction",
+                      "scrollbar_interaction",
+                      "scrollbar_scope",
+                      "scrollbar_width",
+                      "search_once",
+                      "session_ratio",
+                      "settings_gate",
+                      "settings_scope",
+                      "settings_stage",
+                      "settled_policy",
+                      "shared_palette",
+                      "society_question",
+                      "source_before_round",
+                      "source_collapse",
+                      "source_switch",
+                      "spanning_details",
+                      "split_layout",
+                      "split_width",
+                      "stage_not_veto",
+                      "step_expansion",
+                      "successful_jump",
+                      "tab_baseline",
+                      "task_filters",
+                      "task_groups",
+                      "task_override",
+                      "technical_summary",
+                      "theme_closed",
+                      "three_notices",
+                      "timeline",
+                      "timeline_summary",
+                      "toolbar_order",
+                      "uncertain_scope",
+                      "unknown_metrics",
+                      "unresolved_risks",
+                      "untouched_sources",
+                      "unused_branch",
+                      "visible_only",
+                      "withdrawn_reading"
+                  ],
+    "failedDetails":  [
+
+                      ],
+    "missingDetails":  [
+
+                       ],
+    "supplementalTotal":  7,
+    "supplementalPassed":  7,
+    "supplementalFailed":  0,
+    "supplementalMissing":  0,
+    "supplementalFailedIds":  [
+
+                              ],
+    "supplementalMissingIds":  [
+
+                               ],
+    "supplementalDetails":  [
+                                {
+                                    "source":  "tests/e2e/account-buttons-states.spec.js",
+                                    "testId":  "contracts::account_signals::same_account",
+                                    "location":  "native/tests/contracts/account_signals.rs#L94",
+                                    "associationRows":  2,
+                                    "passed":  true,
+                                    "failed":  false
+                                },
+                                {
+                                    "source":  "tests/integration/notifications/1103-account-fault-evidence.test.js",
+                                    "testId":  "contracts::account_signals::shared_account_1103_does_not_count_voided_or_uncertain_events",
+                                    "location":  "native/tests/contracts/account_signals.rs#L115",
+                                    "associationRows":  2,
+                                    "passed":  true,
+                                    "failed":  false
+                                },
+                                {
+                                    "source":  "tests/e2e/artist-panel/row-state.spec.js",
+                                    "testId":  "contracts::roster::history_independent",
+                                    "location":  "native/tests/contracts/roster.rs#L172",
+                                    "associationRows":  2,
+                                    "passed":  true,
+                                    "failed":  false
+                                },
+                                {
+                                    "source":  "docs/new-site-banner-selection-and-split-diagnostics-20261225.md",
+                                    "testId":  "contracts::roster::mixed_release_counts_and_ack_exclude_rediscovery_and_other_owners",
+                                    "location":  "native/tests/contracts/roster.rs#L178",
+                                    "associationRows":  4,
+                                    "passed":  true,
+                                    "failed":  false
+                                },
+                                {
+                                    "source":  "docs/new-site-banner-selection-and-split-diagnostics-20261225.md",
+                                    "testId":  "contracts::roster::new_site_filter_does_not_add_an_owner_or_consume_the_badge",
+                                    "location":  "native/tests/contracts/roster.rs#L101",
+                                    "associationRows":  2,
+                                    "passed":  true,
+                                    "failed":  false
+                                },
+                                {
+                                    "source":  "tests/e2e/account-buttons-interaction.spec.js",
+                                    "testId":  "contracts::roster::no_hover_action",
+                                    "location":  "native/tests/contracts/roster.rs#L97",
+                                    "associationRows":  1,
+                                    "passed":  true,
+                                    "failed":  false
+                                },
+                                {
+                                    "source":  "docs/acceptance-audit.md",
+                                    "testId":  "ledger::handoff_preserves_every_original_record_and_text_digest",
+                                    "location":  "native/tests/ledger.rs#L132",
+                                    "associationRows":  1,
+                                    "passed":  true,
+                                    "failed":  false
+                                }
+                            ],
+    "uniqueRows":  [
+                       {
+                           "suite":  "ledger",
+                           "testId":  "absent_source",
+                           "path":  "native/tests/ledger.rs#L221",
+                           "ea":  "EA-298-06",
+                           "reference":  "absent_source, \"EA-298-06\", 312, \"R42\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "alias_stage",
+                           "path":  "native/tests/ledger.rs#L300",
+                           "ea":  "EA-505-05",
+                           "reference":  "alias_stage, \"EA-505-05\", 526, \"未实施声明\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "artist_exceptions",
+                           "path":  "native/tests/ledger.rs#L299",
+                           "ea":  "EA-465-04",
+                           "reference":  "artist_exceptions, \"EA-465-04\", 486, \"R182\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "border_width",
+                           "path":  "native/tests/ledger.rs#L350",
+                           "ea":  "EA-1023",
+                           "reference":  "border_width, \"EA-1023\", 179, \"V05=B\", \"2px彩色状态边框\";",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "canceled_question",
+                           "path":  "native/tests/ledger.rs#L287",
+                           "ea":  "EA-429-07",
+                           "reference":  "canceled_question, \"EA-429-07\", 450, \"PG170\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "card_density",
+                           "path":  "native/tests/ledger.rs#L238",
+                           "ea":  "EA-315-07",
+                           "reference":  "card_density, \"EA-315-07\", 329, \"R60\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "card_handoff",
+                           "path":  "native/tests/ledger.rs#L198",
+                           "ea":  "EA-273-08",
+                           "reference":  "card_handoff, \"EA-273-08\", 287, \"交接文件\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "card_reflow",
+                           "path":  "native/tests/ledger.rs#L237",
+                           "ea":  "EA-314-06",
+                           "reference":  "card_reflow, \"EA-314-06\", 328, \"R59\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "change_owner",
+                           "path":  "native/tests/ledger.rs#L226",
+                           "ea":  "EA-303-06",
+                           "reference":  "change_owner, \"EA-303-06\", 317, \"R47\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "clock_origin",
+                           "path":  "native/tests/ledger.rs#L267",
+                           "ea":  "EA-393-07",
+                           "reference":  "clock_origin, \"EA-393-07\", 410, \"PG128=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "combined_signals",
+                           "path":  "native/tests/ledger.rs#L349",
+                           "ea":  "EA-1022",
+                           "reference":  "combined_signals, \"EA-1022\", 178, \"V04=A\", \"双问题主体陶土红+第二紫色标记\";",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "content_closed",
+                           "path":  "native/tests/ledger.rs#L201",
+                           "ea":  "EA-276-06",
+                           "reference":  "content_closed, \"EA-276-06\", 290, \"G279\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::concurrent_owner",
+                           "path":  "native/tests/contracts/account_signals.rs#L103",
+                           "ea":  "EA-1022",
+                           "reference":  "concurrent_owner, \"EA-1022\", \"Y\", false, true, \u0026[34,35];",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::confirmed_homepage",
+                           "path":  "native/tests/contracts/account_signals.rs#L100",
+                           "ea":  "EA-1019",
+                           "reference":  "confirmed_homepage, \"EA-1019\", \"D\", false, false, \u0026[31];",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::dark_fault",
+                           "path":  "native/tests/contracts/account_signals.rs#L105",
+                           "ea":  "EA-1024",
+                           "reference":  "dark_fault, \"EA-1024\", \"P\", true, false, \u0026[37];",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::dark_independent",
+                           "path":  "native/tests/contracts/account_signals.rs#L96",
+                           "ea":  "EA-180",
+                           "reference":  "dark_independent, \"EA-180\", \"Y\", true, true, \u0026[26];",
+                           "boundary":  "同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::dark_pair",
+                           "path":  "native/tests/contracts/account_signals.rs#L99",
+                           "ea":  "EA-183",
+                           "reference":  "dark_pair, \"EA-183\", \"Y\", true, false, \u0026[30,27];",
+                           "boundary":  "同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::dark_remaining",
+                           "path":  "native/tests/contracts/account_signals.rs#L108",
+                           "ea":  "EA-1027",
+                           "reference":  "dark_remaining, \"EA-1027\", \"D\", true, false, \u0026[40,41];",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::fault_survives",
+                           "path":  "native/tests/contracts/account_signals.rs#L97",
+                           "ea":  "EA-181",
+                           "reference":  "fault_survives, \"EA-181\", \"D\", true, false, \u0026[27,26];",
+                           "boundary":  "同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::identity_survives",
+                           "path":  "native/tests/contracts/account_signals.rs#L98",
+                           "ea":  "EA-182",
+                           "reference":  "identity_survives, \"EA-182\", \"P\", true, true, \u0026[28,29];",
+                           "boundary":  "同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::independent_identity",
+                           "path":  "native/tests/contracts/account_signals.rs#L92",
+                           "ea":  "EA-176",
+                           "reference":  "independent_identity, \"EA-176\", \"P\", false, true, \u0026[21];",
+                           "boundary":  "同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::keep_both_states",
+                           "path":  "native/tests/contracts/account_signals.rs#L109",
+                           "ea":  "EA-461-02",
+                           "reference":  "keep_both_states, \"EA-461-02\", \"P\", true, true, \u0026[42,43];",
+                           "boundary":  "同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::light_fault",
+                           "path":  "native/tests/contracts/account_signals.rs#L102",
+                           "ea":  "EA-1021",
+                           "reference":  "light_fault, \"EA-1021\", \"P\", false, false, \u0026[33,30];",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::light_pair",
+                           "path":  "native/tests/contracts/account_signals.rs#L93",
+                           "ea":  "EA-177",
+                           "reference":  "light_pair, \"EA-177\", \"Y\", false, false, \u0026[22,19];",
+                           "boundary":  "同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::light_single_to_none",
+                           "path":  "native/tests/contracts/account_signals.rs#L95",
+                           "ea":  "EA-179",
+                           "reference":  "light_single_to_none, \"EA-179\", \"P\", false, false, \u0026[25];",
+                           "boundary":  "同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::pending_after_fault",
+                           "path":  "native/tests/contracts/account_signals.rs#L106",
+                           "ea":  "EA-1025",
+                           "reference":  "pending_after_fault, \"EA-1025\", \"D\", true, true, \u0026[38];",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::persistent_warning",
+                           "path":  "native/tests/contracts/account_signals.rs#L110",
+                           "ea":  "EA-464-02",
+                           "reference":  "persistent_warning, \"EA-464-02\", \"Y\", false, false, \u0026[44,43];",
+                           "boundary":  "同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::row_and_issue",
+                           "path":  "native/tests/contracts/account_signals.rs#L111",
+                           "ea":  "EA-511-03",
+                           "reference":  "row_and_issue, \"EA-511-03\", \"P\", false, true, \u0026[45,46];",
+                           "boundary":  "同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::same_account",
+                           "path":  "native/tests/contracts/account_signals.rs#L94",
+                           "ea":  "EA-178",
+                           "reference":  "same_account, \"EA-178\", \"D\", false, true, \u0026[23,24];",
+                           "boundary":  "同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::separate_resolution",
+                           "path":  "native/tests/contracts/account_signals.rs#L107",
+                           "ea":  "EA-1026",
+                           "reference":  "separate_resolution, \"EA-1026\", \"Y\", true, true, \u0026[39,38];",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::single_after_dual",
+                           "path":  "native/tests/contracts/account_signals.rs#L104",
+                           "ea":  "EA-1023",
+                           "reference":  "single_after_dual, \"EA-1023\", \"D\", false, false, \u0026[36,34];",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::account_signals::unresolved_identity",
+                           "path":  "native/tests/contracts/account_signals.rs#L101",
+                           "ea":  "EA-1020",
+                           "reference":  "unresolved_identity, \"EA-1020\", \"Y\", false, true, \u0026[32];",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::disputed_folder",
+                           "path":  "native/tests/contracts/attribution.rs#L178",
+                           "ea":  "EA-497-04",
+                           "reference":  "disputed_folder, \"EA-497-04\", 126, \"authorUid\", 3, true, true;",
+                           "boundary":  "拒绝证据不足或参与人无效，旧文件字节不变。未验迁移清单、用户批准、冲突恢复和历史迁移。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::future_download_only",
+                           "path":  "native/tests/contracts/attribution.rs#L177",
+                           "ea":  "EA-497-03",
+                           "reference":  "future_download_only, \"EA-497-03\", 125, \"sourceId\", 2, false, true;",
+                           "boundary":  "拒绝证据不足或参与人无效，旧文件字节不变。未验迁移清单、用户批准、冲突恢复和历史迁移。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::unapproved_original",
+                           "path":  "native/tests/contracts/attribution.rs#L176",
+                           "ea":  "EA-497-01",
+                           "reference":  "unapproved_original, \"EA-497-01\", 124, \"authorUid\", 3, true, false;",
+                           "boundary":  "拒绝证据不足或参与人无效，旧文件字节不变。未验迁移清单、用户批准、冲突恢复和历史迁移。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::evidence_not_membership",
+                           "path":  "native/tests/contracts/binding_scope.rs#L142",
+                           "ea":  "EA-476-03",
+                           "reference":  "evidence_not_membership, \"EA-476-03\", \"D\", \"member\", true, true;",
+                           "boundary":  "同名社团成员不扩张、原手工绑定不变、重复 UID 拒绝。未测成员时间线、搜索导入全程和自动拆分。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::manual_import_protected",
+                           "path":  "native/tests/contracts/binding_scope.rs#L143",
+                           "ea":  "EA-LAT-ADJ-02",
+                           "reference":  "manual_import_protected, \"EA-LAT-ADJ-02\", \"P\", \"899\", false, true;",
+                           "boundary":  "同名社团成员不扩张、原手工绑定不变、重复 UID 拒绝。未测成员时间线、搜索导入全程和自动拆分。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::committed_only",
+                           "path":  "native/tests/contracts/roster.rs#L91",
+                           "ea":  "EA-500-03",
+                           "reference":  "committed_only, \"EA-500-03\", [RESET,SEARCH,\"paste=8100\",BOTH,BADGE,ISSUE,SOUTH,TWO,COUNT];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::committed_state",
+                           "path":  "native/tests/contracts/roster.rs#L137",
+                           "ea":  "EA-500-04",
+                           "reference":  "committed_state, \"EA-500-04\", \"reject\", \"active\", SOUTH;",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。归档或保留后重开核对本账号及邻居，反向重放被拒。未验原位实时更新。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::dismiss_panel",
+                           "path":  "native/tests/contracts/roster.rs#L88",
+                           "ea":  "EA-469-03",
+                           "reference":  "dismiss_panel, \"EA-469-03\", [\"back\",\"artists\",RESET,SEARCH,FIRST,NORTH,ONE,ZERO];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::filter_removes_owner",
+                           "path":  "native/tests/contracts/roster.rs#L93",
+                           "ea":  "EA-501-01",
+                           "reference":  "filter_removes_owner, \"EA-501-01\", [RESET,SEARCH,\"paste=MyAlias\",SOUTH,TWO,\"absent=Y +1\"];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::full_value",
+                           "path":  "native/tests/contracts/roster.rs#L170",
+                           "ea":  "EA-507-02",
+                           "reference":  "full_value, \"EA-507-02\", WIDE, \"paste=G/8123\";",
+                           "boundary":  "长同前缀、尾部检索、原名回读及选择不变。未测截断、悬浮、键盘完整阅读及名称更新优先级。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::history_independent",
+                           "path":  "native/tests/contracts/roster.rs#L172",
+                           "ea":  "EA-LAT-ACCT-02",
+                           "reference":  "history_independent, \"EA-LAT-ACCT-02\", WIDE, \"paste=Shared\";",
+                           "boundary":  "长同前缀、尾部检索、原名回读及选择不变。未测截断、悬浮、键盘完整阅读及名称更新优先级。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::last_of_many",
+                           "path":  "native/tests/contracts/roster.rs#L82",
+                           "ea":  "EA-466-01",
+                           "reference":  "last_of_many, \"EA-466-01\", [RESET,SEARCH,LAST,NORTH,ONE,BADGE];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::main_accounts",
+                           "path":  "native/tests/contracts/roster.rs#L83",
+                           "ea":  "EA-466-02",
+                           "reference":  "main_accounts, \"EA-466-02\", [RESET,SEARCH,\"paste=P/7333\",NORTH,RESET,SEARCH,\"paste=P/7301\",NORTH];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::main_and_extra",
+                           "path":  "native/tests/contracts/roster.rs#L96",
+                           "ea":  "EA-508-02",
+                           "reference":  "main_and_extra, \"EA-508-02\", [RESET,SEARCH,\"paste=Y/8123\",SOUTH,TWO,RESET,SEARCH,LAST,NORTH,ONE];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::narrow_last",
+                           "path":  "native/tests/contracts/roster.rs#L84",
+                           "ea":  "EA-466-03",
+                           "reference":  "narrow_last, \"EA-466-03\", [NARROW,RESET,SEARCH,LAST,NORTH,ONE,ZERO];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::no_hover_action",
+                           "path":  "native/tests/contracts/roster.rs#L97",
+                           "ea":  "EA-LAT-ACCT-05",
+                           "reference":  "no_hover_action, \"EA-LAT-ACCT-05\", [\"hover=180,210\",\"idle\",NORTH,ZERO,ISSUE,SOUTH,COUNT];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::no_rebinding",
+                           "path":  "native/tests/contracts/roster.rs#L92",
+                           "ea":  "EA-500-04",
+                           "reference":  "no_rebinding, \"EA-500-04\", [RESET,SEARCH,\"paste=D/81001\",NORTH,ONE,RESET,SEARCH,PEER,SOUTH,TWO];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。归档或保留后重开核对本账号及邻居，反向重放被拒。未验原位实时更新。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::peer_issue",
+                           "path":  "native/tests/contracts/roster.rs#L90",
+                           "ea":  "EA-470-02",
+                           "reference":  "peer_issue, \"EA-470-02\", [ISSUE,COUNT,SOUTH,TWO,\"absent=Y +1\",RESET,SEARCH,CROSS,SOUTH,TWO];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::removed_account",
+                           "path":  "native/tests/contracts/roster.rs#L136",
+                           "ea":  "EA-500-01",
+                           "reference":  "removed_account, \"EA-500-01\", \"confirm\", \"archived\", NONE;",
+                           "boundary":  "归档或保留后重开核对本账号及邻居，反向重放被拒。未验原位实时更新。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::replace_owner",
+                           "path":  "native/tests/contracts/roster.rs#L89",
+                           "ea":  "EA-470-01",
+                           "reference":  "replace_owner, \"EA-470-01\", [RESET,SEARCH,PEER,SOUTH,TWO,RESET,SEARCH,FIRST,NORTH,ONE];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::return_after_filter",
+                           "path":  "native/tests/contracts/roster.rs#L95",
+                           "ea":  "EA-501-04",
+                           "reference":  "return_after_filter, \"EA-501-04\", [ISSUE,COUNT,SOUTH,TWO,RESET,SEARCH,FIRST,NORTH,ONE];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::same_prefix",
+                           "path":  "native/tests/contracts/roster.rs#L171",
+                           "ea":  "EA-507-04",
+                           "reference":  "same_prefix, \"EA-507-04\", NARROW, \"paste=P/7301\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。长同前缀、尾部检索、原名回读及选择不变。未测截断、悬浮、键盘完整阅读及名称更新优先级。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::sorting_scope",
+                           "path":  "native/tests/contracts/roster.rs#L94",
+                           "ea":  "EA-501-03",
+                           "reference":  "sorting_scope, \"EA-501-03\", [DATE,NORTH,BADGE,NAME,RESET,SEARCH,\"paste=Shared\",BOTH,ZERO];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::sources_reachable",
+                           "path":  "native/tests/contracts/roster.rs#L85",
+                           "ea":  "EA-467-02",
+                           "reference":  "sources_reachable, \"EA-467-02\", [RESET,SEARCH,\"paste=G/8112\",NORTH,RESET,SEARCH,CROSS,SOUTH,TWO];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::suffix_search",
+                           "path":  "native/tests/contracts/roster.rs#L169",
+                           "ea":  "EA-507-01",
+                           "reference":  "suffix_search, \"EA-507-01\", NARROW, \"paste=northend\";",
+                           "boundary":  "长同前缀、尾部检索、原名回读及选择不变。未测截断、悬浮、键盘完整阅读及名称更新优先级。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::valid_only",
+                           "path":  "native/tests/contracts/roster.rs#L86",
+                           "ea":  "EA-467-03",
+                           "reference":  "valid_only, \"EA-467-03\", [RESET,SEARCH,\"paste=K/8100\",NONE,RESET,SEARCH,PEER,SOUTH];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::roster::viewport_owner",
+                           "path":  "native/tests/contracts/roster.rs#L87",
+                           "ea":  "EA-468-02",
+                           "reference":  "viewport_owner, \"EA-468-02\", [NARROW,NORTH,BADGE,MISS,NORTH,WIDE,NORTH,ZERO];",
+                           "boundary":  "24 个同站账号、跨站 UID 与前缀干扰，列表过滤与账号快照不变。仅搜索和现有行交互，未验浮层开合、滚动、按钮、菜单、主页跳转和视觉布局。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "correction_preserved",
+                           "path":  "native/tests/ledger.rs#L293",
+                           "ea":  "EA-435-06",
+                           "reference":  "correction_preserved, \"EA-435-06\", 456, \"R176\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "dark_surface",
+                           "path":  "native/tests/ledger.rs#L354",
+                           "ea":  "EA-1027",
+                           "reference":  "dark_surface, \"EA-1027\", 183, \"V10=B\", \"深色主题按钮采用低饱和状态相近暗底\";",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "dot_bounds",
+                           "path":  "native/tests/ledger.rs#L353",
+                           "ea":  "EA-1026",
+                           "reference":  "dot_bounds, \"EA-1026\", 182, \"V09=A\", \"双问题按钮紫点固定6px并置于右上角内侧\";",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "dot_position",
+                           "path":  "native/tests/ledger.rs#L352",
+                           "ea":  "EA-1025",
+                           "reference":  "dot_position, \"EA-1025\", 181, \"V07=A\", \"双问题第二紫色圆点右上角\";",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "drag_boundary",
+                           "path":  "native/tests/ledger.rs#L210",
+                           "ea":  "EA-284-06",
+                           "reference":  "drag_boundary, \"EA-284-06\", 298, \"G265撤销\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "drawer_limits",
+                           "path":  "native/tests/ledger.rs#L310",
+                           "ea":  "EA-534-05",
+                           "reference":  "drawer_limits, \"EA-534-05\", 555, \"G523\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "editing_closed",
+                           "path":  "native/tests/ledger.rs#L305",
+                           "ea":  "EA-516-06",
+                           "reference":  "editing_closed, \"EA-516-06\", 537, \"OLD-UI-05-Q1\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "event_anchor",
+                           "path":  "native/tests/ledger.rs#L228",
+                           "ea":  "EA-305-06",
+                           "reference":  "event_anchor, \"EA-305-06\", 319, \"R49\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "event_rank",
+                           "path":  "native/tests/ledger.rs#L234",
+                           "ea":  "EA-311-06",
+                           "reference":  "event_rank, \"EA-311-06\", 325, \"R55\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "exclusive_detail",
+                           "path":  "native/tests/ledger.rs#L240",
+                           "ea":  "EA-317-07",
+                           "reference":  "exclusive_detail, \"EA-317-07\", 331, \"R62\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "exclusive_event",
+                           "path":  "native/tests/ledger.rs#L224",
+                           "ea":  "EA-301-06",
+                           "reference":  "exclusive_event, \"EA-301-06\", 315, \"R45\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "expiry",
+                           "path":  "native/tests/ledger.rs#L262",
+                           "ea":  "EA-388-06",
+                           "reference":  "expiry, \"EA-388-06\", 405, \"PG123=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "explicit_save",
+                           "path":  "native/tests/ledger.rs#L304",
+                           "ea":  "EA-515-05",
+                           "reference":  "explicit_save, \"EA-515-05\", 536, \"R238\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "fault_color",
+                           "path":  "native/tests/ledger.rs#L346",
+                           "ea":  "EA-1019",
+                           "reference":  "fault_color, \"EA-1019\", 175, \"V01=A\", \"主页故障陶土红#A54438\";",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "filter_count",
+                           "path":  "native/tests/ledger.rs#L258",
+                           "ea":  "EA-373-04",
+                           "reference":  "filter_count, \"EA-373-04\", 387, \"仅登记Grill\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "filter_height",
+                           "path":  "native/tests/ledger.rs#L257",
+                           "ea":  "EA-372-04",
+                           "reference":  "filter_height, \"EA-372-04\", 386, \"仅登记Grill\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "filter_title",
+                           "path":  "native/tests/ledger.rs#L259",
+                           "ea":  "EA-374-04",
+                           "reference":  "filter_title, \"EA-374-04\", 388, \"仅登记Grill\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "filter_wrap",
+                           "path":  "native/tests/ledger.rs#L260",
+                           "ea":  "EA-375-04",
+                           "reference":  "filter_wrap, \"EA-375-04\", 389, \"G375\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "final_authority",
+                           "path":  "native/tests/ledger.rs#L312",
+                           "ea":  "EA-536-01",
+                           "reference":  "final_authority, \"EA-536-01\", 557, \"2026-10-29\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "first_event",
+                           "path":  "native/tests/ledger.rs#L225",
+                           "ea":  "EA-302-06",
+                           "reference":  "first_event, \"EA-302-06\", 316, \"R46\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "five_seconds",
+                           "path":  "native/tests/ledger.rs#L263",
+                           "ea":  "EA-389-06",
+                           "reference":  "five_seconds, \"EA-389-06\", 406, \"PG124=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "group_inheritance",
+                           "path":  "native/tests/ledger.rs#L214",
+                           "ea":  "EA-288-06",
+                           "reference":  "group_inheritance, \"EA-288-06\", 302, \"PG23=B\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "handoff::excluded_shell",
+                           "path":  "native/tests/handoff/mod.rs#L72",
+                           "ea":  "EA-124-01",
+                           "reference":  "excluded_shell, \"EA-124-01\", \"旧版外壳\", [boundary, inventory];",
+                           "boundary":  "仅 R275 唯一脚本、冻结副本、保留及排除清单或未实施状态，按表行列出的函数核查。未取得两 RAR 原件对照及运行证据。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "handoff::frozen_origin",
+                           "path":  "native/tests/handoff/mod.rs#L73",
+                           "ea":  "EA-124-03",
+                           "reference":  "frozen_origin, \"EA-124-03\", \"不在需求访谈阶段修改\", [freeze];",
+                           "boundary":  "仅 R275 唯一脚本、冻结副本、保留及排除清单或未实施状态，按表行列出的函数核查。未取得两 RAR 原件对照及运行证据。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "handoff::preserved_bytes",
+                           "path":  "native/tests/handoff/mod.rs#L74",
+                           "ea":  "EA-125-02",
+                           "reference":  "preserved_bytes, \"EA-125-02\", \"原Yande.re JS\", [inventory, freeze];",
+                           "boundary":  "仅 R275 唯一脚本、冻结副本、保留及排除清单或未实施状态，按表行列出的函数核查。未取得两 RAR 原件对照及运行证据。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "handoff::same_reading_copy",
+                           "path":  "native/tests/handoff/mod.rs#L75",
+                           "ea":  "EA-125-03",
+                           "reference":  "same_reading_copy, \"EA-125-03\", \"不得擅改\", [freeze, boundary];",
+                           "boundary":  "仅 R275 唯一脚本、冻结副本、保留及排除清单或未实施状态，按表行列出的函数核查。未取得两 RAR 原件对照及运行证据。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "handoff::separate_acceptance",
+                           "path":  "native/tests/handoff/mod.rs#L76",
+                           "ea":  "EA-125-04",
+                           "reference":  "separate_acceptance, \"EA-125-04\", \"另作实施验收\", [boundary];",
+                           "boundary":  "仅 R275 唯一脚本、冻结副本、保留及排除清单或未实施状态，按表行列出的函数核查。未取得两 RAR 原件对照及运行证据。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "handoff_metadata",
+                           "path":  "native/tests/ledger.rs#L285",
+                           "ea":  "EA-428-08",
+                           "reference":  "handoff_metadata, \"EA-428-08\", 449, \"PG168=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "height_scope",
+                           "path":  "native/tests/ledger.rs#L211",
+                           "ea":  "EA-285-06",
+                           "reference":  "height_scope, \"EA-285-06\", 299, \"947\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "hidden_target",
+                           "path":  "native/tests/ledger.rs#L269",
+                           "ea":  "EA-395-07",
+                           "reference":  "hidden_target, \"EA-395-07\", 412, \"PG130=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "historical_ban",
+                           "path":  "native/tests/ledger.rs#L294",
+                           "ea":  "EA-441-04",
+                           "reference":  "historical_ban, \"EA-441-04\", 462, \"PG164\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "history_closed",
+                           "path":  "native/tests/ledger.rs#L250",
+                           "ea":  "EA-327-06",
+                           "reference":  "history_closed, \"EA-327-06\", 341, \"PG62=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "history_collapse",
+                           "path":  "native/tests/ledger.rs#L252",
+                           "ea":  "EA-329-06",
+                           "reference":  "history_collapse, \"EA-329-06\", 343, \"R74\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "history_parallel",
+                           "path":  "native/tests/ledger.rs#L251",
+                           "ea":  "EA-328-06",
+                           "reference":  "history_parallel, \"EA-328-06\", 342, \"R73\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "history_sort",
+                           "path":  "native/tests/ledger.rs#L249",
+                           "ea":  "EA-326-06",
+                           "reference":  "history_sort, \"EA-326-06\", 340, \"PG61=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "hover_pause",
+                           "path":  "native/tests/ledger.rs#L264",
+                           "ea":  "EA-390-06",
+                           "reference":  "hover_pause, \"EA-390-06\", 407, \"PG125=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "identity_color",
+                           "path":  "native/tests/ledger.rs#L347",
+                           "ea":  "EA-1020",
+                           "reference":  "identity_color, \"EA-1020\", 176, \"V02=B\", \"关联待确认深紫#66509B\";",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "implementation_gate",
+                           "path":  "native/tests/ledger.rs#L318",
+                           "ea":  "EA-536-07",
+                           "reference":  "implementation_gate, \"EA-536-07\", 557, \"实施门控\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "independent_notice",
+                           "path":  "native/tests/ledger.rs#L274",
+                           "ea":  "EA-414-06",
+                           "reference":  "independent_notice, \"EA-414-06\", 431, \"无新覆盖\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "independent_scroll",
+                           "path":  "native/tests/ledger.rs#L205",
+                           "ea":  "EA-280-06",
+                           "reference":  "independent_scroll, \"EA-280-06\", 294, \"R24\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "inherited_detail",
+                           "path":  "native/tests/ledger.rs#L242",
+                           "ea":  "EA-319-07",
+                           "reference":  "inherited_detail, \"EA-319-07\", 333, \"R64\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "invalid_branches",
+                           "path":  "native/tests/ledger.rs#L190",
+                           "ea":  "EA-264-06",
+                           "reference":  "invalid_branches, \"EA-264-06\", 278, \"G265已撤销\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "light_surface",
+                           "path":  "native/tests/ledger.rs#L348",
+                           "ea":  "EA-1021",
+                           "reference":  "light_surface, \"EA-1021\", 177, \"V03=B\", \"浅底+各自彩色边框+同色文字\";",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "live_event",
+                           "path":  "native/tests/ledger.rs#L227",
+                           "ea":  "EA-304-06",
+                           "reference":  "live_event, \"EA-304-06\", 318, \"R48\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "long_name_exception",
+                           "path":  "native/tests/ledger.rs#L301",
+                           "ea":  "EA-507-04",
+                           "reference":  "long_name_exception, \"EA-507-04\", 528, \"G126\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。长同前缀、尾部检索、原名回读及选择不变。未测截断、悬浮、键盘完整阅读及名称更新优先级。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "long_name_stage",
+                           "path":  "native/tests/ledger.rs#L302",
+                           "ea":  "EA-507-05",
+                           "reference":  "long_name_stage, \"EA-507-05\", 528, \"仅文档锁定\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "manual_move",
+                           "path":  "native/tests/ledger.rs#L279",
+                           "ea":  "EA-421-08",
+                           "reference":  "manual_move, \"EA-421-08\", 438, \"PG156=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "manual_source",
+                           "path":  "native/tests/ledger.rs#L217",
+                           "ea":  "EA-294-06",
+                           "reference":  "manual_source, \"EA-294-06\", 308, \"PAGING_LAYOUT_GRILL\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "merged_event",
+                           "path":  "native/tests/ledger.rs#L230",
+                           "ea":  "EA-307-06",
+                           "reference":  "merged_event, \"EA-307-06\", 321, \"R51\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "metric_groups",
+                           "path":  "native/tests/ledger.rs#L248",
+                           "ea":  "EA-325-06",
+                           "reference":  "metric_groups, \"EA-325-06\", 339, \"PG60=B\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "metric_order",
+                           "path":  "native/tests/ledger.rs#L246",
+                           "ea":  "EA-323-06",
+                           "reference":  "metric_order, \"EA-323-06\", 337, \"PG58\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "metric_reflow",
+                           "path":  "native/tests/ledger.rs#L247",
+                           "ea":  "EA-324-06",
+                           "reference":  "metric_reflow, \"EA-324-06\", 338, \"PG59=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "metrics_stage",
+                           "path":  "native/tests/ledger.rs#L244",
+                           "ea":  "EA-321-06",
+                           "reference":  "metrics_stage, \"EA-321-06\", 335, \"NOT_RUN\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "narrow_layout",
+                           "path":  "native/tests/ledger.rs#L209",
+                           "ea":  "EA-283-07",
+                           "reference":  "narrow_layout, \"EA-283-07\", 297, \"R27\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "new_problem",
+                           "path":  "native/tests/ledger.rs#L218",
+                           "ea":  "EA-295-06",
+                           "reference":  "new_problem, \"EA-295-06\", 309, \"PG30=B\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "next_notice",
+                           "path":  "native/tests/ledger.rs#L284",
+                           "ea":  "EA-427-08",
+                           "reference":  "next_notice, \"EA-427-08\", 448, \"PG167=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "next_task",
+                           "path":  "native/tests/ledger.rs#L220",
+                           "ea":  "EA-297-07",
+                           "reference":  "next_task, \"EA-297-07\", 311, \"R41\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "no_backfill",
+                           "path":  "native/tests/ledger.rs#L268",
+                           "ea":  "EA-394-08",
+                           "reference":  "no_backfill, \"EA-394-08\", 411, \"PG129=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "no_extra_keys",
+                           "path":  "native/tests/ledger.rs#L286",
+                           "ea":  "EA-429-06",
+                           "reference":  "no_extra_keys, \"EA-429-06\", 450, \"R176\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "no_guessed_removals",
+                           "path":  "native/tests/ledger.rs#L313",
+                           "ea":  "EA-536-02",
+                           "reference":  "no_guessed_removals, \"EA-536-02\", 557, \"禁止猜测删除\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_activation",
+                           "path":  "native/tests/ledger.rs#L280",
+                           "ea":  "EA-422-07",
+                           "reference":  "notice_activation, \"EA-422-07\", 439, \"PG157=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_end",
+                           "path":  "native/tests/ledger.rs#L288",
+                           "ea":  "EA-429-08",
+                           "reference":  "notice_end, \"EA-429-08\", 450, \"PG169=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_limit",
+                           "path":  "native/tests/ledger.rs#L271",
+                           "ea":  "EA-398-05",
+                           "reference":  "notice_limit, \"EA-398-05\", 415, \"PG133=B\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_name",
+                           "path":  "native/tests/ledger.rs#L275",
+                           "ea":  "EA-415-06",
+                           "reference":  "notice_name, \"EA-415-06\", 432, \"PG150=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_position",
+                           "path":  "native/tests/ledger.rs#L270",
+                           "ea":  "EA-396-06",
+                           "reference":  "notice_position, \"EA-396-06\", 413, \"PG131=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_resize",
+                           "path":  "native/tests/ledger.rs#L273",
+                           "ea":  "EA-400-05",
+                           "reference":  "notice_resize, \"EA-400-05\", 417, \"PG135=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "old_ai_detection",
+                           "path":  "native/tests/ledger.rs#L184",
+                           "ea":  "EA-596",
+                           "reference":  "old_ai_detection, \"EA-596\", \"GM-068\";",
+                           "boundary":  "旧题与 GM-216 的源文件、索引、选择和整条转指，不推断产品行为。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "old_ai_exclusion",
+                           "path":  "native/tests/ledger.rs#L186",
+                           "ea":  "EA-600",
+                           "reference":  "old_ai_exclusion, \"EA-600\", \"GM-084\";",
+                           "boundary":  "旧题与 GM-216 的源文件、索引、选择和整条转指，不推断产品行为。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "old_ai_filter",
+                           "path":  "native/tests/ledger.rs#L185",
+                           "ea":  "EA-597",
+                           "reference":  "old_ai_filter, \"EA-597\", \"GM-069\";",
+                           "boundary":  "旧题与 GM-216 的源文件、索引、选择和整条转指，不推断产品行为。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "overview_override",
+                           "path":  "native/tests/ledger.rs#L289",
+                           "ea":  "EA-430-05",
+                           "reference":  "overview_override, \"EA-430-05\", 451, \"R182\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "per_artist_notice",
+                           "path":  "native/tests/ledger.rs#L261",
+                           "ea":  "EA-387-06",
+                           "reference":  "per_artist_notice, \"EA-387-06\", 404, \"PG122=B\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "permanent_ban",
+                           "path":  "native/tests/ledger.rs#L290",
+                           "ea":  "EA-431-06",
+                           "reference":  "permanent_ban, \"EA-431-06\", 452, \"PG164\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "planning_only",
+                           "path":  "native/tests/ledger.rs#L192",
+                           "ea":  "EA-266-06",
+                           "reference":  "planning_only, \"EA-266-06\", 280, \"仅登记规划原则\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "post_withdrawal",
+                           "path":  "native/tests/ledger.rs#L281",
+                           "ea":  "EA-425-07",
+                           "reference":  "post_withdrawal, \"EA-425-07\", 446, \"PG165=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "prior_decisions",
+                           "path":  "native/tests/ledger.rs#L194",
+                           "ea":  "EA-268-07",
+                           "reference":  "prior_decisions, \"EA-268-07\", 282, \"G279\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "priority_order",
+                           "path":  "native/tests/ledger.rs#L219",
+                           "ea":  "EA-296-06",
+                           "reference":  "priority_order, \"EA-296-06\", 310, \"R40\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "protected_features",
+                           "path":  "native/tests/ledger.rs#L315",
+                           "ea":  "EA-536-04",
+                           "reference":  "protected_features, \"EA-536-04\", 557, \"合法旧功能保护\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "recovery_chain",
+                           "path":  "native/tests/ledger.rs#L229",
+                           "ea":  "EA-306-07",
+                           "reference":  "recovery_chain, \"EA-306-07\", 320, \"R50\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "recovery_steps",
+                           "path":  "native/tests/ledger.rs#L231",
+                           "ea":  "EA-308-05",
+                           "reference":  "recovery_steps, \"EA-308-05\", 322, \"PG43=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "recovery_summary",
+                           "path":  "native/tests/ledger.rs#L235",
+                           "ea":  "EA-312-06",
+                           "reference":  "recovery_summary, \"EA-312-06\", 326, \"R56\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "related_collections",
+                           "path":  "native/tests/ledger.rs#L199",
+                           "ea":  "EA-274-07",
+                           "reference":  "related_collections, \"EA-274-07\", 288, \"PF121\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "reopening",
+                           "path":  "native/tests/ledger.rs#L202",
+                           "ea":  "EA-277-07",
+                           "reference":  "reopening, \"EA-277-07\", 291, \"R21\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "repeated_click",
+                           "path":  "native/tests/ledger.rs#L241",
+                           "ea":  "EA-318-07",
+                           "reference":  "repeated_click, \"EA-318-07\", 332, \"R63\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "retained_bans",
+                           "path":  "native/tests/ledger.rs#L282",
+                           "ea":  "EA-425-08",
+                           "reference":  "retained_bans, \"EA-425-08\", 446, \"DO_NO\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "retained_order",
+                           "path":  "native/tests/ledger.rs#L306",
+                           "ea":  "EA-518-05",
+                           "reference":  "retained_order, \"EA-518-05\", 539, \"G479\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "rolling_decisions",
+                           "path":  "native/tests/ledger.rs#L195",
+                           "ea":  "EA-271-07",
+                           "reference":  "rolling_decisions, \"EA-271-07\", 285, \"MD/JSON\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "rolling_package",
+                           "path":  "native/tests/ledger.rs#L193",
+                           "ea":  "EA-266-07",
+                           "reference":  "rolling_package, \"EA-266-07\", 280, \"SHA256\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "round_override",
+                           "path":  "native/tests/ledger.rs#L291",
+                           "ea":  "EA-432-07",
+                           "reference":  "round_override, \"EA-432-07\", 453, \"G442\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "round_scope",
+                           "path":  "native/tests/ledger.rs#L243",
+                           "ea":  "EA-320-07",
+                           "reference":  "round_scope, \"EA-320-07\", 334, \"R65\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "saved_ratio",
+                           "path":  "native/tests/ledger.rs#L208",
+                           "ea":  "EA-282-06",
+                           "reference":  "saved_ratio, \"EA-282-06\", 296, \"GM292\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "scope_correction",
+                           "path":  "native/tests/ledger.rs#L191",
+                           "ea":  "EA-265-07",
+                           "reference":  "scope_correction, \"EA-265-07\", 279, \"G265的误读已撤销\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "scrollbar_interaction",
+                           "path":  "native/tests/ledger.rs#L278",
+                           "ea":  "EA-420-07",
+                           "reference":  "scrollbar_interaction, \"EA-420-07\", 437, \"PG155=B\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "scrollbar_scope",
+                           "path":  "native/tests/ledger.rs#L276",
+                           "ea":  "EA-416-07",
+                           "reference":  "scrollbar_scope, \"EA-416-07\", 433, \"PG151=B\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "scrollbar_width",
+                           "path":  "native/tests/ledger.rs#L277",
+                           "ea":  "EA-419-07",
+                           "reference":  "scrollbar_width, \"EA-419-07\", 436, \"PG154=B\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "search_once",
+                           "path":  "native/tests/ledger.rs#L256",
+                           "ea":  "EA-349-01",
+                           "reference":  "search_once, \"EA-349-01\", 363, \"仅登记一次\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "session_ratio",
+                           "path":  "native/tests/ledger.rs#L207",
+                           "ea":  "EA-281-06",
+                           "reference":  "session_ratio, \"EA-281-06\", 295, \"R25\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "settings_gate",
+                           "path":  "native/tests/ledger.rs#L311",
+                           "ea":  "EA-535-05",
+                           "reference":  "settings_gate, \"EA-535-05\", 556, \"23个字段\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "settings_scope",
+                           "path":  "native/tests/ledger.rs#L307",
+                           "ea":  "EA-519-05",
+                           "reference":  "settings_scope, \"EA-519-05\", 540, \"G-CAND-538\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "settings_stage",
+                           "path":  "native/tests/ledger.rs#L309",
+                           "ea":  "EA-527-05",
+                           "reference":  "settings_stage, \"EA-527-05\", 548, \"需求Locked\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "settled_policy",
+                           "path":  "native/tests/ledger.rs#L317",
+                           "ea":  "EA-536-06",
+                           "reference":  "settled_policy, \"EA-536-06\", 557, \"禁止重复问\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "shared_palette",
+                           "path":  "native/tests/ledger.rs#L351",
+                           "ea":  "EA-1024",
+                           "reference":  "shared_palette, \"EA-1024\", 180, \"V06=A\", \"暗色主题主色保持不变\";",
+                           "boundary":  "核对 UI 选择与原 G 决定编号、版本、颜色或几何文案、未实施标记。同 UID 异站隔离、双信号先后消退、重开筛选与 404 证据。未测账号按钮颜色、边框、圆点、主题像素及真实探活。",
+                           "status":  "登记、行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "society_question",
+                           "path":  "native/tests/ledger.rs#L303",
+                           "ea":  "EA-512-05",
+                           "reference":  "society_question, \"EA-512-05\", 533, \"F17-LIST-11-Q1\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "source_before_round",
+                           "path":  "native/tests/ledger.rs#L236",
+                           "ea":  "EA-313-06",
+                           "reference":  "source_before_round, \"EA-313-06\", 327, \"R58\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "source_collapse",
+                           "path":  "native/tests/ledger.rs#L216",
+                           "ea":  "EA-293-06",
+                           "reference":  "source_collapse, \"EA-293-06\", 307, \"G307\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "source_switch",
+                           "path":  "native/tests/ledger.rs#L215",
+                           "ea":  "EA-292-06",
+                           "reference":  "source_switch, \"EA-292-06\", 306, \"PG27=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "spanning_details",
+                           "path":  "native/tests/ledger.rs#L239",
+                           "ea":  "EA-316-08",
+                           "reference":  "spanning_details, \"EA-316-08\", 330, \"R61\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "split_layout",
+                           "path":  "native/tests/ledger.rs#L203",
+                           "ea":  "EA-278-07",
+                           "reference":  "split_layout, \"EA-278-07\", 292, \"R22\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "split_width",
+                           "path":  "native/tests/ledger.rs#L204",
+                           "ea":  "EA-279-06",
+                           "reference":  "split_width, \"EA-279-06\", 293, \"R23\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "stage_not_veto",
+                           "path":  "native/tests/ledger.rs#L314",
+                           "ea":  "EA-536-03",
+                           "reference":  "stage_not_veto, \"EA-536-03\", 557, \"旧文字\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "step_expansion",
+                           "path":  "native/tests/ledger.rs#L233",
+                           "ea":  "EA-310-05",
+                           "reference":  "step_expansion, \"EA-310-05\", 324, \"PG45=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "successful_jump",
+                           "path":  "native/tests/ledger.rs#L265",
+                           "ea":  "EA-391-07",
+                           "reference":  "successful_jump, \"EA-391-07\", 408, \"PG126=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "tab_baseline",
+                           "path":  "native/tests/ledger.rs#L200",
+                           "ea":  "EA-275-07",
+                           "reference":  "tab_baseline, \"EA-275-07\", 289, \"R19\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_filters",
+                           "path":  "native/tests/ledger.rs#L212",
+                           "ea":  "EA-286-06",
+                           "reference":  "task_filters, \"EA-286-06\", 300, \"PG21\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_groups",
+                           "path":  "native/tests/ledger.rs#L213",
+                           "ea":  "EA-287-06",
+                           "reference":  "task_groups, \"EA-287-06\", 301, \"G262\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_override",
+                           "path":  "native/tests/ledger.rs#L292",
+                           "ea":  "EA-433-06",
+                           "reference":  "task_override, \"EA-433-06\", 454, \"R182\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "technical_summary",
+                           "path":  "native/tests/ledger.rs#L232",
+                           "ea":  "EA-309-05",
+                           "reference":  "technical_summary, \"EA-309-05\", 323, \"PG44=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "theme_closed",
+                           "path":  "native/tests/ledger.rs#L308",
+                           "ea":  "EA-521-05",
+                           "reference":  "theme_closed, \"EA-521-05\", 542, \"R246\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "three_notices",
+                           "path":  "native/tests/ledger.rs#L272",
+                           "ea":  "EA-399-05",
+                           "reference":  "three_notices, \"EA-399-05\", 416, \"PG134=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "timeline",
+                           "path":  "native/tests/ledger.rs#L222",
+                           "ea":  "EA-299-05",
+                           "reference":  "timeline, \"EA-299-05\", 313, \"R43\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "timeline_summary",
+                           "path":  "native/tests/ledger.rs#L223",
+                           "ea":  "EA-300-05",
+                           "reference":  "timeline_summary, \"EA-300-05\", 314, \"R44\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "toolbar_order",
+                           "path":  "native/tests/ledger.rs#L298",
+                           "ea":  "EA-458-05",
+                           "reference":  "toolbar_order, \"EA-458-05\", 479, \"UI-GLOBAL-7-ORDER\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "uncertain_scope",
+                           "path":  "native/tests/ledger.rs#L316",
+                           "ea":  "EA-536-05",
+                           "reference":  "uncertain_scope, \"EA-536-05\", 557, \"不能判明\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "unknown_metrics",
+                           "path":  "native/tests/ledger.rs#L245",
+                           "ea":  "EA-322-06",
+                           "reference":  "unknown_metrics, \"EA-322-06\", 336, \"NOT_TESTED\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "unresolved_risks",
+                           "path":  "native/tests/ledger.rs#L206",
+                           "ea":  "EA-281-05",
+                           "reference":  "unresolved_risks, \"EA-281-05\", 295, \"17项\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "untouched_sources",
+                           "path":  "native/tests/ledger.rs#L283",
+                           "ea":  "EA-426-08",
+                           "reference":  "untouched_sources, \"EA-426-08\", 447, \"947\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "unused_branch",
+                           "path":  "native/tests/ledger.rs#L196",
+                           "ea":  "EA-272-06",
+                           "reference":  "unused_branch, \"EA-272-06\", 286, \"G-CAND-272\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "visible_only",
+                           "path":  "native/tests/ledger.rs#L266",
+                           "ea":  "EA-392-08",
+                           "reference":  "visible_only, \"EA-392-08\", 409, \"PG127=A\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "withdrawn_reading",
+                           "path":  "native/tests/ledger.rs#L197",
+                           "ea":  "EA-273-07",
+                           "reference":  "withdrawn_reading, \"EA-273-07\", 287, \"G265撤销\";",
+                           "boundary":  "S04 同核 M05 全文、标题和索引路径。只核原件至本条的 G 记录、分句和全文导出、撤销与局部保留、123 条禁重问原文和引用。未还原历史 ZIP、947 文件逐版差异、访谈或实际界面。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       }
+                   ],
+    "eaRows":  [
+                   {
+                       "testId":  "contracts::account_signals::independent_identity",
+                       "ea":  "EA-176",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::light_pair",
+                       "ea":  "EA-177",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::same_account",
+                       "ea":  "EA-178",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::light_single_to_none",
+                       "ea":  "EA-179",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::dark_independent",
+                       "ea":  "EA-180",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::fault_survives",
+                       "ea":  "EA-181",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::identity_survives",
+                       "ea":  "EA-182",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::dark_pair",
+                       "ea":  "EA-183",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "invalid_branches",
+                       "ea":  "EA-264-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "scope_correction",
+                       "ea":  "EA-265-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "planning_only",
+                       "ea":  "EA-266-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "rolling_package",
+                       "ea":  "EA-266-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "prior_decisions",
+                       "ea":  "EA-268-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "rolling_decisions",
+                       "ea":  "EA-271-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "unused_branch",
+                       "ea":  "EA-272-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "withdrawn_reading",
+                       "ea":  "EA-273-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "card_handoff",
+                       "ea":  "EA-273-08",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "related_collections",
+                       "ea":  "EA-274-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "tab_baseline",
+                       "ea":  "EA-275-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "content_closed",
+                       "ea":  "EA-276-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "reopening",
+                       "ea":  "EA-277-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "split_layout",
+                       "ea":  "EA-278-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "split_width",
+                       "ea":  "EA-279-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "independent_scroll",
+                       "ea":  "EA-280-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "unresolved_risks",
+                       "ea":  "EA-281-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "session_ratio",
+                       "ea":  "EA-281-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "saved_ratio",
+                       "ea":  "EA-282-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "narrow_layout",
+                       "ea":  "EA-283-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "drag_boundary",
+                       "ea":  "EA-284-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "height_scope",
+                       "ea":  "EA-285-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_filters",
+                       "ea":  "EA-286-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_groups",
+                       "ea":  "EA-287-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "group_inheritance",
+                       "ea":  "EA-288-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "source_switch",
+                       "ea":  "EA-292-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "source_collapse",
+                       "ea":  "EA-293-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "manual_source",
+                       "ea":  "EA-294-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "new_problem",
+                       "ea":  "EA-295-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "priority_order",
+                       "ea":  "EA-296-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "next_task",
+                       "ea":  "EA-297-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "absent_source",
+                       "ea":  "EA-298-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "timeline",
+                       "ea":  "EA-299-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "timeline_summary",
+                       "ea":  "EA-300-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "exclusive_event",
+                       "ea":  "EA-301-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "first_event",
+                       "ea":  "EA-302-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "change_owner",
+                       "ea":  "EA-303-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "live_event",
+                       "ea":  "EA-304-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "event_anchor",
+                       "ea":  "EA-305-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "recovery_chain",
+                       "ea":  "EA-306-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "merged_event",
+                       "ea":  "EA-307-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "recovery_steps",
+                       "ea":  "EA-308-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "technical_summary",
+                       "ea":  "EA-309-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "step_expansion",
+                       "ea":  "EA-310-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "event_rank",
+                       "ea":  "EA-311-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "recovery_summary",
+                       "ea":  "EA-312-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "source_before_round",
+                       "ea":  "EA-313-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "card_reflow",
+                       "ea":  "EA-314-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "card_density",
+                       "ea":  "EA-315-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "spanning_details",
+                       "ea":  "EA-316-08",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "exclusive_detail",
+                       "ea":  "EA-317-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "repeated_click",
+                       "ea":  "EA-318-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "inherited_detail",
+                       "ea":  "EA-319-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "round_scope",
+                       "ea":  "EA-320-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "metrics_stage",
+                       "ea":  "EA-321-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "unknown_metrics",
+                       "ea":  "EA-322-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "metric_order",
+                       "ea":  "EA-323-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "metric_reflow",
+                       "ea":  "EA-324-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "metric_groups",
+                       "ea":  "EA-325-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "history_sort",
+                       "ea":  "EA-326-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "history_closed",
+                       "ea":  "EA-327-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "history_parallel",
+                       "ea":  "EA-328-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "history_collapse",
+                       "ea":  "EA-329-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "search_once",
+                       "ea":  "EA-349-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "filter_height",
+                       "ea":  "EA-372-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "filter_count",
+                       "ea":  "EA-373-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "filter_title",
+                       "ea":  "EA-374-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "filter_wrap",
+                       "ea":  "EA-375-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "per_artist_notice",
+                       "ea":  "EA-387-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "expiry",
+                       "ea":  "EA-388-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "five_seconds",
+                       "ea":  "EA-389-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "hover_pause",
+                       "ea":  "EA-390-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "successful_jump",
+                       "ea":  "EA-391-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "visible_only",
+                       "ea":  "EA-392-08",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "clock_origin",
+                       "ea":  "EA-393-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "no_backfill",
+                       "ea":  "EA-394-08",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "hidden_target",
+                       "ea":  "EA-395-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_position",
+                       "ea":  "EA-396-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_limit",
+                       "ea":  "EA-398-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "three_notices",
+                       "ea":  "EA-399-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_resize",
+                       "ea":  "EA-400-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "independent_notice",
+                       "ea":  "EA-414-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_name",
+                       "ea":  "EA-415-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "scrollbar_scope",
+                       "ea":  "EA-416-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "scrollbar_width",
+                       "ea":  "EA-419-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "scrollbar_interaction",
+                       "ea":  "EA-420-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "manual_move",
+                       "ea":  "EA-421-08",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_activation",
+                       "ea":  "EA-422-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "post_withdrawal",
+                       "ea":  "EA-425-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "retained_bans",
+                       "ea":  "EA-425-08",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "untouched_sources",
+                       "ea":  "EA-426-08",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "next_notice",
+                       "ea":  "EA-427-08",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "handoff_metadata",
+                       "ea":  "EA-428-08",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "no_extra_keys",
+                       "ea":  "EA-429-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "canceled_question",
+                       "ea":  "EA-429-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_end",
+                       "ea":  "EA-429-08",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "overview_override",
+                       "ea":  "EA-430-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "permanent_ban",
+                       "ea":  "EA-431-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "round_override",
+                       "ea":  "EA-432-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_override",
+                       "ea":  "EA-433-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "correction_preserved",
+                       "ea":  "EA-435-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "historical_ban",
+                       "ea":  "EA-441-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "toolbar_order",
+                       "ea":  "EA-458-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::keep_both_states",
+                       "ea":  "EA-461-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::persistent_warning",
+                       "ea":  "EA-464-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "artist_exceptions",
+                       "ea":  "EA-465-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::last_of_many",
+                       "ea":  "EA-466-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::main_accounts",
+                       "ea":  "EA-466-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::narrow_last",
+                       "ea":  "EA-466-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::sources_reachable",
+                       "ea":  "EA-467-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::valid_only",
+                       "ea":  "EA-467-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::viewport_owner",
+                       "ea":  "EA-468-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::dismiss_panel",
+                       "ea":  "EA-469-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::replace_owner",
+                       "ea":  "EA-470-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::peer_issue",
+                       "ea":  "EA-470-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::evidence_not_membership",
+                       "ea":  "EA-476-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::unapproved_original",
+                       "ea":  "EA-497-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::future_download_only",
+                       "ea":  "EA-497-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::disputed_folder",
+                       "ea":  "EA-497-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::removed_account",
+                       "ea":  "EA-500-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::committed_only",
+                       "ea":  "EA-500-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::no_rebinding",
+                       "ea":  "EA-500-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::committed_state",
+                       "ea":  "EA-500-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::filter_removes_owner",
+                       "ea":  "EA-501-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::sorting_scope",
+                       "ea":  "EA-501-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::return_after_filter",
+                       "ea":  "EA-501-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "alias_stage",
+                       "ea":  "EA-505-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::suffix_search",
+                       "ea":  "EA-507-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::full_value",
+                       "ea":  "EA-507-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "long_name_exception",
+                       "ea":  "EA-507-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::same_prefix",
+                       "ea":  "EA-507-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "long_name_stage",
+                       "ea":  "EA-507-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::main_and_extra",
+                       "ea":  "EA-508-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::row_and_issue",
+                       "ea":  "EA-511-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "society_question",
+                       "ea":  "EA-512-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "explicit_save",
+                       "ea":  "EA-515-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "editing_closed",
+                       "ea":  "EA-516-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "retained_order",
+                       "ea":  "EA-518-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "settings_scope",
+                       "ea":  "EA-519-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "theme_closed",
+                       "ea":  "EA-521-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "settings_stage",
+                       "ea":  "EA-527-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "drawer_limits",
+                       "ea":  "EA-534-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "settings_gate",
+                       "ea":  "EA-535-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "final_authority",
+                       "ea":  "EA-536-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "no_guessed_removals",
+                       "ea":  "EA-536-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "stage_not_veto",
+                       "ea":  "EA-536-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "protected_features",
+                       "ea":  "EA-536-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "uncertain_scope",
+                       "ea":  "EA-536-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "settled_policy",
+                       "ea":  "EA-536-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "implementation_gate",
+                       "ea":  "EA-536-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "old_ai_detection",
+                       "ea":  "EA-596",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "old_ai_filter",
+                       "ea":  "EA-597",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "old_ai_exclusion",
+                       "ea":  "EA-600",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "fault_color",
+                       "ea":  "EA-1019",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::confirmed_homepage",
+                       "ea":  "EA-1019",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "identity_color",
+                       "ea":  "EA-1020",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::unresolved_identity",
+                       "ea":  "EA-1020",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "light_surface",
+                       "ea":  "EA-1021",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::light_fault",
+                       "ea":  "EA-1021",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "combined_signals",
+                       "ea":  "EA-1022",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::concurrent_owner",
+                       "ea":  "EA-1022",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "border_width",
+                       "ea":  "EA-1023",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::single_after_dual",
+                       "ea":  "EA-1023",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "shared_palette",
+                       "ea":  "EA-1024",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::dark_fault",
+                       "ea":  "EA-1024",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "dot_position",
+                       "ea":  "EA-1025",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::pending_after_fault",
+                       "ea":  "EA-1025",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "dot_bounds",
+                       "ea":  "EA-1026",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::separate_resolution",
+                       "ea":  "EA-1026",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "dark_surface",
+                       "ea":  "EA-1027",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::account_signals::dark_remaining",
+                       "ea":  "EA-1027",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::manual_import_protected",
+                       "ea":  "EA-LAT-ADJ-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "handoff::excluded_shell",
+                       "ea":  "EA-124-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "handoff::frozen_origin",
+                       "ea":  "EA-124-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "handoff::preserved_bytes",
+                       "ea":  "EA-125-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "handoff::same_reading_copy",
+                       "ea":  "EA-125-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "handoff::separate_acceptance",
+                       "ea":  "EA-125-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::history_independent",
+                       "ea":  "EA-LAT-ACCT-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::roster::no_hover_action",
+                       "ea":  "EA-LAT-ACCT-05",
+                       "passed":  true,
+                       "failed":  false
+                   }
+               ]
+}

@@ -1,0 +1,15 @@
+﻿Source,TestId,Location,Observed,Remaining,Status
+docs/acceptance-audit.md,ledger::handoff_preserves_every_original_record_and_text_digest,native/tests/ledger.rs#L132,1120 行有序记录、文本摘要、后发裁决、123 条禁重问,不替代 2313 条验收或 L3,仅部分关联，未运行
+tests/integration/notifications/1103-account-fault-evidence.test.js,contracts::account_signals::shared_account_1103_does_not_count_voided_or_uncertain_events,native/tests/contracts/account_signals.rs#L115,同 UID 不同站点，故障回执不计已作废和超时事件，双问题同一画师，解除一项仍保留另一项,未核实时事件推送、原网页按钮与跳转,仅部分关联，未运行
+tests/e2e/artist-panel/exception-filter.spec.js,contracts::account_signals::shared_account_1103_does_not_count_voided_or_uncertain_events,native/tests/contracts/account_signals.rs#L115,同 UID 不同站点，故障回执不计已作废和超时事件，双问题同一画师，解除一项仍保留另一项,未核实时事件推送、原网页按钮与跳转,仅部分关联，未运行
+docs/new-site-banner-selection-and-split-diagnostics-20261225.md,contracts::roster::new_site_filter_does_not_add_an_owner_or_consume_the_badge,native/tests/contracts/roster.rs#L101,有新站图与异常筛选交替，选中集合不扩张，角标未消耗,未核自动剥离、跨端同步,仅部分关联，未运行
+tests/e2e/artist-panel/510-filtered-selection.spec.js,contracts::roster::new_site_filter_does_not_add_an_owner_or_consume_the_badge,native/tests/contracts/roster.rs#L101,有新站图与异常筛选交替，选中集合不扩张，角标未消耗,未核自动剥离、跨端同步,仅部分关联，未运行
+docs/new-site-banner-selection-and-split-diagnostics-20261225.md,contracts::roster::mixed_release_counts_and_ack_exclude_rediscovery_and_other_owners,native/tests/contracts/roster.rs#L178,重复入流、另一人及待检作品不计入当前横幅，只看新站一张，显示全部后的重开与另一人角标,未核真实 HTTP 水位、性能及实际相似度调度,仅部分关联，未运行
+tests/integration/waterfall/new-site-banner-contract.test.mjs,contracts::roster::mixed_release_counts_and_ack_exclude_rediscovery_and_other_owners,native/tests/contracts/roster.rs#L178,重复入流、另一人及待检作品不计入当前横幅，只看新站一张，显示全部后的重开与另一人角标,未核真实 HTTP 水位、性能及实际相似度调度,仅部分关联，未运行
+tests/e2e/waterfall/new-site-release.spec.js,contracts::roster::mixed_release_counts_and_ack_exclude_rediscovery_and_other_owners,native/tests/contracts/roster.rs#L178,重复入流、另一人及待检作品不计入当前横幅，只看新站一张，显示全部后的重开与另一人角标,未核真实 HTTP 水位、性能及实际相似度调度,仅部分关联，未运行
+tests/integration/crawl/new-site-similarity-gate.test.mjs,contracts::roster::mixed_release_counts_and_ack_exclude_rediscovery_and_other_owners,native/tests/contracts/roster.rs#L178,重复入流、另一人及待检作品不计入当前横幅，只看新站一张，显示全部后的重开与另一人角标,未核真实 HTTP 水位、性能及实际相似度调度,仅部分关联，未运行
+tests/e2e/artist-panel/row-state.spec.js,contracts::roster::history_independent,native/tests/contracts/roster.rs#L172,同前缀长名、曾用名、原名保留及尾部搜索,未核账号写回、名称浮层、键盘与完整名称朗读,仅部分关联，未运行
+tests/integration/artist-panel/562-historical-name.test.mjs,contracts::roster::history_independent,native/tests/contracts/roster.rs#L172,同前缀长名、曾用名、原名保留及尾部搜索,未核账号写回、名称浮层、键盘与完整名称朗读,仅部分关联，未运行
+tests/e2e/account-buttons-interaction.spec.js,contracts::roster::no_hover_action,native/tests/contracts/roster.rs#L97,行悬停后不跳转、审核与选择不变,未核打开的按钮菜单关闭及完整写请求计数,仅部分关联，未运行
+tests/e2e/account-buttons-states.spec.js,contracts::account_signals::same_account,native/tests/contracts/account_signals.rs#L94,同号异站问题隔离与两个状态先后清除,未核颜色、几何和按钮浮层,仅部分关联，未运行
+tests/e2e/account-buttons-visual.spec.js,contracts::account_signals::same_account,native/tests/contracts/account_signals.rs#L94,同号异站问题隔离与两个状态先后清除,未核颜色、几何和按钮浮层,仅部分关联，未运行

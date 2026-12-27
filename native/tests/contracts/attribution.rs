@@ -173,6 +173,9 @@ macro_rules! assignments {
 }
 
 assignments! {
+    unapproved_original, "EA-497-01", 124, "authorUid", 3, true, false;
+    future_download_only, "EA-497-03", 125, "sourceId", 2, false, true;
+    disputed_folder, "EA-497-04", 126, "authorUid", 3, true, true;
     single_credit, "EA-473-03", 101, "authorUid", 2, false, true;
     project_only, "EA-477-03", 102, "sourceId", 3, false, false;
     first_person, "EA-479-01", 103, "authorUid", 3, false, true;
