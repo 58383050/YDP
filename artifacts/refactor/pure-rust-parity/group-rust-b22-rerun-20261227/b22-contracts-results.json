@@ -1,0 +1,1797 @@
+{
+    "associationRowCount":  100,
+    "associationRowsPassed":  100,
+    "associationRowsFailed":  0,
+    "uniqueTotal":  90,
+    "passed":  90,
+    "failed":  0,
+    "missing":  0,
+    "failedIds":  [
+
+                  ],
+    "missingIds":  [
+
+                   ],
+    "passedIds":  [
+                      "contracts::inventory::account_fields",
+                      "contracts::inventory::archive_entry",
+                      "contracts::inventory::danbooru_route",
+                      "contracts::inventory::dashboard",
+                      "contracts::inventory::evidence",
+                      "contracts::inventory::expired_route",
+                      "contracts::inventory::fit_detail",
+                      "contracts::inventory::identity_entry",
+                      "contracts::inventory::no_account_notes",
+                      "contracts::inventory::no_cache_page",
+                      "contracts::inventory::no_collaboration_override",
+                      "contracts::inventory::no_explanation",
+                      "contracts::inventory::no_generic_cancel",
+                      "contracts::inventory::no_global_round",
+                      "contracts::inventory::no_guardian",
+                      "contracts::inventory::no_log_browser",
+                      "contracts::inventory::no_manual_source",
+                      "contracts::inventory::no_mass_download",
+                      "contracts::inventory::no_patch_switch",
+                      "contracts::inventory::no_queue_page",
+                      "contracts::inventory::no_rank_feed",
+                      "contracts::inventory::no_restart",
+                      "contracts::inventory::no_six_am",
+                      "contracts::inventory::no_source_dashboard",
+                      "contracts::inventory::no_technical_results",
+                      "contracts::inventory::no_timer",
+                      "contracts::inventory::no_version_tools",
+                      "contracts::inventory::no_yande_login",
+                      "contracts::inventory::operations::alternate_proxy",
+                      "contracts::inventory::operations::automatic_retry",
+                      "contracts::inventory::operations::badge_by_state",
+                      "contracts::inventory::operations::diagnostic_redaction",
+                      "contracts::inventory::operations::drawer_history",
+                      "contracts::inventory::operations::failed_target",
+                      "contracts::inventory::operations::grouped_retry",
+                      "contracts::inventory::operations::image_lane",
+                      "contracts::inventory::operations::independent_clocks",
+                      "contracts::inventory::operations::longest_cooldown",
+                      "contracts::inventory::operations::no_browser",
+                      "contracts::inventory::operations::no_cleanup",
+                      "contracts::inventory::operations::preserve_page",
+                      "contracts::inventory::operations::prior_session",
+                      "contracts::inventory::operations::temporary_failure",
+                      "contracts::inventory::operations::urgency",
+                      "contracts::inventory::ownership::ambiguous_author",
+                      "contracts::inventory::ownership::bad_label",
+                      "contracts::inventory::ownership::blocked_owner",
+                      "contracts::inventory::ownership::candidate_evidence",
+                      "contracts::inventory::ownership::conflict_drawer",
+                      "contracts::inventory::ownership::defer_conflict",
+                      "contracts::inventory::ownership::explicit_binding",
+                      "contracts::inventory::ownership::failed_write",
+                      "contracts::inventory::ownership::hidden_reminder_keeps_candidate",
+                      "contracts::inventory::ownership::isolated_login_format",
+                      "contracts::inventory::ownership::local_only",
+                      "contracts::inventory::ownership::manual_owner",
+                      "contracts::inventory::ownership::numeric_names",
+                      "contracts::inventory::ownership::pause_only_one_site",
+                      "contracts::inventory::ownership::same_platform_collision",
+                      "contracts::inventory::ownership::scoped_lookup",
+                      "contracts::inventory::ownership::select_filtered",
+                      "contracts::inventory::ownership::snooze_preserves_scope",
+                      "contracts::inventory::ownership::snoozed_artist_still_crawls",
+                      "contracts::inventory::ownership::source_rejection",
+                      "contracts::inventory::ownership::successive_deadlines",
+                      "contracts::inventory::ownership::unproved_claim",
+                      "contracts::inventory::pixiv_health",
+                      "contracts::inventory::reading::admission",
+                      "contracts::inventory::reading::album_sizes",
+                      "contracts::inventory::reading::duplicate_version",
+                      "contracts::inventory::reading::excluded_formats",
+                      "contracts::inventory::reading::failed_original_keeps_detail",
+                      "contracts::inventory::reading::justified_geometry",
+                      "contracts::inventory::reading::no_implicit_download",
+                      "contracts::inventory::reading::no_implicit_rating_filter",
+                      "contracts::inventory::reading::placeholder",
+                      "contracts::inventory::reading::post_and_profile",
+                      "contracts::inventory::reading::raw_tags",
+                      "contracts::inventory::reading::same_work_once",
+                      "contracts::inventory::reading::similarity_scope",
+                      "contracts::inventory::reading::source_choices",
+                      "contracts::inventory::reading::strict_history",
+                      "contracts::inventory::reading::visible_route",
+                      "contracts::inventory::rescan_only",
+                      "contracts::inventory::review_not_a_page",
+                      "contracts::inventory::sequential_return",
+                      "contracts::inventory::source_checks",
+                      "contracts::inventory::switch_layout",
+                      "contracts::inventory::unresolved_in_drawer",
+                      "contracts::inventory::zoom_modes"
+                  ],
+    "failedDetails":  [
+
+                      ],
+    "missingDetails":  [
+
+                       ],
+    "uniqueRows":  [
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::account_fields",
+                           "path":  "native/tests/contracts/inventory.rs#L35",
+                           "ea":  "EA-837",
+                           "reference":  "b12-obligations.csv#EA-837",
+                           "boundary":  "account fields",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::archive_entry",
+                           "path":  "native/tests/contracts/inventory.rs#L61",
+                           "ea":  "EA-979",
+                           "reference":  "b12-obligations.csv#EA-979",
+                           "boundary":  "archive entry",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::danbooru_route",
+                           "path":  "native/tests/contracts/inventory.rs#L41",
+                           "ea":  "EA-955",
+                           "reference":  "b12-obligations.csv#EA-955",
+                           "boundary":  "danbooru route",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard",
+                           "path":  "native/tests/contracts/inventory.rs#L73",
+                           "ea":  "EA-963",
+                           "reference":  "b12-obligations.csv#EA-963",
+                           "boundary":  "dashboard",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::evidence",
+                           "path":  "native/tests/contracts/inventory.rs#L47",
+                           "ea":  "EA-843",
+                           "reference":  "b12-obligations.csv#EA-843",
+                           "boundary":  "evidence",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::expired_route",
+                           "path":  "native/tests/contracts/inventory.rs#L37",
+                           "ea":  "EA-840",
+                           "reference":  "b12-obligations.csv#EA-840",
+                           "boundary":  "expired route",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::fit_detail",
+                           "path":  "native/tests/contracts/inventory.rs#L81",
+                           "ea":  "EA-912",
+                           "reference":  "b12-obligations.csv#EA-912",
+                           "boundary":  "fit detail",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::identity_entry",
+                           "path":  "native/tests/contracts/inventory.rs#L59",
+                           "ea":  "EA-978",
+                           "reference":  "b12-obligations.csv#EA-978",
+                           "boundary":  "identity entry",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_account_notes",
+                           "path":  "native/tests/contracts/inventory.rs#L45",
+                           "ea":  "EA-957",
+                           "reference":  "b12-obligations.csv#EA-957",
+                           "boundary":  "no account notes",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_cache_page",
+                           "path":  "native/tests/contracts/inventory.rs#L99",
+                           "ea":  "EA-972",
+                           "reference":  "b12-obligations.csv#EA-972",
+                           "boundary":  "no cache page",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_collaboration_override",
+                           "path":  "native/tests/contracts/inventory.rs#L55",
+                           "ea":  "EA-851",
+                           "reference":  "b12-obligations.csv#EA-851",
+                           "boundary":  "no collaboration override",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_explanation",
+                           "path":  "native/tests/contracts/inventory.rs#L101",
+                           "ea":  "EA-980",
+                           "reference":  "b12-obligations.csv#EA-980",
+                           "boundary":  "no explanation",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_generic_cancel",
+                           "path":  "native/tests/contracts/inventory.rs#L69",
+                           "ea":  "EA-876",
+                           "reference":  "b12-obligations.csv#EA-876",
+                           "boundary":  "no generic cancel",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_global_round",
+                           "path":  "native/tests/contracts/inventory.rs#L65",
+                           "ea":  "EA-861",
+                           "reference":  "b12-obligations.csv#EA-861",
+                           "boundary":  "no global round",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_guardian",
+                           "path":  "native/tests/contracts/inventory.rs#L105",
+                           "ea":  "EA-983",
+                           "reference":  "b12-obligations.csv#EA-983",
+                           "boundary":  "no guardian",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_log_browser",
+                           "path":  "native/tests/contracts/inventory.rs#L89",
+                           "ea":  "EA-924",
+                           "reference":  "b12-obligations.csv#EA-924",
+                           "boundary":  "no log browser",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_manual_source",
+                           "path":  "native/tests/contracts/inventory.rs#L49",
+                           "ea":  "EA-846",
+                           "reference":  "b12-obligations.csv#EA-846",
+                           "boundary":  "no manual source",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_mass_download",
+                           "path":  "native/tests/contracts/inventory.rs#L79",
+                           "ea":  "EA-899",
+                           "reference":  "b12-obligations.csv#EA-899",
+                           "boundary":  "no mass download",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_patch_switch",
+                           "path":  "native/tests/contracts/inventory.rs#L91",
+                           "ea":  "EA-932",
+                           "reference":  "b12-obligations.csv#EA-932",
+                           "boundary":  "no patch switch",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_queue_page",
+                           "path":  "native/tests/contracts/inventory.rs#L71",
+                           "ea":  "EA-962",
+                           "reference":  "b12-obligations.csv#EA-962",
+                           "boundary":  "no queue page",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_rank_feed",
+                           "path":  "native/tests/contracts/inventory.rs#L87",
+                           "ea":  "EA-915",
+                           "reference":  "b12-obligations.csv#EA-915",
+                           "boundary":  "no rank feed",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_restart",
+                           "path":  "native/tests/contracts/inventory.rs#L93",
+                           "ea":  "EA-935",
+                           "reference":  "b12-obligations.csv#EA-935",
+                           "boundary":  "no restart",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_six_am",
+                           "path":  "native/tests/contracts/inventory.rs#L75",
+                           "ea":  "EA-964",
+                           "reference":  "b12-obligations.csv#EA-964",
+                           "boundary":  "no six am",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_source_dashboard",
+                           "path":  "native/tests/contracts/inventory.rs#L51",
+                           "ea":  "EA-847",
+                           "reference":  "b12-obligations.csv#EA-847",
+                           "boundary":  "no source dashboard",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_technical_results",
+                           "path":  "native/tests/contracts/inventory.rs#L103",
+                           "ea":  "EA-981",
+                           "reference":  "b12-obligations.csv#EA-981",
+                           "boundary":  "no technical results",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_timer",
+                           "path":  "native/tests/contracts/inventory.rs#L67",
+                           "ea":  "EA-862",
+                           "reference":  "b12-obligations.csv#EA-862",
+                           "boundary":  "no timer",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_version_tools",
+                           "path":  "native/tests/contracts/inventory.rs#L95",
+                           "ea":  "EA-968",
+                           "reference":  "b12-obligations.csv#EA-968",
+                           "boundary":  "no version tools",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::no_yande_login",
+                           "path":  "native/tests/contracts/inventory.rs#L43",
+                           "ea":  "EA-956",
+                           "reference":  "b12-obligations.csv#EA-956",
+                           "boundary":  "no yande login",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::alternate_proxy",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L254",
+                           "ea":  "EA-936",
+                           "reference":  "b12-obligations.csv#EA-936",
+                           "boundary":  "alternate proxy",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::automatic_retry",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L22",
+                           "ea":  "EA-969",
+                           "reference":  "b12-obligations.csv#EA-969",
+                           "boundary":  "automatic retry",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::badge_by_state",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L135",
+                           "ea":  "EA-904",
+                           "reference":  "b12-obligations.csv#EA-904",
+                           "boundary":  "badge by state",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::diagnostic_redaction",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L122",
+                           "ea":  "EA-927",
+                           "reference":  "b12-obligations.csv#EA-927",
+                           "boundary":  "diagnostic redaction",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::drawer_history",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L162",
+                           "ea":  "EA-970",
+                           "reference":  "b12-obligations.csv#EA-970",
+                           "boundary":  "drawer history",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::failed_target",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L16",
+                           "ea":  "EA-877",
+                           "reference":  "b12-obligations.csv#EA-877",
+                           "boundary":  "failed target",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::grouped_retry",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L68",
+                           "ea":  "EA-874",
+                           "reference":  "b12-obligations.csv#EA-874",
+                           "boundary":  "grouped retry",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::image_lane",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L270",
+                           "ea":  "EA-LAT-M06-02",
+                           "reference":  "b12-obligations.csv#EA-LAT-M06-02",
+                           "boundary":  "image lane",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::independent_clocks",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L201",
+                           "ea":  "EA-865",
+                           "reference":  "b12-obligations.csv#EA-865",
+                           "boundary":  "independent clocks",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::longest_cooldown",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L218",
+                           "ea":  "EA-872",
+                           "reference":  "b12-obligations.csv#EA-872",
+                           "boundary":  "longest cooldown",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::no_browser",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L20",
+                           "ea":  "EA-906",
+                           "reference":  "b12-obligations.csv#EA-906",
+                           "boundary":  "no browser",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::no_cleanup",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L26",
+                           "ea":  "EA-884",
+                           "reference":  "b12-obligations.csv#EA-884",
+                           "boundary":  "no cleanup",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::preserve_page",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L18",
+                           "ea":  "EA-919",
+                           "reference":  "b12-obligations.csv#EA-919",
+                           "boundary":  "preserve page",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::prior_session",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L24",
+                           "ea":  "EA-923",
+                           "reference":  "b12-obligations.csv#EA-923",
+                           "boundary":  "prior session",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::temporary_failure",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L235",
+                           "ea":  "EA-871",
+                           "reference":  "b12-obligations.csv#EA-871",
+                           "boundary":  "temporary failure",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::operations::urgency",
+                           "path":  "native/tests/contracts/inventory/operations.rs#L93",
+                           "ea":  "EA-921",
+                           "reference":  "b12-obligations.csv#EA-921",
+                           "boundary":  "urgency",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::ambiguous_author",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L247",
+                           "ea":  "EA-949",
+                           "reference":  "b12-obligations.csv#EA-949",
+                           "boundary":  "ambiguous author",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::bad_label",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L227",
+                           "ea":  "EA-850",
+                           "reference":  "b12-obligations.csv#EA-850",
+                           "boundary":  "bad label",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::blocked_owner",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L396",
+                           "ea":  "EA-942",
+                           "reference":  "b12-obligations.csv#EA-942",
+                           "boundary":  "blocked owner",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::candidate_evidence",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L158",
+                           "ea":  "EA-834",
+                           "reference":  "b12-obligations.csv#EA-834",
+                           "boundary":  "candidate evidence",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::conflict_drawer",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L445",
+                           "ea":  "EA-953",
+                           "reference":  "b12-obligations.csv#EA-953",
+                           "boundary":  "conflict drawer",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::defer_conflict",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L258",
+                           "ea":  "EA-853",
+                           "reference":  "b12-obligations.csv#EA-853",
+                           "boundary":  "defer conflict",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::explicit_binding",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L190",
+                           "ea":  "EA-852",
+                           "reference":  "b12-obligations.csv#EA-852",
+                           "boundary":  "explicit binding",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::failed_write",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L426",
+                           "ea":  "EA-931",
+                           "reference":  "b12-obligations.csv#EA-931",
+                           "boundary":  "failed write",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::hidden_reminder_keeps_candidate",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L367",
+                           "ea":  "EA-926",
+                           "reference":  "b12-obligations.csv#EA-926",
+                           "boundary":  "hidden reminder keeps candidate",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::isolated_login_format",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L66",
+                           "ea":  "EA-954",
+                           "reference":  "b12-obligations.csv#EA-954",
+                           "boundary":  "isolated login format",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::local_only",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L29",
+                           "ea":  "EA-838",
+                           "reference":  "b12-obligations.csv#EA-838",
+                           "boundary":  "local only",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::manual_owner",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L115",
+                           "ea":  "EA-829",
+                           "reference":  "b12-obligations.csv#EA-829",
+                           "boundary":  "manual owner",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::numeric_names",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L482",
+                           "ea":  "EA-944",
+                           "reference":  "b12-obligations.csv#EA-944",
+                           "boundary":  "numeric names",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::pause_only_one_site",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L272",
+                           "ea":  "EA-855",
+                           "reference":  "b12-obligations.csv#EA-855",
+                           "boundary":  "pause only one site",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::same_platform_collision",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L180",
+                           "ea":  "EA-836",
+                           "reference":  "b12-obligations.csv#EA-836",
+                           "boundary":  "same platform collision",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::scoped_lookup",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L471",
+                           "ea":  "EA-952",
+                           "reference":  "b12-obligations.csv#EA-952",
+                           "boundary":  "scoped lookup",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::select_filtered",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L504",
+                           "ea":  "EA-918",
+                           "reference":  "b12-obligations.csv#EA-918",
+                           "boundary":  "select filtered",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::snooze_preserves_scope",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L311",
+                           "ea":  "EA-857",
+                           "reference":  "b12-obligations.csv#EA-857",
+                           "boundary":  "snooze preserves scope",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::snoozed_artist_still_crawls",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L340",
+                           "ea":  "EA-857",
+                           "reference":  "b12-obligations.csv#EA-857",
+                           "boundary":  "snoozed artist still crawls",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::source_rejection",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L209",
+                           "ea":  "EA-849",
+                           "reference":  "b12-obligations.csv#EA-849",
+                           "boundary":  "source rejection",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::successive_deadlines",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L290",
+                           "ea":  "EA-856",
+                           "reference":  "b12-obligations.csv#EA-856",
+                           "boundary":  "successive deadlines",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::ownership::unproved_claim",
+                           "path":  "native/tests/contracts/inventory/ownership.rs#L144",
+                           "ea":  "EA-833",
+                           "reference":  "b12-obligations.csv#EA-833",
+                           "boundary":  "unproved claim",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::pixiv_health",
+                           "path":  "native/tests/contracts/inventory.rs#L39",
+                           "ea":  "EA-954",
+                           "reference":  "b12-obligations.csv#EA-954",
+                           "boundary":  "pixiv health",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::admission",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L99",
+                           "ea":  "EA-869",
+                           "reference":  "b12-obligations.csv#EA-869",
+                           "boundary":  "admission",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::album_sizes",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L25",
+                           "ea":  "EA-867",
+                           "reference":  "b12-obligations.csv#EA-867",
+                           "boundary":  "album sizes",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::duplicate_version",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L50",
+                           "ea":  "EA-880",
+                           "reference":  "b12-obligations.csv#EA-880",
+                           "boundary":  "duplicate version",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::excluded_formats",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L311",
+                           "ea":  "EA-886",
+                           "reference":  "b12-obligations.csv#EA-886",
+                           "boundary":  "excluded formats",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::failed_original_keeps_detail",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L282",
+                           "ea":  "EA-919",
+                           "reference":  "b12-obligations.csv#EA-919",
+                           "boundary":  "failed original keeps detail",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::justified_geometry",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L248",
+                           "ea":  "EA-950",
+                           "reference":  "b12-obligations.csv#EA-950",
+                           "boundary":  "justified geometry",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::no_implicit_download",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L340",
+                           "ea":  "EA-900",
+                           "reference":  "b12-obligations.csv#EA-900",
+                           "boundary":  "no implicit download",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::no_implicit_rating_filter",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L188",
+                           "ea":  "EA-916",
+                           "reference":  "b12-obligations.csv#EA-916",
+                           "boundary":  "no implicit rating filter",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::placeholder",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L391",
+                           "ea":  "EA-875",
+                           "reference":  "b12-obligations.csv#EA-875",
+                           "boundary":  "placeholder",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::post_and_profile",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L76",
+                           "ea":  "EA-940",
+                           "reference":  "b12-obligations.csv#EA-940",
+                           "boundary":  "post and profile",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::raw_tags",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L176",
+                           "ea":  "EA-893",
+                           "reference":  "b12-obligations.csv#EA-893",
+                           "boundary":  "raw tags",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::same_work_once",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L155",
+                           "ea":  "EA-859",
+                           "reference":  "b12-obligations.csv#EA-859",
+                           "boundary":  "same work once",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::similarity_scope",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L209",
+                           "ea":  "EA-966",
+                           "reference":  "b12-obligations.csv#EA-966",
+                           "boundary":  "similarity scope",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::source_choices",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L114",
+                           "ea":  "EA-844",
+                           "reference":  "b12-obligations.csv#EA-844",
+                           "boundary":  "source choices",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::strict_history",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L228",
+                           "ea":  "EA-933",
+                           "reference":  "b12-obligations.csv#EA-933",
+                           "boundary":  "strict history",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::reading::visible_route",
+                           "path":  "native/tests/contracts/inventory/reading.rs#L378",
+                           "ea":  "EA-911",
+                           "reference":  "b12-obligations.csv#EA-911",
+                           "boundary":  "visible route",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::rescan_only",
+                           "path":  "native/tests/contracts/inventory.rs#L77",
+                           "ea":  "EA-965",
+                           "reference":  "b12-obligations.csv#EA-965",
+                           "boundary":  "rescan only",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::review_not_a_page",
+                           "path":  "native/tests/contracts/inventory.rs#L57",
+                           "ea":  "EA-922",
+                           "reference":  "b12-obligations.csv#EA-922",
+                           "boundary":  "review not a page",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::sequential_return",
+                           "path":  "native/tests/contracts/inventory.rs#L83",
+                           "ea":  "EA-913",
+                           "reference":  "b12-obligations.csv#EA-913",
+                           "boundary":  "sequential return",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::source_checks",
+                           "path":  "native/tests/contracts/inventory.rs#L63",
+                           "ea":  "EA-977",
+                           "reference":  "b12-obligations.csv#EA-977",
+                           "boundary":  "source checks",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::switch_layout",
+                           "path":  "native/tests/contracts/inventory.rs#L85",
+                           "ea":  "EA-914",
+                           "reference":  "b12-obligations.csv#EA-914",
+                           "boundary":  "switch layout",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::unresolved_in_drawer",
+                           "path":  "native/tests/contracts/inventory.rs#L53",
+                           "ea":  "EA-848",
+                           "reference":  "b12-obligations.csv#EA-848",
+                           "boundary":  "unresolved in drawer",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::zoom_modes",
+                           "path":  "native/tests/contracts/inventory.rs#L97",
+                           "ea":  "EA-967",
+                           "reference":  "b12-obligations.csv#EA-967",
+                           "boundary":  "zoom modes",
+                           "status":  "B22 部分映射，待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       }
+                   ],
+    "eaRows":  [
+                   {
+                       "testId":  "contracts::inventory::account_fields",
+                       "ea":  "EA-837",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::archive_entry",
+                       "ea":  "EA-979",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::danbooru_route",
+                       "ea":  "EA-955",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard",
+                       "ea":  "EA-963",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::evidence",
+                       "ea":  "EA-843",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::expired_route",
+                       "ea":  "EA-840",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::fit_detail",
+                       "ea":  "EA-912",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::identity_entry",
+                       "ea":  "EA-978",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_account_notes",
+                       "ea":  "EA-957",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_cache_page",
+                       "ea":  "EA-972",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_collaboration_override",
+                       "ea":  "EA-851",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_explanation",
+                       "ea":  "EA-980",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_generic_cancel",
+                       "ea":  "EA-876",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_global_round",
+                       "ea":  "EA-861",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_guardian",
+                       "ea":  "EA-983",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_log_browser",
+                       "ea":  "EA-924",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_manual_source",
+                       "ea":  "EA-846",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_mass_download",
+                       "ea":  "EA-899",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_patch_switch",
+                       "ea":  "EA-932",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_queue_page",
+                       "ea":  "EA-962",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_rank_feed",
+                       "ea":  "EA-915",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_restart",
+                       "ea":  "EA-935",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_six_am",
+                       "ea":  "EA-964",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_source_dashboard",
+                       "ea":  "EA-847",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_technical_results",
+                       "ea":  "EA-981",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_timer",
+                       "ea":  "EA-862",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_version_tools",
+                       "ea":  "EA-968",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::no_yande_login",
+                       "ea":  "EA-956",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::alternate_proxy",
+                       "ea":  "EA-936",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::automatic_retry",
+                       "ea":  "EA-969",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::badge_by_state",
+                       "ea":  "EA-904",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::badge_by_state",
+                       "ea":  "EA-905",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::diagnostic_redaction",
+                       "ea":  "EA-927",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::diagnostic_redaction",
+                       "ea":  "EA-986",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::drawer_history",
+                       "ea":  "EA-970",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::failed_target",
+                       "ea":  "EA-877",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::grouped_retry",
+                       "ea":  "EA-874",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::grouped_retry",
+                       "ea":  "EA-925",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::image_lane",
+                       "ea":  "EA-LAT-M06-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::independent_clocks",
+                       "ea":  "EA-865",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::longest_cooldown",
+                       "ea":  "EA-872",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::no_browser",
+                       "ea":  "EA-906",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::no_cleanup",
+                       "ea":  "EA-884",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::preserve_page",
+                       "ea":  "EA-919",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::prior_session",
+                       "ea":  "EA-923",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::temporary_failure",
+                       "ea":  "EA-871",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::operations::urgency",
+                       "ea":  "EA-921",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::ambiguous_author",
+                       "ea":  "EA-949",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::bad_label",
+                       "ea":  "EA-850",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::blocked_owner",
+                       "ea":  "EA-942",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::candidate_evidence",
+                       "ea":  "EA-834",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::conflict_drawer",
+                       "ea":  "EA-953",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::defer_conflict",
+                       "ea":  "EA-853",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::explicit_binding",
+                       "ea":  "EA-852",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::failed_write",
+                       "ea":  "EA-931",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::failed_write",
+                       "ea":  "EA-948",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::hidden_reminder_keeps_candidate",
+                       "ea":  "EA-926",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::isolated_login_format",
+                       "ea":  "EA-954",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::local_only",
+                       "ea":  "EA-838",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::manual_owner",
+                       "ea":  "EA-829",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::numeric_names",
+                       "ea":  "EA-944",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::pause_only_one_site",
+                       "ea":  "EA-855",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::same_platform_collision",
+                       "ea":  "EA-836",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::scoped_lookup",
+                       "ea":  "EA-952",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::select_filtered",
+                       "ea":  "EA-918",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::select_filtered",
+                       "ea":  "EA-951",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::snooze_preserves_scope",
+                       "ea":  "EA-857",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::snoozed_artist_still_crawls",
+                       "ea":  "EA-857",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::source_rejection",
+                       "ea":  "EA-849",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::successive_deadlines",
+                       "ea":  "EA-856",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::ownership::unproved_claim",
+                       "ea":  "EA-833",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::pixiv_health",
+                       "ea":  "EA-954",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::admission",
+                       "ea":  "EA-869",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::album_sizes",
+                       "ea":  "EA-867",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::album_sizes",
+                       "ea":  "EA-947",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::duplicate_version",
+                       "ea":  "EA-880",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::excluded_formats",
+                       "ea":  "EA-886",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::failed_original_keeps_detail",
+                       "ea":  "EA-919",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::justified_geometry",
+                       "ea":  "EA-950",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::no_implicit_download",
+                       "ea":  "EA-900",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::no_implicit_download",
+                       "ea":  "EA-939",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::no_implicit_rating_filter",
+                       "ea":  "EA-916",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::placeholder",
+                       "ea":  "EA-875",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::placeholder",
+                       "ea":  "EA-971",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::post_and_profile",
+                       "ea":  "EA-940",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::raw_tags",
+                       "ea":  "EA-893",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::same_work_once",
+                       "ea":  "EA-859",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::similarity_scope",
+                       "ea":  "EA-966",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::source_choices",
+                       "ea":  "EA-844",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::source_choices",
+                       "ea":  "EA-959",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::strict_history",
+                       "ea":  "EA-933",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::strict_history",
+                       "ea":  "EA-973",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::reading::visible_route",
+                       "ea":  "EA-911",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::rescan_only",
+                       "ea":  "EA-965",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::review_not_a_page",
+                       "ea":  "EA-922",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::sequential_return",
+                       "ea":  "EA-913",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::source_checks",
+                       "ea":  "EA-977",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::switch_layout",
+                       "ea":  "EA-914",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::unresolved_in_drawer",
+                       "ea":  "EA-848",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::zoom_modes",
+                       "ea":  "EA-967",
+                       "passed":  true,
+                       "failed":  false
+                   }
+               ]
+}

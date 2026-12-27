@@ -1,0 +1,29 @@
+{
+    "scopeCount":  216,
+    "uniquePathCount":  216,
+    "duplicateCount":  0,
+    "duplicates":  [
+
+                   ],
+    "scopeSha256":  "F0E9F3BB3964DDA2424D403FD2CB81C4228A7D8DC7109EF2A959CFC011330F9F",
+    "comparedTo":  "scope-b21.txt",
+    "addedCount":  4,
+    "added":  [
+                  "native/tests/contracts/inventory.rs",
+                  "native/tests/contracts/inventory/operations.rs",
+                  "native/tests/contracts/inventory/ownership.rs",
+                  "native/tests/contracts/inventory/reading.rs"
+              ],
+    "removedCount":  0,
+    "removed":  [
+
+                ],
+    "declaredChangedCount":  1,
+    "declaredChanged":  [
+                            {
+                                "path":  "native/tests/contracts/mod.rs",
+                                "before":  2264,
+                                "after":  2279
+                            }
+                        ]
+}

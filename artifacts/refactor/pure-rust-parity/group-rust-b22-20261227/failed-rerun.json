@@ -1,0 +1,18 @@
+[
+    {
+        "id":  "rerun-album_sizes",
+        "filter":  "contracts::inventory::reading::album_sizes",
+        "exitCode":  101,
+        "durationMs":  2162,
+        "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b22-20261227\\logs\\rerun-album_sizes.stdout.log",
+        "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b22-20261227\\logs\\rerun-album_sizes.stderr.log"
+    },
+    {
+        "id":  "rerun-sequential_return",
+        "filter":  "contracts::inventory::sequential_return",
+        "exitCode":  101,
+        "durationMs":  2098,
+        "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b22-20261227\\logs\\rerun-sequential_return.stdout.log",
+        "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b22-20261227\\logs\\rerun-sequential_return.stderr.log"
+    }
+]
