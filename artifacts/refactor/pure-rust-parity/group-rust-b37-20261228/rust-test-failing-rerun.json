@@ -1,0 +1,20 @@
+{
+    "command":  [
+                    "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                    "test",
+                    "--release",
+                    "--locked",
+                    "--manifest-path",
+                    "native/Cargo.toml",
+                    "--test",
+                    "parity",
+                    "contracts::restored_reader::a_read_batch_stays_read_and_a_newer_batch_survives_both_backup_paths",
+                    "--",
+                    "--nocapture"
+                ],
+    "cwd":  "D:\\tmp\\r275-l2-runner",
+    "exitCode":  101,
+    "durationMs":  3151,
+    "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b37-20261228\\logs\\rust-test-failing-rerun.stdout.log",
+    "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b37-20261228\\logs\\rust-test-failing-rerun.stderr.log"
+}

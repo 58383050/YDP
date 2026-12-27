@@ -1,0 +1,62 @@
+Source,Domain,RelatedOnly,VerifyFurther
+tests/e2e/dashboard/site-port-tabs.spec.js,dashboard,contracts/foreground_catalog,端口页签顺序、透明度、移除路由及时间线清理
+tests/e2e/settings/resolution-filter.spec.js,resolution,contracts/dimensions/editor,导入时未保存草稿、嵌套条件完整操作
+tests/e2e/waterfall/dashboard-switch-cover-keepalive.spec.js,reader,contracts/foreground_catalog,滚动坐标与封面请求次数
+tests/e2e/waterfall/new-site-release.spec.js,banner,contracts/arrivals + B37-03..05/10,初次标记生成、组合筛选与完整簇
+tests/integration/b03/perf-step25-red.test.js,performance,latency + contracts/startup_switch,前景时延、SSE 合流及诊断采样
+tests/integration/b12/artist-rename-cache.test.mjs,rename,contracts/identity,七天成功缓存和失败重查
+tests/integration/cover/dashboard-switch-cover-perf.test.mjs,dashboard,contracts/foreground_catalog,端口页签顺序、透明度、移除路由及时间线清理
+tests/integration/cover/y-cover-no-full-original-probe.test.mjs,cover,contracts/local_image,Y 远端探测字节、重试与身份通道顺序
+tests/integration/crawl/637-candidate-gate-recovery.test.mjs,release,gate + contracts/barrier,候选缺页、超时和大批唤醒
+tests/integration/crawl/independent-sites.test.mjs,crawl,contracts/catalog + contracts/scheduler_hold,队列清扫、目录后处理释放与重扫并发
+tests/integration/crawl/new-site-similarity-gate.test.mjs,release,gate + contracts/barrier,候选缺页、超时和大批唤醒
+tests/integration/crawl/queue-blocking-remediation.test.mjs,crawl,contracts/catalog + contracts/scheduler_hold,队列清扫、目录后处理释放与重扫并发
+tests/integration/crawl/rescan-sweep-perf.test.mjs,crawl,contracts/catalog + contracts/scheduler_hold,队列清扫、目录后处理释放与重扫并发
+tests/integration/crawl/work-dedup-y-slot-release.test.mjs,crawl,contracts/catalog + contracts/scheduler_hold,队列清扫、目录后处理释放与重扫并发
+tests/integration/crawl/y-post-catalog-decoupling.test.mjs,crawl,contracts/catalog + contracts/scheduler_hold,队列清扫、目录后处理释放与重扫并发
+tests/integration/crawl/y-site-blocking-recovery.test.mjs,crawl,contracts/catalog + contracts/scheduler_hold,队列清扫、目录后处理释放与重扫并发
+tests/integration/db/step16-17.test.mjs,storage,storage + contracts/switch_wal,HTTP 帧、回滚隔离和真实并发读延迟
+tests/integration/desktop/step24-tauri-shell.test.mjs,shell,desktop,桌面外壳关窗和导航权限
+tests/integration/download/work-dedup-md5-backfill.test.mjs,backfill,pairs_round + contracts/folding,历史三阶段回补、MD5、跨站回链对页
+tests/integration/identity/539-wiki-external-links.test.js,identity,contracts/identity + contracts/binding_scope,外链收集、同地多号拆分、别名与原档隔离
+tests/integration/identity/551-catalog-multi-account-split.test.mjs,identity,contracts/identity + contracts/binding_scope,外链收集、同地多号拆分、别名与原档隔离
+tests/integration/identity/folder-pixiv-conflict.test.mjs,identity,contracts/identity + contracts/binding_scope,外链收集、同地多号拆分、别名与原档隔离
+tests/integration/identity/local-catalog-detach-and-isolation.test.mjs,identity,contracts/identity + contracts/binding_scope,外链收集、同地多号拆分、别名与原档隔离
+tests/integration/identity/y-image-retry-and-lane-governance.test.mjs,cover,contracts/local_image,Y 远端探测字节、重试与身份通道顺序
+tests/integration/image/step21.test.mjs,image,static_formats + pairs_pixels,格式和批处理边界、透明封面
+tests/integration/platform/239-node-429-failover.test.mjs,ports,contracts/route_limits + B37-15..20,动态出口身份、实际节点切换与登录探测
+tests/integration/platform/239-port-fast-crawl.test.mjs,ports,contracts/route_limits + B37-15..20,动态出口身份、实际节点切换与登录探测
+tests/integration/platform/239-startup-port-fast-retry.test.mjs,ports,contracts/route_limits + B37-15..20,动态出口身份、实际节点切换与登录探测
+tests/integration/platform/clash-listener-sync-mihomo.test.mjs,listeners,无等价实机证据,Mihomo 合并、恢复及热重载
+tests/integration/platform/step11-15.test.mjs,ports,contracts/route_limits + B37-15..20,动态出口身份、实际节点切换与登录探测
+tests/integration/platform/weibo-deviantart-verify-and-failover.test.mjs,ports,contracts/route_limits + B37-15..20,动态出口身份、实际节点切换与登录探测
+tests/integration/server/step22-rust-backend.test.mjs,storage,storage + contracts/switch_wal,HTTP 帧、回滚隔离和真实并发读延迟
+tests/integration/settings/import-select-only-new-artist.test.mjs,import,contracts/artist_boundaries,偏好包和全部建档入口
+tests/integration/similarity/step18-20.test.mjs,matrix,matrix + pairs_round,密集历史偏移、回滚与分页
+tests/integration/similarity/work-dedup-backfill-meta.test.mjs,backfill,pairs_round + contracts/folding,历史三阶段回补、MD5、跨站回链对页
+tests/integration/similarity/work-dedup-backfill-strong.test.mjs,backfill,pairs_round + contracts/folding,历史三阶段回补、MD5、跨站回链对页
+tests/integration/similarity/work-dedup-strong.test.mjs,dedup,contracts/folding + B37-01/02/23/24,自动归同后下载联动和速度对照
+tests/integration/waterfall/new-site-banner-contract.test.mjs,banner,contracts/arrivals + B37-03..05/10,初次标记生成、组合筛选与完整簇
+tests/integration/waterfall/new-site-release.test.mjs,banner,contracts/arrivals + B37-03..05/10,初次标记生成、组合筛选与完整簇
+tests/integration/waterfall/view-ordering.test.js,gallery,contracts/layout + contracts/range_selection,虚拟滚动窗口及候选控件交互
+tests/integration/web/step23-virtual-scroll.test.mjs,gallery,contracts/layout + contracts/range_selection,虚拟滚动窗口及候选控件交互
+tests/unit/identity/profile-search-and-import-discovery.test.mjs,identity,contracts/identity + contracts/binding_scope,外链收集、同地多号拆分、别名与原档隔离
+tests/unit/perf/diagnostics.test.mjs,performance,latency + contracts/startup_switch,前景时延、SSE 合流及诊断采样
+tests/unit/perf/foreground-settlement.test.mjs,release,gate + contracts/barrier,候选缺页、超时和大批唤醒
+tests/unit/perf/new-site-gate-stall.test.mjs,release,gate + contracts/barrier,候选缺页、超时和大批唤醒
+tests/unit/perf/panel-and-notifications-read-perf.test.mjs,performance,latency + contracts/startup_switch,前景时延、SSE 合流及诊断采样
+tests/unit/perf/r3-native.test.mjs,image,static_formats + pairs_pixels,格式和批处理边界、透明封面
+tests/unit/perf/r4-stream.test.mjs,matrix,matrix + pairs_round,密集历史偏移、回滚与分页
+tests/unit/perf/r5-priority.test.mjs,performance,latency + contracts/startup_switch,前景时延、SSE 合流及诊断采样
+tests/unit/perf/r6-startup.test.mjs,performance,latency + contracts/startup_switch,前景时延、SSE 合流及诊断采样
+tests/unit/perf/r7-interaction.test.mjs,performance,latency + contracts/startup_switch,前景时延、SSE 合流及诊断采样
+tests/unit/perf/similarity-and-cover-recovery-perf.test.mjs,performance,latency + contracts/startup_switch,前景时延、SSE 合流及诊断采样
+tests/unit/perf/sqlite-and-crawl-guardrails.test.mjs,performance,latency + contracts/startup_switch,前景时延、SSE 合流及诊断采样
+tests/unit/platform/239-node-429-cooldown.test.mjs,ports,contracts/route_limits + B37-15..20,动态出口身份、实际节点切换与登录探测
+tests/unit/platform/booru-artist.test.mjs,identity,contracts/identity + contracts/binding_scope,外链收集、同地多号拆分、别名与原档隔离
+tests/unit/platform/clash-listener-recovery.test.mjs,listeners,无等价实机证据,Mihomo 合并、恢复及热重载
+tests/unit/platform/clash-listener-sync.test.mjs,listeners,无等价实机证据,Mihomo 合并、恢复及热重载
+tests/unit/platform/work-dedup-admission.test.mjs,backfill,pairs_round + contracts/folding,历史三阶段回补、MD5、跨站回链对页
+tests/unit/similarity/r6-history.test.mjs,matrix,matrix + pairs_round,密集历史偏移、回滚与分页
+tests/unit/waterfall/new-site-release.test.mjs,banner,contracts/arrivals + B37-03..05/10,初次标记生成、组合筛选与完整簇
+tests/unit/web/panel-header-and-candidates-ux.test.mjs,gallery,contracts/layout + contracts/range_selection,虚拟滚动窗口及候选控件交互

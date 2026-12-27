@@ -1,0 +1,12 @@
+{
+    "cargoVersion":  "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "rustcVersion":  "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargoHome":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\cache",
+    "targetDir":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+    "tempDir":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-temp",
+    "cc":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigcc.cmd",
+    "ar":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigar.cmd",
+    "encodedRustFlags":  "-Cdlltool=D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\llvm-dlltool.cmd\u001f-Clinker=rust-lld\u001f-Clinker-flavor=ld.lld",
+    "jobs":  "4",
+    "offline":  "true"
+}

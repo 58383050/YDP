@@ -1,0 +1,17 @@
+{
+    "capturedAtUtc":  "2026-12-27T21:02:27.0337319Z",
+    "target":  {
+                   "path":  "D:\\tmp\\r275-l2-runner\\target",
+                   "exists":  true,
+                   "files":  2115,
+                   "bytes":  634911180,
+                   "latestWriteTimeUtc":  "2026-12-27T11:02:15.4458649Z"
+               },
+    "parityTarget":  {
+                         "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                         "exists":  true,
+                         "files":  6232,
+                         "bytes":  3096772063,
+                         "latestWriteTimeUtc":  "2026-12-27T20:46:44.6782111Z"
+                     }
+}

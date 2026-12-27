@@ -1,0 +1,278 @@
+{
+    "total":  24,
+    "passed":  23,
+    "failed":  1,
+    "missing":  0,
+    "failedIds":  [
+                      "B37-10"
+                  ],
+    "missingIds":  [
+
+                   ],
+    "rows":  [
+                 {
+                     "id":  "B37-01",
+                     "seq":  "LAT-M04-01 LAT-ADJ-10 LAT-PRIORITY",
+                     "source":  "docs/work-dedup-strategy.md",
+                     "path":  "native/tests/contracts/album_sources.rs#L23",
+                     "test":  "parity::contracts::album_sources::qualifying_source_is_chosen_per_page_without_splitting_or_copying_siblings",
+                     "resolved":  "contracts::album_sources::qualifying_source_is_chosen_per_page_without_splitting_or_copying_siblings",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-02",
+                     "seq":  "LAT-M04-01",
+                     "source":  "docs/work-dedup-strategy.md",
+                     "path":  "native/tests/contracts/album_sources.rs#L54",
+                     "test":  "parity::contracts::album_sources::saving_a_lower_priority_version_excludes_exactly_that_page_across_sites",
+                     "resolved":  "contracts::album_sources::saving_a_lower_priority_version_excludes_exactly_that_page_across_sites",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-03",
+                     "seq":  "补充",
+                     "source":  "docs/new-site-banner-selection-and-split-diagnostics-20261225.md",
+                     "path":  "native/tests/contracts/arrival_pages.rs#L19",
+                     "test":  "parity::contracts::arrival_pages::every_card_in_exact_and_partial_pages_belongs_to_the_announced_batch",
+                     "resolved":  "contracts::arrival_pages::every_card_in_exact_and_partial_pages_belongs_to_the_announced_batch",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-04",
+                     "seq":  "补充",
+                     "source":  "docs/new-site-banner-selection-and-split-diagnostics-20261225.md",
+                     "path":  "native/tests/contracts/arrival_pages.rs#L33",
+                     "test":  "parity::contracts::arrival_pages::returning_from_each_subset_page_restores_all_card_ids_and_commits_the_watermark",
+                     "resolved":  "contracts::arrival_pages::returning_from_each_subset_page_restores_all_card_ids_and_commits_the_watermark",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-05",
+                     "seq":  "补充",
+                     "source":  "tests/integration/waterfall/new-site-release.test.mjs",
+                     "path":  "native/tests/contracts/arrival_pages.rs#L69",
+                     "test":  "parity::contracts::arrival_pages::repeated_sources_and_an_ordinary_first_release_do_not_inflate_the_badge_or_subset",
+                     "resolved":  "contracts::arrival_pages::repeated_sources_and_an_ordinary_first_release_do_not_inflate_the_badge_or_subset",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-06",
+                     "seq":  "1054 LAT-ADJ-13 LAT-ADJ-14 LAT-M05-03",
+                     "source":  "tests/integration/notifications/1054-unclassified-boundaries.test.mjs",
+                     "path":  "native/tests/contracts/failure_groups.rs#L41",
+                     "test":  "parity::contracts::failure_groups::late_delivery_never_displaces_the_newest_target_or_merges_a_peer_artist",
+                     "resolved":  "contracts::failure_groups::late_delivery_never_displaces_the_newest_target_or_merges_a_peer_artist",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-07",
+                     "seq":  "1054 LAT-ADJ-13 LAT-ADJ-14 LAT-M05-03",
+                     "source":  "tests/integration/notifications/1054-unclassified-causes.test.mjs",
+                     "path":  "native/tests/contracts/failure_groups.rs#L66",
+                     "test":  "parity::contracts::failure_groups::recovery_and_recurrence_change_only_the_affected_group",
+                     "resolved":  "contracts::failure_groups::recovery_and_recurrence_change_only_the_affected_group",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-08",
+                     "seq":  "补充",
+                     "source":  "docs/isolated-oauth-account-login-requirement-20261225.md",
+                     "path":  "native/tests/contracts/login_formats.rs#L57",
+                     "test":  "parity::contracts::login_formats::same_port_account_switch_and_return_preserve_the_other_uid",
+                     "resolved":  "contracts::login_formats::same_port_account_switch_and_return_preserve_the_other_uid",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-09",
+                     "seq":  "补充",
+                     "source":  "docs/isolated-oauth-account-login-requirement-20261225.md",
+                     "path":  "native/tests/contracts/login_formats.rs#L82",
+                     "test":  "parity::contracts::login_formats::unrelated_protocols_never_reach_the_verifier_or_overwrite_the_saved_grant",
+                     "resolved":  "contracts::login_formats::unrelated_protocols_never_reach_the_verifier_or_overwrite_the_saved_grant",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-10",
+                     "seq":  "781 LAT-M05-02",
+                     "source":  "tests/integration/backup/781-daily-manual-same-coverage.test.js",
+                     "path":  "native/tests/contracts/restored_reader.rs#L6",
+                     "test":  "parity::contracts::restored_reader::a_read_batch_stays_read_and_a_newer_batch_survives_both_backup_paths",
+                     "resolved":  "contracts::restored_reader::a_read_batch_stays_read_and_a_newer_batch_survives_both_backup_paths",
+                     "passed":  false,
+                     "failed":  true,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-11",
+                     "seq":  "LAT-M04-05",
+                     "source":  "artifacts/B03/circle-y123-20261218/pending-user-requirements-20261219.md",
+                     "path":  "native/tests/contracts/restored_reader.rs#L51",
+                     "test":  "parity::contracts::restored_reader::combined_zoom_returns_to_the_same_detail_without_a_second_download_action",
+                     "resolved":  "contracts::restored_reader::combined_zoom_returns_to_the_same_detail_without_a_second_download_action",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-12",
+                     "seq":  "LAT-ADJ-08 LAT-M04-02",
+                     "source":  "tests/unit/phase4/phase4-not-found-move.test.mjs",
+                     "path":  "native/tests/reverse_search/resume.rs#L7",
+                     "test":  "review_misc::reverse_search::resume::every_nonempty_failure_subset_retries_only_missing_evidence_before_moving",
+                     "resolved":  "reverse_search::resume::every_nonempty_failure_subset_retries_only_missing_evidence_before_moving",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-13",
+                     "seq":  "LAT-M04-02",
+                     "source":  "tests/unit/phase4/phase4-reverse-search-priority.test.mjs",
+                     "path":  "native/tests/reverse_search/resume.rs#L41",
+                     "test":  "review_misc::reverse_search::resume::verification_on_any_source_stops_before_the_next_upload",
+                     "resolved":  "reverse_search::resume::verification_on_any_source_stops_before_the_next_upload",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-14",
+                     "seq":  "LAT-ADJ-07 LAT-ADJ-08 LAT-M04-03",
+                     "source":  "tests/unit/phase4/phase4-cluster-representative.test.mjs",
+                     "path":  "native/tests/reverse_search/resume.rs#L70",
+                     "test":  "review_misc::reverse_search::resume::equal_pixel_ties_ignore_creation_order_and_only_exact_copies_move",
+                     "resolved":  "reverse_search::resume::equal_pixel_ties_ignore_creation_order_and_only_exact_copies_move",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-15",
+                     "seq":  "239 LAT-M06-02",
+                     "source":  "tests/integration/platform/step11-15.test.mjs",
+                     "path":  "native/tests/contracts/sustained.rs#L10",
+                     "test":  "parity::contracts::sustained::staggered_faults_reopen_only_the_due_port_and_leave_a_peer_site_live",
+                     "resolved":  "contracts::sustained::staggered_faults_reopen_only_the_due_port_and_leave_a_peer_site_live",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-16",
+                     "seq":  "239 LAT-M06-02",
+                     "source":  "docs/weibo-deviantart-stall-and-failover-diagnostics-20261225.md",
+                     "path":  "native/tests/contracts/sustained.rs#L34",
+                     "test":  "parity::contracts::sustained::gateway_recovery_cannot_shorten_a_longer_rate_limit_in_either_order",
+                     "resolved":  "contracts::sustained::gateway_recovery_cannot_shorten_a_longer_rate_limit_in_either_order",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-17",
+                     "seq":  "93 821",
+                     "source":  "tests/unit/platform/821-start-rate.test.mjs",
+                     "path":  "native/tests/contracts/sustained.rs#L66",
+                     "test":  "parity::contracts::sustained::pixiv_ajax_five_minutes",
+                     "resolved":  "contracts::sustained::pixiv_ajax_five_minutes",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-18",
+                     "seq":  "93 821",
+                     "source":  "tests/unit/platform/821-start-rate.test.mjs",
+                     "path":  "native/tests/contracts/sustained.rs#L71",
+                     "test":  "parity::contracts::sustained::pixiv_batch_five_minutes",
+                     "resolved":  "contracts::sustained::pixiv_batch_five_minutes",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-19",
+                     "seq":  "93 821 LAT-M06-02",
+                     "source":  "tests/unit/platform/821-start-rate.test.mjs",
+                     "path":  "native/tests/contracts/sustained.rs#L76",
+                     "test":  "parity::contracts::sustained::simultaneous_eight_port_waves_do_not_share_slots_or_require_completion",
+                     "resolved":  "contracts::sustained::simultaneous_eight_port_waves_do_not_share_slots_or_require_completion",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-20",
+                     "seq":  "212 819 821 LAT-M06-02",
+                     "source":  "tests/integration/platform/phase6-performance-baseline.test.mjs",
+                     "path":  "native/tests/contracts/sustained.rs#L97",
+                     "test":  "parity::contracts::sustained::image_and_catalog_compete_for_one_clock_except_on_pixiv",
+                     "resolved":  "contracts::sustained::image_and_catalog_compete_for_one_clock_except_on_pixiv",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-21",
+                     "seq":  "LAT-ADJ-10 LAT-M04-01 LAT-PRIORITY",
+                     "source":  "tests/integration/phase4/phase4-resolution-filter-view.test.mjs",
+                     "path":  "native/tests/contracts/version_choice.rs#L31",
+                     "test":  "parity::contracts::version_choice::all_eight_source_subsets_filter_before_priority_and_deduplication",
+                     "resolved":  "contracts::version_choice::all_eight_source_subsets_filter_before_priority_and_deduplication",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-22",
+                     "seq":  "LAT-ADJ-09 LAT-ADJ-10 LAT-M04-01",
+                     "source":  "tests/integration/phase4/phase4-resolution-filter-view.test.mjs",
+                     "path":  "native/tests/contracts/version_choice.rs#L62",
+                     "test":  "parity::contracts::version_choice::unknown_preferred_versions_resolve_independently_and_can_reclaim_the_card",
+                     "resolved":  "contracts::version_choice::unknown_preferred_versions_resolve_independently_and_can_reclaim_the_card",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-23",
+                     "seq":  "681",
+                     "source":  "tests/integration/similarity/work-dedup-strong.test.mjs",
+                     "path":  "native/tests/pairs_pixels/reencoding.rs#L34",
+                     "test":  "pairs_pixels::reencoding::recompression_and_half_size_webp_keep_a_bidirectional_duplicate",
+                     "resolved":  "reencoding::recompression_and_half_size_webp_keep_a_bidirectional_duplicate",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 },
+                 {
+                     "id":  "B37-24",
+                     "seq":  "681",
+                     "source":  "tests/integration/similarity/work-dedup-strong.test.mjs",
+                     "path":  "native/tests/pairs_pixels/reencoding.rs#L53",
+                     "test":  "pairs_pixels::reencoding::expression_caption_crop_and_mirror_are_never_strong_duplicates",
+                     "resolved":  "reencoding::expression_caption_crop_and_mirror_are_never_strong_duplicates",
+                     "passed":  true,
+                     "failed":  false,
+                     "missing":  false
+                 }
+             ]
+}

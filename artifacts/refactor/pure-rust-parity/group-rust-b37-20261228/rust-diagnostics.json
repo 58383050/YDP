@@ -1,0 +1,16 @@
+{
+    "warningCount":  0,
+    "errorCount":  3,
+    "panicCount":  1,
+    "warnings":  [
+
+                 ],
+    "errors":  [
+                   "Error: \"没有可见控件 新站（Y）刚入流 1 张作品\"",
+                   "error: test failed, to rerun pass `--test parity`",
+                   "error: 1 target failed:"
+               ],
+    "panics":  [
+                   "thread \u0027contracts::restored_reader::a_read_batch_stays_read_and_a_newer_batch_survives_both_backup_paths\u0027 (49928) panicked at tests\\desktop_fixture\\mod.rs:12:5:"
+               ]
+}

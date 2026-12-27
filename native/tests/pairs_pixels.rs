@@ -1,6 +1,8 @@
 use image::{Rgb, RgbImage};
 use serde_json::Value;
 use std::{path::Path, process::Command};
+#[path = "pairs_pixels/reencoding.rs"]
+mod reencoding;
 
 fn invoke(dir: &Path, args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_r275-lab"))

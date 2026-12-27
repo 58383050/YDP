@@ -1,0 +1,83 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b37.txt",
+    "scopeSha256":  "18829BA74E0166AEB9271FE205F43FF711BBD1C3B7F95F6C0227A3A0D4073514",
+    "scopeCount":  282,
+    "copiedCount":  13,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/album_sources.rs",
+                       "reason":  "missing",
+                       "sha256":  "00F5F0EE9E7059D807DC93872C88583FCD577D9BFE8367EA85AB100D64B2BF4A"
+                   },
+                   {
+                       "path":  "native/tests/contracts/arrival_pages.rs",
+                       "reason":  "missing",
+                       "sha256":  "DE8C2B99604DCD1B44B103211384615610DE12F04353EA83A1E2EC744C607A0B"
+                   },
+                   {
+                       "path":  "native/tests/contracts/failure_groups.rs",
+                       "reason":  "missing",
+                       "sha256":  "D680C0287BAE42611CBABB251FA2A4391574B7DBBC9851C778EF86548B526CDB"
+                   },
+                   {
+                       "path":  "native/tests/contracts/login_formats.rs",
+                       "reason":  "missing",
+                       "sha256":  "140E80DBF7840B4E49F3C07602CD42D19BB27AE56D3E3400976D5551E2266DC2"
+                   },
+                   {
+                       "path":  "native/tests/contracts/mod.rs",
+                       "reason":  "hash",
+                       "before":  "D5378BE982CB48DB065DA1B0A32EF40EE49E6CF3B8944533F9469AA73027CDCF",
+                       "after":  "7D2F538B16CF4261B6FB0621F526C280E939D2440B5E1C1F84BE77F59631853C"
+                   },
+                   {
+                       "path":  "native/tests/contracts/restored_reader.rs",
+                       "reason":  "missing",
+                       "sha256":  "1E597AD2F3DCD996A5B3334509F8AC7012BA92E4B5D8277BD999576F92CF4174"
+                   },
+                   {
+                       "path":  "native/tests/contracts/route_limits.rs",
+                       "reason":  "hash",
+                       "before":  "45CB3CDDDC1AD27E7468FB3A92D833343694884A02442399FE8554BAC1E8E9C0",
+                       "after":  "5F08356FCE2D10CA693EDF94B11BFA302472912BA3C26F61BC89455E15D67AF1"
+                   },
+                   {
+                       "path":  "native/tests/contracts/sustained.rs",
+                       "reason":  "missing",
+                       "sha256":  "39870B3D8CC11C5C7873393BFBD27CF884EE7D18829E9334B601030D7193F066"
+                   },
+                   {
+                       "path":  "native/tests/contracts/version_choice.rs",
+                       "reason":  "missing",
+                       "sha256":  "2D549FA4DF6F68EC6FF8CCA3A44DD21233CA3BBDEDB4B8F93537618A1EE79853"
+                   },
+                   {
+                       "path":  "native/tests/pairs_pixels.rs",
+                       "reason":  "hash",
+                       "before":  "095F33EF8407B609B1FDF26A2102FD064CA33559B3F9D707C3EFFC5337CEAA80",
+                       "after":  "E4BA87C0070AA7D7C52E8302A74E76750B51636300B5F02B6FBDE4D348F964C7"
+                   },
+                   {
+                       "path":  "native/tests/pairs_pixels/reencoding.rs",
+                       "reason":  "missing",
+                       "sha256":  "671C7797AE0ACEE5332E61B8EAF0E839C4BA900DAD65FF2B3148016F2BAD69EA"
+                   },
+                   {
+                       "path":  "native/tests/reverse_search/mod.rs",
+                       "reason":  "hash",
+                       "before":  "15ED3C0E5E5433F4364AAB2AF1385A37C68DC774A982FEB6AFAD4BC545AF7EAF",
+                       "after":  "D9CB5F2B29C881A6C7936773DA2BABA0E93C0A8DB868D5E74E58D10D489BE28A"
+                   },
+                   {
+                       "path":  "native/tests/reverse_search/resume.rs",
+                       "reason":  "missing",
+                       "sha256":  "AFDA609462E3B1C58354488932873B6BC45ABD3F3264CB6683EDA75CBD499D9E"
+                   }
+               ],
+    "unchangedCount":  269,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

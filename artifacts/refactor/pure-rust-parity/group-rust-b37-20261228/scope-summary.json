@@ -1,0 +1,51 @@
+{
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b37.txt",
+    "scopeSha256":  "18829BA74E0166AEB9271FE205F43FF711BBD1C3B7F95F6C0227A3A0D4073514",
+    "scopeCount":  282,
+    "uniqueCount":  282,
+    "duplicateCount":  0,
+    "duplicates":  [
+
+                   ],
+    "previousScope":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b36.txt",
+    "previousCount":  273,
+    "addedCount":  9,
+    "addedPaths":  [
+                       "native/tests/contracts/album_sources.rs",
+                       "native/tests/contracts/arrival_pages.rs",
+                       "native/tests/contracts/failure_groups.rs",
+                       "native/tests/contracts/login_formats.rs",
+                       "native/tests/contracts/restored_reader.rs",
+                       "native/tests/contracts/sustained.rs",
+                       "native/tests/contracts/version_choice.rs",
+                       "native/tests/pairs_pixels/reencoding.rs",
+                       "native/tests/reverse_search/resume.rs"
+                   ],
+    "removedCount":  0,
+    "removedPaths":  [
+
+                     ],
+    "changedCount":  4,
+    "changedEntries":  [
+                           {
+                               "path":  "native/tests/contracts/mod.rs",
+                               "before":  2542,
+                               "after":  2675
+                           },
+                           {
+                               "path":  "native/tests/contracts/route_limits.rs",
+                               "before":  6489,
+                               "after":  6500
+                           },
+                           {
+                               "path":  "native/tests/pairs_pixels.rs",
+                               "before":  3317,
+                               "after":  3372
+                           },
+                           {
+                               "path":  "native/tests/reverse_search/mod.rs",
+                               "before":  4041,
+                               "after":  4053
+                           }
+                       ]
+}

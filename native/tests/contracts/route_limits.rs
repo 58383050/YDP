@@ -1,7 +1,7 @@
 use super::*;
 use serde_json::json;
 
-fn timeline(events: Value, expected: &[bool]) {
+pub(super) fn timeline(events: Value, expected: &[bool]) {
     let dir = tempfile::tempdir().unwrap();
     let rows = json(dir.path(), &["crawl", "timeline", &events.to_string()]);
     let grants = rows

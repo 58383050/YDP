@@ -1,0 +1,48 @@
+EA,Source,B_IndexRow,FirstReference,B37
+EA-LAT-ADJ-01,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第1项,34/2261,reconciliation::foreign_folder_reservation_blocks_case_alias_before_queueing,待核其余条件
+EA-LAT-ADJ-02,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第2项,34/2262,contracts::binding_scope::manual_import_protected,待核其余条件
+EA-LAT-ADJ-03,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第3项,36/244,ledger::effective::rulings::lat_adj_03,待核其余条件
+EA-LAT-ADJ-04,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第4项,34/2264,cancel_one_inflight_preserves_original_and_other_transfer,待核其余条件
+EA-LAT-ADJ-05,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第5项,34/2265,contracts::preview_lifetime::confirmed_circle_uses_its_own_tier_and_no_personal_fallback,待核其余条件
+EA-LAT-ADJ-06,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第6项,34/2266,reconciliation::retry_rejects_wrong_version_and_keeps_the_requested_file,待核其余条件
+EA-LAT-ADJ-07,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第7项,36/245,ledger::effective::rulings::lat_adj_07,B37-14
+EA-LAT-ADJ-08,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第8项,36/246,ledger::effective::rulings::lat_adj_08,B37-12 B37-14
+EA-LAT-ADJ-09,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第9项,34/2269,contracts::source_integrity::short_edge_becomes_known_then_a_new_version_qualifies,B37-22
+EA-LAT-ADJ-10,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第10项,36/247,ledger::effective::rulings::lat_adj_10,B37-01 B37-21 B37-22
+EA-LAT-ADJ-11,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第11项,36/248,ledger::effective::rulings::lat_adj_11,待核其余条件
+EA-LAT-ADJ-12,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第12项,36/249,ledger::effective::rulings::lat_adj_12,待核其余条件
+EA-LAT-ADJ-13,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第13项,34/2273,contracts::inventory::task_history::distinct_unclassified_reasons,B37-06 B37-07
+EA-LAT-ADJ-14,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第14项,34/2274,contracts::inventory::task_history::latest_action_targets_one_task,B37-06 B37-07
+EA-LAT-ADJ-15,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第15项,36/250,ledger::effective::rulings::lat_adj_15,待核其余条件
+EA-LAT-ADJ-16,pending-user-requirements-20261219.md 第二至第六阶段统一裁决清单 第16项,36/251,ledger::effective::rulings::lat_adj_16,待核其余条件
+EA-LAT-M02-01,pending-user-requirements-20261219.md 维护验收编号 02-01,34/2277,contracts::identity::a_manually_owned_account_cannot_be_detached_by_a_candidate_for_another_artist,待核其余条件
+EA-LAT-M02-02,pending-user-requirements-20261219.md 维护验收编号 02-02,34/2278,contracts::inventory::artist_scope::second_classified_account_does_not_replace_manual_binding,待核其余条件
+EA-LAT-M02-03,pending-user-requirements-20261219.md 维护验收编号 02-03,34/2279,contracts::binding_scope::separate_creator,待核其余条件
+EA-LAT-M02-04,pending-user-requirements-20261219.md 维护验收编号 02-04,34/2280,contracts::binding_scope::remaining_candidate,待核其余条件
+EA-LAT-M03-01,pending-user-requirements-20261219.md 维护验收编号 03-01,34/2281,contracts::preview_lifetime::confirmed_circle_uses_its_own_tier_and_no_personal_fallback,待核其余条件
+EA-LAT-M03-02,pending-user-requirements-20261219.md 维护验收编号 03-02,34/2282,cancel_one_inflight_preserves_original_and_other_transfer,待核其余条件
+EA-LAT-M03-03,pending-user-requirements-20261219.md 维护验收编号 03-03,34/2283,reconciliation::classified_rescan,待核其余条件
+EA-LAT-M03-04,pending-user-requirements-20261219.md 维护验收编号 03-04,34/2284,reconciliation::classified_rescan,待核其余条件
+EA-LAT-M03-05,pending-user-requirements-20261219.md 维护验收编号 03-05,34/2285,reconciliation::retry_rejects_wrong_version_and_keeps_the_requested_file,待核其余条件
+EA-LAT-M04-01,pending-user-requirements-20261219.md 维护验收编号 04-01,34/2286,contracts::settings::nested_filter_applies_before_paging_and_can_be_disabled_after_restart,B37-01 B37-02 B37-21 B37-22
+EA-LAT-M04-02,pending-user-requirements-20261219.md 维护验收编号 04-02,34/2287,contracts::reviews::failed_image_notice_opens_its_batch_and_resolution_leaves_the_file_alone,B37-12 B37-13
+EA-LAT-M04-03,pending-user-requirements-20261219.md 维护验收编号 04-03,34/2288,reverse_search::untrusted_link_is_never_followed_and_does_not_count_as_an_empty_search,B37-14
+EA-LAT-M04-04,pending-user-requirements-20261219.md 维护验收编号 04-04,36/252,ledger::effective::rulings::lat_m04_04,待核其余条件
+EA-LAT-M04-05,pending-user-requirements-20261219.md 维护验收编号 04-05,36/253,ledger::effective::rulings::lat_m04_05,B37-11
+EA-LAT-M05-01,pending-user-requirements-20261219.md 维护验收编号 05-01,34/2291,portability::changed_destination_rejects_previous_plan_before_any_write,待核其余条件
+EA-LAT-M05-02,pending-user-requirements-20261219.md 维护验收编号 05-02,34/2292,portability::daily_rotation_preserves_an_independent_safety_export,B37-10
+EA-LAT-M05-03,pending-user-requirements-20261219.md 维护验收编号 05-03,34/2293,contracts::inventory::task_history::distinct_unclassified_reasons,B37-06 B37-07
+EA-LAT-M06-01,pending-user-requirements-20261219.md 维护验收编号 06-01,36/254,ledger::effective::rulings::lat_m06_01,待核其余条件
+EA-LAT-M06-02,pending-user-requirements-20261219.md 维护验收编号 06-02,34/2295,contracts::catalog::independent_sites_overlap_and_one_throttled_artist_does_not_block_the_other,B37-15 B37-16 B37-19 B37-20
+EA-LAT-M06-03,pending-user-requirements-20261219.md 维护验收编号 06-03,36/255,ledger::effective::rulings::lat_m06_03,待核其余条件
+EA-LAT-M06-04,pending-user-requirements-20261219.md 维护验收编号 06-04,36/256,ledger::effective::rulings::lat_m06_04,待核其余条件
+EA-LAT-NAMING,pending-user-requirements-20261219.md 下载命名最新裁决（第152行）与 report-group-phase3-classified-filename-research.md,36/257,ledger::effective::rulings::lat_naming,待核其余条件
+EA-LAT-SHORTLINK,pending-user-requirements-20261219.md 第107行；report-astra-phase2-gates-analysis-test-prep.md,34/2299,contracts::artist_boundaries::no_shortlink_impersonation,待核其余条件
+EA-LAT-PRIORITY,AGENTS.md §1 来源优先级；src/server/platform/source-priority-defaults.js；src/server/platform/priority.js,34/2300,contracts::folding::three_posts_of_one_work_consume_one_slot_after_the_page_cut,B37-01 B37-21
+EA-LAT-NO-KONA,AGENTS.md §1 禁止恢复Konachan(K),34/2301,contracts::inventory::login_switch::retired_site_cannot_start_a_session,待核其余条件
+EA-LAT-GATE,AGENTS.md §6–7；pending-user-requirements-20261219.md 维护项 06-04,36/258,ledger::effective::rulings::lat_gate,待核其余条件
+EA-LAT-ACCT-01,pending-user-requirements-20261219.md；report-group-phase2-latest-name-account-rulings-inventory.md §5.1,34/2310,contracts::priority_boundaries::name_fallback,待核其余条件
+EA-LAT-ACCT-02,pending-user-requirements-20261219.md；report-group-phase2-latest-name-account-rulings-inventory.md §5.2,34/2311,contracts::roster::history_independent,待核其余条件
+EA-LAT-ACCT-03,pending-user-requirements-20261219.md；report-group-phase2-latest-name-account-rulings-inventory.md §5.3,36/261,ledger::effective::rulings::lat_acct_03,待核其余条件
+EA-LAT-ACCT-04,pending-user-requirements-20261219.md；report-group-phase2-latest-name-account-rulings-inventory.md §5.4,34/2313,contracts::inventory::artist_scope::second_classified_account_does_not_replace_manual_binding,待核其余条件
+EA-LAT-ACCT-05,pending-user-requirements-20261219.md；report-group-phase2-latest-name-account-rulings-inventory.md §5.5,34/2314,contracts::roster::no_hover_action,待核其余条件

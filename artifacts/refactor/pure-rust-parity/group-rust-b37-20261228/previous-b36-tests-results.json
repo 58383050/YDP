@@ -1,0 +1,46 @@
+{
+    "previousLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b36-ea661-20261228\\logs\\rust-test.stdout.log",
+    "previousPassed":  3156,
+    "previousFailed":  0,
+    "currentPassedContains":  3156,
+    "missingCount":  0,
+    "missing":  [
+
+                ],
+    "prevFailedNowPass":  [
+
+                          ],
+    "prevFailedStillFail":  [
+
+                            ],
+    "newPassCount":  23,
+    "newFailCount":  1,
+    "newFails":  [
+                     "contracts::restored_reader::a_read_batch_stays_read_and_a_newer_batch_survives_both_backup_paths"
+                 ],
+    "newPassNames":  [
+                         "reencoding::recompression_and_half_size_webp_keep_a_bidirectional_duplicate",
+                         "reencoding::expression_caption_crop_and_mirror_are_never_strong_duplicates",
+                         "contracts::album_sources::saving_a_lower_priority_version_excludes_exactly_that_page_across_sites",
+                         "contracts::album_sources::qualifying_source_is_chosen_per_page_without_splitting_or_copying_siblings",
+                         "contracts::arrival_pages::repeated_sources_and_an_ordinary_first_release_do_not_inflate_the_badge_or_subset",
+                         "contracts::arrival_pages::returning_from_each_subset_page_restores_all_card_ids_and_commits_the_watermark",
+                         "contracts::arrival_pages::every_card_in_exact_and_partial_pages_belongs_to_the_announced_batch",
+                         "contracts::failure_groups::late_delivery_never_displaces_the_newest_target_or_merges_a_peer_artist",
+                         "contracts::failure_groups::recovery_and_recurrence_change_only_the_affected_group",
+                         "contracts::login_formats::unrelated_protocols_never_reach_the_verifier_or_overwrite_the_saved_grant",
+                         "contracts::login_formats::same_port_account_switch_and_return_preserve_the_other_uid",
+                         "contracts::restored_reader::combined_zoom_returns_to_the_same_detail_without_a_second_download_action",
+                         "contracts::sustained::gateway_recovery_cannot_shorten_a_longer_rate_limit_in_either_order",
+                         "contracts::sustained::simultaneous_eight_port_waves_do_not_share_slots_or_require_completion",
+                         "contracts::sustained::staggered_faults_reopen_only_the_due_port_and_leave_a_peer_site_live",
+                         "contracts::sustained::pixiv_ajax_five_minutes",
+                         "contracts::sustained::pixiv_batch_five_minutes",
+                         "contracts::sustained::image_and_catalog_compete_for_one_clock_except_on_pixiv",
+                         "contracts::version_choice::unknown_preferred_versions_resolve_independently_and_can_reclaim_the_card",
+                         "contracts::version_choice::all_eight_source_subsets_filter_before_priority_and_deduplication",
+                         "reverse_search::resume::equal_pixel_ties_ignore_creation_order_and_only_exact_copies_move",
+                         "reverse_search::resume::verification_on_any_source_stops_before_the_next_upload",
+                         "reverse_search::resume::every_nonempty_failure_subset_retries_only_missing_evidence_before_moving"
+                     ]
+}

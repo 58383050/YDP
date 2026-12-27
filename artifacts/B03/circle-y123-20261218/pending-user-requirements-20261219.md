@@ -1177,3 +1177,17 @@
 - **已修测试**　确认 Y 42 后加入 idle 推进模拟时钟，再按左键验证 Y 41。首次打开和右移前未加等待，后台请求、页面恢复断言保留。产品未改。[清单](../../refactor/pure-rust-parity/scope-b36.txt) 更新为 8,685 字节（foreground_catalog.rs）。
 - **静态验证**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b36-ea661/check.txt) 退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b36-ea661/native-l0.txt) 273/273，[仓库 L0](../../refactor/pure-rust-parity/astra-b36-ea661/l0-final/validation.json) PASS（通用尺寸 checked=0）。
 - **待 Group 复跑**　按更新清单隔离同步，复核 EA-661 和 B36 门禁。Astra 未运行行为测试，启动耗时未实测。未验收、未提交、未发布。
+
+### 2026-12-28 · B37 后续业务与 UI 黑盒契约
+
+- **已完成静态迁移**　基线 3654bf5e，[B36 修正后 Group 实测](../../refactor/pure-rust-parity/group-rust-b36-ea661-20261228/rust-results.json) 3,156/3,156。新增 [24 个测试](../../refactor/pure-rust-parity/astra-b37/contracts.csv)，涉及多页去重、尺寸准入、新站与备份恢复、错误分组、大图、账号、反查和端口时钟。未改产品、生产服务或数据。
+- **静态实测**　[最终 cargo check --tests](../../refactor/pure-rust-parity/astra-b37/check-final.txt) 退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b37/native-l0-final.txt) 282/282，[仓库 L0](../../refactor/pure-rust-parity/astra-b37/l0-final/validation.json) PASS，通用尺寸 checked=0。
+- **进行中 / WARNING**　[迁移报告](../../refactor/pure-rust-parity/astra-test-migration-b37.md) 登记 1,540 个 tests 输入、14 份文档和 47 条后发项。585 份测试文件缺直接引用，语义覆盖待核。时钟沿用现行测试，旧文档及矩阵差异见报告。真实登录、历史回补、实机性能、跨日等验收仍保留。
+- **下一步**　Group 按 [B37 同步清单](../../refactor/pure-rust-parity/scope-b37.txt) 隔离实跑，预计 3,180 项。Astra 未执行行为测试。未验收、未提交、未发布。
+
+### 2026-12-28 · B37-10 备份恢复（781 / LAT-M05-02）
+
+- **修复前 FAIL**　[Group 门禁](../../refactor/pure-rust-parity/group-rust-b37-report.md) 3,179/3,180，单项复跑同样失败。恢复后 page=0/0，无法看到新站提示。
+- **已修正测试数据**　样例库的发布记录默认 pending_settle，两种管理备份均只收录已结算的发布记录。restored_reader.rs 在备份前将 160 条 released 记录设为 settled，保留候选状态、四页浏览、同时间戳已读、较新作品 47 未读及原包字节不变的断言。未改产品。[清单](../../refactor/pure-rust-parity/scope-b37.txt) 已更新为 2,743 B。
+- **静态实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b37-10-fix/check.txt) 退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b37-10-fix/native-l0.txt) 282/282，[仓库 L0](../../refactor/pure-rust-parity/astra-b37-10-fix/l0-final/validation.json) PASS，通用尺寸 checked=0。
+- **待验证**　Astra 未运行行为测试。下一步由 Group 同步清单后隔离复跑 B37-10，核实每日和手动备份均可独立恢复。原 WARNING 保留，未验收、未提交、未发布。
