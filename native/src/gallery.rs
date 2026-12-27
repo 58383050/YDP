@@ -249,7 +249,7 @@ impl Gallery {
         {
             preview::consume_escape(self);
         }
-        let popup = ctx.memory(|m| m.any_popup_open());
+        let popup = ctx.memory(|m| m.any_popup_open()) || self.management.target.marker.is_some();
         if escape && !popup && self.bar.tiers.take().is_none() {
             if self.bar.panel.is_some() {
                 manage::dismiss(self, ctx);
@@ -282,7 +282,8 @@ impl Gallery {
         } else {
             0.
         };
-        if self.detail.is_none()
+        if !popup
+            && self.detail.is_none()
             && self.bar.panel.is_none()
             && ctx.input(|i| {
                 i.pointer.hover_pos().is_some_and(|pos| {
@@ -297,7 +298,7 @@ impl Gallery {
             self.bar.tiers = None;
         }
         navigation::track(self, ctx, dy);
-        let inset = navigation::show(self, ctx);
+        let inset = navigation::show(self, ctx, popup);
         navigation::new_site(self, ctx)?;
         if self.detail.is_none() {
             self.viewer = Default::default();
@@ -453,6 +454,13 @@ impl Gallery {
                     }
                     response.context_menu(|ui| {
                         ui.label(format!("作品 #{id}"));
+                        if let (Some(site), Some(pid)) = (&data.source, &data.pid)
+                            && ui.button("设置历史标记点").clicked()
+                        {
+                            self.management.target.marker =
+                                Some(notices::Marker::Set(id.work, site.clone(), pid.clone()));
+                            ui.close_menu()
+                        }
                         if ui.button("下载原图").clicked() {
                             download = Some(id);
                             ui.close_menu()

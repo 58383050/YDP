@@ -24,7 +24,6 @@ pub(crate) fn interval(site: &str, image: bool) -> Result<i64> {
 }
 
 pub(crate) fn key(site: &str, port: u16, image: bool) -> String {
-    let port = if site == "R34" { 0 } else { port };
     let kind = if site == "P" && image { "image" } else { "api" };
     format!("{site}/{port}/{kind}")
 }

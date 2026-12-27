@@ -118,25 +118,35 @@ fn removing_one_artist_retires_only_their_failure_prompt() {
     pending(root, &[("1:Y", "failed")]);
 }
 
+pub(super) fn unchanged(root: &Path, op: impl FnOnce()) {
+    run(root, &["storage", "export", "before.db"]);
+    op();
+    run(root, &["storage", "export", "after.db"]);
+    let delta = json(root, &["storage", "inspect", "before.db", "after.db"]);
+    for table in [
+        "dpy_marker",
+        "dpy_computation",
+        "dpy_target",
+        "dpy_account_result",
+    ] {
+        assert!(
+            delta["differences"]
+                .as_object()
+                .unwrap()
+                .get(table)
+                .is_none(),
+            "{delta}"
+        );
+    }
+}
+
 fn passive(actions: &[&str]) {
     let d = seeded(
         "INSERT INTO ui_pref(key,value) VALUES('waterfall_strict','strict');
         INSERT INTO dpy_marker VALUES(1,'Y',6,100);",
     );
     let root = d.path();
-    run(root, &["storage", "export", "before.db"]);
-    frame(root, actions, &["page=2/4 "]);
-    run(root, &["storage", "export", "after.db"]);
-    let delta = json(root, &["storage", "inspect", "before.db", "after.db"]);
-    let changes = delta["differences"].as_object().unwrap();
-    for key in [
-        "dpy_marker",
-        "dpy_computation",
-        "dpy_target",
-        "dpy_account_result",
-    ] {
-        assert!(!changes.contains_key(key), "{delta}");
-    }
+    unchanged(root, || frame(root, actions, &["page=2/4 "]));
     frame(root, &[], &["first=6 "]);
 }
 

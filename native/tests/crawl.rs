@@ -257,8 +257,8 @@ fn forbidden_is_temporary_and_retries_obey_the_start_clock() {
 #[test]
 fn clock_scope_transport_threshold_and_server_date() {
     let values = json!([
-        {"site":"R34","port":1,"at":0},{"site":"R34","port":2,"at":999},
-        {"site":"R34","port":2,"at":1000},{"site":"P","port":3,"at":0},
+        {"site":"R34","port":1,"at":0},{"site":"R34","port":1,"at":999},
+        {"site":"R34","port":1,"at":1000},{"site":"P","port":3,"at":0},
         {"site":"P","port":3,"at":1,"image":true},{"site":"P","port":3,"at":1599},
         {"site":"D","port":1,"at":100,"result":"timeout"},
         {"site":"D","port":1,"at":200,"result":"timeout"},

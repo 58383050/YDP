@@ -2,6 +2,7 @@
 //! The CLI owns one short-lived session in the isolated working directory.
 mod feed;
 mod files;
+mod marker;
 mod misc;
 mod moderation;
 mod protocol;
@@ -84,6 +85,10 @@ pub fn run(writer: &Writer, args: &[String]) -> Result<Value> {
 
 fn dispatch(writer: &Writer, db: &Connection, args: &[&str]) -> Result<Value> {
     match args {
+        ["mark", work, site, pid, "confirm"] => {
+            marker::mark(writer, work.parse()?, site.to_string(), pid.to_string())
+        }
+        ["retry-marker", batch, "confirm"] => marker::retry(writer, batch.parse()?),
         ["feed", visible @ ..] => feed::read(writer, db, visible, None),
         ["clear", key] => feed::read(writer, db, &[], Some(key)),
         ["pending"] => Ok(json!({"items":moderation::pending(db)?})),

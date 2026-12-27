@@ -226,10 +226,9 @@ pub(super) fn track(g: &mut Gallery, ctx: &egui::Context, delta: f32) {
     }
 }
 
-pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> f32 {
+pub(super) fn show(g: &mut Gallery, ctx: &egui::Context, popup: bool) -> f32 {
     let typing = g.bar.typing(ctx);
-    if g.bar.panel.is_none() && g.detail.is_none() && !typing && !ctx.memory(|m| m.any_popup_open())
-    {
+    if g.bar.panel.is_none() && g.detail.is_none() && !typing && !popup {
         if ctx.input(|i| i.key_pressed(Key::PageDown)) {
             jump(g, g.page + 1)
         }

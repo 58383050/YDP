@@ -5,12 +5,17 @@ use serde_json::Value;
 // @state-holder Focus is always a stable domain ID, never a sorted row index.
 #[derive(Default)]
 pub(super) struct Target {
+    pub marker: Option<Marker>,
     pub jump: Option<Jump>,
     pub review: Option<i64>,
     pub task: Value,
     pub batch: Option<i64>,
     pub download: Option<String>,
     pub collapsed: std::collections::HashSet<String>,
+}
+pub(super) enum Marker {
+    Set(u32, String, String),
+    Retry(i64),
 }
 pub(super) enum Jump {
     Artist(i64),
@@ -131,6 +136,11 @@ pub(super) fn show(
                             return;
                         }
                         match key {
+                            "A15" if item["retryable"] == 1 => {
+                                if ui.button("重试该批失败项").clicked() {
+                                    target.marker = item["batch"].as_i64().map(Marker::Retry);
+                                }
+                            }
                             "A02" => {
                                 if ui.button("前往账号管理").clicked() {
                                     target.jump = Some(Jump::Account(site.into()));

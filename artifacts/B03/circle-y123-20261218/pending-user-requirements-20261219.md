@@ -942,3 +942,9 @@
 - **已完成**　用户确认 52d9bb5 的 B11–B12 Group 门禁 Rust 760/760、parity 605/605 通过，前条 B11 待复验已解除。B13 新增 48 项，并修正 A15 同序重试残留和画师移除后仍提醒。[报告](../../refactor/pure-rust-parity/astra-test-migration-b13.md) · [同步清单](../../refactor/pure-rust-parity/scope-b13.txt) · [逐项映射](../../refactor/pure-rust-parity/astra-b13/contracts.csv)
 - **本轮实测**　cargo check --tests 无警告，native-l0 177/177，仓库 L0 PASS。未跑行为测试或压测。[EA 索引](../../refactor/pure-rust-parity/astra-b13/ea-index.csv) 累计部分关联 300/2313，2013 条未映射。
 - **进行中及阻塞**　DPY 人工确认提交和主动重试缺原生操作入口。系统剪贴板、实机全屏、图片链路乱序和超时尚待验证。**下一步**　Group 隔离全量门禁预计 Rust 808、parity 653，分列新增 48。**WARNING**　沿用相似成员按钮偶发缺失及 Node 并发记录。无新增待裁决，未验收、未暂存、未提交、未发布。
+
+### B14 · 2026-12-27 · 原生契约迁移与产品整改，待 Group
+
+- **已完成**　用户确认 3724197 已推送，B13 Group 实测 Rust 808/808、parity 653/653 通过。B14 新增 60 项，已接入 DPY 右键确认和 A15 主动重试，修正 R34 按端口限流，补齐普通 P、D 已保存账号确认撤销和端口解绑。[报告](../../refactor/pure-rust-parity/astra-test-migration-b14.md) · [同步清单](../../refactor/pure-rust-parity/scope-b14.txt) · [逐项映射](../../refactor/pure-rust-parity/astra-b14/contracts.csv)
+- **本轮实测**　最终 cargo check --tests 通过且无警告，native-l0 184/184，仓库 L0 PASS。未跑行为测试或压测。[EA 索引](../../refactor/pure-rust-parity/astra-b14/ea-index.csv) 本批部分关联 18 条，累计 312/2313，2001 条未映射。
+- **进行中及剩余事项**　DPY 使用本地 first_full_done 作为逐账号历史依据，远端逐锚点核验、历史 running 恢复、启动换库和跨进程失效撤销仍未验证。**下一步**　Group 隔离全量门禁预计 Rust 868、parity 713，分列新增 60 及修订的 R34 用例。**WARNING**　沿用相似成员按钮偶发缺失和 Node 并发记录。无新增阻塞或待裁决，未验收、未暂存、未提交、未发布。

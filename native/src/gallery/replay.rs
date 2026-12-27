@@ -227,6 +227,7 @@ fn window(
             }
             _ if action.starts_with("click=")
                 || action.starts_with("shift-click=")
+                || action.starts_with("right-click=")
                 || action.starts_with("label=") =>
             {
                 let pos = if let Some(text) = action.strip_prefix("label=") {
@@ -236,7 +237,7 @@ fn window(
                         input.modifiers = egui::Modifiers::SHIFT;
                         click
                     } else {
-                        action
+                        action.strip_prefix("right-").unwrap_or(action)
                     };
                     let (x, y) = click[6..].split_once(',').ok_or("click=x,y")?;
                     let y = match y.strip_prefix('@') {
@@ -249,7 +250,11 @@ fn window(
                 for pressed in [true, false] {
                     input.events.push(egui::Event::PointerButton {
                         pos,
-                        button: egui::PointerButton::Primary,
+                        button: if action.starts_with("right-") {
+                            egui::PointerButton::Secondary
+                        } else {
+                            egui::PointerButton::Primary
+                        },
                         pressed,
                         modifiers: input.modifiers,
                     });

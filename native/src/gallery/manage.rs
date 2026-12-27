@@ -12,6 +12,7 @@ mod artists;
 mod catalog;
 mod drawer;
 mod filters;
+mod marker;
 mod settings;
 type Reply = mpsc::Receiver<Result<Value>>;
 
@@ -33,7 +34,7 @@ pub(super) struct Management {
     artists: artists::List,
     accounts: accounts::Accounts,
     drawer: drawer::State,
-    target: notices::Target,
+    pub(super) target: notices::Target,
     notices_due: Option<f64>,
     pub(super) unread: u64,
     diagnostics: Value,
@@ -139,6 +140,10 @@ impl Management {
                         view = invoke(&["pending".into()])?;
                     }
                     let changed = matches!(*op, "archive" | "binding" | "decide");
+                    if matches!(*op, "mark" | "retry-marker") {
+                        let feed = invoke(&["feed".into()])?;
+                        return Ok(json!({"review":feed,"marker":view["status"]}));
+                    }
                     if matches!(*op, "archive" | "binding") {
                         view = invoke(&["feed".into()])?;
                     }
@@ -284,6 +289,13 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
                     m.unread = n;
                     m.notices_due = Some(ctx.input(|i| i.time) + 0.5);
                 }
+                if let Some(state) = v["marker"].as_str() {
+                    m.error = match state {
+                        "completed" => "历史标记点计算完成",
+                        "partial" => "历史标记点部分失败，请在通知中重试",
+                        _ => "历史标记点计算失败，请在通知中重试",
+                    }.into();
+                }
                 m.review = v["review"].take();
             }
             Ok(v) => {
@@ -366,7 +378,9 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
             ctx.request_repaint_after(Duration::from_secs_f64((due - now).max(0.1)));
         }
     }
-    drawer::show(g, ctx)
+    drawer::show(g, ctx)?;
+    marker::confirm(g, ctx);
+    Ok(())
 }
 
 pub(super) use drawer::dismiss;

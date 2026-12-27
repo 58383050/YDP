@@ -5,7 +5,7 @@ use super::*;
 pub(super) struct Accounts {
     data: Value,
     platform: Option<String>,
-    remove: Option<String>,
+    remove: Option<(String, String, String)>,
 }
 
 impl Accounts {
@@ -23,7 +23,26 @@ impl Accounts {
 }
 
 pub(super) fn read(writer: &storage::Writer, action: &[String]) -> Result<Value> {
-    let verified = if let [op, site, uid] = action
+    let verified = if let [op, site, uid, id] = action
+        && op == "revoke"
+    {
+        let (site, uid, id) = (site.clone(), uid.clone(), id.parse::<i64>()?);
+        writer.submit(true, move |db| {
+            let n = db.execute(
+                "UPDATE platform_account SET status='disabled'
+                 WHERE id=? AND upper(platform)=? AND account_uid=? AND status='active'
+                 AND NOT EXISTS(SELECT 1 FROM gallery_account_health WHERE account_id=platform_account.id)",
+                (id, site, uid),
+            )?;
+            if n != 1 {
+                return Err("账号已变更，请刷新后重试".into());
+            }
+            db.execute("DELETE FROM port_account WHERE saved_account_id=?", [id])?;
+            db.execute("DELETE FROM platform_credential WHERE account_id=?", [id])?;
+            Ok(())
+        })?.recv()??;
+        None
+    } else if let [op, site, uid] = action
         && matches!(op.as_str(), "enable" | "disable")
     {
         let (site, uid) = (site.clone(), uid.clone());
@@ -49,21 +68,21 @@ pub(super) fn read(writer: &storage::Writer, action: &[String]) -> Result<Value>
     };
     let db = crate::sample::reader()?;
     let mut q = db.prepare(
-        "SELECT upper(a.platform),account_uid,platform_username,a.status,h.login_state
+        "SELECT upper(a.platform),account_uid,platform_username,a.status,h.login_state,a.id
         FROM platform_account a LEFT JOIN gallery_account_health h ON h.account_id=a.id
-        UNION ALL SELECT 'Y',account_uid,username,'active',NULL FROM port_account
+        UNION ALL SELECT 'Y',account_uid,username,'active',NULL,NULL FROM port_account
             WHERE saved_account_id IS NULL AND account_uid IS NOT NULL
         ORDER BY 1,2",
     )?;
     let mut rows=q.query_map([],|r|Ok(json!({
         "site":r.get::<_,String>(0)?,"uid":r.get::<_,String>(1)?,"name":r.get::<_,String>(2)?,
-        "status":r.get::<_,String>(3)?,"health":r.get::<_,Option<String>>(4)?
+        "id":r.get::<_,Option<i64>>(5)?,"status":r.get::<_,String>(3)?,"health":r.get::<_,Option<String>>(4)?
     })))?.collect::<rusqlite::Result<Vec<_>>>()?;
     for id in r275_lab::login::bindings()? {
         let uid = id.to_string();
         rows.push(json!({"site":"BILIBILI","uid":uid,"native":true,"verified":verified==Some(id)}));
     }
-    Ok(json!({"accounts":rows,"removed":action.first().is_some_and(|v|v=="forget")}))
+    Ok(json!({"accounts":rows,"removed":action.first().is_some_and(|v|v=="forget" || v=="revoke")}))
 }
 
 pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
@@ -114,6 +133,11 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
             let uid = account["uid"].as_str().unwrap_or_default();
             let name = account["name"].as_str().unwrap_or_default();
             let native = account["native"] == true;
+            let revoke = matches!(site, "P" | "D")
+                && account["id"].is_number()
+                && account["health"].is_null()
+                && account["status"] == "active";
+            let identity = (site.to_owned(), uid.to_owned(), account["id"].to_string());
             let status = if native {
                 if account["verified"] == true && m.error.is_empty() {
                     "已验证"
@@ -148,9 +172,6 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
                         if ui.button("重新登录").clicked() {
                             request = Some(vec!["accounts".into(), site.into(), uid.into()]);
                         }
-                        if ui.button("移除授权").clicked() {
-                            state.remove = Some(uid.into());
-                        }
                     } else if account["health"].is_string() {
                         let disabled = account["status"] == "disabled";
                         if ui.button(if disabled { "启用" } else { "停用" }).clicked() {
@@ -162,20 +183,27 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
                             ]);
                         }
                     }
+                    if (native || revoke) && ui.button("移除授权").clicked() {
+                        state.remove = Some(identity.clone());
+                    }
                 });
-                if native && state.remove.as_deref() == Some(uid) {
+                if state.remove.as_ref() == Some(&identity) {
                     ui.label(format!("移除本机 {site} 账号 {uid} 的授权？"));
                     ui.horizontal(|ui| {
                         if ui.button("取消").clicked() {
                             state.remove = None;
                         }
                         if ui.button("确认移除").clicked() {
-                            request = Some(vec![
+                            let mut args = vec![
                                 "accounts".into(),
-                                "forget".into(),
+                                if native { "forget" } else { "revoke" }.into(),
                                 site.into(),
                                 uid.into(),
-                            ]);
+                            ];
+                            if revoke {
+                                args.push(identity.2.clone());
+                            }
+                            request = Some(args);
                             state.remove = None;
                         }
                     });

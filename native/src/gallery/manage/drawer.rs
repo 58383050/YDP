@@ -328,6 +328,7 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
         g.reset();
     }
     if !opening
+        && g.management.target.marker.is_none()
         && window.response.clicked_elsewhere()
         && !ctx.memory(|m| m.any_popup_open())
         && (modal || ctx.pointer_hover_pos().is_some_and(|p| p.y >= top))

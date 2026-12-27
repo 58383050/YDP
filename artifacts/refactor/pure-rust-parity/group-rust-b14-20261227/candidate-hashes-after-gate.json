@@ -1,0 +1,1290 @@
+﻿[
+    {
+        "path":  "native/Cargo.lock",
+        "declared":  104558,
+        "length":  104558,
+        "sha256":  "3863F4257654D51B90436C958C7E6A1932D3798E99E20799DCAA57388C32CF3E",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/Cargo.toml",
+        "declared":  1581,
+        "length":  1581,
+        "sha256":  "A5A89D15B24FE2CB2F660E4B616771AAD95BE52A9C56C8F74D9D1125D560CDC6",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/examples/capture/mod.rs",
+        "declared":  4759,
+        "length":  4759,
+        "sha256":  "E15DFCF83E1EF3429168988235B7DC52E5366AAA76CCE7FC2D611A62F7D7FFDE",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/examples/observe.rs",
+        "declared":  8465,
+        "length":  8465,
+        "sha256":  "5EA50CF047325C230A0B6786A0EF95C2E77AD613B6B08C88D5DD0AADDCDDF6E8",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/sites.tsv",
+        "declared":  1428,
+        "length":  1428,
+        "sha256":  "D68F5EEFBD0DCDB345E5B4A660D6E82942A4608663E36DF8FA93FFDAA45C6ACE",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/bin/native-l0.rs",
+        "declared":  3738,
+        "length":  3738,
+        "sha256":  "CF8841E66DDBDBA820B7CF6FDED4ED2B22C18E7A07E0642E3DB2101F7BF28B33",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/cache.rs",
+        "declared":  5559,
+        "length":  5559,
+        "sha256":  "B0E328DA79F4FCC93709ECEB9AAA7EB60D2F39892B5EDC6066F90AE8B2E95A09",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/catalog.rs",
+        "declared":  4716,
+        "length":  4716,
+        "sha256":  "F01629D6C9D0FB2542C1B56411FDB259916B4D016DBC330E50311733EDCB60A5",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/crawl.rs",
+        "declared":  9615,
+        "length":  9615,
+        "sha256":  "0F0BCE55FC5B758FA2275292A8F771C33637B56B46BC07B3CA9EA4040310B4FC",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/crawl/clock.rs",
+        "declared":  5393,
+        "length":  5393,
+        "sha256":  "50721EF46B599AAACD846A7ECC0D1F4BB22C46843FAB32C30103E063ED8DF4E9",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/crawl/feeds.rs",
+        "declared":  18003,
+        "length":  18003,
+        "sha256":  "7A95065C398C0938EA5C817DFFAF457CCB86D949BA232BD38EB6DB12FDA1A57F",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/crawl/feeds/galleries.rs",
+        "declared":  8308,
+        "length":  8308,
+        "sha256":  "7E62EDD7C0B27E7F92B418D912B2C371BD68F2DBA2E050B30F1FD7FE468EC9A0",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/crawl/feeds/social.rs",
+        "declared":  6613,
+        "length":  6613,
+        "sha256":  "868DCA47E2C3D95536BCEDDBCB8A2B31D74CAFDB6A95DCD5864CD1D56CB8F8E1",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/crawl/protocol.rs",
+        "declared":  9501,
+        "length":  9501,
+        "sha256":  "EC2C6EE570A0EA96C5A55D616C5309EDC8ED886440EB73FCE19D10EF3A0BE2C4",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/crawl/store.rs",
+        "declared":  13563,
+        "length":  13563,
+        "sha256":  "4B564BB40534046BC74B7472994C84290AF8E6AADC19986E5E17A5FB644AB809",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/desktop.rs",
+        "declared":  5737,
+        "length":  5737,
+        "sha256":  "77FC620614A95070257F0EB20FFCDE9880C086CD7C5C760F2AAB1AAFB55B6538",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/dib.rs",
+        "declared":  3310,
+        "length":  3310,
+        "sha256":  "64ED18B4BB43F64D543296972C9D62A24C8F9A42B13107BF2EA422E07D48E767",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/download.rs",
+        "declared":  8453,
+        "length":  8453,
+        "sha256":  "A0C2F898106208CC5239300747ADEDE161CF477BF7F50FAEA702AEE01F78AB2E",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/download/files.rs",
+        "declared":  12050,
+        "length":  12050,
+        "sha256":  "98EFE1B2B3121721D4D8A473DEE8DDAFABCF3669C317B334A615575B907D1407",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/download/naming.rs",
+        "declared":  8334,
+        "length":  8334,
+        "sha256":  "2D4FA8AC9F3E8A4E31F3CE8D310DFB5391713D1673066A7AB6B78464FE210854",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/download/queue.rs",
+        "declared":  17081,
+        "length":  17081,
+        "sha256":  "05AAE2F626226F2A5B7865EFEB4E30FA213A5DA0FA1FE076177BD39838DF24B6",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/download/route.rs",
+        "declared":  4307,
+        "length":  4307,
+        "sha256":  "1A055029C668949DD04DFE13C51E3948CEAE9D839A981980637F19C20665E8D3",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/download/transfer.rs",
+        "declared":  6026,
+        "length":  6026,
+        "sha256":  "F6967FF87914DF81E668A4C8E5C403E092376F9FC884C9B1A1DD3CB8B0BC63BC",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/filters.rs",
+        "declared":  4486,
+        "length":  4486,
+        "sha256":  "969656A78CB7FC2141B3703165D3B507C656D859B48BFB98EAE54FC53F9AF684",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery.rs",
+        "declared":  19006,
+        "length":  19006,
+        "sha256":  "CF329A38C1DBD844974149A6F707988D1997CAE115C4D3DA4FB34FF443F06733",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/card.rs",
+        "declared":  11328,
+        "length":  11328,
+        "sha256":  "ED48AD4FE8E0CC2AEB2214E46CE83C20B0FB8C108726E64FF2DFD3CD5DDE38FA",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/hotkeys.rs",
+        "declared":  7147,
+        "length":  7147,
+        "sha256":  "12A50C88D70C38AEAE65F63DADF2FA4A52BC566C31CE627DB77A83BFB0E284F3",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/icons.rs",
+        "declared":  4864,
+        "length":  4864,
+        "sha256":  "41AB6551D5B95AF3F92BB1DE1B09F426F7003CC6FCAE5ED32EAE7F63C908FB6E",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/manage.rs",
+        "declared":  15311,
+        "length":  15311,
+        "sha256":  "F2FA2048473904BDAD68A0B1C44232182A432D5E5014F68C24853856342BE2D1",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/manage/accounts.rs",
+        "declared":  8987,
+        "length":  8987,
+        "sha256":  "979A601415FCE3F797CDEC5B7189CEA8C86E49E9DCDC0DE0DE93B328BE0E2E2F",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/manage/artists.rs",
+        "declared":  16448,
+        "length":  16448,
+        "sha256":  "D3736D7F87C0DFF8DA94EACA7496ED593877FBD45A20187D9C14D9C9C339E082",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/manage/catalog.rs",
+        "declared":  2889,
+        "length":  2889,
+        "sha256":  "B54B259630ABE26D6550680FEAF4377303DC5463BC529673D73F27C17D206B52",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/manage/drawer.rs",
+        "declared":  12028,
+        "length":  12028,
+        "sha256":  "9CA732A07DEC0E2F539062357AC9DFA3D09F8BD108CF0D813350C91B3A622719",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/manage/filters.rs",
+        "declared":  3711,
+        "length":  3711,
+        "sha256":  "32F7D3C50752E9DADFEDFB504C9863FE71CAFF495592CF981CEEAA1CBBCA0E65",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/manage/marker.rs",
+        "declared":  1492,
+        "length":  1492,
+        "sha256":  "5EB1FB6FAB307722D8E7EC963C8A894A7625AA769762D0B0A2DC61961575DB4F",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/manage/settings.rs",
+        "declared":  8080,
+        "length":  8080,
+        "sha256":  "A55403EA9E658BBE9CF3FC07FAD72EE831396B4ECD30ED0F287740F28A722202",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/navigation.rs",
+        "declared":  17860,
+        "length":  17860,
+        "sha256":  "3BFFB3F21703E688CEB84599E282A48B1D7014E68CBC1F1924D6292D1B0EAB96",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/notices.rs",
+        "declared":  14429,
+        "length":  14429,
+        "sha256":  "0924900FFB2E0ECDD67D5BFDB0644CD6BE55A25E23407C071C43E1AEBC8B7600",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/preview.rs",
+        "declared":  12876,
+        "length":  12876,
+        "sha256":  "0D1AA2F1E6C0A9E7B190287A8EF02366CFE5021BAC8585C2838A980C07187487",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/gallery/replay.rs",
+        "declared":  14009,
+        "length":  14009,
+        "sha256":  "C02D220F814D8EB45CABB7B6C036EC272B388725E7C29C50F0D592B0196D7825",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/identities.rs",
+        "declared":  8065,
+        "length":  8065,
+        "sha256":  "7B41DCAFC4F818101A67E8D4B667958A013954FA3C3B24F1F794CCB88DAC22A4",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/interaction.rs",
+        "declared":  11181,
+        "length":  11181,
+        "sha256":  "AD33A126C4909C5357F3C2E6081C8B2BC28B1219590934E90FFC066BAAF943EF",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/interaction/hd.rs",
+        "declared":  6611,
+        "length":  6611,
+        "sha256":  "10694AA179EB9FDE39E59AF5B204034E5CE9CA498AF46C89A5BA7540F0375E5D",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/lib.rs",
+        "declared":  4153,
+        "length":  4153,
+        "sha256":  "4F32A0C3BD2B1BF430C7FD3E53C814432815A9E42753B8039AF357CD2B5A758D",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/login.rs",
+        "declared":  6334,
+        "length":  6334,
+        "sha256":  "AB5621E7AB9F74D502D4DBFF4B738E4241FAFCF903ADCC0023D56EE685905C97",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/login/bilibili.rs",
+        "declared":  5930,
+        "length":  5930,
+        "sha256":  "5756DAB632EACBF7CE448317DF4A6142D24CE7E1B24DE4C0EB404424711DD430",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/login/window.rs",
+        "declared":  6295,
+        "length":  6295,
+        "sha256":  "308A9E741A1831F66DA52E21E2078231EDF373C1FBDF1BA1F7D743D8A771FDB3",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/main.rs",
+        "declared":  2499,
+        "length":  2499,
+        "sha256":  "E40855AB8924D6865368C6EB18E009B5E9665EFD604A6AED9F8FDC6397986887",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/matrix.rs",
+        "declared":  7373,
+        "length":  7373,
+        "sha256":  "9773141EDF8ACF362CBB8C658316B63B0EBD553C81C1059EC1C1F5B527428A18",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/matrix/admit.rs",
+        "declared":  11098,
+        "length":  11098,
+        "sha256":  "4008449A013A6D82349C8998A04AFB0A4CB92984CDCEC9F93A13BE8831F2B48C",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/matrix/clusters.rs",
+        "declared":  12641,
+        "length":  12641,
+        "sha256":  "1939ACCD3B8F5AE660E6AA828475228CDB3D22AEF4D3AEA2189A303E2E80FB2D",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/matrix/dedup.rs",
+        "declared":  6447,
+        "length":  6447,
+        "sha256":  "1427334599651D0E5A16184A107AABDD8E212DA294CCDF25F086C80CF1358F5A",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/matrix/fingerprint.rs",
+        "declared":  5872,
+        "length":  5872,
+        "sha256":  "841287905B593A8B69913F6139A1B8E5FA22D17F7986DCC772FB4B12B5772802",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/matrix/round.rs",
+        "declared":  8574,
+        "length":  8574,
+        "sha256":  "7F2D783AC9312C640DF17742FC1B280B9942B210154F381C72171364922EFEE0",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/matrix/strong.rs",
+        "declared":  7757,
+        "length":  7757,
+        "sha256":  "2441ECF50C61A30BDA5097C1985B4CD1FB5CF095FF22C12A1FCAA2629B4ACBD3",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/matrix/tile.rs",
+        "declared":  4671,
+        "length":  4671,
+        "sha256":  "2A99F6F859C9AD9EB73CDDE167810F03ADA569BBD08C0431EE59270851801ED8",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/matrix/view.rs",
+        "declared":  8133,
+        "length":  8133,
+        "sha256":  "50400EEC1CE4584B9F27E27580CEB3648A3A9E9898D01BA994A8B0A0097347FA",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/matrix/write.rs",
+        "declared":  11233,
+        "length":  11233,
+        "sha256":  "FD404473310E63156CB0BE73E9EC52912925013829AA5EF60783831B39380633",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/media.rs",
+        "declared":  6359,
+        "length":  6359,
+        "sha256":  "101294E3025A0368F12657B1FF94176797CF4C723EF565D2316D4627E2285E12",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/present.rs",
+        "declared":  3842,
+        "length":  3842,
+        "sha256":  "C2C7776274696D743003D65B573DC9410B9A622F3CD5EFCDA5045C5D4BD8E51B",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/raster.rs",
+        "declared":  11796,
+        "length":  11796,
+        "sha256":  "9C8EC026DAEAA185532C6F37591E79FEAD84F8E6D863DABCD41D1CF47D8E9993",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/review.rs",
+        "declared":  4777,
+        "length":  4777,
+        "sha256":  "76C07242E4D039D1D7428FAC0E31EC42BFA406E26296CC1DF9102CB9892043BE",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/review/feed.rs",
+        "declared":  13031,
+        "length":  13031,
+        "sha256":  "FEFC708B38F1D786414D0696B0DDD22102C9746730360AF6F2F39E6966AB0267",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/review/files.rs",
+        "declared":  6892,
+        "length":  6892,
+        "sha256":  "88E395438E3BB7E6BF084F3F9218CCD932452D041CE3E924ACF7FA0B9BF86EEA",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/review/marker.rs",
+        "declared":  5736,
+        "length":  5736,
+        "sha256":  "BC90E6D7B284B53DD52415F9D0DEE0AD109D8455E6C30652603F037CA65F5C12",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/review/misc.rs",
+        "declared":  8979,
+        "length":  8979,
+        "sha256":  "F325822108F580522CE281909A0884B611E1D6591C883313C43A3EE824B4EDC9",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/review/moderation.rs",
+        "declared":  12387,
+        "length":  12387,
+        "sha256":  "A71EE861532072DB6F079A63E28A6077EB0C2574AE789CF000DF75C1E3D6E5F5",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/review/protocol.rs",
+        "declared":  5571,
+        "length":  5571,
+        "sha256":  "E99945556537D75C43E66AE6AEF3EC0B3C1C629D6D48F51FD3DC8F4CBEE16B89",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/review/search.rs",
+        "declared":  8571,
+        "length":  8571,
+        "sha256":  "DD07C92E326317DA567FF18AE33AD8638B78E9E8BC82EBD5B2EC8B0156C6316A",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/runtime.rs",
+        "declared":  3075,
+        "length":  3075,
+        "sha256":  "9BD056DEE55E8647966DBC167B01815FE449B70DAC002F71AB70EE89DB12545C",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/sample.rs",
+        "declared":  14479,
+        "length":  14479,
+        "sha256":  "84DCE1D451ACBE6D943E27EF14C8A291E547E82308391E39D2907454AD46CC9E",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/sample/boundary.rs",
+        "declared":  2016,
+        "length":  2016,
+        "sha256":  "3404DC84D6068546D8D6DBE975D8362739A7C49D7A13810C6F2FD33A24622132",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/sample/new_site.rs",
+        "declared":  3614,
+        "length":  3614,
+        "sha256":  "5A694524DA6F5DF1D65527D6FEE2AD9AEA80C5C53626A93D719C04335A49FCE8",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/simulation.rs",
+        "declared":  2088,
+        "length":  2088,
+        "sha256":  "220EB5A468BC9E91029DE68AAD8315A4F1016003EDB899B72AA567A76805C9B5",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/storage.rs",
+        "declared":  10815,
+        "length":  10815,
+        "sha256":  "AC632EA045CA43C44120FF6C556CA98606EE7714DA217C2310B458B8665E6862",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/storage/credentials.rs",
+        "declared":  6124,
+        "length":  6124,
+        "sha256":  "4F4BA71A9CC5F3C175EB3825A73B727C3BB7CD0A7969441F8E332DCA06FFD263",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/storage/daily.rs",
+        "declared":  2978,
+        "length":  2978,
+        "sha256":  "D221FEFD85603565ABB1FA167FC66408DF66356030BA8FB37CC267439777B6D1",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/storage/full.rs",
+        "declared":  10229,
+        "length":  10229,
+        "sha256":  "11E2968F5C68209B9BEF1CD646900171F2F8B556B2BD3AA30D6E402308EA9AB5",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/storage/inspect.rs",
+        "declared":  3553,
+        "length":  3553,
+        "sha256":  "A10666FAC539435186140BAB655608CD201A87C54104F48E533DFDDD7FA5FED3",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/storage/merge.rs",
+        "declared":  8371,
+        "length":  8371,
+        "sha256":  "79AFAFB5D9F7C81B2FD88155BE33BD23924659BE707DFCC8256EB50005A7E3C0",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/storage/package.rs",
+        "declared":  8758,
+        "length":  8758,
+        "sha256":  "E8877F10C95C0EACE1FF44E76B88E1433D9D36ACB8351A1B3DC9B3253DE91CF4",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/storage/records.rs",
+        "declared":  11095,
+        "length":  11095,
+        "sha256":  "8F4CB2F069FEEFA6A0C7C780930F949A8B91F5A597553742B0A0BD179585EFCE",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/storage/relations.rs",
+        "declared":  8056,
+        "length":  8056,
+        "sha256":  "889B409ABCCA097A63B1F138842459C6D659B3F73DE429C652AF152152771A3C",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/storage/schema.rs",
+        "declared":  7661,
+        "length":  7661,
+        "sha256":  "44DA594ECEFF2488ABEE7EFD253C9E29EA8DEAB466FC241AA4BA80D44F4DA2F9",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/storage/snapshot.rs",
+        "declared":  6187,
+        "length":  6187,
+        "sha256":  "BEFD4CB79B79D6721F73FB4BAEC0F0B291BA8C58F3DDCFE2AE9738472214075C",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/storage/worker.rs",
+        "declared":  3341,
+        "length":  3341,
+        "sha256":  "2C707B30F0A86D42268C36578DDBEBF16A74D9469066F02D8AB6E9DACFAC5877",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/surface.rs",
+        "declared":  10479,
+        "length":  10479,
+        "sha256":  "57FDE18B873EE12A0D5B7AA65F19FBD33CF7BFB82BF24D1745BF45D4FA0B37DF",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/theme.rs",
+        "declared":  7142,
+        "length":  7142,
+        "sha256":  "69E61E00B01504EA0223D6536CBFD68FCD69EA3702B324BEE2806B6D32B02F5D",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/vault.rs",
+        "declared":  3200,
+        "length":  3200,
+        "sha256":  "865C3DD8B3CFAAACFB9E97AE831A43900A783F6DBA7D1134963E5B64877935CF",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/waterfall.rs",
+        "declared":  5212,
+        "length":  5212,
+        "sha256":  "75C8E540E7318C7050F183D2D47C63E9D21C9DB64B27691ED473D60FF010C7AC",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/src/windows.rs",
+        "declared":  6277,
+        "length":  6277,
+        "sha256":  "4FBAC460E2E97F915B4AB32F3BF78A164A6959A58748AE251873349E41CA3E7C",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/archive/mod.rs",
+        "declared":  9941,
+        "length":  9941,
+        "sha256":  "40CB5C562FA63F392599E283D3DCDA0DDB73617B24CA63C7D5770D47EDB2F98B",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/authorization.rs",
+        "declared":  5295,
+        "length":  5295,
+        "sha256":  "D7F4572E0F6582048A12831F1D423EA79A11FA1F8599E85B8D5DF08EFA6CC9B5",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/combined.rs",
+        "declared":  8074,
+        "length":  8074,
+        "sha256":  "940DA166589CA6DFA541CD0F87CC8C025CF02D763CBDD483DCDB16B88DD8F053",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/accounts.rs",
+        "declared":  6334,
+        "length":  6334,
+        "sha256":  "368E7FCE2E4E20AADE5538A836711E1A546C8ADD89FBA43EF33A57F64B2CFAE2",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/album_blocks.rs",
+        "declared":  3559,
+        "length":  3559,
+        "sha256":  "D7D43115C6BBFB63160F6F5DA121205F28AE978D27E992EEECADFC747E1A9DDF",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/albums.rs",
+        "declared":  12181,
+        "length":  12181,
+        "sha256":  "EFFF5BFD3BDC22BD81131D7AA4D19627F2408BF465BF26B5476BB0BC3F91EA0B",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/append.rs",
+        "declared":  3821,
+        "length":  3821,
+        "sha256":  "9F39E962D70A27143CC3F68E371A225291C6F270B65A1D4A30C3EA1EBF732C99",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/arrivals.rs",
+        "declared":  6636,
+        "length":  6636,
+        "sha256":  "60CF9BC4FF000A4D6CEC5522695C0186195B91B4F61DDB7CFD03C4ADA8950734",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/artists.rs",
+        "declared":  7324,
+        "length":  7324,
+        "sha256":  "A97F5D2834BBFED485B29C389638037082AB0366BCB8457E04653DA48E493B53",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/backup.rs",
+        "declared":  7914,
+        "length":  7914,
+        "sha256":  "6A9988B2F9A6CEB2644B96EF1C4392B4581DE88DBFB534B34CAC3856D94C5949",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/barrier.rs",
+        "declared":  7886,
+        "length":  7886,
+        "sha256":  "93ED61F4A904117DBA31BCA8CA94068E53289E561A9A5CEDBAB19406992AA7C5",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/block_pages.rs",
+        "declared":  4534,
+        "length":  4534,
+        "sha256":  "60775540D45ED68567BCCFC23946D151E1CC87D6436ACA3A68AD7EC88822D179",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/blocklist.rs",
+        "declared":  4093,
+        "length":  4093,
+        "sha256":  "B17B3063DC9EDCCBCD13FEDE5C91CD60F5633BC8F69879569C8A5080043CD98C",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/catalog.rs",
+        "declared":  10090,
+        "length":  10090,
+        "sha256":  "1F02156943B832A8E9A8137C0B1BC7CF1AE4F234D5CBB258F6246D897D2DECD6",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/chronology.rs",
+        "declared":  5966,
+        "length":  5966,
+        "sha256":  "14C2C1D732488D82617B7B3E454A0EDAF7FCA5A8D582C61985B1992EF07AC230",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/clipboard.rs",
+        "declared":  3087,
+        "length":  3087,
+        "sha256":  "9C0DCE97DFDCB4D07881D0D9F33AE9D12FD688E928313BB1CDC052EBCBE62FF7",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/closure.rs",
+        "declared":  7131,
+        "length":  7131,
+        "sha256":  "8DF3142B461DF2E958AE8F033F0C56C895D988EC5BC4CD897FCFA02CAA9A26A6",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/columns.rs",
+        "declared":  4191,
+        "length":  4191,
+        "sha256":  "92BC70048B0B7673C8C07F763EBC578837B47027BCDB74CF901E4444ED767A48",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/composition.rs",
+        "declared":  2493,
+        "length":  2493,
+        "sha256":  "82C447E8A6FD19714D9D36F08EDD14CC823F2BD0D5FE8C5394352EF9FF144E2E",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/continuations.rs",
+        "declared":  9452,
+        "length":  9452,
+        "sha256":  "1802700D7CFD02F4B94D017E587B9515F4579F3F6E21B8BCB63AB0BB72C2C396",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/decisions.rs",
+        "declared":  8081,
+        "length":  8081,
+        "sha256":  "8FFFD16294A5122B2D04B1FF3171A94511556D4FB61CCBE97CF70C97AA53929D",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/diagnostics.rs",
+        "declared":  6504,
+        "length":  6504,
+        "sha256":  "6CC999148CD7C9E13C6047582E2D23C57FC4BE0A1EC8D27821F050B337CA1F47",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/dimensions.rs",
+        "declared":  6568,
+        "length":  6568,
+        "sha256":  "A447E8AED00C6916FF097FC9D7AD7F3B8DCB0CFC81F580EC10F4437CF2038DFB",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/display.rs",
+        "declared":  2763,
+        "length":  2763,
+        "sha256":  "9E9793F4F56FDA6ACAE61CBC3C182D95E64A2D9C2F2F31BD81C8B566D3476C28",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/dpy.rs",
+        "declared":  7495,
+        "length":  7495,
+        "sha256":  "F2093186CB7F78CC7A45C1D7F92D99DFB2697F29374DC39A3AE80EF16B05934E",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/feed.rs",
+        "declared":  10476,
+        "length":  10476,
+        "sha256":  "10162643A1B19877BB15EAA2E2CF46FD9BFBD769B7C98E3CA26F6730D261FE72",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/focus.rs",
+        "declared":  7675,
+        "length":  7675,
+        "sha256":  "F4B1A6FD32442748B5654D71150ED09E662BF22EBD31877345BEB416C442485F",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/folding.rs",
+        "declared":  6307,
+        "length":  6307,
+        "sha256":  "3B689C772D6D2332C5A0B1BB2BD2B7188C4339184D3CE9ED4A37EC7ADCE7A610",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/frozen_views.rs",
+        "declared":  3847,
+        "length":  3847,
+        "sha256":  "6B2B7502A6242C5D5ED35AB3D3973240C6737CD2E7ADAFFD00BBD2D82E9D4B65",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/gestures.rs",
+        "declared":  4914,
+        "length":  4914,
+        "sha256":  "C30D397C1E5322F3C46CA6FE7EB745A42F49B634D91134B6EA82580747B0C2AA",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/grant_scope.rs",
+        "declared":  7225,
+        "length":  7225,
+        "sha256":  "9F1AC824BE53E8A3C63E3B0280CBE9604EF258B38C2A9EDFC244A933E8BA4CE7",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/groups.rs",
+        "declared":  5690,
+        "length":  5690,
+        "sha256":  "9A8C7A5311021C0EAD3A0CBA0553D68338EEBE357704AAD4FD4F12B13A0DFF80",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/hd.rs",
+        "declared":  8654,
+        "length":  8654,
+        "sha256":  "6DCE2A7715E3062083FDDAEE12B492FD7AD4416C87868FC8AAB2DED9150E5082",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/identity.rs",
+        "declared":  11228,
+        "length":  11228,
+        "sha256":  "02675ACA068EF1B611A5933631D39C070646CDFE7BA38B9F703ECB3DB7EDB7E9",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/inflight.rs",
+        "declared":  6707,
+        "length":  6707,
+        "sha256":  "A95F441C1DABF935CCEE4A44DF0083CD04ADBBA2D4C1BA31099392983DF30FCC",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/layout.rs",
+        "declared":  8443,
+        "length":  8443,
+        "sha256":  "07BCBE90ADD45C8974EF156056C3CE3F8B1BA201B3B28BB8431BB96BA002FBB5",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/links.rs",
+        "declared":  5314,
+        "length":  5314,
+        "sha256":  "E70D1CEB9B4FDE183FC4D9CB89E9015BFB0327299F832BB1B8BFC911F8C04C29",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/live_view.rs",
+        "declared":  4826,
+        "length":  4826,
+        "sha256":  "E64863EA9AEEF09E6FAE9F379039720CFA56EE35F67104833DD00E9F79CCC08F",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/local_image.rs",
+        "declared":  4595,
+        "length":  4595,
+        "sha256":  "758ACB06F72FFEF006F50310601D596FF3E0BBE7A8B485C21633303761445E67",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/lookup.rs",
+        "declared":  4324,
+        "length":  4324,
+        "sha256":  "ED3DAB7F7C50E631B6545FAF8B5F14B52AA8F74EFA8439A9B94A36B4B4F3C5D8",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/marker_actions.rs",
+        "declared":  10240,
+        "length":  10240,
+        "sha256":  "161FE1E215A54419C7AE080C381EB4E40313135D0CC62AC7145C0E56E6D3DE69",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/marker_events.rs",
+        "declared":  5215,
+        "length":  5215,
+        "sha256":  "CC0400FEC136906B355EC57D8E3EA155DA4FE353DC4466AD1C1C9938D6746F87",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/mod.rs",
+        "declared":  1956,
+        "length":  1956,
+        "sha256":  "689F3791763ECF1C3BA0822D0EEBC478CFABE2616B8CC267FA98E57FE2C3E556",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/notices.rs",
+        "declared":  5750,
+        "length":  5750,
+        "sha256":  "6345433A3BC4B02E0A4A2BA8EE143ED8869D0B7E5861377FA8793E327BCBED3E",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/packages.rs",
+        "declared":  9028,
+        "length":  9028,
+        "sha256":  "9D7D81FEC35978059C7C2C993A8C6919E94807E7763FB90AF1D8D779B37706E6",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/page_input.rs",
+        "declared":  3202,
+        "length":  3202,
+        "sha256":  "41C4EEF4FA95E65254ED4AEB1C5741B68CA038EBC869ECFFA705CE2C7FCA16D2",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/paging.rs",
+        "declared":  4764,
+        "length":  4764,
+        "sha256":  "B7E0435177888897F00ABDAAB17E9DB63162D465DB0E1DD2412AE097AA4F5E11",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/panel_reset.rs",
+        "declared":  5719,
+        "length":  5719,
+        "sha256":  "65BCC57494FA594C3B84CA8B03B40CB1BBEA7A203D92F377487D5FA7E85499E3",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/placement.rs",
+        "declared":  8057,
+        "length":  8057,
+        "sha256":  "02FD667AEABC1E3E0EAB83C3C89AC1654DCFD1EE58BB57472580D8C20675814D",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/preview.rs",
+        "declared":  4668,
+        "length":  4668,
+        "sha256":  "7C3ABC03969CE52C5B56BF79C316D42E550BAF67C4E3265F9B0686E34AA99505",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/progress.rs",
+        "declared":  6922,
+        "length":  6922,
+        "sha256":  "D2DD390A73F135CC1734E75AC1516EC5D9AACC35CD0705A26D5DE62C2D0490D0",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/reader.rs",
+        "declared":  9482,
+        "length":  9482,
+        "sha256":  "D58AF4E35986AD7E1B5EDCB526D3B40D52735DFD4E7F387EA3859103C1CAA1AD",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/receipts.rs",
+        "declared":  5717,
+        "length":  5717,
+        "sha256":  "07707A1FB9317D63EE9D5F83F59E72B42F91ED5BA256D8A1D11B1BD950AA1EA6",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/recovery.rs",
+        "declared":  4282,
+        "length":  4282,
+        "sha256":  "0139293B08347B957E5D300832C8389F67DAF8C1DE69E79C3A1157D6E1F45B25",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/reminders.rs",
+        "declared":  5317,
+        "length":  5317,
+        "sha256":  "6B20CB5242356F89F7C2A7B05375DE8CE10A7D48E2CCF2ECA405EF7587DCAA94",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/reviews.rs",
+        "declared":  6475,
+        "length":  6475,
+        "sha256":  "8E40EEFE4E927314A678CF6B5FD0FBD30F0DE3D984EE0DFE61F4249534469A9C",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/revoke.rs",
+        "declared":  4031,
+        "length":  4031,
+        "sha256":  "B0BE371941E09E6DAE209953893AC5328FD69F99CD76663EB6F2EC3A34DA41A5",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/route_limits.rs",
+        "declared":  6489,
+        "length":  6489,
+        "sha256":  "45CB3CDDDC1AD27E7468FB3A92D833343694884A02442399FE8554BAC1E8E9C0",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/seeking.rs",
+        "declared":  7002,
+        "length":  7002,
+        "sha256":  "F24359B232E34516599F3602BA3F0884D392B15F9E6F7426C454B879AD0F7234",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/selection.rs",
+        "declared":  7280,
+        "length":  7280,
+        "sha256":  "5088496F9AB9ED1C214D97D3CC6E378E4375395A62AAC6F4537292ABFCC78C40",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/settings.rs",
+        "declared":  7009,
+        "length":  7009,
+        "sha256":  "456117EE673DF6AF2A8BBE2F7C8C35298F080D13D765F21A1663E73691B2F406",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/shell_state.rs",
+        "declared":  3441,
+        "length":  3441,
+        "sha256":  "FA258CE34B68B5DECE90E30E10DB82F68956757A3CDF94403FFA2D1C1DB37EB4",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/similarity.rs",
+        "declared":  11069,
+        "length":  11069,
+        "sha256":  "69B938656C8F1400DF749B76FF85BCB9E7A4008FE1282E8FC852ED49E6C18DBC",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/sources.rs",
+        "declared":  11744,
+        "length":  11744,
+        "sha256":  "0FE3FA7189982FBD01DE4FD90767A40ACDE26405AD35FEE6D1B78115BAF20790",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/transfer.rs",
+        "declared":  3349,
+        "length":  3349,
+        "sha256":  "5FF6AB5F6EDD65E5C6498C63F52BDE9CDEFCFC97EC38267E88413C23B6B1CD76",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/transport.rs",
+        "declared":  2501,
+        "length":  2501,
+        "sha256":  "4D29B14D5187A8A3A97EA363070FF34B53C424C8DA7CC6351F13D6075AC5F6A1",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/viewer.rs",
+        "declared":  5901,
+        "length":  5901,
+        "sha256":  "003F43C8CD35A92321F81B999911896519A971378DEA223AD047E0201D4AA1A2",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/contracts/watermark.rs",
+        "declared":  5248,
+        "length":  5248,
+        "sha256":  "21CF48E061DC70F0FEF380E2020F565789D2DD49AFC7703DB8EC5981608B77E6",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/crawl.rs",
+        "declared":  14844,
+        "length":  14844,
+        "sha256":  "25D4CCB73C0666CD071D07D8AE3247010BB081B5465B9FA36AD4347A8364F3C7",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/crawl_catalog.rs",
+        "declared":  19138,
+        "length":  19138,
+        "sha256":  "B51F52996EB7F6671344ED8515CE7B7AE5462A244126CEAC91797703674CFD7B",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/desktop.rs",
+        "declared":  6434,
+        "length":  6434,
+        "sha256":  "3A103F2CDA3FC276E2140665584654674794C169DAEADB96C8A04788A14E6484",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/desktop_fixture/mod.rs",
+        "declared":  765,
+        "length":  765,
+        "sha256":  "4C5D60ED37DDC3E6B24BF9F50EFDC8372A501448C7FD66B84C60096B04DDEDD5",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/download.rs",
+        "declared":  19635,
+        "length":  19635,
+        "sha256":  "8BB4A50AA7ECD839103EFBA03237A832A3AEAA522AF4FF443ACA8F4BA071D2A0",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/gallery.rs",
+        "declared":  13763,
+        "length":  13763,
+        "sha256":  "24081E8362C88921F6DA8289640CC0E19703FA5A260E435BDD2F63531217EE5A",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/gate.rs",
+        "declared":  1226,
+        "length":  1226,
+        "sha256":  "98AFB45E0D58873671B2AAC1FF0541B35BD10F45C7E82BD2D97E417ACACC3F5A",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/latency.rs",
+        "declared":  6559,
+        "length":  6559,
+        "sha256":  "9D2879E15F65AA5C1926EBB175BC6A77574FA315F02348F82CEB400A5B790E0C",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/login.rs",
+        "declared":  4686,
+        "length":  4686,
+        "sha256":  "AAE3F2886D1A5A03C760A943A999D811CF4EFCB7358039DB6D6E97577A8BEE59",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/loopback/mod.rs",
+        "declared":  591,
+        "length":  591,
+        "sha256":  "A0A2110F0847F31C9C0A07AE1697194AC37DD407181A308E2DA8998F83BA0DF7",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/matrix.rs",
+        "declared":  12165,
+        "length":  12165,
+        "sha256":  "9A58450BBDCC7A967A7F9FF4AFEEE960ADA72AF7747ACA0093FF296C40152B0D",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/originals/mod.rs",
+        "declared":  6576,
+        "length":  6576,
+        "sha256":  "AA94A401E3E2A50745F9279F1A656425B02241A796046AA5EE2C07DA504AB522",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/pairs_pixels.rs",
+        "declared":  3317,
+        "length":  3317,
+        "sha256":  "095F33EF8407B609B1FDF26A2102FD064CA33559B3F9D707C3EFFC5337CEAA80",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/pairs_round.rs",
+        "declared":  16049,
+        "length":  16049,
+        "sha256":  "0737D279C3774FDA0D94D5E7403E48EBEF7FE2F5C4C521C1238601329A33EB6C",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/parity.rs",
+        "declared":  218,
+        "length":  218,
+        "sha256":  "DCFA79D6C59EBB71156B27CAC9D823B293F4B6C9799EC236C8A3ADFCEFA28A66",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/projection.rs",
+        "declared":  5224,
+        "length":  5224,
+        "sha256":  "10A03C2A9AB04DBF8D16E8F8BA9C9575212CD246FAE489225569F312D4A19885",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/receipts/mod.rs",
+        "declared":  9309,
+        "length":  9309,
+        "sha256":  "1199087927F42DA70979A10CA67917F1C78FA31358F34A88585D9A0A4033FFD8",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/reverse_search/mod.rs",
+        "declared":  4028,
+        "length":  4028,
+        "sha256":  "48D42FBC16EB38A36304CCCF3E24AF88E04E56D03586B3A7080665A9C9A99BD4",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/review.rs",
+        "declared":  10172,
+        "length":  10172,
+        "sha256":  "0E7EDB9CB7262C1629AC58D61E753D3322DF8BFD072A57BEB7843F55276A153D",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/review_misc.rs",
+        "declared":  12342,
+        "length":  12342,
+        "sha256":  "5ED0CA027A8E801052165D8FF9675867752DC93DE13C1C2764B41449DEAB8C73",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/scale.rs",
+        "declared":  3022,
+        "length":  3022,
+        "sha256":  "332EC39DC15DA11603BD31CCA6EF37B32BEA275346A01E57FE92D61A8FFF72EB",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/static_formats.rs",
+        "declared":  4772,
+        "length":  4772,
+        "sha256":  "C7D5CA5EC53CDECCEC13799240E023837065579236ECFB3DEA36CF667FB7D875",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/storage.rs",
+        "declared":  13142,
+        "length":  13142,
+        "sha256":  "F59DDE498957912B990773BA23CB457F5ABC29E7AC9F93A6872DF315B8B2BE4B",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/storage_full.rs",
+        "declared":  10570,
+        "length":  10570,
+        "sha256":  "6AB30B0939113AFD6FAAF20186B9F237D45493E58DC890869EB92FF56D18CE3A",
+        "unchangedSinceBefore":  true
+    },
+    {
+        "path":  "native/tests/storage_package.rs",
+        "declared":  18478,
+        "length":  18478,
+        "sha256":  "C4E287E817C477CD54B238F4576B5240BFE234AD9D5FCFD8475F85CDC632956B",
+        "unchangedSinceBefore":  true
+    }
+]
