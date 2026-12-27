@@ -9,6 +9,11 @@ use std::{
 };
 use tempfile::TempDir;
 
+#[path = "pairs_round/recovery.rs"]
+mod recovery;
+#[path = "pairs_round/history.rs"]
+mod history;
+
 struct Lab {
     db: Connection,
     dir: TempDir,

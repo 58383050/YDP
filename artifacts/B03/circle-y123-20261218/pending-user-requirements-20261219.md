@@ -1191,3 +1191,17 @@
 - **已修正测试数据**　样例库的发布记录默认 pending_settle，两种管理备份均只收录已结算的发布记录。restored_reader.rs 在备份前将 160 条 released 记录设为 settled，保留候选状态、四页浏览、同时间戳已读、较新作品 47 未读及原包字节不变的断言。未改产品。[清单](../../refactor/pure-rust-parity/scope-b37.txt) 已更新为 2,743 B。
 - **静态实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b37-10-fix/check.txt) 退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b37-10-fix/native-l0.txt) 282/282，[仓库 L0](../../refactor/pure-rust-parity/astra-b37-10-fix/l0-final/validation.json) PASS，通用尺寸 checked=0。
 - **待验证**　Astra 未运行行为测试。下一步由 Group 同步清单后隔离复跑 B37-10，核实每日和手动备份均可独立恢复。原 WARNING 保留，未验收、未提交、未发布。
+
+### 2026-12-28 B38 后续业务与 UI 契约迁移
+
+- **基线**　[B37 Group 复跑](../../refactor/pure-rust-parity/group-rust-b37-report.md) 3,180/3,180，已提交 main f45c265e。
+- **已完成**　585 份输入、1,868 个声明位置已分域索引。53 份新增逐文件对照，134 份变更定位差异行并分组。新增 28 个黑盒测试，关联 26 份文件的 48 个声明位置，未改产品。[报告](../../refactor/pure-rust-parity/astra-test-migration-b38.md)及[契约表](../../refactor/pure-rust-parity/astra-b38/contracts.csv)。
+- **静态实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b38/check-handoff.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b38/native-l0-final.txt) 288/288，[仓库 L0](../../refactor/pure-rust-parity/astra-b38/l0-final/validation.json) 60 条路径 PASS，通用尺寸 checked=0。变动 Rust 文件最大 16,148 B。
+- **进行中 / WARNING**　尚未证明 585 份文件的全部独立义务等价。身份自动拆分、代理与真实登录、历史回补、UI 草稿和前景性能等仍待补核。保留原速率差异与实机 WARNING。Astra 未跑行为测试，未验收、未提交、未发布。下一步由 Group 按[清单](../../refactor/pure-rust-parity/scope-b38.txt)隔离验证，预估 3,208 项。
+
+### 2026-12-28 B38-12 同路径图片替换（seq 681）
+
+- **修复前 FAIL**　[Group 门禁](../../refactor/pure-rust-parity/group-rust-b38-report.md) 3,207/3,208，唯一失败项单独复跑仍报 download_incomplete。旧夹具在 PNG 的 IEND 后补零，未进入指纹比较。
+- **已修正夹具**　decoding.rs 改用无压缩、无滤波 PNG，共用中央四行，显式断言编码后等长且中点字节相同。保留同路径替换后 dHash 改变、还原后完整指纹一致的断言。[同步清单](../../refactor/pure-rust-parity/scope-b38.txt) 已更新为 3,569 B。未改产品。
+- **静态实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b38-12-fix/check.txt) 退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b38-12-fix/native-l0.txt) 288/288，[仓库 L0](../../refactor/pure-rust-parity/astra-b38-12-fix/l0/validation.json) PASS。
+- **待验证**　Astra 未运行行为测试。下一步由 Group 按清单同步后隔离复跑 B38-12，确认 B38 门禁结果。原 WARNING 保留，未验收、未提交、未发布。

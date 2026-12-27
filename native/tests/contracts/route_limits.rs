@@ -23,6 +23,47 @@ fn limited(site: &str, port: u16, at: i64, after: &str) -> Value {
     json!({"site":site,"port":port,"at":at,"result":"http_429","after":after})
 }
 
+// tests/integration/platform/239-node-429-failover.test.mjs
+// tests/unit/platform/239-node-429-cooldown.test.mjs (route scope only).
+#[test]
+fn all_ports_cooling_reopen_independently_without_shortening_a_repeated_limit() {
+    for site in ["Y", "P", "D", "WEIBO", "DEVIANTART"] {
+        timeline(
+            json!([
+                limited(site, 7911, 0, "5"),
+                start(site, 7912, 1),
+                limited(site, 7912, 2, "8"),
+                limited(site, 7912, 3, "1"),
+                start(site, 7911, 4999),
+                start(site, 7912, 4999),
+                start(site, 7911, 5000),
+                start(site, 7912, 8001),
+                start(site, 7912, 8002)
+            ]),
+            &[false, true, false, false, false, false, true, false, true],
+        );
+    }
+}
+
+#[test]
+fn non_rate_errors_do_not_impose_a_node_cooldown_or_cancel_an_existing_one() {
+    for code in ["http_401", "http_403", "http_404", "requires_login", "http_500"] {
+        timeline(
+            json!([
+                start("P", 7911, 0),
+                response("P", 7911, 1, code),
+                start("P", 7911, 1599),
+                start("P", 7911, 1600),
+                limited("P", 7911, 1700, "4"),
+                response("P", 7911, 1701, code),
+                start("P", 7911, 5699),
+                start("P", 7911, 5700)
+            ]),
+            &[true, false, false, true, false, false, false, true],
+        );
+    }
+}
+
 #[test]
 fn first_party_deadlines_are_inclusive_and_denials_do_not_move_them() {
     let mut events = vec![];
@@ -67,6 +108,25 @@ fn shared_proxy_keeps_independent_gallery_start_windows() {
         ]);
     }
     timeline(Value::Array(events), &[true, false, true].repeat(6));
+}
+
+// tests/integration/platform/phase6-supplemental-scheduling.test.mjs
+#[test]
+fn a_limited_supplement_never_delays_the_other_site_on_the_same_physical_port() {
+    for (limited_site, peer) in [("G", "R34"), ("R34", "G")] {
+        timeline(
+            json!([
+                start(limited_site, 7897, 10000),
+                limited(limited_site, 7897, 10000, "2"),
+                start(peer, 7897, 10000),
+                start("Y", 8377, 10000),
+                start(peer, 7897, 11000),
+                start(limited_site, 7897, 11999),
+                start(limited_site, 7897, 12000)
+            ]),
+            &[true, false, true, true, true, false, true],
+        );
+    }
 }
 
 #[test]

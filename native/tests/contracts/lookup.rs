@@ -22,6 +22,26 @@ fn result(dir: &TempDir, term: &str, expected: &str) {
 
 const EMPTY: &str = "暂无匹配的画师";
 
+// tests/unit/web/panel-header-and-candidates-ux.test.mjs
+#[test]
+fn artist_drawer_has_no_local_import_action_through_search_reset_and_theme_change() {
+    for (term, owner) in [
+        ("MyAlias", "Artist 2"),
+        ("uid7301", "Artist 10"),
+        ("yid43", "Artist 5"),
+        ("https://pixiv.net/users/73012", "Artist 2"),
+    ] {
+        let d = artists();
+        frame(d.path(), &[
+            "theme", "next", "artists", "visible=画师名 / 别名 / UID",
+            "absent=导入本地目录", SEARCH, &format!("paste={term}"), "label=搜索",
+            &format!("visible={owner}"), "visible=已选总数 1 · 当前筛选内已选 0",
+            "absent=导入本地目录", "label=重置筛选", "visible=已选 1",
+            "absent=导入本地目录", "back",
+        ], &["page=2/4 count=40 first=44 ", "artist=Studio 01 "]);
+    }
+}
+
 #[test]
 fn former_name_matches_an_interior_latin_fragment_without_renaming_the_row() {
     let dir = artists();

@@ -1,0 +1,21 @@
+Group,Files,RelatedOnly,Finding
+2,F002 F003 F005 F006 F007 F020 F026 F028 F033 F034 F224 F226 F362 F364 F580 F581,lookup roster artist_boundaries,查询、筛选、归属与只读入口可比；浏览器订阅、悬停时序、候选默认操作和跨窗口事件待核
+9,F009,failure_groups notices,同原因计数与最新任务已有；已下线路由原地提示待核
+10,F010 F011 F012 F013 F027 F240 F261,grant_scope login_formats,授权与端口隔离有断言；真实浏览器会话、账号备注、动态配置导入和跨标签去重待核
+36,F036 F164 F194,attribution post_owners,参与者与归属相关；首作者独立证据、协作署名及跨源更新待逐项核对
+42,F042 F116 F122 F426 F434,transfer @download,文件版本及任务结果相关；已有文件重下、单项停止与历史 HTTP 暴露边界待核
+43,F043 F044 F045 F046 F047 F048 F049 F050 F051 F386,inventory/archives @review,复查和确认有入口；双账号在途归档与延迟健康回写需并发对照
+53,F053 F138 F159 F162 F169 F199 F203 F204 F207 F445 F492,startup_switch sources,启动和名称回退有场景；建库扫描、改名触发、目录身份、缓存与首启构建待核
+55,F055 F056 F057 F058 F059 F060 F061 F062 F214,backup restored_reader @storage,补管理备份逐字标签；受限堆、跨日、哈希跳过、退出排空及恢复修订号待核
+64,F064 F071 F072 F074 F253 F295 F309 F310 F409 F515 F543,hd preview_lifetime,预览缓存和损坏恢复可比；首字节、请求队列读面、指纹合并和超时策略未逐项证明
+76,F076 F077 F078 F084 F252 F259 F411 F412 F416 F486 F487,inflight route_limits scheduler_hold,独立时钟及并发收据可比；仪表盘压缩、积压上限、封面唤醒合批和排队公平性未证
+172,F172 F174 F175 F176 F177 F187 F188 F206,identity binding_scope,补拆分与拒绝的勾选变化；同站人工放行、目录移动回滚及批量部分成功待核
+216,F216 F217 F218 F221 F222 F223,@review_misc @reverse_search/resume,补未决重开与零上传；旧 HTTP 装配、重启恢复列表和多目录接管仍需核对
+248,F248 F249 F263 F266 F270 F271 F277 F278 F281 F282 F283 F301,source_integrity sources,来源启停与回退相关；外部适配器、工作进程复用、合法目录名及原图核验协议未证
+254,F254 F255 F483,route_limits,仅有公开路由时钟；真实节点冲突、代理组解析和切换在外部
+315,F315 F316 F317 F318 F493 F507,@storage @desktop,持久化、进程与原生窗口相关；原服务静态路由、端口配置、CSP 和在线维护未等价
+320,F320 F321,sources priority_boundaries,来源排序可比；大小写旧键冲突和改名通知待核
+323,F323 F511 F526,similarity @pairs_round/history,补冷启动双活动轮和反向失败重试；旧分页读面及互斥条件需复核
+334,F334 F337 F338 F339 F340 F342 F344,dpy closure live_view frozen_views,补宽严模式与缺失文件；历史簇、重复代表、分页重排和多文档冻结待逐项核对
+350,F350 F385,工程,派单范围与审批记录，独立工程门禁
+357,F357,@review,待核公开操作已有入口；旧 HTTP 方法与路径白名单需单列

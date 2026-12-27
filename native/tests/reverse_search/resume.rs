@@ -3,6 +3,75 @@ use super::*;
 
 const SITES: [&str; 3] = ["/yande", "/iqdb", "/saucenao"];
 
+// tests/unit/phase4/phase4-misc-search-failure-card.test.mjs
+#[test]
+fn retry_changes_the_notice_kind_without_losing_or_duplicating_its_target() {
+    let (root, input) = sample();
+    let dir = root.path();
+    let initial = scan(dir, &input);
+    let original = fs::read(input.join("a.png")).unwrap();
+    let check = |code: &str, status: &str| {
+        let feed = run(dir, &["feed"]);
+        let cards = feed["cards"].as_array().unwrap();
+        assert_eq!(cards.len(), 1, "{feed}");
+        assert_eq!(cards[0]["code"], code);
+        let rows = cards[0]["items"].as_array().unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["id"], initial["items"][0]["id"]);
+        assert_eq!(rows[0]["batchId"], initial["id"]);
+        assert_eq!(rows[0]["state"], status);
+        assert_eq!(run(dir, &["batch","1"])["items"][0]["status"], status);
+    };
+    let fail = (503, json!({}));
+    advance(dir, vec![fail.clone(), empty(), empty()]);
+    check("misc_search_source_failed", "failed");
+    let (_, retry) = advance(dir, vec![fail]);
+    assert_eq!(retry, vec![("/yande".into(), original.clone())]);
+    check("misc_search_source_failed", "failed");
+    let unverified = candidates(json!([{"kind":"similar","artist":{"name":"guess"}}]));
+    let (_, last) = advance(dir, vec![unverified]);
+    assert_eq!(last, retry);
+    check("misc_search_no_evidence", "no_match");
+    assert_eq!(fs::read(input.join("a.png")).unwrap(), original);
+}
+
+// tests/integration/misc-search/526-restore-undecided.test.js
+// tests/integration/misc-search/526-can-continue-closeout.test.js
+#[test]
+fn undecided_results_survive_reopen_without_another_upload_until_explicit_resolution() {
+    for verdict in ["conflict", "no_match"] {
+        let (root, input) = sample();
+        let dir = root.path();
+        let file = input.join("a.png");
+        let bytes = fs::read(&file).unwrap();
+        scan(dir, &input);
+        let replies = if verdict == "conflict" {
+            vec![
+                candidates(json!([candidate(22,1),candidate(33,2)])),
+                proof(22,1), proof(33,2), empty(), empty(),
+            ]
+        } else {
+            let similar = json!({"kind":"similar","artist":{"name":"guess"}});
+            vec![candidates(json!([similar])), empty(), empty()]
+        };
+        let (batch, log) = advance(dir, replies);
+        assert_eq!(log.len(), if verdict == "conflict" { 5 } else { 3 });
+        assert_eq!(batch["items"][0]["status"], verdict);
+        assert_eq!(batch["groups"], json!([]));
+        assert_eq!(run(dir, &["close","1"])["remaining"], 1);
+        assert_eq!(run(dir, &["batch","1"]), batch);
+        assert_eq!(scan(dir, &input), batch);
+        let (reopened, requests) = advance(dir, vec![]);
+        assert!(requests.is_empty());
+        assert_eq!(reopened, batch);
+        assert!(!cli(dir, &["artist","1","1"]).status.success());
+        assert_eq!(run(dir, &["resolve","1","1"])["resolved"], true);
+        assert!(!cli(dir, &["resolve","1","1"]).status.success());
+        assert_eq!(fs::read(&file).unwrap(), bytes);
+        assert!(!input.join("not found/a.png").exists());
+    }
+}
+
 #[test]
 fn every_nonempty_failure_subset_retries_only_missing_evidence_before_moving() {
     for mask in 1..8 {

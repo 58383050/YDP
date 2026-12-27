@@ -4,6 +4,29 @@ fn trio() -> TempDir {
     seeded("UPDATE crawl_work SET release_state='candidate' WHERE work_id NOT BETWEEN 3 AND 5;")
 }
 
+// tests/integration/waterfall/view-ordering.test.js R02.
+#[test]
+fn fallback_date_and_click_target_switch_together_as_each_site_disappears() {
+    let d = trio();
+    inject(d.path(), "INSERT INTO work_source(work_id,source,source_pid,posted_at)
+        VALUES(3,'D','903',2),(3,'P','703',6);");
+    for (lost, first, post, url) in [
+        ("Y", 4, "P 703", "https://www.pixiv.net/artworks/703"),
+        ("P", 3, "D 903", "https://danbooru.donmai.us/posts/903"),
+    ] {
+        inject(d.path(), &format!("UPDATE work_source SET status='unavailable_confirmed'
+            WHERE work_id=3 AND source='{lost}'"));
+        let mut steps = vec!["open"];
+        if first == 4 {
+            steps.extend(["visible=Y 4", "label=›", "visible=Y 5", "label=›"]);
+        }
+        let link = format!("label={post}");
+        let target = format!("url={url}");
+        steps.extend(["absent=Y 3", &link, &target]);
+        frame(d.path(), &steps, &[&format!("count=3 first={first} "), "detail=3 "]);
+    }
+}
+
 #[test]
 fn missing_upload_dates_follow_every_known_date_even_when_discovered_first() {
     let dir = trio();

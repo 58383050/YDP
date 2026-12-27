@@ -4,6 +4,27 @@ use r275_lab::storage::Writer;
 use serde_json::json;
 
 const RUNNING: &str = "INSERT INTO similarity_round(id,artist_id,created_at) VALUES(2,1,200);";
+
+// tests/integration/similarity/105-grill-cold.test.mjs — D004.
+#[test]
+fn cold_badge_waits_for_every_older_active_round_in_either_completion_order() {
+    for ids in [[2, 3], [3, 2]] {
+        let d = seeded("INSERT INTO similarity_round(id,artist_id,created_at)
+            VALUES(2,1,100),(3,1,200);
+            INSERT INTO similarity_round(id,artist_id,created_at,status,completed_at,completed_seq)
+            VALUES(4,1,300,'completed',310,2)");
+        let root = d.path();
+        for (seq, id) in [3, 4].into_iter().zip(ids) {
+            let feed = status(root);
+            assert_eq!(feed["similarity"], "red");
+            assert_eq!(feed["cards"][0]["code"], "A01");
+            assert_eq!(feed["cards"][0]["count"], 1);
+            inject(root, &format!("UPDATE similarity_round SET status='completed',
+                completed_at=400+{seq},completed_seq={seq} WHERE id={id}"));
+        }
+        assert_eq!(status(root)["similarity"], "green");
+    }
+}
 const FAILED: &str = "INSERT INTO similarity_pair(artist_id,work_id,peer_work_id,pair_state,
     pair_origin,reason,created_at) VALUES(1,3,4,'failed','new','cover_unavailable',12);";
 

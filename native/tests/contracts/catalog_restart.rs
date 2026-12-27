@@ -33,6 +33,55 @@ pub(super) fn library() -> TempDir {
 fn empty(_: &str) -> (u16, &'static str) {
     (200, "[]")
 }
+
+// tests/integration/crawl/independent-sites.test.mjs 615/619/628/632
+// tests/integration/crawl/queue-blocking-remediation.test.mjs 1c.
+#[test]
+fn each_site_can_be_the_only_remaining_request_after_a_three_site_restart() {
+    let paths = ["/post.json?", "/posts.json?", "/ajax/user/77/profile/all"];
+    for blocked in paths {
+        let d = library();
+        let drain = |hold: bool| {
+            let mut report = Value::Null;
+            let calls = transport::observe(
+                move |_, path| {
+                    if hold && path.contains(blocked) {
+                        (429, b"{}".to_vec())
+                    } else if path.contains("/profile/all") {
+                        (200, br#"{"error":false,"body":{"illusts":{},"manga":[]}}"#.to_vec())
+                    } else {
+                        (200, b"[]".to_vec())
+                    }
+                },
+                |port| {
+                    report = json(d.path(), &["crawl", "run", "three", &format!("local:{port}"),
+                        "3", "11", "12", "14"]);
+                },
+            );
+            (report, calls)
+        };
+        let (before, calls) = drain(true);
+        assert_eq!(calls.len(), 3);
+        for path in paths {
+            assert_eq!(calls.iter().filter(|s| s.contains(path)).count(), 1);
+        }
+        let (held, calls) = drain(false);
+        assert!(calls.is_empty(), "{blocked}: {calls:?}");
+        assert_eq!(held, before);
+        inject(d.path(), "UPDATE crawl_task_event SET detail_json=
+            json_set(detail_json,'$.clock.cool',1,'$.clock.next',1) WHERE kind='native_http'");
+        let (done, calls) = drain(false);
+        assert_eq!(calls.len(), 1);
+        assert!(calls[0].contains(blocked));
+        for (i, path) in paths.iter().enumerate() {
+            let row = &done["tasks"][i];
+            assert_eq!(row["task"], before["tasks"][i]["task"]);
+            assert_eq!(row["status"], "done");
+            assert_eq!(row["requests"], if *path == blocked { 2 } else { 1 });
+        }
+        assert!(drain(false).1.is_empty());
+    }
+}
 fn first(_: &str) -> (u16, &'static str) {
     (200, r#"[{"id":501,"tags":"alice"}]"#)
 }

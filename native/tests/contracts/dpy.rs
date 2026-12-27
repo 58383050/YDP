@@ -1,5 +1,29 @@
 use super::*;
 
+// tests/integration/waterfall/653-r18-filter-modes.test.mjs
+#[test]
+fn strict_and_lenient_distinguish_a_missing_original_on_each_marker_platform() {
+    for site in ["Y", "P", "D"] {
+        let d = marked("UPDATE crawl_work SET release_state='candidate'
+            WHERE work_id NOT BETWEEN 5 AND 9;
+            INSERT INTO work_version(id,work_id,source,source_pid,created_at)
+            VALUES(7,7,'Y','7',1),(8,8,'Y','8',1);
+            INSERT INTO local_file(artist_id,rel_path,present,owned,version_id)
+            VALUES(1,'missing.webp',0,1,7),(1,'present.webp',1,1,8);");
+        if site != "Y" {
+            inject(d.path(), &format!("INSERT INTO work_source(work_id,source,source_pid,posted_at)
+                SELECT work_id,'{site}',source_pid,posted_at FROM work_source
+                WHERE source='Y' AND work_id BETWEEN 5 AND 9;
+                UPDATE dpy_marker SET platform='{site}'"));
+        }
+        placement::order(&d, &[6, 7, 9]);
+        inject(d.path(), "UPDATE ui_pref SET value='lenient' WHERE key='waterfall_strict'");
+        placement::order(&d, &[5, 6, 9]);
+        gui(d.path(), &["label=仅排除已下载"]);
+        placement::order(&d, &[6, 7, 9]);
+    }
+}
+
 const MARK: &str = "INSERT INTO ui_pref(key,value) VALUES('waterfall_strict','strict');
     INSERT INTO dpy_marker(artist_id,platform,boundary_work_id,updated_at) VALUES(1,'Y',6,100);";
 const RETRY: &str = "INSERT INTO crawl_task(id,round_id,artist_id,status,created_at,updated_at)

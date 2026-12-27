@@ -3,6 +3,8 @@ use serde_json::Value;
 use std::{path::Path, process::Command};
 #[path = "pairs_pixels/reencoding.rs"]
 mod reencoding;
+#[path = "pairs_pixels/decoding.rs"]
+mod decoding;
 
 fn invoke(dir: &Path, args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_r275-lab"))

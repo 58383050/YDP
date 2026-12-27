@@ -1,0 +1,20 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b38.txt",
+    "scopeSha256":  "2DF2F12DAB25151D551001B78DF36CE829BA5F8778446CC28B8B68A849AB4688",
+    "scopeCount":  288,
+    "copiedCount":  1,
+    "copied":  [
+                   {
+                       "path":  "native/tests/pairs_pixels/decoding.rs",
+                       "reason":  "hash",
+                       "before":  "0459A84D865BBE960FA685C529B833F69AA16CC3A1380712CF0D574952F52A80",
+                       "after":  "253E11A4291915B4BE1C0A5240F11EDAFEFFCE19086DE653E7F90951F6555A7B"
+                   }
+               ],
+    "unchangedCount":  287,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

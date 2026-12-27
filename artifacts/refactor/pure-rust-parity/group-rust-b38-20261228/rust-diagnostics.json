@@ -1,0 +1,16 @@
+{
+    "warningCount":  0,
+    "errorCount":  3,
+    "panicCount":  1,
+    "warnings":  [
+
+                 ],
+    "errors":  [
+                   "Error: \"download_incomplete\"",
+                   "error: test failed, to rerun pass `--test pairs_pixels`",
+                   "error: 1 target failed:"
+               ],
+    "panics":  [
+                   "thread \u0027decoding::same_length_and_midpoint_do_not_identify_a_replaced_image\u0027 (46160) panicked at tests\\pairs_pixels.rs:20:5:"
+               ]
+}

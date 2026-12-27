@@ -1,0 +1,54 @@
+File,Source,RelatedOnly,Finding
+F015,tests/e2e/dashboard/site-port-tabs.spec.js,native/tests/contracts/inventory/dashboard.rs,回到滚动位置且不重复上传纹理；端口卡顺序、悬停透明度和旧路由移除无等价断言
+F024,tests/e2e/settings/resolution-filter.spec.js,native/tests/contracts/dimensions/editor.rs,已测单次编辑与取消；补嵌套删除和开关往返；未核导入中草稿、迟到回执、非法输入
+F039,tests/integration/b03/perf-step25-red.test.js,native/tests/contracts/startup_switch.rs,前台切换与后台并行有场景；未对齐首帧、热预览和事件循环各项预算
+F054,tests/integration/b12/artist-rename-cache.test.mjs,native/tests/contracts/identity.rs,身份合并留本地名不证明自动改名；待核成功七日缓存、跳过与失败再查
+F068,tests/integration/cover/y-cover-no-full-original-probe.test.mjs,native/tests/contracts/hd.rs,动画标签能阻止传输；未测 JPEG 免原图与 PNG/APNG 远程前缀字节上限
+F087,tests/integration/crawl/637-candidate-gate-recovery.test.mjs,native/tests/pairs_round.rs,已有单站首轮门禁；补混站缺页、缺封面和账号恢复；未测永久耗尽、孤儿任务与超时唤醒
+F090,tests/integration/crawl/independent-sites.test.mjs,native/tests/contracts/catalog_restart.rs,单站冷却恢复已有；补三站轮流失败；慢站未完成时释放槽位和重扫优先级未核
+F098,tests/integration/crawl/queue-blocking-remediation.test.mjs,native/tests/contracts/scheduler_hold.rs,补可用站先走与重启；心跳、僵尸回收、晚到结果与抢占未等价
+F099,tests/integration/crawl/rescan-sweep-perf.test.mjs,native/tests/contracts/foreground_catalog.rs,有缓存导航与重扫并行；未证清扫成本、重复唤醒合并与中途切换延迟
+F100,tests/integration/crawl/work-dedup-y-slot-release.test.mjs,native/tests/contracts/catalog_restart.rs,目录断点可观察；去重后处理与目录槽位释放次序未测
+F101,tests/integration/crawl/y-post-catalog-decoupling.test.mjs,native/tests/contracts/foreground_catalog.rs,目录和浏览共存；单画师后处理仍运行时下一目录开始未测
+F102,tests/integration/crawl/y-site-blocking-recovery.test.mjs,native/tests/contracts/scheduler_hold.rs,并发调度相关；未验证排队取消、补站中止、合并请求独立取消及收回
+F103,tests/integration/db/step16-17.test.mjs,native/tests/storage.rs,WAL 提交、隔离和写入失败有覆盖；HTTP 投影、并发数和索引成本逐项待核
+F104,tests/integration/desktop/step24-tauri-shell.test.mjs,native/tests/desktop.rs,本地桌面交互可观察；WebView2 外壳、权限、关窗与快捷方式仍需实机
+F127,tests/integration/download/work-dedup-md5-backfill.test.mjs,native/tests/contracts/folding.rs,同作品多个来源可合并展示；不能证明原件落盘写 MD5 和跨作业免重下
+F168,tests/integration/identity/539-wiki-external-links.test.js,native/tests/contracts/links.rs,已有详情回链；非个人链接过滤与 Wiki 多站收集不在该断言内
+F180,tests/integration/identity/551-catalog-multi-account-split.test.mjs,native/tests/contracts/identity.rs,人工独立建档与保留归属已有；自动拆目录、包和附带账号转移待核
+F195,tests/integration/identity/folder-pixiv-conflict.test.mjs,native/tests/contracts/binding_scope.rs,候选冲突与账号所有权相关；自动发现时文件夹和 Pixiv 撞号仍待核
+F196,tests/integration/identity/local-catalog-detach-and-isolation.test.mjs,native/tests/contracts/identity.rs,手动归属不能被抢占；零网络剥离、缺标签拦截、逐画师失败隔离待核
+F197,tests/integration/identity/y-image-retry-and-lane-governance.test.mjs,native/tests/contracts/hd.rs,损坏原图能重试；身份通道优先级、背景配额和启动重试次数未核
+F198,tests/integration/image/step21.test.mjs,native/tests/pairs_pixels.rs,有灰度基准和像素差异；补并发无损格式及坏输入恢复；待核透明度、方向、质量与批内错误
+F256,tests/integration/platform/239-node-429-failover.test.mjs,native/tests/contracts/route_limits.rs,补双口同时冷却和非 429 负例；未证真实节点排序、并发单飞和外部手改保护
+F258,tests/integration/platform/239-port-fast-crawl.test.mjs,native/tests/contracts/route_limits.rs,时钟不含出口身份；默认口免检、共享探测与跨重启 IP 复用待核
+F260,tests/integration/platform/239-startup-port-fast-retry.test.mjs,native/tests/contracts/catalog_restart.rs,目录重试不能说明端口资格；有限快重试、取消和十分钟稳态待核
+F289,tests/integration/platform/clash-listener-sync-mihomo.test.mjs,-,缺真实 Mihomo 合并、重载与启动验证
+F303,tests/integration/platform/weibo-deviantart-verify-and-failover.test.mjs,native/tests/contracts/route_limits.rs,补两站冷却边界；真实登录响应、过期判定、持续传输故障切换待核
+F319,tests/integration/server/step22-rust-backend.test.mjs,native/tests/contracts/switch_wal.rs,桌面写入与读面衔接相关；旧回环协议帧、优先队列及进程退出未逐项证实
+F322,tests/integration/settings/import-select-only-new-artist.test.mjs,native/tests/contracts/artist_boundaries.rs,已有固定开关连续拆分；补开关变更、缺省、拒绝与关联；偏好包及其余导入入口待核
+F330,tests/integration/similarity/step18-20.test.mjs,native/tests/matrix.rs,已有迁移、回滚与稀疏投影；补多页边界缺口；跨备份双端映射和阈值待核
+F331,tests/integration/similarity/work-dedup-backfill-meta.test.mjs,native/tests/contracts/album_sources.rs,多来源按页展示已有；历史文件摘要、分类站回链及保留旧 work_id 尚无对应证据
+F332,tests/integration/similarity/work-dedup-backfill-strong.test.mjs,native/tests/pairs_round.rs,补缺图后补算、同站排除与幂等；未度量选中优先、解码次数和常数时间
+F345,tests/integration/waterfall/view-ordering.test.js,native/tests/contracts/chronology.rs,现有日期回填、缺日期保留和数字序；补跨站失效切换；普通更新与整轮重排分别见 live_view
+F346,tests/integration/web/step23-virtual-scroll.test.mjs,native/tests/contracts/layout.rs,补双布局滚动与缩放回程；大规模节点上界、跨窗口选区、动态行及旋转仍待核
+F444,tests/unit/identity/profile-search-and-import-discovery.test.mjs,native/tests/contracts/lookup.rs,本地身份查询有覆盖；跨站预识别、目录候选冲突及站点按钮排序待核
+F455,tests/unit/perf/diagnostics.test.mjs,native/tests/contracts/diagnostics.rs,补历史边界和脱敏；异步落盘轮转、看门狗与异常提供方未测
+F456,tests/unit/perf/foreground-settlement.test.mjs,native/tests/contracts/foreground_catalog.rs,背景目录期间可浏览；结算唤醒、读取让行与关闭回收未逐项证实
+F457,tests/unit/perf/new-site-gate-stall.test.mjs,native/tests/pairs_round.rs,补缺页和恢复；覆盖索引、大库启动补发与旧原生模块参数负例未折算
+F458,tests/unit/perf/panel-and-notifications-read-perf.test.mjs,native/tests/contracts/feed.rs,任务和提醒可读；增量读取次数与成本未核
+F459,tests/unit/perf/r3-native.test.mjs,native/tests/pairs_pixels.rs,补等长同中点替换；未验证进程内缓存、偏移缓冲区、索引回滚与慢图抢占
+F460,tests/unit/perf/r4-stream.test.mjs,native/tests/matrix.rs,历史投影与页键相关；有序单读次数和打包偏移边界未证
+F461,tests/unit/perf/r5-priority.test.mjs,native/tests/latency.rs,前景调度相关；回链让行、缓存索引、归档证据与并发占用仍需观测
+F462,tests/unit/perf/r6-startup.test.mjs,native/tests/contracts/startup_switch.rs,缓存切换有场景；慢响应、预热、身份排队与大批重扫吞吐待核
+F463,tests/unit/perf/r7-interaction.test.mjs,native/tests/contracts/live_view.rs,页面冻结和锚点可观察；外连接快照失效、SSE 合流和低缓存详情时延待核
+F464,tests/unit/perf/similarity-and-cover-recovery-perf.test.mjs,native/tests/pairs_round.rs,失败重试有场景；未测大批恢复耗时和完成通知成本
+F465,tests/unit/perf/sqlite-and-crawl-guardrails.test.mjs,native/tests/storage.rs,WAL 可用性已有；按域唤醒、封面就绪与写者开销未逐项核验
+F480,tests/unit/platform/239-node-429-cooldown.test.mjs,native/tests/contracts/route_limits.rs,补冷却截止及站点隔离；IP 别名、探测抑制与优选节点仍待核
+F497,tests/unit/platform/booru-artist.test.mjs,native/tests/contracts/lookup.rs,画师别名可匹配；图站别名记录转换和外链解析未核
+F499,tests/unit/platform/clash-listener-recovery.test.mjs,-,监听器不可用降级、合并并发、恢复端口与等待重载未核
+F500,tests/unit/platform/clash-listener-sync.test.mjs,-,配置缺口识别、默认监听、幂等热重载与重启持久化未核
+F506,tests/unit/platform/work-dedup-admission.test.mjs,native/tests/contracts/album_sources.rs,已关联页面的来源优先级有断言；不证明回链自动识别页码、双向准入和多图负例
+F530,tests/unit/similarity/r6-history.test.mjs,native/tests/matrix.rs,补反向历史与 32 位边界、多页缺口；未测旧生成器分批和显式跳过集合
+F547,tests/unit/waterfall/new-site-release.test.mjs,native/tests/contracts/closure.rs,已有完整簇、原件穿透与不可达负例；补混站徽标和确认水位；社团、TW 缩写与 SSE 待核
+F582,tests/unit/web/panel-header-and-candidates-ux.test.mjs,native/tests/contracts/lookup.rs,补无目录入口及四类搜索；提示文案有差异，单候选默认、暗色、按钮与主页作品页跳转待核

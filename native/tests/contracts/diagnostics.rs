@@ -8,6 +8,35 @@ fn report(dir: &TempDir) -> Value {
     json(dir.path(), &["review", "diagnostics"])
 }
 
+// tests/unit/perf/diagnostics.test.mjs — bounded public history and redaction.
+#[test]
+fn diagnostics_bound_both_histories_and_drop_inline_secrets_before_export() {
+    let d = seeded(TASK);
+    for n in [199, 200, 201] {
+        inject(d.path(), &format!(r#"
+            DELETE FROM log_entry;
+            DELETE FROM crawl_task_event;
+            WITH RECURSIVE ids(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM ids WHERE i<{n})
+            INSERT INTO log_entry(ts,category,level,message,detail_json)
+            SELECT i,'port','ERROR','Authorization: Bearer synthetic-secret',
+                '{{"url":"https://synthetic-secret@example.invalid/"}}' FROM ids;
+            INSERT INTO crawl_task_event(task_id,ts,kind,detail_json)
+            SELECT 10,ts,'native_http','{{"result":"http_429","nested":{{"cookie":"synthetic-secret"}}}}'
+            FROM log_entry ORDER BY ts;
+        "#));
+        let data = report(&d);
+        assert!(!data.to_string().contains("synthetic-secret"));
+        let expected: Vec<_> = (1..=n).rev().take(200).collect();
+        for key in ["requests", "errors"] {
+            let rows = data[key].as_array().unwrap();
+            let actual: Vec<_> = rows.iter().map(|r| r["ts"].as_i64().unwrap()).collect();
+            assert_eq!(actual, expected, "{key} at {n}");
+        }
+        assert!(data["requests"].as_array().unwrap().iter().all(|r| r["http"] == 429));
+        assert_eq!(report(&d), data);
+    }
+}
+
 #[test]
 fn errors_omit_paths_and_nested_credentials_and_exclude_routine_messages() {
     let dir = seeded(

@@ -2,6 +2,30 @@
 use super::*;
 use std::fs;
 
+// tests/integration/backup/6-managed-tags-evidence.test.mjs — GM-246.
+#[test]
+fn daily_and_manual_artifacts_keep_exact_typed_tag_evidence_and_its_source() {
+    let tags = r#"{"tags":["Orchid","Garden","blue_sky","青空"],"types":{"Orchid":"artist","Garden":"copyright","blue_sky":"general","青空":"general"}}"#;
+    let source = seeded(&format!(
+        "UPDATE crawl_work SET settlement='settled' WHERE release_state='released';
+         INSERT INTO work_meta(work_id,tags_json,meta_source,updated_at)
+         VALUES(3,'{tags}','Y',1700000001234);"
+    ));
+    let root = source.path();
+    let daily = backup::daily(root);
+    run(root, &["storage", "export", "tags.db"]);
+    for path in [daily, root.join("tags.db")] {
+        let db = Connection::open_with_flags(&path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .unwrap();
+        let row: (String, String) = db.query_row(
+            "SELECT tags_json,meta_source FROM work_meta WHERE work_id=3",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        ).unwrap();
+        assert_eq!(row, (tags.to_owned(), "Y".to_owned()), "{path:?}");
+    }
+}
+
 #[test]
 fn a_read_batch_stays_read_and_a_newer_batch_survives_both_backup_paths() {
     // Both backup paths retain only settled releases. Keep all four gallery pages.

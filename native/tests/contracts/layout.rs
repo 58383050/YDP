@@ -297,3 +297,34 @@ fn switching_back_to_masonry_restores_every_card_rectangle() {
         near(a.h, b.h);
     }
 }
+
+// tests/integration/web/step23-virtual-scroll.test.mjs 650/651, 664/746.
+#[test]
+fn both_layouts_keep_the_second_page_through_scroll_resize_and_return() {
+    for mode in [false, true] {
+        let d = sample();
+        let mut steps = vec!["viewport=1200x440"];
+        if mode {
+            steps.push("layout");
+        }
+        steps.push("next");
+        let before = boxes(d.path(), &steps);
+        assert_eq!(before.len(), 40);
+        // Each headless launch persists layout. Use the saved mode on restart.
+        let (last, after) = geometry(d.path(), &[
+            "viewport=1200x440", "next", "hover=500,300", "scroll=-350",
+            "viewport=900x440", "idle", "viewport=1200x440", "hover=500,300",
+            "scroll=1200", "idle",
+        ]);
+        assert!(last.contains("page=2/4 count=40 first=41 painted=true"), "{last}");
+        assert!(live_view::offset(&last).abs() < 0.1, "{last}");
+        assert_eq!(after.len(), before.len());
+        for (i, (a, b)) in before.iter().zip(after).enumerate() {
+            assert_eq!((a.id, b.id), (41 + i as u32, 41 + i as u32));
+            near(a.x, b.x);
+            near(a.y, b.y);
+            near(a.w, b.w);
+            near(a.h, b.h);
+        }
+    }
+}

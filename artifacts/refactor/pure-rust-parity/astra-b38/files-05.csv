@@ -1,0 +1,111 @@
+File,Source,Since_aa203ffa,SeqHint,Domain,Declarations,AddedTitles,EditedAssertions,B38Partial,ReviewBoundary
+F422,tests/unit/crawl/631-rescan-queues.test.mjs,存量,631,crawl,1,0,0,,分站调度、抢占、恢复和发布条件
+F423,tests/unit/crawl/637-publication-scan.test.mjs,存量,637,crawl,1,0,0,,分站调度、抢占、恢复和发布条件
+F424,tests/unit/crawl/683-admission-cost.test.mjs,存量,683,matrix,3,0,0,,页身份、重试、历史重用、簇及发布
+F425,tests/unit/download/1030-booru-filename.test.mjs,存量,1030,download,6,0,0,,文件归属、重试、占用、版本与撤销
+F426,tests/unit/download/1031-single-task-stop.test.js,变更,1031,download,3,0,1,,文件归属、重试、占用、版本与撤销
+F427,tests/unit/download/1031-stop-button-ui.test.mjs,存量,1031,download,2,0,0,,文件归属、重试、占用、版本与撤销
+F428,tests/unit/download/1066-absent-session-stop-at-source.test.js,存量,,login,3,0,0,,授权失效、账号与出口隔离及真实登录
+F429,tests/unit/download/1066-headers.test.js,存量,,download,2,0,0,,文件归属、重试、占用、版本与撤销
+F430,tests/unit/download/1066-stream-no-content-length.test.js,存量,,download,2,0,0,,文件归属、重试、占用、版本与撤销
+F431,tests/unit/download/1066-stream-truncated-admission.test.js,存量,,download,2,0,0,,文件归属、重试、占用、版本与撤销
+F432,tests/unit/download/699-preview-request.test.mjs,存量,699,download,4,0,0,,文件归属、重试、占用、版本与撤销
+F433,tests/unit/download/708-card-file.test.mjs,存量,708,download,4,0,0,,文件归属、重试、占用、版本与撤销
+F434,tests/unit/download/708-download-boundaries.test.js,变更,708,download,1,1,0,,文件归属、重试、占用、版本与撤销
+F435,tests/unit/download/720-file-read-error-retry.test.js,存量,,download,1,0,0,,文件归属、重试、占用、版本与撤销
+F436,tests/unit/download/720-obtained-size-admission.test.js,存量,,download,5,0,0,,文件归属、重试、占用、版本与撤销
+F437,tests/unit/download/720-reject-release-retry.test.js,存量,,download,1,0,0,,文件归属、重试、占用、版本与撤销
+F438,tests/unit/download/726-occupancy-single-authority.test.mjs,存量,726,download,2,0,0,,文件归属、重试、占用、版本与撤销
+F439,tests/unit/download/734-site-queues.test.mjs,存量,734,download,1,0,0,,文件归属、重试、占用、版本与撤销
+F440,tests/unit/download/r16-card-states.test.js,存量,,download,5,0,0,,文件归属、重试、占用、版本与撤销
+F441,tests/unit/identity/562-gallery-names.test.mjs,存量,562,identity,3,0,0,,身份归属、候选操作、社团、目录与勾选
+F442,tests/unit/identity/835-discovery-normalization.test.mjs,存量,835,identity,5,0,0,,身份归属、候选操作、社团、目录与勾选
+F443,tests/unit/identity/import-graph.test.js,存量,,structure,4,0,0,,实现边界，核对工程门禁
+F444,tests/unit/identity/profile-search-and-import-discovery.test.mjs,新增,,identity,6,6,0,,外链收集、同地多号拆分、别名与原档隔离
+F445,tests/unit/library/592-firstparty-name.test.mjs,变更,592,library,1,0,0,,本地发现、在盘状态、导入与冲突处理
+F446,tests/unit/library/domain-boundary.test.js,存量,,structure,3,0,0,,实现边界，核对工程门禁
+F447,tests/unit/misc-search/522-single-source-catalog.test.js,存量,522,reverse,2,0,0,,目录接管、未决重开、查询停止与原件去向
+F448,tests/unit/misc-search/525-view-artist.test.js,存量,525,reverse,7,0,0,,目录接管、未决重开、查询停止与原件去向
+F449,tests/unit/misc-search/526-can-continue.test.js,存量,526,reverse,7,0,0,,目录接管、未决重开、查询停止与原件去向
+F450,tests/unit/misc-search/526-continue-batch.test.js,存量,526,reverse,6,0,0,,目录接管、未决重开、查询停止与原件去向
+F451,tests/unit/misc-search/526-persist-undecided.test.js,存量,526,reverse,7,0,0,,目录接管、未决重开、查询停止与原件去向
+F452,tests/unit/misc-search/526-repository-surface.test.js,存量,526,reverse,1,0,0,,目录接管、未决重开、查询停止与原件去向
+F453,tests/unit/misc-search/526-restore-plan.test.js,存量,526,reverse,4,0,0,,目录接管、未决重开、查询停止与原件去向
+F454,tests/unit/notifications/1053-important-order.test.js,存量,1053,notice,3,0,0,,错误合并与历史跳转
+F455,tests/unit/perf/diagnostics.test.mjs,新增,,perf,6,6,0,B38-22,前景时延、SSE 合流及诊断采样
+F456,tests/unit/perf/foreground-settlement.test.mjs,新增,,perf,5,5,0,,候选缺页、超时和大批唤醒
+F457,tests/unit/perf/new-site-gate-stall.test.mjs,新增,,arrival,4,4,0,B38-04 B38-05,候选缺页、超时和大批唤醒
+F458,tests/unit/perf/panel-and-notifications-read-perf.test.mjs,新增,,perf,2,2,0,,前景时延、SSE 合流及诊断采样
+F459,tests/unit/perf/r3-native.test.mjs,新增,,perf,5,5,0,B38-12,格式和批处理边界、透明封面
+F460,tests/unit/perf/r4-stream.test.mjs,新增,,perf,3,3,0,,密集历史偏移、回滚与分页
+F461,tests/unit/perf/r5-priority.test.mjs,新增,,perf,7,7,0,,前景时延、SSE 合流及诊断采样
+F462,tests/unit/perf/r6-startup.test.mjs,新增,,perf,4,4,0,,前景时延、SSE 合流及诊断采样
+F463,tests/unit/perf/r7-interaction.test.mjs,新增,,perf,5,5,0,,前景时延、SSE 合流及诊断采样
+F464,tests/unit/perf/similarity-and-cover-recovery-perf.test.mjs,新增,,matrix,2,2,0,,前景时延、SSE 合流及诊断采样
+F465,tests/unit/perf/sqlite-and-crawl-guardrails.test.mjs,新增,,perf,3,3,0,,前景时延、SSE 合流及诊断采样
+F466,tests/unit/phase4/phase4-badge-layer.test.mjs,存量,,reader,3,0,0,,分页保位、筛选、虚拟滚动、可见控件与交互
+F467,tests/unit/phase4/phase4-circle-tag-color.test.mjs,存量,,reader,4,0,0,,分页保位、筛选、虚拟滚动、可见控件与交互
+F468,tests/unit/phase4/phase4-import-artist.test.mjs,存量,,ports,6,0,0,,代理节点、冷却、限速、资格探测及异常恢复
+F469,tests/unit/phase4/phase4-misc-folder-path.test.mjs,存量,,reader,5,0,0,,分页保位、筛选、虚拟滚动、可见控件与交互
+F470,tests/unit/phase4/phase4-misc-search-entry-and-original.test.mjs,存量,,reverse,7,0,0,,目录接管、未决重开、查询停止与原件去向
+F471,tests/unit/phase4/phase4-misc-search-failure-card.test.mjs,存量,,reverse,5,0,0,B38-28,目录接管、未决重开、查询停止与原件去向
+F472,tests/unit/phase4/phase4-resolution-filter-model.test.mjs,存量,,filter,7,0,0,,嵌套条件、包导入草稿、回执与逐页筛选
+F473,tests/unit/phase4/phase4-source-version-admission.test.mjs,存量,,reader,5,0,0,,分页保位、筛选、虚拟滚动、可见控件与交互
+F474,tests/unit/platform/1036-image-site-order.test.mjs,存量,1036,platform,2,0,0,,站点词典与展示顺序
+F475,tests/unit/platform/1091-binding-registration.test.mjs,存量,1091,platform,1,0,0,,站点词典与展示顺序
+F476,tests/unit/platform/1098-artist-record-links.test.mjs,存量,1098,platform,12,0,0,,站点词典与展示顺序
+F477,tests/unit/platform/1098-private-login.test.mjs,存量,1098,login,2,0,0,,授权失效、账号与出口隔离及真实登录
+F478,tests/unit/platform/212-dynamic-site-ports.test.mjs,存量,212,ports,8,0,0,,代理节点、冷却、限速、资格探测及异常恢复
+F479,tests/unit/platform/221-port-fairness.test.mjs,存量,221,login,2,0,0,,授权失效、账号与出口隔离及真实登录
+F480,tests/unit/platform/239-node-429-cooldown.test.mjs,新增,239,ports,4,4,0,B38-14,动态出口身份、实际节点切换与登录探测
+F481,tests/unit/platform/239-pixiv-node-probe.test.mjs,存量,239,ports,3,0,0,,代理节点、冷却、限速、资格探测及异常恢复
+F482,tests/unit/platform/239-pixiv-node-ranking.test.mjs,存量,239,ports,6,0,0,,代理节点、冷却、限速、资格探测及异常恢复
+F483,tests/unit/platform/239-site-node.test.mjs,变更,239,listeners,4,2,0,,监听器配置合并、外部手改保护与热重载
+F484,tests/unit/platform/574-hash-yield.test.mjs,存量,574,platform,1,0,0,,站点词典与展示顺序
+F485,tests/unit/platform/594-gallery-frames.test.mjs,存量,594,platform,2,0,0,,站点词典与展示顺序
+F486,tests/unit/platform/821-bilibili-backlog.test.mjs,变更,821,ports,4,1,0,,代理节点、冷却、限速、资格探测及异常恢复
+F487,tests/unit/platform/821-catalog-pressure.test.mjs,变更,821,ports,2,0,1,,代理节点、冷却、限速、资格探测及异常恢复
+F488,tests/unit/platform/821-gallery-preparation.test.mjs,存量,821,ports,5,0,0,,代理节点、冷却、限速、资格探测及异常恢复
+F489,tests/unit/platform/821-rule34-catalog.test.mjs,存量,821,ports,2,0,0,,代理节点、冷却、限速、资格探测及异常恢复
+F490,tests/unit/platform/821-rule34-requests.test.mjs,存量,821,ports,1,0,0,,代理节点、冷却、限速、资格探测及异常恢复
+F491,tests/unit/platform/832-rename-yield.test.mjs,存量,832,rename,1,0,0,,改名顺序、缓存有效期、文件冲突及回滚
+F492,tests/unit/platform/835-firstparty.test.mjs,变更,835,identity,5,1,0,,身份归属、候选操作、社团、目录与勾选
+F493,tests/unit/platform/91-cache-maintenance.test.mjs,变更,,platform,2,1,0,,站点词典与展示顺序
+F494,tests/unit/platform/92-retry-capacity.test.mjs,存量,,settings,1,0,0,,偏好持久化、迁移、来源优先级
+F495,tests/unit/platform/93-independent-queues.test.mjs,存量,93,platform,2,0,0,,站点词典与展示顺序
+F496,tests/unit/platform/accounts-repository.test.js,存量,,login,4,0,0,,授权失效、账号与出口隔离及真实登录
+F497,tests/unit/platform/booru-artist.test.mjs,新增,,platform,2,2,0,,外链收集、同地多号拆分、别名与原档隔离
+F498,tests/unit/platform/cache-governor.test.js,存量,,platform,6,0,0,,站点词典与展示顺序
+F499,tests/unit/platform/clash-listener-recovery.test.mjs,新增,,listeners,4,4,0,,Mihomo 合并、恢复及热重载
+F500,tests/unit/platform/clash-listener-sync.test.mjs,新增,,listeners,5,5,0,,Mihomo 合并、恢复及热重载
+F501,tests/unit/platform/connection-state.test.js,存量,,platform,4,0,0,,站点词典与展示顺序
+F502,tests/unit/platform/egress-whitelist.test.js,存量,,ports,4,0,0,,代理节点、冷却、限速、资格探测及异常恢复
+F503,tests/unit/platform/port-pool-eligibility.test.js,存量,,ports,9,0,0,,代理节点、冷却、限速、资格探测及异常恢复
+F504,tests/unit/platform/port-pool-slots.test.js,存量,,ports,5,0,0,,代理节点、冷却、限速、资格探测及异常恢复
+F505,tests/unit/platform/port-qualification.test.js,存量,,ports,13,0,0,,代理节点、冷却、限速、资格探测及异常恢复
+F506,tests/unit/platform/work-dedup-admission.test.mjs,新增,,dedup,4,4,0,,历史三阶段回补、MD5、跨站回链对页
+F507,tests/unit/server/config.test.js,变更,,host,1,1,0,,进程、协议、数据库及桌面窗口行为
+F508,tests/unit/similarity/1068-scope-cluster-projection.test.js,存量,1068,matrix,2,0,0,,页身份、重试、历史重用、簇及发布
+F509,tests/unit/similarity/676-cluster-persist.test.js,存量,676,matrix,2,0,0,,页身份、重试、历史重用、簇及发布
+F510,tests/unit/similarity/676-repository-surface.test.js,存量,676,matrix,4,0,0,,页身份、重试、历史重用、簇及发布
+F511,tests/unit/similarity/676-round-view-commutual.test.js,变更,676,matrix,4,0,0,,页身份、重试、历史重用、簇及发布
+F512,tests/unit/similarity/676-store-commutual.test.js,存量,676,matrix,2,0,0,,页身份、重试、历史重用、簇及发布
+F513,tests/unit/similarity/680-cluster-order.test.js,存量,680,matrix,1,0,0,,页身份、重试、历史重用、簇及发布
+F514,tests/unit/similarity/681-content-digest.test.mjs,存量,681,matrix,1,0,0,,页身份、重试、历史重用、簇及发布
+F515,tests/unit/similarity/681-fingerprint-reuse.test.mjs,变更,681,matrix,1,1,0,,页身份、重试、历史重用、簇及发布
+F516,tests/unit/similarity/683-admission-writes.test.mjs,存量,683,matrix,1,0,0,,页身份、重试、历史重用、簇及发布
+F517,tests/unit/similarity/683-cooperative-scan.test.mjs,存量,683,matrix,4,0,0,,页身份、重试、历史重用、簇及发布
+F518,tests/unit/similarity/683-extension-settle.test.js,存量,683,matrix,3,0,0,,页身份、重试、历史重用、簇及发布
+F519,tests/unit/similarity/683-list-pair-failures.test.js,存量,683,matrix,4,0,0,,页身份、重试、历史重用、簇及发布
+F520,tests/unit/similarity/683-pair-failure.test.js,存量,683,matrix,4,0,0,,页身份、重试、历史重用、簇及发布
+F521,tests/unit/similarity/683-pair-key-single-source.test.js,存量,683,matrix,3,0,0,,页身份、重试、历史重用、簇及发布
+F522,tests/unit/similarity/683-round-cover-skip.test.mjs,存量,683,matrix,1,0,0,,页身份、重试、历史重用、簇及发布
+F523,tests/unit/similarity/684-group-identity.test.js,存量,684,matrix,2,0,0,,页身份、重试、历史重用、簇及发布
+F524,tests/unit/similarity/684-live-cluster-projection.test.js,存量,684,matrix,1,0,0,,页身份、重试、历史重用、簇及发布
+F525,tests/unit/similarity/684-run-pending-idempotent.test.js,存量,684,matrix,1,0,0,,页身份、重试、历史重用、簇及发布
+F526,tests/unit/similarity/685-paged-history.test.mjs,变更,685,matrix,2,1,0,,页身份、重试、历史重用、簇及发布
+F527,tests/unit/similarity/689-round-reorder.test.js,存量,689,notice,1,0,0,,错误合并与历史跳转
+F528,tests/unit/similarity/comparator.test.js,存量,,matrix,4,0,0,,页身份、重试、历史重用、簇及发布
+F529,tests/unit/similarity/pairing.test.js,存量,,matrix,6,0,0,,页身份、重试、历史重用、簇及发布
+F530,tests/unit/similarity/r6-history.test.mjs,新增,,matrix,1,1,0,B38-17,密集历史偏移、回滚与分页
+F531,tests/unit/waterfall/646-card-identity.test.js,存量,646,reader,1,0,0,,分页保位、筛选、虚拟滚动、可见控件与交互
