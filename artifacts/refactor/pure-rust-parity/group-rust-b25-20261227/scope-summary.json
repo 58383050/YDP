@@ -1,0 +1,40 @@
+{
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b25.txt",
+    "scopeSha256":  "02B775365FCEBC5195950C08ED7500B5174D2D7EDE9E4A599D7945E3109F2F32",
+    "scopeCount":  231,
+    "uniqueCount":  231,
+    "duplicateCount":  0,
+    "duplicates":  [
+
+                   ],
+    "previousScope":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b24.txt",
+    "previousCount":  228,
+    "addedCount":  3,
+    "addedPaths":  [
+                       "native/tests/contracts/catalog/observation.rs",
+                       "native/tests/contracts/inventory/inspection.rs",
+                       "native/tests/contracts/inventory/separation.rs"
+                   ],
+    "removedCount":  0,
+    "removedPaths":  [
+
+                     ],
+    "changedCount":  3,
+    "changedEntries":  [
+                           {
+                               "path":  "native/tests/contracts/catalog.rs",
+                               "before":  10112,
+                               "after":  10129
+                           },
+                           {
+                               "path":  "native/tests/contracts/inventory.rs",
+                               "before":  7368,
+                               "after":  7688
+                           },
+                           {
+                               "path":  "native/tests/contracts/inventory/operations.rs",
+                               "before":  9372,
+                               "after":  9383
+                           }
+                       ]
+}

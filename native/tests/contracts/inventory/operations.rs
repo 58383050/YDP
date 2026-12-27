@@ -7,7 +7,7 @@ pub(super) const FAILED: &str =
     "INSERT INTO download_task(artist_id,work_id,page_index,url,ext,target_rel_path,
     status,attempts,run_epoch,created_at,updated_at,last_error,source)
     VALUES(1,3,0,'','png','cold.png','failed',81,1,1,4102444800000,'download_connection','Y');";
-const SAVED: &str =
+pub(super) const SAVED: &str =
     "INSERT INTO download_task(artist_id,work_id,page_index,url,ext,target_rel_path,
     status,attempts,run_epoch,created_at,updated_at,completed_at,source)
     VALUES(1,4,0,'','png','old.png','completed',1,1,1,2,2,'Y');";

@@ -1,0 +1,21 @@
+{
+    "previousLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b24-rerun-20261227\\logs\\rust-test.stdout.log",
+    "previousPassed":  1468,
+    "previousFailed":  0,
+    "currentPassedContains":  1468,
+    "missingCount":  0,
+    "missing":  [
+
+                ],
+    "prevFailedNowPass":  [
+
+                          ],
+    "prevFailedStillFail":  [
+
+                            ],
+    "newPassCount":  105,
+    "newFailCount":  0,
+    "newFails":  [
+
+                 ]
+}

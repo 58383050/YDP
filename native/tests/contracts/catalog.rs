@@ -1,5 +1,6 @@
 use super::*;
 use crate::loopback;
+mod observation;
 use std::{
     io::{BufRead, BufReader, Write},
     net::{TcpListener, TcpStream},

@@ -120,3 +120,14 @@ mod task_history;
 mod adjudication;
 mod artist_scope;
 mod login_switch;
+mod separation;
+mod inspection;
+
+fn start_observed_round(root: &Path) {
+    inject(root, "INSERT INTO crawl_round(id,batch_id,kind,status,started_at)
+        VALUES(25,'native/observation','incremental','running',1);");
+}
+
+fn observed_round(root: &Path) -> Value {
+    json(root, &["crawl", "monitor", "observation"])
+}

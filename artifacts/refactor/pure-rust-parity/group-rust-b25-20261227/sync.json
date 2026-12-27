@@ -1,0 +1,47 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b25.txt",
+    "scopeSha256":  "02B775365FCEBC5195950C08ED7500B5174D2D7EDE9E4A599D7945E3109F2F32",
+    "scopeCount":  231,
+    "copiedCount":  6,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/catalog.rs",
+                       "reason":  "hash",
+                       "before":  "F5BDAF22A8E1E5B58EC8067742A7B82A2FAC4D4357063FEC1115920FC89AAE5B",
+                       "after":  "91DCC4D3BE4F998ADE1E05602DDFC8EE3F0594CC7868CDB48A77E46D9AE1C11A"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/observation.rs",
+                       "reason":  "missing",
+                       "sha256":  "985AC24DF5EF1E09C9363ADB8464C89B16764D0527D30EEDA248870F579E39A9"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory.rs",
+                       "reason":  "hash",
+                       "before":  "A3E51B98224B7F42A982917A040BF581590FF9BC0E7F50956F6A66BFB0D2B529",
+                       "after":  "5F55991631D4FE11CF8C051169228F9D3E348AEF9E4C05C965D53BE3C9D7CA4D"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/inspection.rs",
+                       "reason":  "missing",
+                       "sha256":  "0061B04980C0076FCE974972C141223A6931B31069D39398B2658D3FE69F760D"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/operations.rs",
+                       "reason":  "hash",
+                       "before":  "3F573735EEE8FB8D3F6756DA2DA20144CE5F4478B27236EA292CFFD9E2DD4599",
+                       "after":  "554DA3F0F3910064ED4CFC459637870D53621A535EF3C2F864EDAC24DBC0EF6F"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/separation.rs",
+                       "reason":  "missing",
+                       "sha256":  "24CDC884D3DED2EAD0A6055425DAF8E08B3E2D6F25B247C360EC64F2614C67EE"
+                   }
+               ],
+    "unchangedCount":  225,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

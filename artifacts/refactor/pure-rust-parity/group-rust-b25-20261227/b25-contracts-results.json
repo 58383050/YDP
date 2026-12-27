@@ -1,0 +1,2076 @@
+{
+    "associationRowCount":  114,
+    "associationRowsPassed":  114,
+    "associationRowsFailed":  0,
+    "uniqueTotal":  105,
+    "passed":  105,
+    "failed":  0,
+    "missing":  0,
+    "failedIds":  [
+
+                  ],
+    "missingIds":  [
+
+                   ],
+    "passedIds":  [
+                      "contracts::catalog::observation::candidate_ids_are_not_details_or_image_pages",
+                      "contracts::catalog::observation::catalog_with_display_urls_does_not_fetch_originals_for_format_detection",
+                      "contracts::catalog::observation::empty_rescan_is_not_a_deletion_certificate",
+                      "contracts::catalog::observation::invalid_owner_or_incomplete_response_never_earns_detail_credit",
+                      "contracts::catalog::observation::malformed_second_page_must_be_retried_before_end_of_catalog",
+                      "contracts::catalog::observation::no_dispatch_after_downloads",
+                      "contracts::catalog::observation::no_initial_probe",
+                      "contracts::catalog::observation::no_request_on_return",
+                      "contracts::catalog::observation::no_switch_on_refresh",
+                      "contracts::catalog::observation::reopen_pending_pid",
+                      "contracts::catalog::observation::restore_without_retry",
+                      "contracts::inventory::inspection::after_scroll",
+                      "contracts::inventory::inspection::auto_only",
+                      "contracts::inventory::inspection::collapse_without_retry",
+                      "contracts::inventory::inspection::failed_pid",
+                      "contracts::inventory::inspection::history_by_artist",
+                      "contracts::inventory::inspection::keyboard_reopen",
+                      "contracts::inventory::inspection::no_approval",
+                      "contracts::inventory::inspection::no_cache_management",
+                      "contracts::inventory::inspection::no_confirmation",
+                      "contracts::inventory::inspection::no_data_cleanup",
+                      "contracts::inventory::inspection::no_error_center",
+                      "contracts::inventory::inspection::no_history_page",
+                      "contracts::inventory::inspection::no_new_round",
+                      "contracts::inventory::inspection::no_slow_diagnosis",
+                      "contracts::inventory::inspection::no_standalone_diagnostics",
+                      "contracts::inventory::inspection::no_switch",
+                      "contracts::inventory::inspection::no_synthetic_recovery",
+                      "contracts::inventory::inspection::no_task_control",
+                      "contracts::inventory::inspection::preserve_failures",
+                      "contracts::inventory::inspection::retain_progress",
+                      "contracts::inventory::inspection::shortcut_after_return",
+                      "contracts::inventory::inspection::targeted_entry",
+                      "contracts::inventory::separation::d_count_error",
+                      "contracts::inventory::separation::d_count_history",
+                      "contracts::inventory::separation::d_count_page",
+                      "contracts::inventory::separation::d_empty_error",
+                      "contracts::inventory::separation::d_empty_history",
+                      "contracts::inventory::separation::d_empty_page",
+                      "contracts::inventory::separation::d_limit_error",
+                      "contracts::inventory::separation::d_limit_history",
+                      "contracts::inventory::separation::d_limit_page",
+                      "contracts::inventory::separation::d_wait_error",
+                      "contracts::inventory::separation::d_wait_history",
+                      "contracts::inventory::separation::d_wait_page",
+                      "contracts::inventory::separation::p_count_error",
+                      "contracts::inventory::separation::p_count_history",
+                      "contracts::inventory::separation::p_count_page",
+                      "contracts::inventory::separation::p_empty_error",
+                      "contracts::inventory::separation::p_empty_history",
+                      "contracts::inventory::separation::p_empty_page",
+                      "contracts::inventory::separation::p_limit_error",
+                      "contracts::inventory::separation::p_limit_history",
+                      "contracts::inventory::separation::p_limit_page",
+                      "contracts::inventory::separation::p_wait_error",
+                      "contracts::inventory::separation::p_wait_history",
+                      "contracts::inventory::separation::p_wait_page",
+                      "contracts::inventory::separation::reopen_d_count_error",
+                      "contracts::inventory::separation::reopen_d_count_history",
+                      "contracts::inventory::separation::reopen_d_count_page",
+                      "contracts::inventory::separation::reopen_d_empty_error",
+                      "contracts::inventory::separation::reopen_d_empty_history",
+                      "contracts::inventory::separation::reopen_d_empty_page",
+                      "contracts::inventory::separation::reopen_d_limit_error",
+                      "contracts::inventory::separation::reopen_d_limit_history",
+                      "contracts::inventory::separation::reopen_d_limit_page",
+                      "contracts::inventory::separation::reopen_d_wait_error",
+                      "contracts::inventory::separation::reopen_d_wait_history",
+                      "contracts::inventory::separation::reopen_d_wait_page",
+                      "contracts::inventory::separation::reopen_p_count_error",
+                      "contracts::inventory::separation::reopen_p_count_history",
+                      "contracts::inventory::separation::reopen_p_count_page",
+                      "contracts::inventory::separation::reopen_p_empty_error",
+                      "contracts::inventory::separation::reopen_p_empty_history",
+                      "contracts::inventory::separation::reopen_p_empty_page",
+                      "contracts::inventory::separation::reopen_p_limit_error",
+                      "contracts::inventory::separation::reopen_p_limit_history",
+                      "contracts::inventory::separation::reopen_p_limit_page",
+                      "contracts::inventory::separation::reopen_p_wait_error",
+                      "contracts::inventory::separation::reopen_p_wait_history",
+                      "contracts::inventory::separation::reopen_p_wait_page",
+                      "contracts::inventory::separation::reopen_y_count_error",
+                      "contracts::inventory::separation::reopen_y_count_history",
+                      "contracts::inventory::separation::reopen_y_count_page",
+                      "contracts::inventory::separation::reopen_y_empty_error",
+                      "contracts::inventory::separation::reopen_y_empty_history",
+                      "contracts::inventory::separation::reopen_y_empty_page",
+                      "contracts::inventory::separation::reopen_y_limit_error",
+                      "contracts::inventory::separation::reopen_y_limit_history",
+                      "contracts::inventory::separation::reopen_y_limit_page",
+                      "contracts::inventory::separation::reopen_y_wait_error",
+                      "contracts::inventory::separation::reopen_y_wait_history",
+                      "contracts::inventory::separation::reopen_y_wait_page",
+                      "contracts::inventory::separation::y_count_error",
+                      "contracts::inventory::separation::y_count_history",
+                      "contracts::inventory::separation::y_count_page",
+                      "contracts::inventory::separation::y_empty_error",
+                      "contracts::inventory::separation::y_empty_history",
+                      "contracts::inventory::separation::y_empty_page",
+                      "contracts::inventory::separation::y_limit_error",
+                      "contracts::inventory::separation::y_limit_history",
+                      "contracts::inventory::separation::y_limit_page",
+                      "contracts::inventory::separation::y_wait_error",
+                      "contracts::inventory::separation::y_wait_history",
+                      "contracts::inventory::separation::y_wait_page"
+                  ],
+    "failedDetails":  [
+
+                      ],
+    "missingDetails":  [
+
+                       ],
+    "uniqueRows":  [
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::observation::candidate_ids_are_not_details_or_image_pages",
+                           "path":  "native/tests/contracts/catalog/observation.rs#L58 native/tests/contracts/catalog/observation.rs#L66",
+                           "ea":  "EA-137",
+                           "reference":  "obligations.csv#EA-137",
+                           "boundary":  "同一任务候选阶段排队，详情后仍同 ID。未核进度位置显示",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  7,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::observation::catalog_with_display_urls_does_not_fetch_originals_for_format_detection",
+                           "path":  "native/tests/contracts/catalog/observation.rs#L132 native/tests/contracts/catalog/observation.rs#L134 native/tests/contracts/catalog/observation.rs#L135 native/tests/contracts/catalog/observation.rs#L137",
+                           "ea":  "EA-208",
+                           "reference":  "obligations.csv#EA-208",
+                           "boundary":  "目录与详情完成无需下载，无额外原图 GET。未核封面链及反向前提",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::observation::empty_rescan_is_not_a_deletion_certificate",
+                           "path":  "native/tests/contracts/catalog/observation.rs#L151 native/tests/contracts/catalog/observation.rs#L154",
+                           "ea":  "EA-607",
+                           "reference":  "obligations.csv#EA-607",
+                           "boundary":  "空重扫后原图仍可读。未核全部元数据",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::observation::invalid_owner_or_incomplete_response_never_earns_detail_credit",
+                           "path":  "native/tests/contracts/catalog/observation.rs#L87 native/tests/contracts/catalog/observation.rs#L94 native/tests/contracts/catalog/observation.rs#L95",
+                           "ea":  "EA-199",
+                           "reference":  "obligations.csv#EA-199",
+                           "boundary":  "错误作者及缺字段不计详情，恢复后 3 请求只计 1。未核缓存命中",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  3,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::observation::malformed_second_page_must_be_retried_before_end_of_catalog",
+                           "path":  "native/tests/contracts/catalog/observation.rs#L107 native/tests/contracts/catalog/observation.rs#L108 native/tests/contracts/catalog/observation.rs#L109 native/tests/contracts/catalog/observation.rs#L111 native/tests/contracts/catalog/observation.rs#L112 native/tests/contracts/catalog/observation.rs#L114 native/tests/contracts/catalog/observation.rs#L115",
+                           "ea":  "EA-135",
+                           "reference":  "obligations.csv#EA-135",
+                           "boundary":  "Y 第二页零 ID 拒绝后同页续跑，空页才结束。未核冻结游标显示",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::observation::no_dispatch_after_downloads",
+                           "path":  "native/tests/contracts/catalog/observation.rs#L39",
+                           "ea":  "EA-250",
+                           "reference":  "obligations.csv#EA-250",
+                           "boundary":  "回环目录只收到一次请求，no_dispatch_after_downloads 后断点不变且无下载。未核独立内页和公网",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::observation::no_initial_probe",
+                           "path":  "native/tests/contracts/catalog/observation.rs#L35",
+                           "ea":  "EA-227",
+                           "reference":  "obligations.csv#EA-227",
+                           "boundary":  "回环目录只收到一次请求，no_initial_probe 后断点不变且无下载。未核独立内页和公网",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::observation::no_request_on_return",
+                           "path":  "native/tests/contracts/catalog/observation.rs#L41",
+                           "ea":  "EA-273-04",
+                           "reference":  "obligations.csv#EA-273-04",
+                           "boundary":  "回环目录只收到一次请求，no_request_on_return 后断点不变且无下载。未核独立内页和公网",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::observation::no_switch_on_refresh",
+                           "path":  "native/tests/contracts/catalog/observation.rs#L37",
+                           "ea":  "EA-235",
+                           "reference":  "obligations.csv#EA-235",
+                           "boundary":  "回环目录只收到一次请求，no_switch_on_refresh 后断点不变且无下载。未核独立内页和公网",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::observation::reopen_pending_pid",
+                           "path":  "native/tests/contracts/catalog/observation.rs#L43",
+                           "ea":  "EA-276-04",
+                           "reference":  "obligations.csv#EA-276-04",
+                           "boundary":  "回环目录只收到一次请求，reopen_pending_pid 后断点不变且无下载。未核独立内页和公网",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::observation::restore_without_retry",
+                           "path":  "native/tests/contracts/catalog/observation.rs#L45",
+                           "ea":  "EA-277-04",
+                           "reference":  "obligations.csv#EA-277-04",
+                           "boundary":  "回环目录只收到一次请求，restore_without_retry 后断点不变且无下载。未核独立内页和公网",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::after_scroll",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L79",
+                           "ea":  "EA-274-06",
+                           "reference":  "obligations.csv#EA-274-06",
+                           "boundary":  "Y 任务查看，after_scroll，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::auto_only",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L69",
+                           "ea":  "EA-265-02",
+                           "reference":  "obligations.csv#EA-265-02",
+                           "boundary":  "D 任务查看，auto_only，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::collapse_without_retry",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L61",
+                           "ea":  "EA-260-06",
+                           "reference":  "obligations.csv#EA-260-06",
+                           "boundary":  "Y 任务查看，collapse_without_retry，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::failed_pid",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L59",
+                           "ea":  "EA-259-05",
+                           "reference":  "obligations.csv#EA-259-05",
+                           "boundary":  "P 任务查看，failed_pid，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::history_by_artist",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L55",
+                           "ea":  "EA-244",
+                           "reference":  "obligations.csv#EA-244",
+                           "boundary":  "Y 任务查看，history_by_artist，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::keyboard_reopen",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L71",
+                           "ea":  "EA-269-05",
+                           "reference":  "obligations.csv#EA-269-05",
+                           "boundary":  "Y 任务查看，keyboard_reopen，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::no_approval",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L85",
+                           "ea":  "EA-299-04",
+                           "reference":  "obligations.csv#EA-299-04",
+                           "boundary":  "Y 任务查看，no_approval，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::no_cache_management",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L65",
+                           "ea":  "EA-263-06",
+                           "reference":  "obligations.csv#EA-263-06",
+                           "boundary":  "Y 任务查看，no_cache_management，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::no_confirmation",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L53",
+                           "ea":  "EA-140",
+                           "reference":  "obligations.csv#EA-140",
+                           "boundary":  "P 任务查看，no_confirmation，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::no_data_cleanup",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L67",
+                           "ea":  "EA-264-04",
+                           "reference":  "obligations.csv#EA-264-04",
+                           "boundary":  "P 任务查看，no_data_cleanup，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::no_error_center",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L87",
+                           "ea":  "EA-300-04",
+                           "reference":  "obligations.csv#EA-300-04",
+                           "boundary":  "P 任务查看，no_error_center，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::no_history_page",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L57",
+                           "ea":  "EA-249",
+                           "reference":  "obligations.csv#EA-249",
+                           "boundary":  "D 任务查看，no_history_page，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::no_new_round",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L63",
+                           "ea":  "EA-262-05",
+                           "reference":  "obligations.csv#EA-262-05",
+                           "boundary":  "D 任务查看，no_new_round，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::no_slow_diagnosis",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L83",
+                           "ea":  "EA-283-06",
+                           "reference":  "obligations.csv#EA-283-06",
+                           "boundary":  "P 任务查看，no_slow_diagnosis，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::no_standalone_diagnostics",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L51",
+                           "ea":  "EA-139",
+                           "reference":  "obligations.csv#EA-139",
+                           "boundary":  "P 任务查看，no_standalone_diagnostics，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::no_switch",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L77",
+                           "ea":  "EA-273-06",
+                           "reference":  "obligations.csv#EA-273-06",
+                           "boundary":  "P 任务查看，no_switch，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::no_synthetic_recovery",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L91",
+                           "ea":  "EA-306-06",
+                           "reference":  "obligations.csv#EA-306-06",
+                           "boundary":  "Y 任务查看，no_synthetic_recovery，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::no_task_control",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L81",
+                           "ea":  "EA-278-06",
+                           "reference":  "obligations.csv#EA-278-06",
+                           "boundary":  "D 任务查看，no_task_control，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::preserve_failures",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L89",
+                           "ea":  "EA-301-04",
+                           "reference":  "obligations.csv#EA-301-04",
+                           "boundary":  "D 任务查看，preserve_failures，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::retain_progress",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L93",
+                           "ea":  "EA-307-05",
+                           "reference":  "obligations.csv#EA-307-05",
+                           "boundary":  "P 任务查看，retain_progress，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::shortcut_after_return",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L73",
+                           "ea":  "EA-270-05",
+                           "reference":  "obligations.csv#EA-270-05",
+                           "boundary":  "P 任务查看，shortcut_after_return，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::inspection::targeted_entry",
+                           "path":  "native/tests/contracts/inventory/inspection.rs#L75",
+                           "ea":  "EA-272-05",
+                           "reference":  "obligations.csv#EA-272-05",
+                           "boundary":  "D 任务查看，targeted_entry，核三条 HTTP 记录及进度不变。限可见控件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::d_count_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L151",
+                           "ea":  "EA-335-05",
+                           "reference":  "obligations.csv#EA-335-05",
+                           "boundary":  "D 七条 × 失败退避初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::d_count_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L152",
+                           "ea":  "EA-336-04",
+                           "reference":  "obligations.csv#EA-336-04",
+                           "boundary":  "D 七条 × 旧完成初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::d_count_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L153",
+                           "ea":  "EA-337-04",
+                           "reference":  "obligations.csv#EA-337-04",
+                           "boundary":  "D 七条 × 实取 P 第 2 页初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::d_empty_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L148",
+                           "ea":  "EA-332-05",
+                           "reference":  "obligations.csv#EA-332-05",
+                           "boundary":  "D 零条 × 失败退避初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::d_empty_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L149",
+                           "ea":  "EA-333-04",
+                           "reference":  "obligations.csv#EA-333-04",
+                           "boundary":  "D 零条 × 旧完成初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::d_empty_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L150",
+                           "ea":  "EA-334-04",
+                           "reference":  "obligations.csv#EA-334-04",
+                           "boundary":  "D 零条 × 实取 P 第 2 页初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::d_limit_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L145",
+                           "ea":  "EA-328-05",
+                           "reference":  "obligations.csv#EA-328-05",
+                           "boundary":  "D 429 × 失败退避初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::d_limit_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L146",
+                           "ea":  "EA-329-05",
+                           "reference":  "obligations.csv#EA-329-05",
+                           "boundary":  "D 429 × 旧完成初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::d_limit_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L147",
+                           "ea":  "EA-330-05",
+                           "reference":  "obligations.csv#EA-330-05",
+                           "boundary":  "D 429 × 实取 P 第 2 页初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::d_wait_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L142",
+                           "ea":  "EA-325-05",
+                           "reference":  "obligations.csv#EA-325-05",
+                           "boundary":  "D 未请求 × 失败退避初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::d_wait_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L143",
+                           "ea":  "EA-326-05",
+                           "reference":  "obligations.csv#EA-326-05",
+                           "boundary":  "D 未请求 × 旧完成初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::d_wait_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L144",
+                           "ea":  "EA-327-02",
+                           "reference":  "obligations.csv#EA-327-02",
+                           "boundary":  "D 未请求 × 实取 P 第 2 页初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::p_count_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L138",
+                           "ea":  "EA-323-03",
+                           "reference":  "obligations.csv#EA-323-03",
+                           "boundary":  "P 七条 × 失败退避初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::p_count_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L139",
+                           "ea":  "EA-323-05",
+                           "reference":  "obligations.csv#EA-323-05",
+                           "boundary":  "P 七条 × 旧完成初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::p_count_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L140",
+                           "ea":  "EA-324-04",
+                           "reference":  "obligations.csv#EA-324-04",
+                           "boundary":  "P 七条 × 实取 P 第 2 页初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::p_empty_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L135",
+                           "ea":  "EA-321-05",
+                           "reference":  "obligations.csv#EA-321-05",
+                           "boundary":  "P 零条 × 失败退避初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::p_empty_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L136",
+                           "ea":  "EA-322-05",
+                           "reference":  "obligations.csv#EA-322-05",
+                           "boundary":  "P 零条 × 旧完成初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::p_empty_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L137",
+                           "ea":  "EA-323-01",
+                           "reference":  "obligations.csv#EA-323-01",
+                           "boundary":  "P 零条 × 实取 P 第 2 页初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::p_limit_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L132",
+                           "ea":  "EA-318-04",
+                           "reference":  "obligations.csv#EA-318-04",
+                           "boundary":  "P 429 × 失败退避初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::p_limit_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L133",
+                           "ea":  "EA-319-05",
+                           "reference":  "obligations.csv#EA-319-05",
+                           "boundary":  "P 429 × 旧完成初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::p_limit_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L134",
+                           "ea":  "EA-320-05",
+                           "reference":  "obligations.csv#EA-320-05",
+                           "boundary":  "P 429 × 实取 P 第 2 页初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::p_wait_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L129",
+                           "ea":  "EA-315-04",
+                           "reference":  "obligations.csv#EA-315-04",
+                           "boundary":  "P 未请求 × 失败退避初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::p_wait_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L130",
+                           "ea":  "EA-316-05",
+                           "reference":  "obligations.csv#EA-316-05",
+                           "boundary":  "P 未请求 × 旧完成初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::p_wait_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L131",
+                           "ea":  "EA-317-04",
+                           "reference":  "obligations.csv#EA-317-04",
+                           "boundary":  "P 未请求 × 实取 P 第 2 页初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_d_count_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L190",
+                           "ea":  "EA-384-04",
+                           "reference":  "obligations.csv#EA-384-04",
+                           "boundary":  "D 七条 × 失败退避重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_d_count_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L191",
+                           "ea":  "EA-430-03",
+                           "reference":  "obligations.csv#EA-430-03",
+                           "boundary":  "D 七条 × 旧完成重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_d_count_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L192",
+                           "ea":  "EA-431-04",
+                           "reference":  "obligations.csv#EA-431-04",
+                           "boundary":  "D 七条 × 实取 P 第 2 页重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_d_empty_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L187",
+                           "ea":  "EA-368-03",
+                           "reference":  "obligations.csv#EA-368-03",
+                           "boundary":  "D 零条 × 失败退避重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_d_empty_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L188",
+                           "ea":  "EA-369-04",
+                           "reference":  "obligations.csv#EA-369-04",
+                           "boundary":  "D 零条 × 旧完成重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_d_empty_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L189",
+                           "ea":  "EA-383-04",
+                           "reference":  "obligations.csv#EA-383-04",
+                           "boundary":  "D 零条 × 实取 P 第 2 页重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_d_limit_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L184",
+                           "ea":  "EA-363-03",
+                           "reference":  "obligations.csv#EA-363-03",
+                           "boundary":  "D 429 × 失败退避重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_d_limit_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L185",
+                           "ea":  "EA-366-03",
+                           "reference":  "obligations.csv#EA-366-03",
+                           "boundary":  "D 429 × 旧完成重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_d_limit_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L186",
+                           "ea":  "EA-367-03",
+                           "reference":  "obligations.csv#EA-367-03",
+                           "boundary":  "D 429 × 实取 P 第 2 页重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_d_wait_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L181",
+                           "ea":  "EA-437-03",
+                           "reference":  "obligations.csv#EA-437-03",
+                           "boundary":  "D 未请求 × 失败退避重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_d_wait_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L182",
+                           "ea":  "EA-361-05",
+                           "reference":  "obligations.csv#EA-361-05",
+                           "boundary":  "D 未请求 × 旧完成重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_d_wait_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L183",
+                           "ea":  "EA-362-04",
+                           "reference":  "obligations.csv#EA-362-04",
+                           "boundary":  "D 未请求 × 实取 P 第 2 页重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_p_count_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L177",
+                           "ea":  "EA-357-04",
+                           "reference":  "obligations.csv#EA-357-04",
+                           "boundary":  "P 七条 × 失败退避重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_p_count_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L178",
+                           "ea":  "EA-359-05",
+                           "reference":  "obligations.csv#EA-359-05",
+                           "boundary":  "P 七条 × 旧完成重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_p_count_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L179",
+                           "ea":  "EA-433-04",
+                           "reference":  "obligations.csv#EA-433-04",
+                           "boundary":  "P 七条 × 实取 P 第 2 页重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_p_empty_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L174",
+                           "ea":  "EA-354-03",
+                           "reference":  "obligations.csv#EA-354-03",
+                           "boundary":  "P 零条 × 失败退避重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_p_empty_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L175",
+                           "ea":  "EA-355-04",
+                           "reference":  "obligations.csv#EA-355-04",
+                           "boundary":  "P 零条 × 旧完成重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_p_empty_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L176",
+                           "ea":  "EA-356-04",
+                           "reference":  "obligations.csv#EA-356-04",
+                           "boundary":  "P 零条 × 实取 P 第 2 页重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_p_limit_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L171",
+                           "ea":  "EA-350-05",
+                           "reference":  "obligations.csv#EA-350-05",
+                           "boundary":  "P 429 × 失败退避重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_p_limit_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L172",
+                           "ea":  "EA-351-03",
+                           "reference":  "obligations.csv#EA-351-03",
+                           "boundary":  "P 429 × 旧完成重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_p_limit_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L173",
+                           "ea":  "EA-353-03",
+                           "reference":  "obligations.csv#EA-353-03",
+                           "boundary":  "P 429 × 实取 P 第 2 页重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_p_wait_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L168",
+                           "ea":  "EA-349-03",
+                           "reference":  "obligations.csv#EA-349-03",
+                           "boundary":  "P 未请求 × 失败退避重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_p_wait_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L169",
+                           "ea":  "EA-349-05",
+                           "reference":  "obligations.csv#EA-349-05",
+                           "boundary":  "P 未请求 × 旧完成重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_p_wait_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L170",
+                           "ea":  "EA-350-03",
+                           "reference":  "obligations.csv#EA-350-03",
+                           "boundary":  "P 未请求 × 实取 P 第 2 页重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_y_count_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L164",
+                           "ea":  "EA-346-04",
+                           "reference":  "obligations.csv#EA-346-04",
+                           "boundary":  "Y 七条 × 失败退避重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_y_count_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L165",
+                           "ea":  "EA-347-05",
+                           "reference":  "obligations.csv#EA-347-05",
+                           "boundary":  "Y 七条 × 旧完成重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_y_count_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L166",
+                           "ea":  "EA-348-03",
+                           "reference":  "obligations.csv#EA-348-03",
+                           "boundary":  "Y 七条 × 实取 P 第 2 页重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_y_empty_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L161",
+                           "ea":  "EA-343-03",
+                           "reference":  "obligations.csv#EA-343-03",
+                           "boundary":  "Y 零条 × 失败退避重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_y_empty_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L162",
+                           "ea":  "EA-344-04",
+                           "reference":  "obligations.csv#EA-344-04",
+                           "boundary":  "Y 零条 × 旧完成重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_y_empty_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L163",
+                           "ea":  "EA-345-04",
+                           "reference":  "obligations.csv#EA-345-04",
+                           "boundary":  "Y 零条 × 实取 P 第 2 页重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_y_limit_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L158",
+                           "ea":  "EA-341-04",
+                           "reference":  "obligations.csv#EA-341-04",
+                           "boundary":  "Y 429 × 失败退避重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_y_limit_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L159",
+                           "ea":  "EA-342-03",
+                           "reference":  "obligations.csv#EA-342-03",
+                           "boundary":  "Y 429 × 旧完成重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_y_limit_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L160",
+                           "ea":  "EA-342-04",
+                           "reference":  "obligations.csv#EA-342-04",
+                           "boundary":  "Y 429 × 实取 P 第 2 页重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_y_wait_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L155",
+                           "ea":  "EA-338-05",
+                           "reference":  "obligations.csv#EA-338-05",
+                           "boundary":  "Y 未请求 × 失败退避重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_y_wait_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L156",
+                           "ea":  "EA-339-05",
+                           "reference":  "obligations.csv#EA-339-05",
+                           "boundary":  "Y 未请求 × 旧完成重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::reopen_y_wait_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L157",
+                           "ea":  "EA-340-04",
+                           "reference":  "obligations.csv#EA-340-04",
+                           "boundary":  "Y 未请求 × 实取 P 第 2 页重开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::y_count_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L125",
+                           "ea":  "EA-291-04",
+                           "reference":  "obligations.csv#EA-291-04",
+                           "boundary":  "Y 七条 × 失败退避初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::y_count_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L126",
+                           "ea":  "EA-313-04",
+                           "reference":  "obligations.csv#EA-313-04",
+                           "boundary":  "Y 七条 × 旧完成初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::y_count_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L127",
+                           "ea":  "EA-314-04",
+                           "reference":  "obligations.csv#EA-314-04",
+                           "boundary":  "Y 七条 × 实取 P 第 2 页初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::y_empty_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L122",
+                           "ea":  "EA-268-06",
+                           "reference":  "obligations.csv#EA-268-06",
+                           "boundary":  "Y 零条 × 失败退避初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::y_empty_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L123",
+                           "ea":  "EA-271-06",
+                           "reference":  "obligations.csv#EA-271-06",
+                           "boundary":  "Y 零条 × 旧完成初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::y_empty_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L124",
+                           "ea":  "EA-290-06",
+                           "reference":  "obligations.csv#EA-290-06",
+                           "boundary":  "Y 零条 × 实取 P 第 2 页初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::y_limit_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L119",
+                           "ea":  "EA-264-03",
+                           "reference":  "obligations.csv#EA-264-03",
+                           "boundary":  "Y 429 × 失败退避初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::y_limit_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L120",
+                           "ea":  "EA-265-04",
+                           "reference":  "obligations.csv#EA-265-04",
+                           "boundary":  "Y 429 × 旧完成初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::y_limit_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L121",
+                           "ea":  "EA-267-05",
+                           "reference":  "obligations.csv#EA-267-05",
+                           "boundary":  "Y 429 × 实取 P 第 2 页初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::y_wait_error",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L116",
+                           "ea":  "EA-262-03",
+                           "reference":  "obligations.csv#EA-262-03",
+                           "boundary":  "Y 未请求 × 失败退避初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::y_wait_history",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L117",
+                           "ea":  "EA-432-05",
+                           "reference":  "obligations.csv#EA-432-05",
+                           "boundary":  "Y 未请求 × 旧完成初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::separation::y_wait_page",
+                           "path":  "native/tests/contracts/inventory/separation.rs#L118",
+                           "ea":  "EA-263-07",
+                           "reference":  "obligations.csv#EA-263-07",
+                           "boundary":  "Y 未请求 × 实取 P 第 2 页初开，核 G216 任务回执与下载隔离。未核独立成果页及专属条件",
+                           "status":  "B25 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       }
+                   ],
+    "eaRows":  [
+                   {
+                       "testId":  "contracts::catalog::observation::malformed_second_page_must_be_retried_before_end_of_catalog",
+                       "ea":  "EA-135",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::candidate_ids_are_not_details_or_image_pages",
+                       "ea":  "EA-137",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::candidate_ids_are_not_details_or_image_pages",
+                       "ea":  "EA-138",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::no_standalone_diagnostics",
+                       "ea":  "EA-139",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::no_confirmation",
+                       "ea":  "EA-140",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::candidate_ids_are_not_details_or_image_pages",
+                       "ea":  "EA-142",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::invalid_owner_or_incomplete_response_never_earns_detail_credit",
+                       "ea":  "EA-199",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::candidate_ids_are_not_details_or_image_pages",
+                       "ea":  "EA-201",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::candidate_ids_are_not_details_or_image_pages",
+                       "ea":  "EA-208",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::catalog_with_display_urls_does_not_fetch_originals_for_format_detection",
+                       "ea":  "EA-208",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::candidate_ids_are_not_details_or_image_pages",
+                       "ea":  "EA-210",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::no_initial_probe",
+                       "ea":  "EA-227",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::no_switch_on_refresh",
+                       "ea":  "EA-235",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::history_by_artist",
+                       "ea":  "EA-244",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::no_history_page",
+                       "ea":  "EA-249",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::no_dispatch_after_downloads",
+                       "ea":  "EA-250",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::failed_pid",
+                       "ea":  "EA-259-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::collapse_without_retry",
+                       "ea":  "EA-260-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::y_wait_error",
+                       "ea":  "EA-262-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::no_new_round",
+                       "ea":  "EA-262-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::no_cache_management",
+                       "ea":  "EA-263-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::y_wait_page",
+                       "ea":  "EA-263-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::y_limit_error",
+                       "ea":  "EA-264-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::no_data_cleanup",
+                       "ea":  "EA-264-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::auto_only",
+                       "ea":  "EA-265-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::y_limit_history",
+                       "ea":  "EA-265-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::y_limit_page",
+                       "ea":  "EA-267-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::y_empty_error",
+                       "ea":  "EA-268-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::keyboard_reopen",
+                       "ea":  "EA-269-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::shortcut_after_return",
+                       "ea":  "EA-270-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::y_empty_history",
+                       "ea":  "EA-271-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::targeted_entry",
+                       "ea":  "EA-272-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::no_request_on_return",
+                       "ea":  "EA-273-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::no_switch",
+                       "ea":  "EA-273-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::after_scroll",
+                       "ea":  "EA-274-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::reopen_pending_pid",
+                       "ea":  "EA-276-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::restore_without_retry",
+                       "ea":  "EA-277-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::no_task_control",
+                       "ea":  "EA-278-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::no_slow_diagnosis",
+                       "ea":  "EA-283-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::y_empty_page",
+                       "ea":  "EA-290-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::y_count_error",
+                       "ea":  "EA-291-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::no_approval",
+                       "ea":  "EA-299-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::no_error_center",
+                       "ea":  "EA-300-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::preserve_failures",
+                       "ea":  "EA-301-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::no_synthetic_recovery",
+                       "ea":  "EA-306-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::inspection::retain_progress",
+                       "ea":  "EA-307-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::y_count_history",
+                       "ea":  "EA-313-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::y_count_page",
+                       "ea":  "EA-314-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::p_wait_error",
+                       "ea":  "EA-315-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::p_wait_history",
+                       "ea":  "EA-316-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::p_wait_page",
+                       "ea":  "EA-317-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::p_limit_error",
+                       "ea":  "EA-318-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::p_limit_history",
+                       "ea":  "EA-319-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::p_limit_page",
+                       "ea":  "EA-320-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::p_empty_error",
+                       "ea":  "EA-321-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::p_empty_history",
+                       "ea":  "EA-322-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::p_empty_page",
+                       "ea":  "EA-323-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::p_count_error",
+                       "ea":  "EA-323-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::p_count_history",
+                       "ea":  "EA-323-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::p_count_page",
+                       "ea":  "EA-324-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::d_wait_error",
+                       "ea":  "EA-325-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::d_wait_history",
+                       "ea":  "EA-326-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::d_wait_page",
+                       "ea":  "EA-327-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::d_limit_error",
+                       "ea":  "EA-328-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::d_limit_history",
+                       "ea":  "EA-329-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::d_limit_page",
+                       "ea":  "EA-330-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::d_empty_error",
+                       "ea":  "EA-332-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::d_empty_history",
+                       "ea":  "EA-333-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::d_empty_page",
+                       "ea":  "EA-334-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::d_count_error",
+                       "ea":  "EA-335-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::d_count_history",
+                       "ea":  "EA-336-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::d_count_page",
+                       "ea":  "EA-337-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_y_wait_error",
+                       "ea":  "EA-338-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_y_wait_history",
+                       "ea":  "EA-339-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_y_wait_page",
+                       "ea":  "EA-340-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_y_limit_error",
+                       "ea":  "EA-341-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_y_limit_history",
+                       "ea":  "EA-342-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_y_limit_page",
+                       "ea":  "EA-342-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_y_empty_error",
+                       "ea":  "EA-343-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_y_empty_history",
+                       "ea":  "EA-344-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_y_empty_page",
+                       "ea":  "EA-345-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_y_count_error",
+                       "ea":  "EA-346-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_y_count_history",
+                       "ea":  "EA-347-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_y_count_page",
+                       "ea":  "EA-348-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_p_wait_error",
+                       "ea":  "EA-349-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_p_wait_history",
+                       "ea":  "EA-349-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_p_wait_page",
+                       "ea":  "EA-350-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_p_limit_error",
+                       "ea":  "EA-350-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_p_limit_history",
+                       "ea":  "EA-351-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_p_limit_page",
+                       "ea":  "EA-353-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_p_empty_error",
+                       "ea":  "EA-354-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_p_empty_history",
+                       "ea":  "EA-355-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_p_empty_page",
+                       "ea":  "EA-356-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_p_count_error",
+                       "ea":  "EA-357-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_p_count_history",
+                       "ea":  "EA-359-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_d_wait_history",
+                       "ea":  "EA-361-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_d_wait_page",
+                       "ea":  "EA-362-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_d_limit_error",
+                       "ea":  "EA-363-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_d_limit_history",
+                       "ea":  "EA-366-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_d_limit_page",
+                       "ea":  "EA-367-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_d_empty_error",
+                       "ea":  "EA-368-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_d_empty_history",
+                       "ea":  "EA-369-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_d_empty_page",
+                       "ea":  "EA-383-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_d_count_error",
+                       "ea":  "EA-384-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_d_count_history",
+                       "ea":  "EA-430-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_d_count_page",
+                       "ea":  "EA-431-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::y_wait_history",
+                       "ea":  "EA-432-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_p_count_page",
+                       "ea":  "EA-433-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::separation::reopen_d_wait_error",
+                       "ea":  "EA-437-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::empty_rescan_is_not_a_deletion_certificate",
+                       "ea":  "EA-607",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::empty_rescan_is_not_a_deletion_certificate",
+                       "ea":  "EA-608",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::candidate_ids_are_not_details_or_image_pages",
+                       "ea":  "EA-866",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::invalid_owner_or_incomplete_response_never_earns_detail_credit",
+                       "ea":  "EA-879",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::observation::invalid_owner_or_incomplete_response_never_earns_detail_credit",
+                       "ea":  "EA-946",
+                       "passed":  true,
+                       "failed":  false
+                   }
+               ]
+}
