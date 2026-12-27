@@ -120,3 +120,15 @@ receipts! {
     long_exact_count, "EA-449-02", Some(123456789), 1001, false, "userId";
     no_placeholder_timestamp, "EA-451-02", None, 14, false, "tags";
 }
+
+receipts! {
+    no_units_inferred, "EA-439-03", None, 15, true, "userId";
+    unknown_not_zero, "EA-440-02", None, 12345, false, "tags";
+    settled_snapshot, "EA-441-02", Some(6), 17, true, "userId";
+    verified_integer, "EA-443-01", Some(1000), 999, true, "tags";
+    no_synthetic_clock, "EA-445-01", None, 9, true, "tags";
+    no_time_from_request, "EA-446-02", Some(9), 3, false, "userId";
+    omit_untrusted_line, "EA-448-01", Some(12), 7, true, "userId";
+    exact_narrow_value, "EA-449-01", Some(12345678), 9999, false, "tags";
+    no_unverified_footer, "EA-453-03", None, 21, false, "userId";
+}

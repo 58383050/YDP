@@ -1,0 +1,21 @@
+{
+    "previousLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b33-20261228\\logs\\rust-test.stdout.log",
+    "previousPassed":  2509,
+    "previousFailed":  0,
+    "currentPassedContains":  2509,
+    "missingCount":  0,
+    "missing":  [
+
+                ],
+    "prevFailedNowPass":  [
+
+                          ],
+    "prevFailedStillFail":  [
+
+                            ],
+    "newPassCount":  208,
+    "newFailCount":  1,
+    "newFails":  [
+                     "contracts::inventory::selected_task::history_identity"
+                 ]
+}

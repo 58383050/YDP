@@ -23,10 +23,10 @@ fn scrolled_covers_survive_both_dashboard_exits_without_reupload() {
         "headless", "viewport=1200x440", "next", "hover=500,300", "scroll=-600",
         "hover=988,4", "idle", PAGE, DASH, JOB, DASH, PAGE, DASH, JOB, "back", PAGE,
     ]);
-    retained_covers(&log);
+    retained_covers(&log, 2);
 }
 
-fn retained_covers(log: &str) {
+fn retained_covers(log: &str, expected_returns: usize) {
     use super::super::live_view::offset;
 
     let frames: Vec<_> = log.lines().filter(|line| line.starts_with("peak=")).collect();
@@ -48,7 +48,7 @@ fn retained_covers(log: &str) {
             returns += 1;
         }
     }
-    assert_eq!(returns, 2, "{log}");
+    assert_eq!(returns, expected_returns, "{log}");
 }
 
 #[test]
@@ -64,7 +64,7 @@ fn scrolled_page_keeps_textures_during_two_site_rescan() {
                 "hover=988,4", "idle", PAGE, DASH, JOB, "back", PAGE, DASH, JOB, DASH, PAGE,
                 "--crawl", "rescan", "textures", &format!("local:{port}"), "4", "11", "12",
             ]);
-            retained_covers(&log);
+            retained_covers(&log, 2);
         },
     );
     assert_eq!(paths.len(), 2);
@@ -112,4 +112,22 @@ screens! {
     ["crawl",ATTENTION,"back","downloads",EMPTY,"back",DASH,ATTENTION,NO_BATCH,"absent=全局抓取历史"], "panel=Some(Crawl)";
     concise_state, "EA-264-01", TASK,
     [DASH,JOB,RUN,SCAN,ATTENTION,"absent=detail_json","absent=progress_json","absent=last_error"], "panel=Some(Crawl)";
+}
+
+// Repeated exits in a single session must not accumulate cover uploads or requests.
+#[test]
+fn alternating_exits_keep_the_scrolled_gallery_and_request_history() {
+    let dir = sample();
+    let root = dir.path();
+    let before = json(root, &["review", "diagnostics"]);
+    let mut actions = vec![
+        "headless", "viewport=1200x440", "next", "hover=500,300", "scroll=-600",
+        "hover=988,4", "idle", PAGE,
+    ];
+    for exit in [DASH, "back", DASH, "back", DASH, "back"] {
+        actions.extend([DASH, JOB, exit, PAGE, "idle"]);
+    }
+    let log = run(root, &actions);
+    retained_covers(&log, 6);
+    assert_eq!(json(root, &["review", "diagnostics"]), before);
 }

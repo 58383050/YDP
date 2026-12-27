@@ -1141,3 +1141,18 @@
 - **静态通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b33/check.txt) 退出 0，无警告。[native-l0](../../refactor/pure-rust-parity/astra-b33/native-l0.txt) 263/263，Rust 最大 19,804 字节。[仓库 L0](../../refactor/pure-rust-parity/astra-b33/l0/validation.json) PASS，通用尺寸 checked=0。
 - **WARNING**　131 条中 27 条含原生行为断言，104 条仅核规则交接。未达到 100 条产品行为覆盖。四内页、分栏、来源与事件展开、KPI、历史翻页及长时性能仍待验证。[逐项缺口](../../refactor/pure-rust-parity/astra-b33/coverage.csv)保留验收计划，继承 B32 未关闭项。
 - **待 Group 隔离复跑**　预计 2,509 项，含 parity 2,008、ledger 267。下一步核对新增入口与旧用例保留，继续独立抓取成果和行为缺口。无新增环境阻塞或待裁决。Astra 未运行行为、全量或 release 测试，未验收、未暂存、未提交、未发布。
+
+### 2026-12-28 · B34 纯 Rust 契约迁移 · Astra
+
+- **B33 已复验**　[Group 报告](../../refactor/pure-rust-parity/group-rust-b33-report.md) 2,509/2,509 通过，main `1b4311b3`。
+- **B34 静态完成**　[迁移报告](../../refactor/pure-rust-parity/astra-test-migration-b34.md)与[同步清单](../../refactor/pure-rust-parity/scope-b34.txt)。B04 seq 331–384、431–455 未映射分句及 SUP-08/09/10/12 新增 174 条部分关联。[累计索引](../../refactor/pure-rust-parity/astra-b34/ea-index.csv) 1,900/2,313，剩余 413。208 个 EA 入口及 1 个 [tests/docs 后续入口](../../refactor/pure-rust-parity/astra-b34/supplemental.csv)。
+- **静态通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b34/check.txt) 退出 0，无警告。[native-l0](../../refactor/pure-rust-parity/astra-b34/native-l0.txt) 265/265，Rust 最大 19,804 字节。[仓库 L0](../../refactor/pure-rust-parity/astra-b34/l0/validation.json) PASS，通用尺寸 checked=0。
+- **WARNING**　35 条有部分行为断言，139 条仅核规则交接，未达到 100 条产品行为覆盖。[逐项缺口](../../refactor/pure-rust-parity/astra-b34/coverage.csv)保留有效条款与验收计划。成果页搜索筛选、分组分页、返回定位、统计卡和高亮、历史翻页副作用及长时性能仍待验证，继承 B33 未关闭项。
+- **待 Group 隔离复跑**　预计 2,718 项，含 parity 2,044、ledger 440。核对新增 209 项及旧用例保留，后续继续 seq 385–430 提示和行为缺口。无新增环境阻塞或待裁决。Astra 未运行行为、全量或 release 测试，未验收、未暂存、未提交、未发布。
+
+### 2026-12-28 · B34 EA-SUP-12 · history_identity 复核
+
+- **修前失败**　[Group 门禁](../../refactor/pure-rust-parity/group-rust-b34-report.md) 2,717/2,718 通过，唯一失败项单独复跑 3/3 均找不到“查看任务 #73”。
+- **已修测试契约**　工具栏关闭仪表盘会清除通知父页。重新打开仍显示 #82，但返回后已在瀑布流。用例现在重开通知并确认 #73 入口可见后再选择，保留任务与画师身份、状态、轮次快照、诊断事件及页码断言。产品未改。[清单](../../refactor/pure-rust-parity/scope-b34.txt)中 selected_task.rs 为 9,116 字节。
+- **静态通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b34-history/check.txt) 退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b34-history/native-l0.txt) 265/265，[仓库 L0](../../refactor/pure-rust-parity/astra-b34-history/l0/validation.json) PASS，通用尺寸 checked=0。
+- **待 Group 隔离复跑**　按新清单同步后复核 history_identity 与 B34 门禁。本轮未运行行为、全量或 release 测试，未验收、未发布。B34 历史翻页等覆盖缺口仍保留。

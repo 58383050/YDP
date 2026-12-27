@@ -117,3 +117,13 @@ detail! {
     stable_facts, "EA-SUP-07", [SCROLL,"scroll=160",HIDE,CLOSED,RECENT,TOGGLE,TOGGLE,CLOSED,SUMMARY];
     owner_round_isolation, "EA-SUP-15", ["back",B,OTHER,CLOSED,HIDE,"absent=任务 #82 · 画师 #2","back",A,TITLE,STATE,RECENT];
 }
+
+// Check only observable task/source boundaries. These are not result-page gestures.
+detail! {
+    history_identity, "EA-SUP-12", [HIDE,CLOSED,"back",B,OTHER,CLOSED,TOGGLE,TOGGLE,OTHER,"back",BELL,RETURN,A,TITLE,STATE,RECENT];
+    local_priority, "EA-333-03", [RECENT,"back",B,OTHER,CLOSED,"visible=状态 failed_retryable · 失败 5 次",SUMMARY];
+    owner_change, "EA-339-01", ["back",B,OTHER,CLOSED,"absent=状态 failed_retryable · 失败 3 次",TOGGLE,TOGGLE,OTHER,CLOSED];
+    independent_round, "EA-432-01", [WIDE,RECENT,TITLE,"absent=任务 #93 · 画师 #1",SMALL,STATE,"absent=本批次成果"];
+    separate_sources, "EA-433-01", [SUMMARY,"visible=P   failed_retryable   1 项   失败 5 次",RECENT,"back",B,OTHER,CLOSED,SUMMARY,RECENT];
+    retain_detail, "EA-435-04", [HIDE,CLOSED,RECENT,"back",A,TITLE,STATE,SUMMARY,"visible=P   failed_retryable   1 项   失败 5 次"];
+}

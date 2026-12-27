@@ -109,7 +109,7 @@ fn verify(ea: &str, ids: &[&str], first: &str, view: &str) {
                 }
             }
             actions.extend(labels.iter().map(String::as_str));
-            actions.extend(["absent=其他来源全部失败", "absent=K   done", "back", "url="]);
+            actions.extend(["absent=其他来源全部失败", "absent=K   done", "absent=Konachan", "back", "url="]);
             let screen = gui(root, &actions);
             assert!(
                 screen.contains("page=2/4 count=40 first=41 "),
@@ -189,4 +189,27 @@ cohorts! {
     batch_not_artist, "EA-435-02", ["6","7","2","1"], "6", "viewport=1200x900";
     no_phantom_pages, "EA-435-03", ["3","1","7","5"], "1", "viewport=1500x960";
     selection_priority, "EA-864", ["2","3","7","1"], "1", "viewport=1200x900";
+}
+
+cohorts! {
+    real_peer_only, "EA-331-03", ["8","6"], "6", "viewport=850x900";
+    keep_registered, "EA-333-01", ["2","8","6","5"], "6", "viewport=1500x960";
+    extra_not_primary, "EA-334-03", ["8","2","5","6","1"], "5", "viewport=1500x960";
+    no_unregistered, "EA-335-01", ["7","8","1","3"], "1", "viewport=1200x900";
+    normal_progress, "EA-335-02", ["6","8","5","1"], "6", "viewport=1200x900";
+    separate_peer, "EA-336-02", ["1","8","3","7"], "1", "viewport=850x900";
+    actual_records, "EA-337-01", ["8","7","6","3"], "6", "viewport=1200x900";
+    distinct_peers, "EA-339-02", ["2","8","1"], "1", "viewport=850x900";
+    batch_members, "EA-348-02", ["5","7","8","2"], "5", "viewport=1200x900";
+    verified_zero, "EA-356-03", ["2","3","6","5"], "6", "viewport=850x900";
+    no_match_is_not_zero, "EA-357-02", ["3","7","5","8"], "5", "viewport=1500x960";
+    no_download_total, "EA-358-02", ["6","2","8"], "6", "viewport=850x900";
+    stable_participants, "EA-359-03", ["7","6","5","3","2"], "6", "viewport=1200x900";
+    distinct_artists, "EA-361-03", ["7","5","2","1"], "5", "viewport=1500x960";
+    real_sites_only, "EA-362-01", ["8","5","3","6"], "5", "viewport=850x900";
+    zero_eligible, "EA-365-03", ["3","2","5","1","7"], "5", "viewport=1200x900";
+    no_omitted_site, "EA-366-01", ["8","7","6","5","3","2","1"], "6", "viewport=1500x960";
+    summary_inputs, "EA-383-02", ["6","7","8","2"], "6", "viewport=850x900";
+    multiple_valid_sites, "EA-336-01", ["8","5","7","6"], "5", "viewport=1500x960";
+    no_invented_site, "EA-340-02", ["3","1","8","5"], "1", "viewport=1200x900";
 }

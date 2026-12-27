@@ -1,0 +1,49 @@
+{
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b34.txt",
+    "scopeSha256":  "6B947BB24C55DE82F92362D9C49C3FB9B0C6CA0615F983D9FC75F4B3948E687B",
+    "scopeCount":  265,
+    "uniqueCount":  265,
+    "duplicateCount":  0,
+    "duplicates":  [
+
+                   ],
+    "previousScope":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b33.txt",
+    "previousCount":  263,
+    "addedCount":  2,
+    "addedPaths":  [
+                       "native/tests/result_rules/mod.rs",
+                       "native/tests/result_rules/paging.rs"
+                   ],
+    "removedCount":  0,
+    "removedPaths":  [
+
+                     ],
+    "changedCount":  5,
+    "changedEntries":  [
+                           {
+                               "path":  "native/tests/contracts/catalog/batch_evidence.rs",
+                               "before":  5964,
+                               "after":  6569
+                           },
+                           {
+                               "path":  "native/tests/contracts/catalog/participants.rs",
+                               "before":  8688,
+                               "after":  10310
+                           },
+                           {
+                               "path":  "native/tests/contracts/inventory/dashboard.rs",
+                               "before":  6343,
+                               "after":  7070
+                           },
+                           {
+                               "path":  "native/tests/contracts/inventory/selected_task.rs",
+                               "before":  8223,
+                               "after":  9116
+                           },
+                           {
+                               "path":  "native/tests/ledger.rs",
+                               "before":  16341,
+                               "after":  16576
+                           }
+                       ]
+}

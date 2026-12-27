@@ -104,10 +104,14 @@ fn inherited(ea: &str, number: usize, anchor: &str) {
     let target = &rows[seq-1];
     assert_eq!(target["id"], format!("G-CAND-{number}"), "{ea}");
     let clause = target["record"]["rule"][part-1].as_str().unwrap();
-    assert!(target["text"].as_str().unwrap().contains(clause), "{ea} incomplete export");
+    let text = target["text"].as_str().unwrap();
     assert!(clause.contains(anchor), "{ea} missing {anchor}");
-    if (264..=441).contains(&seq) {
+    if (264..=455).contains(&seq) {
         dashboard_index(&target["record"], ea);
+        let exported: Vec<_> = text.lines().filter_map(|s| s.strip_prefix("  - ")).collect();
+        assert_eq!(json!(exported), original[seq-1]["rule"], "{ea} ordered clauses");
+    } else {
+        assert!(text.contains(clause), "{ea} incomplete export");
     }
     for (i, row) in rows[..seq].iter().enumerate() {
         assert_eq!(row["seq"], i+1, "{ea}");
@@ -355,3 +359,4 @@ visual_choices! {
 }
 
 mod task_rules;
+mod result_rules;

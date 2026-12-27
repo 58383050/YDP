@@ -1,0 +1,16 @@
+{
+    "warningCount":  0,
+    "errorCount":  3,
+    "panicCount":  1,
+    "warnings":  [
+
+                 ],
+    "errors":  [
+                   "Error: \"没有可见控件 查看任务 #73\"",
+                   "error: test failed, to rerun pass `--test parity`",
+                   "error: 1 target failed:"
+               ],
+    "panics":  [
+                   "thread \u0027contracts::inventory::selected_task::history_identity\u0027 (49268) panicked at tests\\desktop_fixture\\mod.rs:12:5:"
+               ]
+}

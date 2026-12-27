@@ -1,0 +1,4 @@
+﻿"Source","TestId","Location","Observed","Remaining","Status"
+"docs/dashboard-switch-cover-slowdown-diagnostics.md","contracts::inventory::dashboard::alternating_exits_keep_the_scrolled_gallery_and_request_history","native/tests/contracts/inventory/dashboard.rs#L119","连续六次图标和返回交替退出，核对页码、滚动、纹理上传和请求诊断","未测浏览器 Esc、blob、HTTP、WAL 或长时延迟","仅部分关联，未运行"
+"tests/e2e/waterfall/dashboard-switch-cover-keepalive.spec.js","contracts::inventory::dashboard::alternating_exits_keep_the_scrolled_gallery_and_request_history","native/tests/contracts/inventory/dashboard.rs#L119","连续六次图标和返回交替退出，核对页码、滚动、纹理上传和请求诊断","未测浏览器 Esc、blob、HTTP、WAL 或长时延迟","仅部分关联，未运行"
+"tests/e2e/dashboard/654-dashboard-exit.spec.js","contracts::inventory::dashboard::alternating_exits_keep_the_scrolled_gallery_and_request_history","native/tests/contracts/inventory/dashboard.rs#L119","连续六次图标和返回交替退出，核对页码、滚动、纹理上传和请求诊断","未测浏览器 Esc、blob、HTTP、WAL 或长时延迟","仅部分关联，未运行"
