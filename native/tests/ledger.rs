@@ -353,3 +353,5 @@ visual_choices! {
     dot_bounds, "EA-1026", 182, "V09=A", "双问题按钮紫点固定6px并置于右上角内侧";
     dark_surface, "EA-1027", 183, "V10=B", "深色主题按钮采用低饱和状态相近暗底";
 }
+
+mod task_rules;

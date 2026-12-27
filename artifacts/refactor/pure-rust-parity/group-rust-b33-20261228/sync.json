@@ -1,0 +1,55 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b33.txt",
+    "scopeSha256":  "96A1BEE8003AB5F07464F16BEF2562B330F9AE02B919E341E791BF0DE40C25A4",
+    "scopeCount":  263,
+    "copiedCount":  7,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/columns.rs",
+                       "reason":  "hash",
+                       "before":  "92BC70048B0B7673C8C07F763EBC578837B47027BCDB74CF901E4444ED767A48",
+                       "after":  "2361BC715B3C52779B3AC52529B4AA9F952A3BA626F4D53E4BD4F8EF6A83DB74"
+                   },
+                   {
+                       "path":  "native/tests/contracts/foreground_catalog.rs",
+                       "reason":  "hash",
+                       "before":  "6A2E95D380E7047FEE4E2B6367681C4D4E701C8FE3D5BEC534754C3FCC9A3FB1",
+                       "after":  "0F0FFF1767D6E68B3FE18FC3539AF6794CF38B5E1DEA79DE4B996EFA0950787E"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/dashboard.rs",
+                       "reason":  "hash",
+                       "before":  "486E0F53BD00C54A9E10ADB3640AFD8A3387A8C9C4F2378C7897A891F66CE55F",
+                       "after":  "94EC48CBC38357851DA9D10C04F02FD65C12D61D1BD3FB6D02D742B445A720E9"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/incident.rs",
+                       "reason":  "hash",
+                       "before":  "E665873BE3802D3137422E1780E543C0F2E091DB2ADE2BD33237AFAE21882058",
+                       "after":  "9A1C6757A411557A05CD3F6C2C4D2E710682CC2CAA12FB9D79CDBBFE6463886C"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/selected_task.rs",
+                       "reason":  "hash",
+                       "before":  "8BA0F2329F83D6D4EA0C017C7CA80F9D770B450E3AFB049F8987B19A230C252F",
+                       "after":  "BB4D9BCC2B6EB8FA172D6E76E1B8A4A3D1BCEC8D4705F942890F5240CD3FDF04"
+                   },
+                   {
+                       "path":  "native/tests/ledger.rs",
+                       "reason":  "hash",
+                       "before":  "8D74880CC722ECF2D77533B4E6ABFB77330713F30A422CCB51B39254C4F7B380",
+                       "after":  "A77B3B4B1C6CF3E27FDE3C4369CA49C11F9C07C6245BDA0B9E447341A4006BA2"
+                   },
+                   {
+                       "path":  "native/tests/task_rules/mod.rs",
+                       "reason":  "missing",
+                       "sha256":  "2593456CFDCD4D610D21FC4A9CBD731D2D4EA930300D658391980D0E3E44B7A5"
+                   }
+               ],
+    "unchangedCount":  256,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

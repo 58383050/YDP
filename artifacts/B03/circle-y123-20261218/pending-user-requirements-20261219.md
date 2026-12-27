@@ -1133,3 +1133,11 @@
 - **静态通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b32/check-handoff.txt) 退出 0，无警告。[native-l0](../../refactor/pure-rust-parity/astra-b32/native-l0-handoff.txt) 262/262，Rust 最大 19,804 字节。[仓库 L0](../../refactor/pure-rust-parity/astra-b32/l0-handoff/validation.json) PASS，通用尺寸 checked=0。
 - **WARNING**　[逐项缺口](../../refactor/pure-rust-parity/astra-b32/coverage.csv)和[后续契约](../../refactor/pure-rust-parity/astra-b32/supplemental.csv)。规则交接不证明 S04 产品行为。账号双状态、检索与归档仅部分覆盖，浮层、视觉、真实探活、导入拆分、历史迁移及两 RAR 原件逐字节证据仍缺，继承 B31 其余 WARNING。
 - **待 Group 隔离复跑**　[只读输入](../../refactor/pure-rust-parity/astra-b32/readonly-inputs.txt) 35 项与固定 runner 一致。预计 2,354 项，含 parity 1,979、ledger 141。Astra 未运行行为、全量或 release 测试。无新增环境阻塞或待裁决，未验收、未暂存、未提交、未发布。
+
+### 2026-12-28 · B33 纯 Rust 契约迁移 · Astra
+
+- **B32 已复验**　[Group 报告](../../refactor/pure-rust-parity/group-rust-b32-report.md) 2,354/2,354 通过，main `c647c2b7`。
+- **B33 静态完成**　[报告](../../refactor/pure-rust-parity/astra-test-migration-b33.md)及[同步清单](../../refactor/pure-rust-parity/scope-b33.txt)。seq 260–330 剩余 126 条与 SUP-07、SUP-15、686、820、1032 首次部分关联。[累计索引](../../refactor/pure-rust-parity/astra-b33/ea-index.csv) 1,726/2,313，剩余 587。新增 155 个入口，含 153 个 EA 入口及 2 个[后续契约](../../refactor/pure-rust-parity/astra-b33/supplemental.csv)入口。
+- **静态通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b33/check.txt) 退出 0，无警告。[native-l0](../../refactor/pure-rust-parity/astra-b33/native-l0.txt) 263/263，Rust 最大 19,804 字节。[仓库 L0](../../refactor/pure-rust-parity/astra-b33/l0/validation.json) PASS，通用尺寸 checked=0。
+- **WARNING**　131 条中 27 条含原生行为断言，104 条仅核规则交接。未达到 100 条产品行为覆盖。四内页、分栏、来源与事件展开、KPI、历史翻页及长时性能仍待验证。[逐项缺口](../../refactor/pure-rust-parity/astra-b33/coverage.csv)保留验收计划，继承 B32 未关闭项。
+- **待 Group 隔离复跑**　预计 2,509 项，含 parity 2,008、ledger 267。下一步核对新增入口与旧用例保留，继续独立抓取成果和行为缺口。无新增环境阻塞或待裁决。Astra 未运行行为、全量或 release 测试，未验收、未暂存、未提交、未发布。

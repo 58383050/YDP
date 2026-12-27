@@ -1,0 +1,22 @@
+{
+    "targetFilesBefore":  2115,
+    "targetFilesAfter":  2115,
+    "targetFilesUnchanged":  true,
+    "targetBytesBefore":  634911180,
+    "targetBytesAfter":  634911180,
+    "targetBytesUnchanged":  true,
+    "parityTargetBefore":  {
+                               "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                               "exists":  true,
+                               "files":  6232,
+                               "bytes":  3096188407
+                           },
+    "parityTargetAfter":  {
+                              "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                              "exists":  true,
+                              "files":  6232,
+                              "bytes":  3096301149
+                          },
+    "parityTargetFilesDelta":  0,
+    "parityTargetBytesDelta":  112742
+}

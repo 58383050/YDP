@@ -1,0 +1,3130 @@
+{
+    "associationRowCount":  153,
+    "associationRowsPassed":  153,
+    "associationRowsFailed":  0,
+    "uniqueTotal":  153,
+    "passed":  153,
+    "failed":  0,
+    "missing":  0,
+    "failedIds":  [
+
+                  ],
+    "missingIds":  [
+
+                   ],
+    "passedIds":  [
+                      "contracts::foreground_catalog::background_rescan_keeps_cached_navigation_available",
+                      "contracts::foreground_catalog::background_run_completes_across_multiple_frontend_round_trips",
+                      "contracts::foreground_catalog::refresh_after_dashboard_exit_does_not_schedule_another_round",
+                      "contracts::inventory::incident::independent_source_evidence",
+                      "contracts::inventory::incident::latest_proven_failure",
+                      "contracts::inventory::incident::new_entry_keeps_previous",
+                      "contracts::inventory::incident::original_rate_limit",
+                      "contracts::inventory::incident::real_event_chain",
+                      "contracts::inventory::incident::reverse_chronology",
+                      "contracts::inventory::incident::steps_remain_distinct",
+                      "contracts::inventory::incident::unknown_is_not_success",
+                      "contracts::inventory::selected_task::chosen_artist",
+                      "contracts::inventory::selected_task::collapsed_events",
+                      "contracts::inventory::selected_task::compact_list_return",
+                      "contracts::inventory::selected_task::local_controls",
+                      "contracts::inventory::selected_task::no_retarget",
+                      "contracts::inventory::selected_task::owner_round_isolation",
+                      "contracts::inventory::selected_task::remembered_link",
+                      "contracts::inventory::selected_task::repeated_return",
+                      "contracts::inventory::selected_task::retained_wide_target",
+                      "contracts::inventory::selected_task::same_artist_other_round",
+                      "contracts::inventory::selected_task::selection_not_a_preference",
+                      "contracts::inventory::selected_task::stable_facts",
+                      "contracts::inventory::selected_task::switch_then_reopen",
+                      "contracts::inventory::selected_task::task_after_resize",
+                      "contracts::inventory::selected_task::usable_controls",
+                      "contracts::inventory::selected_task::wheel_before_return",
+                      "task_rules::active_port",
+                      "task_rules::card_exception",
+                      "task_rules::cards_only",
+                      "task_rules::close_current",
+                      "task_rules::collapsed_space",
+                      "task_rules::compact_tabs",
+                      "task_rules::default_folded",
+                      "task_rules::density_only",
+                      "task_rules::directional_tabs",
+                      "task_rules::exact_ids",
+                      "task_rules::exact_task",
+                      "task_rules::exclude_latest",
+                      "task_rules::excluded_branch",
+                      "task_rules::exclusive_parent",
+                      "task_rules::explicit_event",
+                      "task_rules::fallback_deferred",
+                      "task_rules::first_entry",
+                      "task_rules::fresh_only",
+                      "task_rules::full_width",
+                      "task_rules::hide_without_closing",
+                      "task_rules::historical_evidence",
+                      "task_rules::history_precedence",
+                      "task_rules::history_rulings",
+                      "task_rules::hit_not_request",
+                      "task_rules::independent_cards",
+                      "task_rules::independent_clock",
+                      "task_rules::independent_ports",
+                      "task_rules::independent_progress",
+                      "task_rules::independent_rounds",
+                      "task_rules::independent_scroll",
+                      "task_rules::independent_toggles",
+                      "task_rules::independent_wheels",
+                      "task_rules::initial_deferred",
+                      "task_rules::initial_split",
+                      "task_rules::inline_failure",
+                      "task_rules::isolated_scroll",
+                      "task_rules::keep_folded",
+                      "task_rules::keep_four_offsets",
+                      "task_rules::keep_permissions",
+                      "task_rules::keep_withdrawal",
+                      "task_rules::local_collapse",
+                      "task_rules::manual_closure",
+                      "task_rules::manual_only",
+                      "task_rules::manual_reading",
+                      "task_rules::memory_hits",
+                      "task_rules::missing_previous",
+                      "task_rules::names_only",
+                      "task_rules::narrow_back",
+                      "task_rules::narrow_round_trip",
+                      "task_rules::nested_headers",
+                      "task_rules::no_cross_group",
+                      "task_rules::no_data_loss",
+                      "task_rules::no_detail",
+                      "task_rules::no_fake_alert",
+                      "task_rules::no_false_health",
+                      "task_rules::no_fifth_page",
+                      "task_rules::no_fixed_height",
+                      "task_rules::no_focus_theft",
+                      "task_rules::no_global_navigation",
+                      "task_rules::no_inferred_transfer",
+                      "task_rules::no_new_breakpoint",
+                      "task_rules::no_other_persistence",
+                      "task_rules::no_overlay",
+                      "task_rules::no_placeholder",
+                      "task_rules::no_reselection",
+                      "task_rules::no_restart_expansion",
+                      "task_rules::no_scroll",
+                      "task_rules::no_scroll_coupling",
+                      "task_rules::nothing_to_inherit",
+                      "task_rules::notify_only",
+                      "task_rules::one_failure",
+                      "task_rules::opening_only",
+                      "task_rules::panel_heights",
+                      "task_rules::parent_open",
+                      "task_rules::ports_alone",
+                      "task_rules::ports_first",
+                      "task_rules::preserve_alert",
+                      "task_rules::preserve_limit",
+                      "task_rules::preserve_results",
+                      "task_rules::preview_order",
+                      "task_rules::priority",
+                      "task_rules::process_boundary",
+                      "task_rules::protect_reader",
+                      "task_rules::raw_http",
+                      "task_rules::real_capacity",
+                      "task_rules::reopen_rule",
+                      "task_rules::replace_card",
+                      "task_rules::replace_event",
+                      "task_rules::reset_history",
+                      "task_rules::resolved_memory",
+                      "task_rules::resolved_order",
+                      "task_rules::restore_not_scroll",
+                      "task_rules::retain_selection",
+                      "task_rules::retain_source",
+                      "task_rules::risks_open",
+                      "task_rules::same_task",
+                      "task_rules::saved_split",
+                      "task_rules::scope_closure",
+                      "task_rules::scope_only",
+                      "task_rules::separate_kpis",
+                      "task_rules::separate_limits",
+                      "task_rules::separate_results",
+                      "task_rules::separate_steps",
+                      "task_rules::session_only",
+                      "task_rules::session_split",
+                      "task_rules::simultaneous",
+                      "task_rules::single_source",
+                      "task_rules::stacked_kpis",
+                      "task_rules::stale_unknown",
+                      "task_rules::storage_additive",
+                      "task_rules::summary_density",
+                      "task_rules::superseded_note",
+                      "task_rules::task_override",
+                      "task_rules::task_toolbar",
+                      "task_rules::timeout_cause",
+                      "task_rules::top_visible",
+                      "task_rules::two_cards",
+                      "task_rules::two_port_limit",
+                      "task_rules::unchanged_priority",
+                      "task_rules::unknown_not_zero",
+                      "task_rules::usable_width",
+                      "task_rules::verified_completion",
+                      "task_rules::vertical_sources",
+                      "task_rules::visual_pending",
+                      "task_rules::withdrawn_copy",
+                      "task_rules::wrap"
+                  ],
+    "failedDetails":  [
+
+                      ],
+    "missingDetails":  [
+
+                       ],
+    "b32ContractOverlapCount":  0,
+    "b32ContractOverlapIds":  [
+
+                              ],
+    "supplementalRowCount":  4,
+    "supplementalTotal":  2,
+    "supplementalPassed":  2,
+    "supplementalFailed":  0,
+    "supplementalMissing":  0,
+    "supplementalFailedIds":  [
+
+                              ],
+    "supplementalMissingIds":  [
+
+                               ],
+    "supplementalOnlyCount":  2,
+    "supplementalOnlyIds":  [
+                                "contracts::columns::five_columns_survive_dashboard_close_and_process_restart_without_a_new_request",
+                                "contracts::inventory::dashboard::scrolled_page_keeps_textures_during_two_site_rescan"
+                            ],
+    "supplementalDetails":  [
+                                {
+                                    "source":  "tests/integration/crawl/ui-prefs-restart.test.js",
+                                    "testId":  "contracts::columns::five_columns_survive_dashboard_close_and_process_restart_without_a_new_request",
+                                    "location":  "native/tests/contracts/columns.rs#L57",
+                                    "associationRows":  1,
+                                    "inContracts":  false,
+                                    "inB32Contracts":  false,
+                                    "passed":  true,
+                                    "failed":  false
+                                },
+                                {
+                                    "source":  "docs/dashboard-switch-cover-slowdown-diagnostics.md",
+                                    "testId":  "contracts::inventory::dashboard::scrolled_page_keeps_textures_during_two_site_rescan",
+                                    "location":  "native/tests/contracts/inventory/dashboard.rs#L55",
+                                    "associationRows":  3,
+                                    "inContracts":  false,
+                                    "inB32Contracts":  false,
+                                    "passed":  true,
+                                    "failed":  false
+                                }
+                            ],
+    "newEntryTotal":  155,
+    "uniqueRows":  [
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::foreground_catalog::background_rescan_keeps_cached_navigation_available",
+                           "path":  "native/tests/contracts/foreground_catalog.rs#L69",
+                           "ea":  "EA-1032",
+                           "reference":  "dashboard_return(\"EA-1032\", \"rescan\", \u0026[",
+                           "boundary":  "原生刷新、浏览返回及 Y/D 实际请求与任务数。未测浏览器 F5、排队优先级、缓存和相似检索并发时延。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::foreground_catalog::background_run_completes_across_multiple_frontend_round_trips",
+                           "path":  "native/tests/contracts/foreground_catalog.rs#L76",
+                           "ea":  "EA-686",
+                           "reference":  "dashboard_return(\"EA-686\", \"run\", \u0026[",
+                           "boundary":  "原生刷新、浏览返回及 Y/D 实际请求与任务数。未测浏览器 F5、排队优先级、缓存和相似检索并发时延。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::foreground_catalog::refresh_after_dashboard_exit_does_not_schedule_another_round",
+                           "path":  "native/tests/contracts/foreground_catalog.rs#L62",
+                           "ea":  "EA-820",
+                           "reference":  "dashboard_return(\"EA-820\", \"run\", \u0026[",
+                           "boundary":  "原生刷新、浏览返回及 Y/D 实际请求与任务数。未测浏览器 F5、排队优先级、缓存和相似检索并发时延。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::independent_source_evidence",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L144",
+                           "ea":  "EA-290-01",
+                           "reference":  "independent_source_evidence, \"EA-290-01\", \"P\", \"D\", 502, 2, Pending;",
+                           "boundary":  "核对按任务分离的 HTTP 证据、失败次数、恢复与时间顺序。未测文案、事件卡交互、来源优先展开或滚动。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::latest_proven_failure",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L146",
+                           "ea":  "EA-295-01",
+                           "reference":  "latest_proven_failure, \"EA-295-01\", \"Y\", \"P\", 503, 2, Relapse;",
+                           "boundary":  "核对按任务分离的 HTTP 证据、失败次数、恢复与时间顺序。未测文案、事件卡交互、来源优先展开或滚动。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::new_entry_keeps_previous",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L149",
+                           "ea":  "EA-304-05",
+                           "reference":  "new_entry_keeps_previous, \"EA-304-05\", \"P\", \"D\", 403, 3, Relapse;",
+                           "boundary":  "核对按任务分离的 HTTP 证据、失败次数、恢复与时间顺序。未测文案、事件卡交互、来源优先展开或滚动。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::original_rate_limit",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L143",
+                           "ea":  "EA-264-02",
+                           "reference":  "original_rate_limit, \"EA-264-02\", \"D\", \"P\", 429, 3, SuccessOnly;",
+                           "boundary":  "核对按任务分离的 HTTP 证据、失败次数、恢复与时间顺序。未测文案、事件卡交互、来源优先展开或滚动。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::real_event_chain",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L147",
+                           "ea":  "EA-300-01",
+                           "reference":  "real_event_chain, \"EA-300-01\", \"D\", \"P\", 429, 4, Resolved;",
+                           "boundary":  "核对按任务分离的 HTTP 证据、失败次数、恢复与时间顺序。未测文案、事件卡交互、来源优先展开或滚动。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::reverse_chronology",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L148",
+                           "ea":  "EA-301-01",
+                           "reference":  "reverse_chronology, \"EA-301-01\", \"Y\", \"Y\", 504, 2, Relapse;",
+                           "boundary":  "核对按任务分离的 HTTP 证据、失败次数、恢复与时间顺序。未测文案、事件卡交互、来源优先展开或滚动。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::steps_remain_distinct",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L150",
+                           "ea":  "EA-309-03",
+                           "reference":  "steps_remain_distinct, \"EA-309-03\", \"Y\", \"D\", 429, 5, SuccessOnly;",
+                           "boundary":  "核对按任务分离的 HTTP 证据、失败次数、恢复与时间顺序。未测文案、事件卡交互、来源优先展开或滚动。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::unknown_is_not_success",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L145",
+                           "ea":  "EA-291-01",
+                           "reference":  "unknown_is_not_success, \"EA-291-01\", \"D\", \"Y\", 504, 1, SuccessOnly;",
+                           "boundary":  "核对按任务分离的 HTTP 证据、失败次数、恢复与时间顺序。未测文案、事件卡交互、来源优先展开或滚动。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::chosen_artist",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L107",
+                           "ea":  "EA-276-02",
+                           "reference":  "chosen_artist, \"EA-276-02\", [\"back\",B,OTHER,TOGGLE,CLOSED,TOGGLE,OTHER,CLOSED,\"visible=状态 failed_retryable · 失败 5 次\"];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::collapsed_events",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L116",
+                           "ea":  "EA-302-01",
+                           "reference":  "collapsed_events, \"EA-302-01\", [\"absent=http_429\",\"back\",B,OTHER,\"absent=http_503\",\"absent=http_429\",CLOSED];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::compact_list_return",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L112",
+                           "ea":  "EA-283-05",
+                           "reference":  "compact_list_return, \"EA-283-05\", [SMALL,HIDE,CLOSED,SUMMARY,\"back\",RETURN,A,TITLE,STATE];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::local_controls",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L114",
+                           "ea":  "EA-286-04",
+                           "reference":  "local_controls, \"EA-286-04\", [SCROLL,\"scroll=80\",TITLE,\"absent=主导航\",TOGGLE,\"absent=主导航\",TOGGLE,TITLE];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::no_retarget",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L104",
+                           "ea":  "EA-272-01",
+                           "reference":  "no_retarget, \"EA-272-01\", [TOGGLE,CLOSED,TOGGLE,TITLE,\"absent=任务 #82 · 画师 #2\",RECENT];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::owner_round_isolation",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L118",
+                           "ea":  "EA-SUP-15",
+                           "reference":  "owner_round_isolation, \"EA-SUP-15\", [\"back\",B,OTHER,CLOSED,HIDE,\"absent=任务 #82 · 画师 #2\",\"back\",A,TITLE,STATE,RECENT];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::remembered_link",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L103",
+                           "ea":  "EA-270-04",
+                           "reference":  "remembered_link, \"EA-270-04\", [TOGGLE,CLOSED,TOGGLE,TITLE,STATE,NO_PANEL];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::repeated_return",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L106",
+                           "ea":  "EA-275-05",
+                           "reference":  "repeated_return, \"EA-275-05\", [TOGGLE,CLOSED,TOGGLE,TITLE,TOGGLE,CLOSED,TOGGLE,TITLE,STATE];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::retained_wide_target",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L111",
+                           "ea":  "EA-283-04",
+                           "reference":  "retained_wide_target, \"EA-283-04\", [SMALL,STATE,WIDE,TITLE,RECENT,HIDE,CLOSED,SUMMARY];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::same_artist_other_round",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L108",
+                           "ea":  "EA-277-03",
+                           "reference":  "same_artist_other_round, \"EA-277-03\", [SMALL,RECENT,RESET,TOGGLE,CLOSED,TOGGLE,TITLE,\"absent=任务 #93 · 画师 #1\"];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::selection_not_a_preference",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L110",
+                           "ea":  "EA-282-04",
+                           "reference":  "selection_not_a_preference, \"EA-282-04\", [\"back\",B,OTHER,WIDE,OTHER,SMALL,OTHER,CLOSED];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::stable_facts",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L117",
+                           "ea":  "EA-SUP-07",
+                           "reference":  "stable_facts, \"EA-SUP-07\", [SCROLL,\"scroll=160\",HIDE,CLOSED,RECENT,TOGGLE,TOGGLE,CLOSED,SUMMARY];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::switch_then_reopen",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L115",
+                           "ea":  "EA-288-04",
+                           "reference":  "switch_then_reopen, \"EA-288-04\", [\"back\",B,OTHER,CLOSED,TOGGLE,\"absent=任务 #82 · 画师 #2\",TOGGLE,OTHER,CLOSED,RECENT];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::task_after_resize",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L109",
+                           "ea":  "EA-282-03",
+                           "reference":  "task_after_resize, \"EA-282-03\", [WIDE,TITLE,SMALL,STATE,RESET,TOGGLE,CLOSED,TOGGLE,TITLE,SUMMARY];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::usable_controls",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L113",
+                           "ea":  "EA-284-05",
+                           "reference":  "usable_controls, \"EA-284-05\", [SMALL,\"visible=抓取 / 继续\",HIDE,CLOSED,\"visible=完整重扫\",WIDE,SUMMARY];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::wheel_before_return",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L105",
+                           "ea":  "EA-274-04",
+                           "reference":  "wheel_before_return, \"EA-274-04\", [SCROLL,\"scroll=-140\",TOGGLE,CLOSED,TOGGLE,TITLE,STATE];",
+                           "boundary":  "任务 ID、画师、失败数、同轮与异轮隔离、界面操作前后监控与诊断及重启选择。未测四内页、分栏拖动、组内展开、历史翻页及键盘。",
+                           "status":  "行为仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::active_port",
+                           "path":  "native/tests/task_rules/mod.rs#L43",
+                           "ea":  "EA-277-02",
+                           "reference":  "active_port, \"EA-277-02\", 291, \"激活的仍是「端口监控」\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::card_exception",
+                           "path":  "native/tests/task_rules/mod.rs#L77",
+                           "ea":  "EA-292-04",
+                           "reference":  "card_exception, \"EA-292-04\", 306, \"最多同时展开两张\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::cards_only",
+                           "path":  "native/tests/task_rules/mod.rs#L113",
+                           "ea":  "EA-314-02",
+                           "reference":  "cards_only, \"EA-314-02\", 328, \"不能把本轮来源成果横排错误传播\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::close_current",
+                           "path":  "native/tests/task_rules/mod.rs#L79",
+                           "ea":  "EA-293-01",
+                           "reference":  "close_current, \"EA-293-01\", 307, \"不需要先打开另一来源\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::collapsed_space",
+                           "path":  "native/tests/task_rules/mod.rs#L125",
+                           "ea":  "EA-318-02",
+                           "reference":  "collapsed_space, \"EA-318-02\", 332, \"不保留空白占位\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::compact_tabs",
+                           "path":  "native/tests/task_rules/mod.rs#L29",
+                           "ea":  "EA-271-04",
+                           "reference":  "compact_tabs, \"EA-271-04\", 285, \"紧凑不得成为减少\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::default_folded",
+                           "path":  "native/tests/task_rules/mod.rs#L67",
+                           "ea":  "EA-288-05",
+                           "reference":  "default_folded, \"EA-288-05\", 302, \"依G303全部收起\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::density_only",
+                           "path":  "native/tests/task_rules/mod.rs#L16",
+                           "ea":  "EA-264-05",
+                           "reference":  "density_only, \"EA-264-05\", 278, \"仅确定说明内容的层级\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::directional_tabs",
+                           "path":  "native/tests/task_rules/mod.rs#L37",
+                           "ea":  "EA-275-01",
+                           "reference":  "directional_tabs, \"EA-275-01\", 289, \"不要常驻吸顶\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::exact_ids",
+                           "path":  "native/tests/task_rules/mod.rs#L112",
+                           "ea":  "EA-313-05",
+                           "reference":  "exact_ids, \"EA-313-05\", 327, \"YID/PID/DID精确名称\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::exact_task",
+                           "path":  "native/tests/task_rules/mod.rs#L44",
+                           "ea":  "EA-277-03",
+                           "reference":  "exact_task, \"EA-277-03\", 291, \"换成另一条同画师任务\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::exclude_latest",
+                           "path":  "native/tests/task_rules/mod.rs#L136",
+                           "ea":  "EA-329-03",
+                           "reference":  "exclude_latest, \"EA-329-03\", 343, \"最近在前且排除最新轮次\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::excluded_branch",
+                           "path":  "native/tests/task_rules/mod.rs#L114",
+                           "ea":  "EA-314-05",
+                           "reference":  "excluded_branch, \"EA-314-05\", 328, \"v6.178 G272排除\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::exclusive_parent",
+                           "path":  "native/tests/task_rules/mod.rs#L63",
+                           "ea":  "EA-287-02",
+                           "reference":  "exclusive_parent, \"EA-287-02\", 301, \"同一时间最多仅有一组\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::explicit_event",
+                           "path":  "native/tests/task_rules/mod.rs#L108",
+                           "ea":  "EA-302-01",
+                           "reference":  "explicit_event, \"EA-302-01\", 316, \"用户点击某事件后\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::fallback_deferred",
+                           "path":  "native/tests/task_rules/mod.rs#L98",
+                           "ea":  "EA-297-06",
+                           "reference":  "fallback_deferred, \"EA-297-06\", 311, \"PG32=B＞A组合优先级\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::first_entry",
+                           "path":  "native/tests/task_rules/mod.rs#L84",
+                           "ea":  "EA-294-03",
+                           "reference":  "first_entry, \"EA-294-03\", 308, \"撤销首次打开时的异常自动优先展开\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::fresh_only",
+                           "path":  "native/tests/task_rules/mod.rs#L87",
+                           "ea":  "EA-295-01",
+                           "reference":  "fresh_only, \"EA-295-01\", 309, \"不能以旧采样\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::full_width",
+                           "path":  "native/tests/task_rules/mod.rs#L117",
+                           "ea":  "EA-316-01",
+                           "reference":  "full_width, \"EA-316-01\", 330, \"不新开独立页面\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::hide_without_closing",
+                           "path":  "native/tests/task_rules/mod.rs#L74",
+                           "ea":  "EA-291-03",
+                           "reference":  "hide_without_closing, \"EA-291-03\", 305, \"滚动显隐不自动改变\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::historical_evidence",
+                           "path":  "native/tests/task_rules/mod.rs#L38",
+                           "ea":  "EA-275-03",
+                           "reference":  "historical_evidence, \"EA-275-03\", 289, \"今后实现要结合实际顶栏验证\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::history_precedence",
+                           "path":  "native/tests/task_rules/mod.rs#L65",
+                           "ea":  "EA-287-05",
+                           "reference":  "history_precedence, \"EA-287-05\", 301, \"G340—G344和D005—D010\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::history_rulings",
+                           "path":  "native/tests/task_rules/mod.rs#L131",
+                           "ea":  "EA-326-04",
+                           "reference":  "history_rulings, \"EA-326-04\", 340, \"分页依D005，来源详情依D009，无历史空态依D010\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::hit_not_request",
+                           "path":  "native/tests/task_rules/mod.rs#L14",
+                           "ea":  "EA-263-04",
+                           "reference":  "hit_not_request, \"EA-263-04\", 277, \"不等于原图文件下载成功\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::independent_cards",
+                           "path":  "native/tests/task_rules/mod.rs#L93",
+                           "ea":  "EA-296-04",
+                           "reference":  "independent_cards, \"EA-296-04\", 310, \"不由本决定修改端口交互\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::independent_clock",
+                           "path":  "native/tests/task_rules/mod.rs#L7",
+                           "ea":  "EA-260-05",
+                           "reference":  "independent_clock, \"EA-260-05\", 274, \"不共享起始时间\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::independent_ports",
+                           "path":  "native/tests/task_rules/mod.rs#L56",
+                           "ea":  "EA-282-05",
+                           "reference":  "independent_ports, \"EA-282-05\", 296, \"端口页已锁定的两列优先\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::independent_progress",
+                           "path":  "native/tests/task_rules/mod.rs#L127",
+                           "ea":  "EA-318-05",
+                           "reference":  "independent_progress, \"EA-318-05\", 332, \"独立次级规则\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::independent_rounds",
+                           "path":  "native/tests/task_rules/mod.rs#L133",
+                           "ea":  "EA-327-04",
+                           "reference":  "independent_rounds, \"EA-327-04\", 341, \"轮次子项\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::independent_scroll",
+                           "path":  "native/tests/task_rules/mod.rs#L35",
+                           "ea":  "EA-274-01",
+                           "reference":  "independent_scroll, \"EA-274-01\", 288, \"返回时仍查看7917附近\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::independent_toggles",
+                           "path":  "native/tests/task_rules/mod.rs#L123",
+                           "ea":  "EA-317-05",
+                           "reference":  "independent_toggles, \"EA-317-05\", 331, \"自动套用到成果来源卡\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::independent_wheels",
+                           "path":  "native/tests/task_rules/mod.rs#L48",
+                           "ea":  "EA-280-04",
+                           "reference":  "independent_wheels, \"EA-280-04\", 294, \"展开不自动滚动\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::initial_deferred",
+                           "path":  "native/tests/task_rules/mod.rs#L107",
+                           "ea":  "EA-301-05",
+                           "reference":  "initial_deferred, \"EA-301-05\", 315, \"严禁在PG36代替用户选定\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::initial_split",
+                           "path":  "native/tests/task_rules/mod.rs#L51",
+                           "ea":  "EA-281-04",
+                           "reference":  "initial_split, \"EA-281-04\", 295, \"首次仍按G293默认35%/65%\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::inline_failure",
+                           "path":  "native/tests/task_rules/mod.rs#L104",
+                           "ea":  "EA-300-01",
+                           "reference":  "inline_failure, \"EA-300-01\", 314, \"不另设常驻固定详情栏\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::isolated_scroll",
+                           "path":  "native/tests/task_rules/mod.rs#L64",
+                           "ea":  "EA-287-03",
+                           "reference":  "isolated_scroll, \"EA-287-03\", 301, \"不让右栏滚动触发左栏\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::keep_folded",
+                           "path":  "native/tests/task_rules/mod.rs#L96",
+                           "ea":  "EA-297-03",
+                           "reference":  "keep_folded, \"EA-297-03\", 311, \"不得据未知状态强行展开\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::keep_four_offsets",
+                           "path":  "native/tests/task_rules/mod.rs#L40",
+                           "ea":  "EA-275-05",
+                           "reference":  "keep_four_offsets, \"EA-275-05\", 289, \"四页滚动记忆依G291\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::keep_permissions",
+                           "path":  "native/tests/task_rules/mod.rs#L54",
+                           "ea":  "EA-282-03",
+                           "reference":  "keep_permissions, \"EA-282-03\", 296, \"合法任务权限\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::keep_withdrawal",
+                           "path":  "native/tests/task_rules/mod.rs#L116",
+                           "ea":  "EA-315-06",
+                           "reference":  "keep_withdrawal, \"EA-315-06\", 329, \"G265撤销\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::local_collapse",
+                           "path":  "native/tests/task_rules/mod.rs#L135",
+                           "ea":  "EA-329-01",
+                           "reference":  "local_collapse, \"EA-329-01\", 343, \"不得联动关闭\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::manual_closure",
+                           "path":  "native/tests/task_rules/mod.rs#L32",
+                           "ea":  "EA-273-01",
+                           "reference":  "manual_closure, \"EA-273-01\", 287, \"不能违背此操作重新展开\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::manual_only",
+                           "path":  "native/tests/task_rules/mod.rs#L53",
+                           "ea":  "EA-282-02",
+                           "reference":  "manual_only, \"EA-282-02\", 296, \"由用户主动拖动后\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::manual_reading",
+                           "path":  "native/tests/task_rules/mod.rs#L89",
+                           "ea":  "EA-295-03",
+                           "reference":  "manual_reading, \"EA-295-03\", 309, \"不覆盖用户正在查看来源\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::memory_hits",
+                           "path":  "native/tests/task_rules/mod.rs#L10",
+                           "ea":  "EA-261-04",
+                           "reference":  "memory_hits, \"EA-261-04\", 275, \"不能把所有缓存命中归为本地封面\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::missing_previous",
+                           "path":  "native/tests/task_rules/mod.rs#L99",
+                           "ea":  "EA-298-01",
+                           "reference":  "missing_previous, \"EA-298-01\", 312, \"任务实际有证据的各来源状态摘要\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::names_only",
+                           "path":  "native/tests/task_rules/mod.rs#L26",
+                           "ea":  "EA-269-02",
+                           "reference":  "names_only, \"EA-269-02\", 283, \"一对一内容归属映射\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::narrow_back",
+                           "path":  "native/tests/task_rules/mod.rs#L58",
+                           "ea":  "EA-283-05",
+                           "reference":  "narrow_back, \"EA-283-05\", 297, \"列表→任务详情→返回列表\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::narrow_round_trip",
+                           "path":  "native/tests/task_rules/mod.rs#L57",
+                           "ea":  "EA-283-04",
+                           "reference":  "narrow_round_trip, \"EA-283-04\", 297, \"合法已保存的宽屏比例\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::nested_headers",
+                           "path":  "native/tests/task_rules/mod.rs#L70",
+                           "ea":  "EA-290-02",
+                           "reference":  "nested_headers, \"EA-290-02\", 304, \"各自显隐相区分\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_cross_group",
+                           "path":  "native/tests/task_rules/mod.rs#L120",
+                           "ea":  "EA-316-06",
+                           "reference":  "no_cross_group, \"EA-316-06\", 330, \"不得套用来替PG52作决定\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_data_loss",
+                           "path":  "native/tests/task_rules/mod.rs#L126",
+                           "ea":  "EA-318-03",
+                           "reference":  "no_data_loss, \"EA-318-03\", 332, \"不得因折叠被删\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_detail",
+                           "path":  "native/tests/task_rules/mod.rs#L122",
+                           "ea":  "EA-317-02",
+                           "reference":  "no_detail, \"EA-317-02\", 331, \"直接展示整轮可信汇总\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_fake_alert",
+                           "path":  "native/tests/task_rules/mod.rs#L100",
+                           "ea":  "EA-298-02",
+                           "reference":  "no_fake_alert, \"EA-298-02\", 312, \"不得把“未知/无法确证”解释为可信异常\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_false_health",
+                           "path":  "native/tests/task_rules/mod.rs#L76",
+                           "ea":  "EA-292-03",
+                           "reference":  "no_false_health, \"EA-292-03\", 306, \"未知/过期不被冒充正常\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_fifth_page",
+                           "path":  "native/tests/task_rules/mod.rs#L25",
+                           "ea":  "EA-268-03",
+                           "reference":  "no_fifth_page, \"EA-268-03\", 282, \"不得据此擅设第五页\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_fixed_height",
+                           "path":  "native/tests/task_rules/mod.rs#L49",
+                           "ea":  "EA-280-05",
+                           "reference":  "no_fixed_height, \"EA-280-05\", 294, \"不锁定两栏独立滚动容器的精确高度\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_focus_theft",
+                           "path":  "native/tests/task_rules/mod.rs#L110",
+                           "ea":  "EA-304-05",
+                           "reference":  "no_focus_theft, \"EA-304-05\", 318, \"不得抢焦点\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_global_navigation",
+                           "path":  "native/tests/task_rules/mod.rs#L62",
+                           "ea":  "EA-286-04",
+                           "reference":  "no_global_navigation, \"EA-286-04\", 300, \"恢复已取消的全局左导航\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_inferred_transfer",
+                           "path":  "native/tests/task_rules/mod.rs#L134",
+                           "ea":  "EA-328-04",
+                           "reference":  "no_inferred_transfer, \"EA-328-04\", 342, \"不代定跨画师时\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_new_breakpoint",
+                           "path":  "native/tests/task_rules/mod.rs#L78",
+                           "ea":  "EA-292-05",
+                           "reference":  "no_new_breakpoint, \"EA-292-05\", 306, \"不擅自锁定技术断点\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_other_persistence",
+                           "path":  "native/tests/task_rules/mod.rs#L55",
+                           "ea":  "EA-282-04",
+                           "reference":  "no_other_persistence, \"EA-282-04\", 296, \"擅自升级为跨重启保存\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_overlay",
+                           "path":  "native/tests/task_rules/mod.rs#L118",
+                           "ea":  "EA-316-02",
+                           "reference":  "no_overlay, \"EA-316-02\", 330, \"不得压盖\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_placeholder",
+                           "path":  "native/tests/task_rules/mod.rs#L106",
+                           "ea":  "EA-301-02",
+                           "reference":  "no_placeholder, \"EA-301-02\", 315, \"不得新建占位固定详情栏\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_reselection",
+                           "path":  "native/tests/task_rules/mod.rs#L30",
+                           "ea":  "EA-272-01",
+                           "reference":  "no_reselection, \"EA-272-01\", 286, \"自动清空或自动选中另一个任务\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_restart_expansion",
+                           "path":  "native/tests/task_rules/mod.rs#L128",
+                           "ea":  "EA-319-06",
+                           "reference":  "no_restart_expansion, \"EA-319-06\", 333, \"不扩展浏览器刷新/重启\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_scroll",
+                           "path":  "native/tests/task_rules/mod.rs#L91",
+                           "ea":  "EA-296-01",
+                           "reference":  "no_scroll, \"EA-296-01\", 310, \"也不自动滚动到它\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::no_scroll_coupling",
+                           "path":  "native/tests/task_rules/mod.rs#L109",
+                           "ea":  "EA-302-04",
+                           "reference":  "no_scroll_coupling, \"EA-302-04\", 316, \"G310不自动滚动\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::nothing_to_inherit",
+                           "path":  "native/tests/task_rules/mod.rs#L68",
+                           "ea":  "EA-289-05",
+                           "reference":  "nothing_to_inherit, \"EA-289-05\", 303, \"无旧组可继承时保持全部收起\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::notify_only",
+                           "path":  "native/tests/task_rules/mod.rs#L82",
+                           "ea":  "EA-293-05",
+                           "reference":  "notify_only, \"EA-293-05\", 307, \"依G308在对应摘要提示\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::one_failure",
+                           "path":  "native/tests/task_rules/mod.rs#L71",
+                           "ea":  "EA-290-05",
+                           "reference":  "one_failure, \"EA-290-05\", 304, \"一个有确证问题的来源\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::opening_only",
+                           "path":  "native/tests/task_rules/mod.rs#L90",
+                           "ea":  "EA-295-05",
+                           "reference":  "opening_only, \"EA-295-05\", 309, \"自动选择并展开对应次级来源\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::panel_heights",
+                           "path":  "native/tests/task_rules/mod.rs#L61",
+                           "ea":  "EA-286-03",
+                           "reference":  "panel_heights, \"EA-286-03\", 300, \"左右栏各自独立滚动\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::parent_open",
+                           "path":  "native/tests/task_rules/mod.rs#L92",
+                           "ea":  "EA-296-03",
+                           "reference":  "parent_open, \"EA-296-03\", 310, \"父级来源进度主分组已经打开\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::ports_alone",
+                           "path":  "native/tests/task_rules/mod.rs#L23",
+                           "ea":  "EA-267-03",
+                           "reference":  "ports_alone, \"EA-267-03\", 281, \"不与上述两个内部内容页面混合\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::ports_first",
+                           "path":  "native/tests/task_rules/mod.rs#L22",
+                           "ea":  "EA-266-03",
+                           "reference":  "ports_first, \"EA-266-03\", 280, \"第一次进入S04默认端口监控\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::preserve_alert",
+                           "path":  "native/tests/task_rules/mod.rs#L86",
+                           "ea":  "EA-294-05",
+                           "reference":  "preserve_alert, \"EA-294-05\", 308, \"原有合法报警逻辑仍需保留\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::preserve_limit",
+                           "path":  "native/tests/task_rules/mod.rs#L85",
+                           "ea":  "EA-294-04",
+                           "reference":  "preserve_limit, \"EA-294-04\", 308, \"手动次级来源最多同时展开一个\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::preserve_results",
+                           "path":  "native/tests/task_rules/mod.rs#L124",
+                           "ea":  "EA-318-01",
+                           "reference":  "preserve_results, \"EA-318-01\", 332, \"不删除任何真实成果数据\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::preview_order",
+                           "path":  "native/tests/task_rules/mod.rs#L20",
+                           "ea":  "EA-265-06",
+                           "reference":  "preview_order, \"EA-265-06\", 279, \"最后再制作PC HTML预览\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::priority",
+                           "path":  "native/tests/task_rules/mod.rs#L73",
+                           "ea":  "EA-291-02",
+                           "reference":  "priority, \"EA-291-02\", 305, \"按Y\u003eP\u003eD优先\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::process_boundary",
+                           "path":  "native/tests/task_rules/mod.rs#L42",
+                           "ea":  "EA-276-02",
+                           "reference":  "process_boundary, \"EA-276-02\", 290, \"不得混淆会话内浏览状态\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::protect_reader",
+                           "path":  "native/tests/task_rules/mod.rs#L83",
+                           "ea":  "EA-294-01",
+                           "reference":  "protect_reader, \"EA-294-01\", 308, \"不自动收起Y\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::raw_http",
+                           "path":  "native/tests/task_rules/mod.rs#L15",
+                           "ea":  "EA-264-02",
+                           "reference":  "raw_http, \"EA-264-02\", 278, \"短标签不得代替原始HTTP状态码\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::real_capacity",
+                           "path":  "native/tests/task_rules/mod.rs#L13",
+                           "ea":  "EA-263-02",
+                           "reference":  "real_capacity, \"EA-263-02\", 277, \"不新增原来没有的数据\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::reopen_rule",
+                           "path":  "native/tests/task_rules/mod.rs#L41",
+                           "ea":  "EA-276-01",
+                           "reference":  "reopen_rule, \"EA-276-01\", 290, \"不应以G262为由\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::replace_card",
+                           "path":  "native/tests/task_rules/mod.rs#L121",
+                           "ea":  "EA-317-01",
+                           "reference":  "replace_card, \"EA-317-01\", 331, \"不同时并列两份详情\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::replace_event",
+                           "path":  "native/tests/task_rules/mod.rs#L105",
+                           "ea":  "EA-301-01",
+                           "reference":  "replace_event, \"EA-301-01\", 315, \"先收起原事件详情\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::reset_history",
+                           "path":  "native/tests/task_rules/mod.rs#L137",
+                           "ea":  "EA-329-04",
+                           "reference":  "reset_history, \"EA-329-04\", 343, \"同任务切历史页全部收起依D007\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::resolved_memory",
+                           "path":  "native/tests/task_rules/mod.rs#L31",
+                           "ea":  "EA-272-03",
+                           "reference":  "resolved_memory, \"EA-272-03\", 286, \"端口卡片跨内页切换的展开记忆\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::resolved_order",
+                           "path":  "native/tests/task_rules/mod.rs#L21",
+                           "ea":  "EA-266-01",
+                           "reference":  "resolved_order, \"EA-266-01\", 280, \"固定从左至右顺序\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::restore_not_scroll",
+                           "path":  "native/tests/task_rules/mod.rs#L36",
+                           "ea":  "EA-274-04",
+                           "reference":  "restore_not_scroll, \"EA-274-04\", 288, \"展开详情自动滚动\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::retain_selection",
+                           "path":  "native/tests/task_rules/mod.rs#L28",
+                           "ea":  "EA-270-04",
+                           "reference":  "retain_selection, \"EA-270-04\", 284, \"任务选择/搜索筛选按G-CAND-286\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::retain_source",
+                           "path":  "native/tests/task_rules/mod.rs#L95",
+                           "ea":  "EA-297-02",
+                           "reference":  "retain_source, \"EA-297-02\", 311, \"没有可信来源异常\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::risks_open",
+                           "path":  "native/tests/task_rules/mod.rs#L18",
+                           "ea":  "EA-265-03",
+                           "reference":  "risks_open, \"EA-265-03\", 279, \"不表示17项技术风险已解决\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::same_task",
+                           "path":  "native/tests/task_rules/mod.rs#L66",
+                           "ea":  "EA-288-04",
+                           "reference":  "same_task, \"EA-288-04\", 302, \"返回同一个已选任务\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::saved_split",
+                           "path":  "native/tests/task_rules/mod.rs#L52",
+                           "ea":  "EA-282-01",
+                           "reference":  "saved_split, \"EA-282-01\", 296, \"不得每次重置\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::scope_closure",
+                           "path":  "native/tests/task_rules/mod.rs#L17",
+                           "ea":  "EA-265-01",
+                           "reference":  "scope_closure, \"EA-265-01\", 279, \"53项去重功能审计\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::scope_only",
+                           "path":  "native/tests/task_rules/mod.rs#L8",
+                           "ea":  "EA-260-07",
+                           "reference":  "scope_only, \"EA-260-07\", 274, \"默认数据范围\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::separate_kpis",
+                           "path":  "native/tests/task_rules/mod.rs#L130",
+                           "ea":  "EA-324-03",
+                           "reference":  "separate_kpis, \"EA-324-03\", 338, \"三张独立来源卡的身份\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::separate_limits",
+                           "path":  "native/tests/task_rules/mod.rs#L81",
+                           "ea":  "EA-293-04",
+                           "reference":  "separate_limits, \"EA-293-04\", 307, \"绝不能因本轮改为一张\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::separate_results",
+                           "path":  "native/tests/task_rules/mod.rs#L24",
+                           "ea":  "EA-267-04",
+                           "reference":  "separate_results, \"EA-267-04\", 281, \"任务与成果分开\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::separate_steps",
+                           "path":  "native/tests/task_rules/mod.rs#L111",
+                           "ea":  "EA-309-03",
+                           "reference":  "separate_steps, \"EA-309-03\", 323, \"新增事件不补偿滚动\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::session_only",
+                           "path":  "native/tests/task_rules/mod.rs#L34",
+                           "ea":  "EA-273-05",
+                           "reference":  "session_only, \"EA-273-05\", 287, \"不假定刷新浏览器后持久保存\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::session_split",
+                           "path":  "native/tests/task_rules/mod.rs#L50",
+                           "ea":  "EA-281-01",
+                           "reference":  "session_split, \"EA-281-01\", 295, \"不每次自动重置\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::simultaneous",
+                           "path":  "native/tests/task_rules/mod.rs#L88",
+                           "ea":  "EA-295-02",
+                           "reference":  "simultaneous, \"EA-295-02\", 309, \"Y→P→D优先级\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::single_source",
+                           "path":  "native/tests/task_rules/mod.rs#L75",
+                           "ea":  "EA-292-01",
+                           "reference":  "single_source, \"EA-292-01\", 306, \"服从相同单开约束\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::stacked_kpis",
+                           "path":  "native/tests/task_rules/mod.rs#L129",
+                           "ea":  "EA-324-01",
+                           "reference":  "stacked_kpis, \"EA-324-01\", 338, \"一张卡片占完整一行\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::stale_unknown",
+                           "path":  "native/tests/task_rules/mod.rs#L72",
+                           "ea":  "EA-291-01",
+                           "reference":  "stale_unknown, \"EA-291-01\", 305, \"不因单纯字段缺失自动打开\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::storage_additive",
+                           "path":  "native/tests/task_rules/mod.rs#L12",
+                           "ea":  "EA-263-01",
+                           "reference":  "storage_additive, \"EA-263-01\", 277, \"封面缓存状态及容量继续保留\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::summary_density",
+                           "path":  "native/tests/task_rules/mod.rs#L115",
+                           "ea":  "EA-315-05",
+                           "reference":  "summary_density, \"EA-315-05\", 329, \"完整合法详情按需可达性\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::superseded_note",
+                           "path":  "native/tests/task_rules/mod.rs#L27",
+                           "ea":  "EA-270-01",
+                           "reference":  "superseded_note, \"EA-270-01\", 284, \"R14注释仅为历史\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::task_override",
+                           "path":  "native/tests/task_rules/mod.rs#L94",
+                           "ea":  "EA-296-05",
+                           "reference":  "task_override, \"EA-296-05\", 310, \"G311/G312后发规则\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::task_toolbar",
+                           "path":  "native/tests/task_rules/mod.rs#L60",
+                           "ea":  "EA-286-01",
+                           "reference":  "task_toolbar, \"EA-286-01\", 300, \"下滑消失上滑出现\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::timeout_cause",
+                           "path":  "native/tests/task_rules/mod.rs#L9",
+                           "ea":  "EA-261-02",
+                           "reference":  "timeout_cause, \"EA-261-02\", 275, \"保留技术日志原始超时类型\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::top_visible",
+                           "path":  "native/tests/task_rules/mod.rs#L39",
+                           "ea":  "EA-275-04",
+                           "reference":  "top_visible, \"EA-275-04\", 289, \"下滑隐藏、上滑即显示\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::two_cards",
+                           "path":  "native/tests/task_rules/mod.rs#L33",
+                           "ea":  "EA-273-03",
+                           "reference":  "two_cards, \"EA-273-03\", 287, \"跨页保留时亦不得超过两张\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::two_port_limit",
+                           "path":  "native/tests/task_rules/mod.rs#L97",
+                           "ea":  "EA-297-05",
+                           "reference":  "two_port_limit, \"EA-297-05\", 311, \"端口最多同时展开两张\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::unchanged_priority",
+                           "path":  "native/tests/task_rules/mod.rs#L80",
+                           "ea":  "EA-293-03",
+                           "reference":  "unchanged_priority, \"EA-293-03\", 307, \"不修改异常认定口径\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::unknown_not_zero",
+                           "path":  "native/tests/task_rules/mod.rs#L132",
+                           "ea":  "EA-327-01",
+                           "reference":  "unknown_not_zero, \"EA-327-01\", 341, \"不得把未知写成0\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::usable_width",
+                           "path":  "native/tests/task_rules/mod.rs#L59",
+                           "ea":  "EA-284-05",
+                           "reference":  "usable_width, \"EA-284-05\", 298, \"内容可用性自适应原则\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::verified_completion",
+                           "path":  "native/tests/task_rules/mod.rs#L6",
+                           "ea":  "EA-260-02",
+                           "reference":  "verified_completion, \"EA-260-02\", 274, \"不能伪造完成时刻\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::vertical_sources",
+                           "path":  "native/tests/task_rules/mod.rs#L69",
+                           "ea":  "EA-290-01",
+                           "reference":  "vertical_sources, \"EA-290-01\", 304, \"自上而下的独立来源区域\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::visual_pending",
+                           "path":  "native/tests/task_rules/mod.rs#L19",
+                           "ea":  "EA-265-05",
+                           "reference":  "visual_pending, \"EA-265-05\", 279, \"G266待整体界面验收\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::withdrawn_copy",
+                           "path":  "native/tests/task_rules/mod.rs#L11",
+                           "ea":  "EA-261-07",
+                           "reference":  "withdrawn_copy, \"EA-261-07\", 275, \"不加入现行规则\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "task_rules::wrap",
+                           "path":  "native/tests/task_rules/mod.rs#L119",
+                           "ea":  "EA-316-03",
+                           "reference":  "wrap, \"EA-316-03\", 330, \"自然换行且不遮挡\";",
+                           "boundary":  "核对原件、完整分句及继承、撤销、禁重问和 M05 双索引。该入口不验证界面或运行时。",
+                           "status":  "登记仅部分关联，未运行",
+                           "associationRows":  1,
+                           "inB32Contracts":  false,
+                           "passed":  true,
+                           "failed":  false
+                       }
+                   ],
+    "eaRows":  [
+                   {
+                       "testId":  "task_rules::verified_completion",
+                       "ea":  "EA-260-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::independent_clock",
+                       "ea":  "EA-260-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::scope_only",
+                       "ea":  "EA-260-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::timeout_cause",
+                       "ea":  "EA-261-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::memory_hits",
+                       "ea":  "EA-261-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::withdrawn_copy",
+                       "ea":  "EA-261-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::storage_additive",
+                       "ea":  "EA-263-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::real_capacity",
+                       "ea":  "EA-263-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::hit_not_request",
+                       "ea":  "EA-263-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::raw_http",
+                       "ea":  "EA-264-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::density_only",
+                       "ea":  "EA-264-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::scope_closure",
+                       "ea":  "EA-265-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::risks_open",
+                       "ea":  "EA-265-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::visual_pending",
+                       "ea":  "EA-265-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::preview_order",
+                       "ea":  "EA-265-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::resolved_order",
+                       "ea":  "EA-266-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::ports_first",
+                       "ea":  "EA-266-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::ports_alone",
+                       "ea":  "EA-267-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::separate_results",
+                       "ea":  "EA-267-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_fifth_page",
+                       "ea":  "EA-268-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::names_only",
+                       "ea":  "EA-269-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::superseded_note",
+                       "ea":  "EA-270-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::retain_selection",
+                       "ea":  "EA-270-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::compact_tabs",
+                       "ea":  "EA-271-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_reselection",
+                       "ea":  "EA-272-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::resolved_memory",
+                       "ea":  "EA-272-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::manual_closure",
+                       "ea":  "EA-273-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::two_cards",
+                       "ea":  "EA-273-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::session_only",
+                       "ea":  "EA-273-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::independent_scroll",
+                       "ea":  "EA-274-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::restore_not_scroll",
+                       "ea":  "EA-274-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::directional_tabs",
+                       "ea":  "EA-275-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::historical_evidence",
+                       "ea":  "EA-275-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::top_visible",
+                       "ea":  "EA-275-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::keep_four_offsets",
+                       "ea":  "EA-275-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::reopen_rule",
+                       "ea":  "EA-276-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::process_boundary",
+                       "ea":  "EA-276-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::active_port",
+                       "ea":  "EA-277-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::exact_task",
+                       "ea":  "EA-277-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::independent_wheels",
+                       "ea":  "EA-280-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_fixed_height",
+                       "ea":  "EA-280-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::session_split",
+                       "ea":  "EA-281-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::initial_split",
+                       "ea":  "EA-281-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::saved_split",
+                       "ea":  "EA-282-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::manual_only",
+                       "ea":  "EA-282-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::keep_permissions",
+                       "ea":  "EA-282-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_other_persistence",
+                       "ea":  "EA-282-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::independent_ports",
+                       "ea":  "EA-282-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::narrow_round_trip",
+                       "ea":  "EA-283-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::narrow_back",
+                       "ea":  "EA-283-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::usable_width",
+                       "ea":  "EA-284-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::task_toolbar",
+                       "ea":  "EA-286-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::panel_heights",
+                       "ea":  "EA-286-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_global_navigation",
+                       "ea":  "EA-286-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::exclusive_parent",
+                       "ea":  "EA-287-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::isolated_scroll",
+                       "ea":  "EA-287-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::history_precedence",
+                       "ea":  "EA-287-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::same_task",
+                       "ea":  "EA-288-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::default_folded",
+                       "ea":  "EA-288-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::nothing_to_inherit",
+                       "ea":  "EA-289-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::vertical_sources",
+                       "ea":  "EA-290-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::nested_headers",
+                       "ea":  "EA-290-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::one_failure",
+                       "ea":  "EA-290-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::stale_unknown",
+                       "ea":  "EA-291-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::priority",
+                       "ea":  "EA-291-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::hide_without_closing",
+                       "ea":  "EA-291-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::single_source",
+                       "ea":  "EA-292-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_false_health",
+                       "ea":  "EA-292-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::card_exception",
+                       "ea":  "EA-292-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_new_breakpoint",
+                       "ea":  "EA-292-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::close_current",
+                       "ea":  "EA-293-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::unchanged_priority",
+                       "ea":  "EA-293-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::separate_limits",
+                       "ea":  "EA-293-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::notify_only",
+                       "ea":  "EA-293-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::protect_reader",
+                       "ea":  "EA-294-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::first_entry",
+                       "ea":  "EA-294-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::preserve_limit",
+                       "ea":  "EA-294-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::preserve_alert",
+                       "ea":  "EA-294-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::fresh_only",
+                       "ea":  "EA-295-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::simultaneous",
+                       "ea":  "EA-295-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::manual_reading",
+                       "ea":  "EA-295-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::opening_only",
+                       "ea":  "EA-295-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_scroll",
+                       "ea":  "EA-296-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::parent_open",
+                       "ea":  "EA-296-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::independent_cards",
+                       "ea":  "EA-296-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::task_override",
+                       "ea":  "EA-296-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::retain_source",
+                       "ea":  "EA-297-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::keep_folded",
+                       "ea":  "EA-297-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::two_port_limit",
+                       "ea":  "EA-297-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::fallback_deferred",
+                       "ea":  "EA-297-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::missing_previous",
+                       "ea":  "EA-298-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_fake_alert",
+                       "ea":  "EA-298-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::inline_failure",
+                       "ea":  "EA-300-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::replace_event",
+                       "ea":  "EA-301-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_placeholder",
+                       "ea":  "EA-301-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::initial_deferred",
+                       "ea":  "EA-301-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::explicit_event",
+                       "ea":  "EA-302-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_scroll_coupling",
+                       "ea":  "EA-302-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_focus_theft",
+                       "ea":  "EA-304-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::separate_steps",
+                       "ea":  "EA-309-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::exact_ids",
+                       "ea":  "EA-313-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::cards_only",
+                       "ea":  "EA-314-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::excluded_branch",
+                       "ea":  "EA-314-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::summary_density",
+                       "ea":  "EA-315-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::keep_withdrawal",
+                       "ea":  "EA-315-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::full_width",
+                       "ea":  "EA-316-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_overlay",
+                       "ea":  "EA-316-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::wrap",
+                       "ea":  "EA-316-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_cross_group",
+                       "ea":  "EA-316-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::replace_card",
+                       "ea":  "EA-317-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_detail",
+                       "ea":  "EA-317-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::independent_toggles",
+                       "ea":  "EA-317-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::preserve_results",
+                       "ea":  "EA-318-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::collapsed_space",
+                       "ea":  "EA-318-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_data_loss",
+                       "ea":  "EA-318-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::independent_progress",
+                       "ea":  "EA-318-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_restart_expansion",
+                       "ea":  "EA-319-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::stacked_kpis",
+                       "ea":  "EA-324-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::separate_kpis",
+                       "ea":  "EA-324-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::history_rulings",
+                       "ea":  "EA-326-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::unknown_not_zero",
+                       "ea":  "EA-327-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::independent_rounds",
+                       "ea":  "EA-327-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::no_inferred_transfer",
+                       "ea":  "EA-328-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::local_collapse",
+                       "ea":  "EA-329-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::exclude_latest",
+                       "ea":  "EA-329-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "task_rules::reset_history",
+                       "ea":  "EA-329-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::remembered_link",
+                       "ea":  "EA-270-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::no_retarget",
+                       "ea":  "EA-272-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::wheel_before_return",
+                       "ea":  "EA-274-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::repeated_return",
+                       "ea":  "EA-275-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::chosen_artist",
+                       "ea":  "EA-276-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::same_artist_other_round",
+                       "ea":  "EA-277-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::task_after_resize",
+                       "ea":  "EA-282-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::selection_not_a_preference",
+                       "ea":  "EA-282-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::retained_wide_target",
+                       "ea":  "EA-283-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::compact_list_return",
+                       "ea":  "EA-283-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::usable_controls",
+                       "ea":  "EA-284-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::local_controls",
+                       "ea":  "EA-286-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::switch_then_reopen",
+                       "ea":  "EA-288-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::collapsed_events",
+                       "ea":  "EA-302-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::stable_facts",
+                       "ea":  "EA-SUP-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::owner_round_isolation",
+                       "ea":  "EA-SUP-15",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::original_rate_limit",
+                       "ea":  "EA-264-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::independent_source_evidence",
+                       "ea":  "EA-290-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::unknown_is_not_success",
+                       "ea":  "EA-291-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::latest_proven_failure",
+                       "ea":  "EA-295-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::real_event_chain",
+                       "ea":  "EA-300-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::reverse_chronology",
+                       "ea":  "EA-301-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::new_entry_keeps_previous",
+                       "ea":  "EA-304-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::steps_remain_distinct",
+                       "ea":  "EA-309-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::foreground_catalog::refresh_after_dashboard_exit_does_not_schedule_another_round",
+                       "ea":  "EA-820",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::foreground_catalog::background_rescan_keeps_cached_navigation_available",
+                       "ea":  "EA-1032",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::foreground_catalog::background_run_completes_across_multiple_frontend_round_trips",
+                       "ea":  "EA-686",
+                       "passed":  true,
+                       "failed":  false
+                   }
+               ]
+}

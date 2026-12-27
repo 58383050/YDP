@@ -18,13 +18,17 @@ const NO_BATCH: &str = "absent=本批次成果";
 // Compare settled frames in one process, after the top strip has returned.
 #[test]
 fn scrolled_covers_survive_both_dashboard_exits_without_reupload() {
-    use super::super::live_view::offset;
-
     let dir = sample();
     let log = run(dir.path(), &[
         "headless", "viewport=1200x440", "next", "hover=500,300", "scroll=-600",
         "hover=988,4", "idle", PAGE, DASH, JOB, DASH, PAGE, DASH, JOB, "back", PAGE,
     ]);
+    retained_covers(&log);
+}
+
+fn retained_covers(log: &str) {
+    use super::super::live_view::offset;
+
     let frames: Vec<_> = log.lines().filter(|line| line.starts_with("peak=")).collect();
     let uploads = |line: &str| {
         line.split_whitespace().find_map(|s| s.strip_prefix("uploads="))
@@ -45,6 +49,28 @@ fn scrolled_covers_survive_both_dashboard_exits_without_reupload() {
         }
     }
     assert_eq!(returns, 2, "{log}");
+}
+
+#[test]
+fn scrolled_page_keeps_textures_during_two_site_rescan() {
+    use super::super::{catalog_restart::library, transport};
+
+    let dir = library();
+    let paths = transport::observe(
+        |_, _| (200, b"[]".to_vec()),
+        |port| {
+            let log = run(dir.path(), &[
+                "headless", "viewport=1200x440", "next", "hover=500,300", "scroll=-600",
+                "hover=988,4", "idle", PAGE, DASH, JOB, "back", PAGE, DASH, JOB, DASH, PAGE,
+                "--crawl", "rescan", "textures", &format!("local:{port}"), "4", "11", "12",
+            ]);
+            retained_covers(&log);
+        },
+    );
+    assert_eq!(paths.len(), 2);
+    for prefix in ["/post.json?", "/posts.json?"] {
+        assert_eq!(paths.iter().filter(|p| p.starts_with(prefix)).count(), 1);
+    }
 }
 
 screens! {

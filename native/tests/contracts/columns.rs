@@ -52,6 +52,17 @@ fn twelve_columns_apply_immediately_and_survive_restart() {
     columns(d.path(), &["viewport=1280x900"], 12);
 }
 
+// The later restart fixture writes waterfall_columns, not the dashboard split.
+#[test]
+fn five_columns_survive_dashboard_close_and_process_restart_without_a_new_request() {
+    let d = seeded("DELETE FROM ui_pref WHERE key='waterfall_columns';");
+    let root = d.path();
+    let history = json(root, &["review", "diagnostics"]);
+    columns(root, &["settings", "label=5", "back", "crawl", "visible=目录任务", "back"], 5);
+    columns(root, &["viewport=1280x900", "settings", "absent=11", "back"], 5);
+    assert_eq!(json(root, &["review", "diagnostics"]), history);
+}
+
 #[test]
 fn switching_back_to_auto_removes_the_persisted_override() {
     let d = seeded("INSERT OR REPLACE INTO ui_pref(key,value) VALUES('waterfall_columns','12');");

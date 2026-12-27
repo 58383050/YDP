@@ -140,4 +140,12 @@ histories! {
     recovery_not_first_failure, "EA-312-03", "D", "D", 502, 4, Resolved;
     no_cross_task_resolution, "EA-312-04", "P", "P", 429, 1, Resolved;
     summary_inputs, "EA-312-05", "Y", "Y", 503, 1, Resolved;
+    original_rate_limit, "EA-264-02", "D", "P", 429, 3, SuccessOnly;
+    independent_source_evidence, "EA-290-01", "P", "D", 502, 2, Pending;
+    unknown_is_not_success, "EA-291-01", "D", "Y", 504, 1, SuccessOnly;
+    latest_proven_failure, "EA-295-01", "Y", "P", 503, 2, Relapse;
+    real_event_chain, "EA-300-01", "D", "P", 429, 4, Resolved;
+    reverse_chronology, "EA-301-01", "Y", "Y", 504, 2, Relapse;
+    new_entry_keeps_previous, "EA-304-05", "P", "D", 403, 3, Relapse;
+    steps_remain_distinct, "EA-309-03", "Y", "D", 429, 5, SuccessOnly;
 }

@@ -1,0 +1,5 @@
+﻿"Source","TestId","Location","Observed","Remaining","Status"
+"docs/dashboard-switch-cover-slowdown-diagnostics.md","contracts::inventory::dashboard::scrolled_page_keeps_textures_during_two_site_rescan","native/tests/contracts/inventory/dashboard.rs#L55","双站重扫中两次退出，保留页码、滚动位置及纹理上传计数，逐站核对请求","未测浏览器 blob、端口长时压力、WAL 和延时阈值","仅部分关联，未运行"
+"tests/e2e/waterfall/dashboard-switch-cover-keepalive.spec.js","contracts::inventory::dashboard::scrolled_page_keeps_textures_during_two_site_rescan","native/tests/contracts/inventory/dashboard.rs#L55","双站重扫中两次退出，保留页码、滚动位置及纹理上传计数，逐站核对请求","未测浏览器 blob、端口长时压力、WAL 和延时阈值","仅部分关联，未运行"
+"tests/integration/cover/dashboard-switch-cover-perf.test.mjs","contracts::inventory::dashboard::scrolled_page_keeps_textures_during_two_site_rescan","native/tests/contracts/inventory/dashboard.rs#L55","双站重扫中两次退出，保留页码、滚动位置及纹理上传计数，逐站核对请求","未测浏览器 blob、端口长时压力、WAL 和延时阈值","仅部分关联，未运行"
+"tests/integration/crawl/ui-prefs-restart.test.js","contracts::columns::five_columns_survive_dashboard_close_and_process_restart_without_a_new_request","native/tests/contracts/columns.rs#L57","五列偏好经过切页和新进程保持，诊断不变","未测非法 PUT、HTTP 与任务分栏比例","仅部分关联，未运行"

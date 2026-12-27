@@ -1,0 +1,53 @@
+{
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b33.txt",
+    "scopeSha256":  "96A1BEE8003AB5F07464F16BEF2562B330F9AE02B919E341E791BF0DE40C25A4",
+    "scopeCount":  263,
+    "uniqueCount":  263,
+    "duplicateCount":  0,
+    "duplicates":  [
+
+                   ],
+    "previousScope":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b32.txt",
+    "previousCount":  262,
+    "addedCount":  1,
+    "addedPaths":  [
+                       "native/tests/task_rules/mod.rs"
+                   ],
+    "removedCount":  0,
+    "removedPaths":  [
+
+                     ],
+    "changedCount":  6,
+    "changedEntries":  [
+                           {
+                               "path":  "native/tests/contracts/columns.rs",
+                               "before":  4191,
+                               "after":  4766
+                           },
+                           {
+                               "path":  "native/tests/contracts/foreground_catalog.rs",
+                               "before":  7003,
+                               "after":  7649
+                           },
+                           {
+                               "path":  "native/tests/contracts/inventory/dashboard.rs",
+                               "before":  5480,
+                               "after":  6343
+                           },
+                           {
+                               "path":  "native/tests/contracts/inventory/incident.rs",
+                               "before":  6801,
+                               "after":  7350
+                           },
+                           {
+                               "path":  "native/tests/contracts/inventory/selected_task.rs",
+                               "before":  6336,
+                               "after":  8223
+                           },
+                           {
+                               "path":  "native/tests/ledger.rs",
+                               "before":  16323,
+                               "after":  16341
+                           }
+                       ]
+}

@@ -58,6 +58,28 @@ fn completed_rescan_returns_without_a_statistics_dialog() {
     dashboard_return("EA-630", "rescan", &["idle"]);
 }
 
+#[test]
+fn refresh_after_dashboard_exit_does_not_schedule_another_round() {
+    dashboard_return("EA-820", "run", &[
+        "crawl", "visible=目录任务", "back", "refresh", "refresh",
+    ]);
+}
+
+#[test]
+fn background_rescan_keeps_cached_navigation_available() {
+    dashboard_return("EA-1032", "rescan", &[
+        "open", "visible=Y 41", "right", "visible=Y 42", "back",
+    ]);
+}
+
+#[test]
+fn background_run_completes_across_multiple_frontend_round_trips() {
+    dashboard_return("EA-686", "run", &[
+        "open", "visible=Y 41", "back", "crawl", "visible=目录任务", "back",
+        "click=110,155", "visible=Y 41", "back",
+    ]);
+}
+
 fn desktop(d: &TempDir, actions: &[&str], facts: &[&str], accounts: &[&str]) -> Vec<String> {
     transport::observe(
         |_, _| (200, b"[]".to_vec()),

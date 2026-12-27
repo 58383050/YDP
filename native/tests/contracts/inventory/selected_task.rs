@@ -96,3 +96,24 @@ detail! {
     no_global_rounds, "EA-327-05", [NO_PANEL,RECENT,"back",B,OTHER,CLOSED,NO_PANEL,"absent=任务 #93 · 画师 #1"];
     legal_task_identity, "EA-444-03", [RECENT,TITLE,STATE,"absent=本批次成果","absent=任务 #93 · 画师 #1"];
 }
+
+// Exercise the available task surface. A return via a notification is an
+// explicit selection, whereas toggling the dashboard must keep the old ID.
+detail! {
+    remembered_link, "EA-270-04", [TOGGLE,CLOSED,TOGGLE,TITLE,STATE,NO_PANEL];
+    no_retarget, "EA-272-01", [TOGGLE,CLOSED,TOGGLE,TITLE,"absent=任务 #82 · 画师 #2",RECENT];
+    wheel_before_return, "EA-274-04", [SCROLL,"scroll=-140",TOGGLE,CLOSED,TOGGLE,TITLE,STATE];
+    repeated_return, "EA-275-05", [TOGGLE,CLOSED,TOGGLE,TITLE,TOGGLE,CLOSED,TOGGLE,TITLE,STATE];
+    chosen_artist, "EA-276-02", ["back",B,OTHER,TOGGLE,CLOSED,TOGGLE,OTHER,CLOSED,"visible=状态 failed_retryable · 失败 5 次"];
+    same_artist_other_round, "EA-277-03", [SMALL,RECENT,RESET,TOGGLE,CLOSED,TOGGLE,TITLE,"absent=任务 #93 · 画师 #1"];
+    task_after_resize, "EA-282-03", [WIDE,TITLE,SMALL,STATE,RESET,TOGGLE,CLOSED,TOGGLE,TITLE,SUMMARY];
+    selection_not_a_preference, "EA-282-04", ["back",B,OTHER,WIDE,OTHER,SMALL,OTHER,CLOSED];
+    retained_wide_target, "EA-283-04", [SMALL,STATE,WIDE,TITLE,RECENT,HIDE,CLOSED,SUMMARY];
+    compact_list_return, "EA-283-05", [SMALL,HIDE,CLOSED,SUMMARY,"back",RETURN,A,TITLE,STATE];
+    usable_controls, "EA-284-05", [SMALL,"visible=抓取 / 继续",HIDE,CLOSED,"visible=完整重扫",WIDE,SUMMARY];
+    local_controls, "EA-286-04", [SCROLL,"scroll=80",TITLE,"absent=主导航",TOGGLE,"absent=主导航",TOGGLE,TITLE];
+    switch_then_reopen, "EA-288-04", ["back",B,OTHER,CLOSED,TOGGLE,"absent=任务 #82 · 画师 #2",TOGGLE,OTHER,CLOSED,RECENT];
+    collapsed_events, "EA-302-01", ["absent=http_429","back",B,OTHER,"absent=http_503","absent=http_429",CLOSED];
+    stable_facts, "EA-SUP-07", [SCROLL,"scroll=160",HIDE,CLOSED,RECENT,TOGGLE,TOGGLE,CLOSED,SUMMARY];
+    owner_round_isolation, "EA-SUP-15", ["back",B,OTHER,CLOSED,HIDE,"absent=任务 #82 · 画师 #2","back",A,TITLE,STATE,RECENT];
+}
