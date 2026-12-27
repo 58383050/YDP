@@ -1,0 +1,5 @@
+"TestId","Assertion"
+"contracts::binding_scope::late_1046_rejected_candidate_cannot_start_a_catalog_or_remove_the_reminder","native/tests/contracts/binding_scope.rs#L159"
+"contracts::fault_history::late_1103_resolution_then_new_fault_has_no_inherited_events","native/tests/contracts/fault_history.rs#L178"
+"contracts::platform_boundaries::incompatible_grants_never_replace_an_authorized_identity","native/tests/contracts/platform_boundaries.rs#L10"
+"contracts::platform_boundaries::independent_clocks_keep_longer_retry_after_across_an_invalid_header","native/tests/contracts/platform_boundaries.rs#L80"

@@ -1,0 +1,488 @@
+{
+    "summaryCount":  26,
+    "suiteLineCount":  26,
+    "passed":  1891,
+    "failed":  0,
+    "ignored":  0,
+    "total":  1891,
+    "namedPassLines":  1891,
+    "namedFailLines":  0,
+    "parityPassLines":  1678,
+    "parityFailLines":  0,
+    "parityTotal":  1678,
+    "failedNames":  {
+
+                    },
+    "summaries":  [
+                      {
+                          "status":  "ok",
+                          "passed":  0,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  0
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  0,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  0
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  0,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  0
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  3,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  0.23
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  4,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  1.41
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  10,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  4.46
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  6,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  7.22
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  6,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  1.59
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  75,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  11.38
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  15,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  3.48
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  1,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  0.1
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  1,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  18.87
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  3,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  3.36
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  9,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  0.99
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  3,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  0.48
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  8,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  3.35
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  1678,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  285.05
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  4,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  1.65
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  6,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  2.27
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  29,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  7.52
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  1,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  1.47
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  2,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  2.28
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  13,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  2.94
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  5,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  4.11
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  9,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  3.22
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  0,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "seconds":  0
+                      }
+                  ],
+    "suiteSummaries":  [
+                           {
+                               "suite":  "src/lib.rs",
+                               "status":  "ok",
+                               "passed":  0,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  0
+                           },
+                           {
+                               "suite":  "src/bin/native-l0.rs",
+                               "status":  "ok",
+                               "passed":  0,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  0
+                           },
+                           {
+                               "suite":  "src/main.rs",
+                               "status":  "ok",
+                               "passed":  0,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  0
+                           },
+                           {
+                               "suite":  "tests/authorization.rs",
+                               "status":  "ok",
+                               "passed":  3,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  0.23
+                           },
+                           {
+                               "suite":  "tests/combined.rs",
+                               "status":  "ok",
+                               "passed":  4,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  1.41
+                           },
+                           {
+                               "suite":  "tests/crawl.rs",
+                               "status":  "ok",
+                               "passed":  10,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  4.46
+                           },
+                           {
+                               "suite":  "tests/crawl_catalog.rs",
+                               "status":  "ok",
+                               "passed":  6,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  7.22
+                           },
+                           {
+                               "suite":  "tests/desktop.rs",
+                               "status":  "ok",
+                               "passed":  6,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  1.59
+                           },
+                           {
+                               "suite":  "tests/download.rs",
+                               "status":  "ok",
+                               "passed":  75,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  11.38
+                           },
+                           {
+                               "suite":  "tests/gallery.rs",
+                               "status":  "ok",
+                               "passed":  15,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  3.48
+                           },
+                           {
+                               "suite":  "tests/gate.rs",
+                               "status":  "ok",
+                               "passed":  1,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  0.1
+                           },
+                           {
+                               "suite":  "tests/latency.rs",
+                               "status":  "ok",
+                               "passed":  1,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  18.87
+                           },
+                           {
+                               "suite":  "tests/login.rs",
+                               "status":  "ok",
+                               "passed":  3,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  3.36
+                           },
+                           {
+                               "suite":  "tests/matrix.rs",
+                               "status":  "ok",
+                               "passed":  9,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  0.99
+                           },
+                           {
+                               "suite":  "tests/pairs_pixels.rs",
+                               "status":  "ok",
+                               "passed":  3,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  0.48
+                           },
+                           {
+                               "suite":  "tests/pairs_round.rs",
+                               "status":  "ok",
+                               "passed":  8,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  3.35
+                           },
+                           {
+                               "suite":  "tests/parity.rs",
+                               "status":  "ok",
+                               "passed":  1678,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  285.05
+                           },
+                           {
+                               "suite":  "tests/projection.rs",
+                               "status":  "ok",
+                               "passed":  4,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  1.65
+                           },
+                           {
+                               "suite":  "tests/review.rs",
+                               "status":  "ok",
+                               "passed":  6,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  2.27
+                           },
+                           {
+                               "suite":  "tests/review_misc.rs",
+                               "status":  "ok",
+                               "passed":  29,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  7.52
+                           },
+                           {
+                               "suite":  "tests/scale.rs",
+                               "status":  "ok",
+                               "passed":  1,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  1.47
+                           },
+                           {
+                               "suite":  "tests/static_formats.rs",
+                               "status":  "ok",
+                               "passed":  2,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  2.28
+                           },
+                           {
+                               "suite":  "tests/storage.rs",
+                               "status":  "ok",
+                               "passed":  13,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  2.94
+                           },
+                           {
+                               "suite":  "tests/storage_full.rs",
+                               "status":  "ok",
+                               "passed":  5,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  4.11
+                           },
+                           {
+                               "suite":  "tests/storage_package.rs",
+                               "status":  "ok",
+                               "passed":  9,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  3.22
+                           },
+                           {
+                               "suite":  "doc-tests/r275_lab",
+                               "status":  "ok",
+                               "passed":  0,
+                               "failed":  0,
+                               "ignored":  0,
+                               "filtered":  0,
+                               "seconds":  0
+                           }
+                       ]
+}

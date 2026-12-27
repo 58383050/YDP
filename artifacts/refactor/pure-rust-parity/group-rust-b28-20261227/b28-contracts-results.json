@@ -1,0 +1,1946 @@
+{
+    "associationRowCount":  101,
+    "associationRowsPassed":  101,
+    "associationRowsFailed":  0,
+    "uniqueTotal":  101,
+    "passed":  101,
+    "failed":  0,
+    "missing":  0,
+    "failedIds":  [
+
+                  ],
+    "missingIds":  [
+
+                   ],
+    "passedIds":  [
+                      "contracts::attribution::blank_unresolved",
+                      "contracts::attribution::corrected_artist",
+                      "contracts::attribution::disputed_archive",
+                      "contracts::attribution::distinct_review",
+                      "contracts::attribution::existing_file",
+                      "contracts::attribution::existing_original",
+                      "contracts::attribution::first_person",
+                      "contracts::attribution::free_text",
+                      "contracts::attribution::independent_pid",
+                      "contracts::attribution::insufficient_tag",
+                      "contracts::attribution::keep_open",
+                      "contracts::attribution::local_correction",
+                      "contracts::attribution::manual_finality",
+                      "contracts::attribution::no_guessed_replacement",
+                      "contracts::attribution::no_implicit_move",
+                      "contracts::attribution::no_inferred_owner",
+                      "contracts::attribution::no_unapproved_assignment",
+                      "contracts::attribution::one_destination",
+                      "contracts::attribution::operator_trace",
+                      "contracts::attribution::participant_rollback",
+                      "contracts::attribution::pause_no_apply",
+                      "contracts::attribution::pending_dispute",
+                      "contracts::attribution::pid_participants",
+                      "contracts::attribution::project_only",
+                      "contracts::attribution::separate_society",
+                      "contracts::attribution::single_credit",
+                      "contracts::attribution::single_folder",
+                      "contracts::attribution::task_text",
+                      "contracts::attribution::text_no_binding",
+                      "contracts::attribution::whole_work",
+                      "contracts::binding_scope::candidate_not_installed",
+                      "contracts::binding_scope::checked_new_site",
+                      "contracts::binding_scope::confirmed_before_scan",
+                      "contracts::binding_scope::confirmed_identity",
+                      "contracts::binding_scope::inherited_account",
+                      "contracts::binding_scope::manual_origin",
+                      "contracts::binding_scope::no_membership_by_name",
+                      "contracts::binding_scope::no_new_membership",
+                      "contracts::binding_scope::person_and_collective",
+                      "contracts::binding_scope::remaining_candidate",
+                      "contracts::binding_scope::retained_relation",
+                      "contracts::binding_scope::separate_creator",
+                      "contracts::binding_scope::stable_display_collision",
+                      "contracts::binding_scope::supplement_scope",
+                      "contracts::catalog::admissions::actual_extra",
+                      "contracts::catalog::admissions::actual_history",
+                      "contracts::catalog::admissions::batch_evidence",
+                      "contracts::catalog::admissions::batch_units",
+                      "contracts::catalog::admissions::current_participation",
+                      "contracts::catalog::admissions::detail_retained",
+                      "contracts::catalog::admissions::details_by_site",
+                      "contracts::catalog::admissions::distinct_count",
+                      "contracts::catalog::admissions::distinct_ids",
+                      "contracts::catalog::admissions::extra_progress",
+                      "contracts::catalog::admissions::failure_recovery",
+                      "contracts::catalog::admissions::historical_subset",
+                      "contracts::catalog::admissions::incomplete_evidence",
+                      "contracts::catalog::admissions::independent_units",
+                      "contracts::catalog::admissions::key_numbers",
+                      "contracts::catalog::admissions::measured_round",
+                      "contracts::catalog::admissions::missing_pages",
+                      "contracts::catalog::admissions::no_combined_total",
+                      "contracts::catalog::admissions::no_empty_guest",
+                      "contracts::catalog::admissions::no_identity_join",
+                      "contracts::catalog::admissions::per_artist_evidence",
+                      "contracts::catalog::admissions::pid_and_pages",
+                      "contracts::catalog::admissions::preserved_history",
+                      "contracts::catalog::admissions::registered_sites",
+                      "contracts::catalog::admissions::reliable_zero",
+                      "contracts::catalog::admissions::round_candidates",
+                      "contracts::catalog::admissions::scoped_batch",
+                      "contracts::catalog::admissions::source_keys",
+                      "contracts::catalog::admissions::status_by_source",
+                      "contracts::catalog::admissions::summary_and_detail",
+                      "contracts::catalog::admissions::task_identity",
+                      "contracts::catalog::admissions::three_sources",
+                      "contracts::catalog::admissions::unknown_component",
+                      "contracts::catalog::admissions::unknown_not_zero",
+                      "contracts::catalog::admissions::updates_isolated",
+                      "contracts::fault_history::audit_is_not_failure",
+                      "contracts::fault_history::background_resolution",
+                      "contracts::fault_history::committed_only",
+                      "contracts::fault_history::exact_account",
+                      "contracts::fault_history::excluded_observations",
+                      "contracts::fault_history::fault_detail",
+                      "contracts::fault_history::fault_not_row",
+                      "contracts::fault_history::final_owner",
+                      "contracts::fault_history::independent_review",
+                      "contracts::fault_history::no_repeat_action",
+                      "contracts::fault_history::parallel_states",
+                      "contracts::fault_history::pending_archive",
+                      "contracts::fault_history::reason_and_count",
+                      "contracts::fault_history::recurring_reports",
+                      "contracts::fault_history::reliable_events",
+                      "contracts::fault_history::remaining_owner",
+                      "contracts::fault_history::review_entry",
+                      "contracts::fault_history::row_pending",
+                      "contracts::fault_history::selection_on_empty",
+                      "contracts::fault_history::sibling_preserved",
+                      "contracts::fault_history::stale_result",
+                      "contracts::fault_history::supplementary_pixiv"
+                  ],
+    "failedDetails":  [
+
+                      ],
+    "missingDetails":  [
+
+                       ],
+    "uniqueRows":  [
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::blank_unresolved",
+                           "path":  "native/tests/contracts/attribution.rs#L244",
+                           "ea":  "EA-485-01",
+                           "reference":  "obligations.csv#EA-485-01",
+                           "boundary":  "待核原文、暂缓回执与缺证据确认拒绝，保留原项且不触发下载。 输入 \"work_owner_pending\", \"   \"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::corrected_artist",
+                           "path":  "native/tests/contracts/attribution.rs#L186",
+                           "ea":  "EA-483-01",
+                           "reference":  "obligations.csv#EA-483-01",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。实际取件校验个人与纯社团目录及字节。 输入 111, \"authorUid\", 3, false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::disputed_archive",
+                           "path":  "native/tests/contracts/attribution.rs#L194",
+                           "ea":  "EA-496-02",
+                           "reference":  "obligations.csv#EA-496-02",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。来源冲突时禁止归属及下载，零 HTTP 请求。 输入 119, \"authorUid\", 2, true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::distinct_review",
+                           "path":  "native/tests/contracts/attribution.rs#L198",
+                           "ea":  "EA-498-04",
+                           "reference":  "obligations.csv#EA-498-04",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。 输入 123, \"authorUid\", 3, false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::existing_file",
+                           "path":  "native/tests/contracts/attribution.rs#L185",
+                           "ea":  "EA-482-03",
+                           "reference":  "obligations.csv#EA-482-03",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。来源冲突时禁止归属及下载，零 HTTP 请求。 输入 110, \"authorUid\", 2, true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::existing_original",
+                           "path":  "native/tests/contracts/attribution.rs#L196",
+                           "ea":  "EA-496-04",
+                           "reference":  "obligations.csv#EA-496-04",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。来源冲突时禁止归属及下载，零 HTTP 请求。实际取件校验个人与纯社团目录及字节。 输入 121, \"authorUid\", 2, true, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::first_person",
+                           "path":  "native/tests/contracts/attribution.rs#L178",
+                           "ea":  "EA-479-01",
+                           "reference":  "obligations.csv#EA-479-01",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。实际取件校验个人与纯社团目录及字节。 输入 103, \"authorUid\", 3, false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::free_text",
+                           "path":  "native/tests/contracts/attribution.rs#L250",
+                           "ea":  "EA-854",
+                           "reference":  "obligations.csv#EA-854",
+                           "boundary":  "待核原文、暂缓回执与缺证据确认拒绝，保留原项且不触发下载。 输入 \"source_conflict\", \"其他，见备注：不确定 / 待核\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::independent_pid",
+                           "path":  "native/tests/contracts/attribution.rs#L190",
+                           "ea":  "EA-487-03",
+                           "reference":  "obligations.csv#EA-487-03",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。 输入 115, \"sourceId\", 3, false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::insufficient_tag",
+                           "path":  "native/tests/contracts/attribution.rs#L182",
+                           "ea":  "EA-481-02",
+                           "reference":  "obligations.csv#EA-481-02",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。来源冲突时禁止归属及下载，零 HTTP 请求。 输入 107, \"sourceId\", 2, true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::keep_open",
+                           "path":  "native/tests/contracts/attribution.rs#L248",
+                           "ea":  "EA-490-03",
+                           "reference":  "obligations.csv#EA-490-03",
+                           "boundary":  "待核原文、暂缓回执与缺证据确认拒绝，保留原项且不触发下载。 输入 \"work_owner_pending\", \"待补作者 UID\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::local_correction",
+                           "path":  "native/tests/contracts/attribution.rs#L187",
+                           "ea":  "EA-483-03",
+                           "reference":  "obligations.csv#EA-483-03",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。 输入 112, \"sourceId\", 2, false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::manual_finality",
+                           "path":  "native/tests/contracts/attribution.rs#L192",
+                           "ea":  "EA-491-03",
+                           "reference":  "obligations.csv#EA-491-03",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。来源冲突时禁止归属及下载，零 HTTP 请求。 输入 117, \"authorUid\", 2, true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::no_guessed_replacement",
+                           "path":  "native/tests/contracts/attribution.rs#L191",
+                           "ea":  "EA-488-02",
+                           "reference":  "obligations.csv#EA-488-02",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。来源冲突时禁止归属及下载，零 HTTP 请求。 输入 116, \"sourceId\", 3, true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::no_implicit_move",
+                           "path":  "native/tests/contracts/attribution.rs#L197",
+                           "ea":  "EA-497-02",
+                           "reference":  "obligations.csv#EA-497-02",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。实际取件校验个人与纯社团目录及字节。 输入 122, \"sourceId\", 3, false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::no_inferred_owner",
+                           "path":  "native/tests/contracts/attribution.rs#L184",
+                           "ea":  "EA-482-02",
+                           "reference":  "obligations.csv#EA-482-02",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。来源冲突时禁止归属及下载，零 HTTP 请求。 输入 109, \"sourceId\", 2, true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::no_unapproved_assignment",
+                           "path":  "native/tests/contracts/attribution.rs#L249",
+                           "ea":  "EA-491-01",
+                           "reference":  "obligations.csv#EA-491-01",
+                           "boundary":  "待核原文、暂缓回执与缺证据确认拒绝，保留原项且不触发下载。 输入 \"work_owner_pending\", \"建议归入画师 1\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::one_destination",
+                           "path":  "native/tests/contracts/attribution.rs#L179",
+                           "ea":  "EA-479-02",
+                           "reference":  "obligations.csv#EA-479-02",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。实际取件校验个人与纯社团目录及字节。 输入 104, \"sourceId\", 2, false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::operator_trace",
+                           "path":  "native/tests/contracts/attribution.rs#L193",
+                           "ea":  "EA-491-04",
+                           "reference":  "obligations.csv#EA-491-04",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。 输入 118, \"sourceId\", 2, false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::participant_rollback",
+                           "path":  "native/tests/contracts/attribution.rs#L183",
+                           "ea":  "EA-481-03",
+                           "reference":  "obligations.csv#EA-481-03",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。来源冲突时禁止归属及下载，零 HTTP 请求。 输入 108, \"authorUid\", 3, true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::pause_no_apply",
+                           "path":  "native/tests/contracts/attribution.rs#L246",
+                           "ea":  "EA-485-03",
+                           "reference":  "obligations.csv#EA-485-03",
+                           "boundary":  "待核原文、暂缓回执与缺证据确认拒绝，保留原项且不触发下载。 输入 \"source_conflict\", \"先核对链接\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::pending_dispute",
+                           "path":  "native/tests/contracts/attribution.rs#L180",
+                           "ea":  "EA-480-03",
+                           "reference":  "obligations.csv#EA-480-03",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。来源冲突时禁止归属及下载，零 HTTP 请求。 输入 105, \"sourceId\", 3, true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::pid_participants",
+                           "path":  "native/tests/contracts/attribution.rs#L189",
+                           "ea":  "EA-487-01",
+                           "reference":  "obligations.csv#EA-487-01",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。 输入 114, \"authorUid\", 2, false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::project_only",
+                           "path":  "native/tests/contracts/attribution.rs#L177",
+                           "ea":  "EA-477-03",
+                           "reference":  "obligations.csv#EA-477-03",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。 输入 102, \"sourceId\", 3, false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::separate_society",
+                           "path":  "native/tests/contracts/attribution.rs#L188",
+                           "ea":  "EA-486-03",
+                           "reference":  "obligations.csv#EA-486-03",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。来源冲突时禁止归属及下载，零 HTTP 请求。实际取件校验个人与纯社团目录及字节。 输入 113, \"authorUid\", 3, true, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::single_credit",
+                           "path":  "native/tests/contracts/attribution.rs#L176",
+                           "ea":  "EA-473-03",
+                           "reference":  "obligations.csv#EA-473-03",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。实际取件校验个人与纯社团目录及字节。 输入 101, \"authorUid\", 2, false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::single_folder",
+                           "path":  "native/tests/contracts/attribution.rs#L195",
+                           "ea":  "EA-496-03",
+                           "reference":  "obligations.csv#EA-496-03",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。来源冲突时禁止归属及下载，零 HTTP 请求。实际取件校验个人与纯社团目录及字节。 输入 120, \"sourceId\", 3, true, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::task_text",
+                           "path":  "native/tests/contracts/attribution.rs#L247",
+                           "ea":  "EA-490-01",
+                           "reference":  "obligations.csv#EA-490-01",
+                           "boundary":  "待核原文、暂缓回执与缺证据确认拒绝，保留原项且不触发下载。 输入 \"source_conflict\", \"验证真实署名\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::text_no_binding",
+                           "path":  "native/tests/contracts/attribution.rs#L245",
+                           "ea":  "EA-485-02",
+                           "reference":  "obligations.csv#EA-485-02",
+                           "boundary":  "待核原文、暂缓回执与缺证据确认拒绝，保留原项且不触发下载。 输入 \"work_owner_pending\", \"另一账号 712\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::attribution::whole_work",
+                           "path":  "native/tests/contracts/attribution.rs#L181",
+                           "ea":  "EA-481-01",
+                           "reference":  "obligations.csv#EA-481-01",
+                           "boundary":  "拒绝仅有标签的归属及不存在的参与者，核对事务回滚、主作者、去重参与者、社团不新增成员、旁项、审计与旧文件。 输入 106, \"authorUid\", 2, false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::candidate_not_installed",
+                           "path":  "native/tests/contracts/binding_scope.rs#L148",
+                           "ea":  "EA-484-03",
+                           "reference":  "obligations.csv#EA-484-03",
+                           "boundary":  "候选只读，绑定原画师，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"D\", \"draft\", false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::checked_new_site",
+                           "path":  "native/tests/contracts/binding_scope.rs#L151",
+                           "ea":  "EA-543",
+                           "reference":  "obligations.csv#EA-543",
+                           "boundary":  "候选只读，绑定原画师，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"P\", \"820\", false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::confirmed_before_scan",
+                           "path":  "native/tests/contracts/binding_scope.rs#L152",
+                           "ea":  "EA-554",
+                           "reference":  "obligations.csv#EA-554",
+                           "boundary":  "候选只读，绑定原画师，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"D\", \"known\", false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::confirmed_identity",
+                           "path":  "native/tests/contracts/binding_scope.rs#L147",
+                           "ea":  "EA-484-01",
+                           "reference":  "obligations.csv#EA-484-01",
+                           "boundary":  "候选只读，绑定原画师，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"P\", \"816\", false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::inherited_account",
+                           "path":  "native/tests/contracts/binding_scope.rs#L149",
+                           "ea":  "EA-489-03",
+                           "reference":  "obligations.csv#EA-489-03",
+                           "boundary":  "候选只读，绑定原画师，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"P\", \"818\", false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::manual_origin",
+                           "path":  "native/tests/contracts/binding_scope.rs#L150",
+                           "ea":  "EA-538",
+                           "reference":  "obligations.csv#EA-538",
+                           "boundary":  "候选只读，绑定原画师，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"D\", \"changed\", false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::no_membership_by_name",
+                           "path":  "native/tests/contracts/binding_scope.rs#L144",
+                           "ea":  "EA-477-01",
+                           "reference":  "obligations.csv#EA-477-01",
+                           "boundary":  "候选只读，新建独立个人，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"P\", \"813\", true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::no_new_membership",
+                           "path":  "native/tests/contracts/binding_scope.rs#L145",
+                           "ea":  "EA-479-03",
+                           "reference":  "obligations.csv#EA-479-03",
+                           "boundary":  "候选只读，绑定原画师，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"D\", \"ink\", false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::person_and_collective",
+                           "path":  "native/tests/contracts/binding_scope.rs#L143",
+                           "ea":  "EA-472-03",
+                           "reference":  "obligations.csv#EA-472-03",
+                           "boundary":  "候选只读，新建独立个人，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"D\", \"unit\", true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::remaining_candidate",
+                           "path":  "native/tests/contracts/binding_scope.rs#L155",
+                           "ea":  "EA-LAT-M02-04",
+                           "reference":  "obligations.csv#EA-LAT-M02-04",
+                           "boundary":  "候选只读，绑定原画师，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"D\", \"peer\", false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::retained_relation",
+                           "path":  "native/tests/contracts/binding_scope.rs#L146",
+                           "ea":  "EA-480-02",
+                           "reference":  "obligations.csv#EA-480-02",
+                           "boundary":  "候选只读，新建独立个人，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"P\", \"815\", true, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::separate_creator",
+                           "path":  "native/tests/contracts/binding_scope.rs#L154",
+                           "ea":  "EA-LAT-M02-03",
+                           "reference":  "obligations.csv#EA-LAT-M02-03",
+                           "boundary":  "候选只读，新建独立个人，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"P\", \"823\", true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::stable_display_collision",
+                           "path":  "native/tests/contracts/binding_scope.rs#L142",
+                           "ea":  "EA-58",
+                           "reference":  "obligations.csv#EA-58",
+                           "boundary":  "候选只读，新建独立个人，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"P\", \"811\", true, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::binding_scope::supplement_scope",
+                           "path":  "native/tests/contracts/binding_scope.rs#L153",
+                           "ea":  "EA-845",
+                           "reference":  "obligations.csv#EA-845",
+                           "boundary":  "候选只读，绑定原画师，拒绝跨人抢占同站 UID、重放，核对首次目录请求、完成位、原人工绑定、勾选及社团关系。 输入 \"P\", \"822\", false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::actual_extra",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L233",
+                           "ea":  "EA-332-03",
+                           "reference":  "obligations.csv#EA-332-03",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(6), true, false, \"viewport=850x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::actual_history",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L230",
+                           "ea":  "EA-330-04",
+                           "reference":  "obligations.csv#EA-330-04",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(3), true, false, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::batch_evidence",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L239",
+                           "ea":  "EA-431-02",
+                           "reference":  "obligations.csv#EA-431-02",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(12), true, true, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::batch_units",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L242",
+                           "ea":  "EA-435-01",
+                           "reference":  "obligations.csv#EA-435-01",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(15), true, false, \"viewport=1500x960\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::current_participation",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L249",
+                           "ea":  "EA-SUP-04",
+                           "reference":  "obligations.csv#EA-SUP-04",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(19), true, false, \"viewport=850x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::detail_retained",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L220",
+                           "ea":  "EA-315-02",
+                           "reference":  "obligations.csv#EA-315-02",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(5), false, true, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::details_by_site",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L229",
+                           "ea":  "EA-325-04",
+                           "reference":  "obligations.csv#EA-325-04",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(11), false, true, \"viewport=850x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::distinct_count",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L238",
+                           "ea":  "EA-360-04",
+                           "reference":  "obligations.csv#EA-360-04",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(11), true, false, \"viewport=1500x960\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::distinct_ids",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L227",
+                           "ea":  "EA-322-04",
+                           "reference":  "obligations.csv#EA-322-04",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(9), false, true, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::extra_progress",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L232",
+                           "ea":  "EA-332-02",
+                           "reference":  "obligations.csv#EA-332-02",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(5), true, true, \"viewport=1500x960\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::failure_recovery",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L248",
+                           "ea":  "EA-1017",
+                           "reference":  "obligations.csv#EA-1017",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(18), false, false, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::historical_subset",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L234",
+                           "ea":  "EA-332-04",
+                           "reference":  "obligations.csv#EA-332-04",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(7), true, true, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::incomplete_evidence",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L246",
+                           "ea":  "EA-443-03",
+                           "reference":  "obligations.csv#EA-443-03",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 None, true, true, \"viewport=1500x960\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::independent_units",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L222",
+                           "ea":  "EA-319-04",
+                           "reference":  "obligations.csv#EA-319-04",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(8), false, true, \"viewport=850x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::key_numbers",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L219",
+                           "ea":  "EA-315-01",
+                           "reference":  "obligations.csv#EA-315-01",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(6), false, true, \"viewport=1500x960\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::measured_round",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L224",
+                           "ea":  "EA-321-02",
+                           "reference":  "obligations.csv#EA-321-02",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(41), false, true, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::missing_pages",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L244",
+                           "ea":  "EA-439-02",
+                           "reference":  "obligations.csv#EA-439-02",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 None, true, false, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::no_combined_total",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L223",
+                           "ea":  "EA-320-02",
+                           "reference":  "obligations.csv#EA-320-02",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(4), false, true, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::no_empty_guest",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L235",
+                           "ea":  "EA-334-05",
+                           "reference":  "obligations.csv#EA-334-05",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(8), false, false, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::no_identity_join",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L225",
+                           "ea":  "EA-321-04",
+                           "reference":  "obligations.csv#EA-321-04",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(10), false, true, \"viewport=1500x960\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::per_artist_evidence",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L240",
+                           "ea":  "EA-432-02",
+                           "reference":  "obligations.csv#EA-432-02",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(13), false, true, \"viewport=1500x960\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::pid_and_pages",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L217",
+                           "ea":  "EA-313-03",
+                           "reference":  "obligations.csv#EA-313-03",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(7), false, true, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::preserved_history",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L250",
+                           "ea":  "EA-SUP-14",
+                           "reference":  "obligations.csv#EA-SUP-14",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(20), true, true, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::registered_sites",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L231",
+                           "ea":  "EA-331-02",
+                           "reference":  "obligations.csv#EA-331-02",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(4), true, false, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::reliable_zero",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L243",
+                           "ea":  "EA-436-04",
+                           "reference":  "obligations.csv#EA-436-04",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 None, true, false, \"viewport=850x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::round_candidates",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L236",
+                           "ea":  "EA-623",
+                           "reference":  "obligations.csv#EA-623",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(203), true, true, \"viewport=850x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::scoped_batch",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L237",
+                           "ea":  "EA-341-03",
+                           "reference":  "obligations.csv#EA-341-03",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(10), true, false, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::source_keys",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L216",
+                           "ea":  "EA-313-01",
+                           "reference":  "obligations.csv#EA-313-01",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(2), false, true, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::status_by_source",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L221",
+                           "ea":  "EA-316-04",
+                           "reference":  "obligations.csv#EA-316-04",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 None, false, true, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::summary_and_detail",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L241",
+                           "ea":  "EA-433-03",
+                           "reference":  "obligations.csv#EA-433-03",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(14), false, true, \"viewport=850x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::task_identity",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L247",
+                           "ea":  "EA-1016",
+                           "reference":  "obligations.csv#EA-1016",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(17), true, true, \"viewport=850x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::three_sources",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L218",
+                           "ea":  "EA-314-01",
+                           "reference":  "obligations.csv#EA-314-01",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(3), false, true, \"viewport=850x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::unknown_component",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L226",
+                           "ea":  "EA-322-02",
+                           "reference":  "obligations.csv#EA-322-02",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 None, false, true, \"viewport=1500x960\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::unknown_not_zero",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L228",
+                           "ea":  "EA-323-02",
+                           "reference":  "obligations.csv#EA-323-02",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 None, false, true, \"viewport=850x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::updates_isolated",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L245",
+                           "ea":  "EA-441-03",
+                           "reference":  "obligations.csv#EA-441-03",
+                           "boundary":  "P 错 UID 拒收，另一轮跨站同号独立入候选，核对 PID 去重、页数或缺值、站点与画师、任务面板、重试事件及旧轮 checked。 输入 Some(16), true, false, \"viewport=1200x900\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::audit_is_not_failure",
+                           "path":  "native/tests/contracts/fault_history.rs#L157",
+                           "ea":  "EA-160",
+                           "reference":  "obligations.csv#EA-160",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"D\", \"later\", \u0026[29,7], false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::background_resolution",
+                           "path":  "native/tests/contracts/fault_history.rs#L169",
+                           "ea":  "EA-196",
+                           "reference":  "obligations.csv#EA-196",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"Y\", \"final\", \u0026[16,42], false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::committed_only",
+                           "path":  "native/tests/contracts/fault_history.rs#L158",
+                           "ea":  "EA-162",
+                           "reference":  "obligations.csv#EA-162",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"P\", \"702\", \u0026[9,11], true, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::exact_account",
+                           "path":  "native/tests/contracts/fault_history.rs#L155",
+                           "ea":  "EA-144",
+                           "reference":  "obligations.csv#EA-144",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"P\", \"701\", \u0026[19,9], true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::excluded_observations",
+                           "path":  "native/tests/contracts/fault_history.rs#L163",
+                           "ea":  "EA-173",
+                           "reference":  "obligations.csv#EA-173",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"Y\", \"quiet\", \u0026[7], true, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::fault_detail",
+                           "path":  "native/tests/contracts/fault_history.rs#L173",
+                           "ea":  "EA-1028",
+                           "reference":  "obligations.csv#EA-1028",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"P\", \"709\", \u0026[11,31,21], false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::fault_not_row",
+                           "path":  "native/tests/contracts/fault_history.rs#L164",
+                           "ea":  "EA-174",
+                           "reference":  "obligations.csv#EA-174",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"P\", \"705\", \u0026[13,2], false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::final_owner",
+                           "path":  "native/tests/contracts/fault_history.rs#L167",
+                           "ea":  "EA-192",
+                           "reference":  "obligations.csv#EA-192",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"P\", \"706\", \u0026[21,12], false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::independent_review",
+                           "path":  "native/tests/contracts/fault_history.rs#L160",
+                           "ea":  "EA-165",
+                           "reference":  "obligations.csv#EA-165",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"Y\", \"pair\", \u0026[5,17,8], true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::no_repeat_action",
+                           "path":  "native/tests/contracts/fault_history.rs#L162",
+                           "ea":  "EA-170",
+                           "reference":  "obligations.csv#EA-170",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"P\", \"704\", \u0026[42], true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::parallel_states",
+                           "path":  "native/tests/contracts/fault_history.rs#L154",
+                           "ea":  "EA-121",
+                           "reference":  "obligations.csv#EA-121",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"D\", \"wash\", \u0026[13,21], true, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::pending_archive",
+                           "path":  "native/tests/contracts/fault_history.rs#L170",
+                           "ea":  "EA-558",
+                           "reference":  "obligations.csv#EA-558",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"P\", \"707\", \u0026[17], true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::reason_and_count",
+                           "path":  "native/tests/contracts/fault_history.rs#L166",
+                           "ea":  "EA-184",
+                           "reference":  "obligations.csv#EA-184",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"Y\", \"reason\", \u0026[10,30,20], true, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::recurring_reports",
+                           "path":  "native/tests/contracts/fault_history.rs#L159",
+                           "ea":  "EA-163",
+                           "reference":  "obligations.csv#EA-163",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"P\", \"703\", \u0026[30,40,50], false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::reliable_events",
+                           "path":  "native/tests/contracts/fault_history.rs#L165",
+                           "ea":  "EA-175",
+                           "reference":  "obligations.csv#EA-175",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"D\", \"umber\", \u0026[10,20], true, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::remaining_owner",
+                           "path":  "native/tests/contracts/fault_history.rs#L168",
+                           "ea":  "EA-194",
+                           "reference":  "obligations.csv#EA-194",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"D\", \"other\", \u0026[11], true, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::review_entry",
+                           "path":  "native/tests/contracts/fault_history.rs#L172",
+                           "ea":  "EA-945",
+                           "reference":  "obligations.csv#EA-945",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"Y\", \"archive\", \u0026[18,15], true, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::row_pending",
+                           "path":  "native/tests/contracts/fault_history.rs#L153",
+                           "ea":  "EA-120",
+                           "reference":  "obligations.csv#EA-120",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"Y\", \"ink\", \u0026[14], false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::selection_on_empty",
+                           "path":  "native/tests/contracts/fault_history.rs#L174",
+                           "ea":  "EA-SUP-11",
+                           "reference":  "obligations.csv#EA-SUP-11",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"D\", \"cleared\", \u0026[22,14], false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::sibling_preserved",
+                           "path":  "native/tests/contracts/fault_history.rs#L156",
+                           "ea":  "EA-145",
+                           "reference":  "obligations.csv#EA-145",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"Y\", \"brush\", \u0026[8,18], false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::stale_result",
+                           "path":  "native/tests/contracts/fault_history.rs#L161",
+                           "ea":  "EA-168",
+                           "reference":  "obligations.csv#EA-168",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"D\", \"past\", \u0026[31], false, true。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::fault_history::supplementary_pixiv",
+                           "path":  "native/tests/contracts/fault_history.rs#L171",
+                           "ea":  "EA-858",
+                           "reference":  "obligations.csv#EA-858",
+                           "boundary":  "G174 归并、作废及乱序证据，A03 归档与故障独立消退，异常筛选人数、勾选保护和再次故障单独计次。 输入 \"P\", \"708\", \u0026[17,29], false, false。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       }
+                   ],
+    "eaRows":  [
+                   {
+                       "testId":  "contracts::attribution::single_credit",
+                       "ea":  "EA-473-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::project_only",
+                       "ea":  "EA-477-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::first_person",
+                       "ea":  "EA-479-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::one_destination",
+                       "ea":  "EA-479-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::pending_dispute",
+                       "ea":  "EA-480-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::whole_work",
+                       "ea":  "EA-481-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::insufficient_tag",
+                       "ea":  "EA-481-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::participant_rollback",
+                       "ea":  "EA-481-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::no_inferred_owner",
+                       "ea":  "EA-482-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::existing_file",
+                       "ea":  "EA-482-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::corrected_artist",
+                       "ea":  "EA-483-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::local_correction",
+                       "ea":  "EA-483-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::separate_society",
+                       "ea":  "EA-486-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::pid_participants",
+                       "ea":  "EA-487-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::independent_pid",
+                       "ea":  "EA-487-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::no_guessed_replacement",
+                       "ea":  "EA-488-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::manual_finality",
+                       "ea":  "EA-491-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::operator_trace",
+                       "ea":  "EA-491-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::disputed_archive",
+                       "ea":  "EA-496-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::single_folder",
+                       "ea":  "EA-496-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::existing_original",
+                       "ea":  "EA-496-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::no_implicit_move",
+                       "ea":  "EA-497-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::distinct_review",
+                       "ea":  "EA-498-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::blank_unresolved",
+                       "ea":  "EA-485-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::text_no_binding",
+                       "ea":  "EA-485-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::pause_no_apply",
+                       "ea":  "EA-485-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::task_text",
+                       "ea":  "EA-490-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::keep_open",
+                       "ea":  "EA-490-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::no_unapproved_assignment",
+                       "ea":  "EA-491-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::attribution::free_text",
+                       "ea":  "EA-854",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::stable_display_collision",
+                       "ea":  "EA-58",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::person_and_collective",
+                       "ea":  "EA-472-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::no_membership_by_name",
+                       "ea":  "EA-477-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::no_new_membership",
+                       "ea":  "EA-479-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::retained_relation",
+                       "ea":  "EA-480-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::confirmed_identity",
+                       "ea":  "EA-484-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::candidate_not_installed",
+                       "ea":  "EA-484-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::inherited_account",
+                       "ea":  "EA-489-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::manual_origin",
+                       "ea":  "EA-538",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::checked_new_site",
+                       "ea":  "EA-543",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::confirmed_before_scan",
+                       "ea":  "EA-554",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::supplement_scope",
+                       "ea":  "EA-845",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::separate_creator",
+                       "ea":  "EA-LAT-M02-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::binding_scope::remaining_candidate",
+                       "ea":  "EA-LAT-M02-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::source_keys",
+                       "ea":  "EA-313-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::pid_and_pages",
+                       "ea":  "EA-313-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::three_sources",
+                       "ea":  "EA-314-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::key_numbers",
+                       "ea":  "EA-315-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::detail_retained",
+                       "ea":  "EA-315-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::status_by_source",
+                       "ea":  "EA-316-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::independent_units",
+                       "ea":  "EA-319-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::no_combined_total",
+                       "ea":  "EA-320-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::measured_round",
+                       "ea":  "EA-321-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::no_identity_join",
+                       "ea":  "EA-321-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::unknown_component",
+                       "ea":  "EA-322-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::distinct_ids",
+                       "ea":  "EA-322-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::unknown_not_zero",
+                       "ea":  "EA-323-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::details_by_site",
+                       "ea":  "EA-325-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::actual_history",
+                       "ea":  "EA-330-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::registered_sites",
+                       "ea":  "EA-331-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::extra_progress",
+                       "ea":  "EA-332-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::actual_extra",
+                       "ea":  "EA-332-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::historical_subset",
+                       "ea":  "EA-332-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::no_empty_guest",
+                       "ea":  "EA-334-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::round_candidates",
+                       "ea":  "EA-623",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::scoped_batch",
+                       "ea":  "EA-341-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::distinct_count",
+                       "ea":  "EA-360-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::batch_evidence",
+                       "ea":  "EA-431-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::per_artist_evidence",
+                       "ea":  "EA-432-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::summary_and_detail",
+                       "ea":  "EA-433-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::batch_units",
+                       "ea":  "EA-435-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::reliable_zero",
+                       "ea":  "EA-436-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::missing_pages",
+                       "ea":  "EA-439-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::updates_isolated",
+                       "ea":  "EA-441-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::incomplete_evidence",
+                       "ea":  "EA-443-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::task_identity",
+                       "ea":  "EA-1016",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::failure_recovery",
+                       "ea":  "EA-1017",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::current_participation",
+                       "ea":  "EA-SUP-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::preserved_history",
+                       "ea":  "EA-SUP-14",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::row_pending",
+                       "ea":  "EA-120",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::parallel_states",
+                       "ea":  "EA-121",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::exact_account",
+                       "ea":  "EA-144",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::sibling_preserved",
+                       "ea":  "EA-145",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::audit_is_not_failure",
+                       "ea":  "EA-160",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::committed_only",
+                       "ea":  "EA-162",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::recurring_reports",
+                       "ea":  "EA-163",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::independent_review",
+                       "ea":  "EA-165",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::stale_result",
+                       "ea":  "EA-168",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::no_repeat_action",
+                       "ea":  "EA-170",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::excluded_observations",
+                       "ea":  "EA-173",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::fault_not_row",
+                       "ea":  "EA-174",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::reliable_events",
+                       "ea":  "EA-175",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::reason_and_count",
+                       "ea":  "EA-184",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::final_owner",
+                       "ea":  "EA-192",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::remaining_owner",
+                       "ea":  "EA-194",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::background_resolution",
+                       "ea":  "EA-196",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::pending_archive",
+                       "ea":  "EA-558",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::supplementary_pixiv",
+                       "ea":  "EA-858",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::review_entry",
+                       "ea":  "EA-945",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::fault_detail",
+                       "ea":  "EA-1028",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::fault_history::selection_on_empty",
+                       "ea":  "EA-SUP-11",
+                       "passed":  true,
+                       "failed":  false
+                   }
+               ]
+}

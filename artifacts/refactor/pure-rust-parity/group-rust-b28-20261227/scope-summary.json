@@ -1,0 +1,37 @@
+{
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b28.txt",
+    "scopeSha256":  "DF3C21E82660ACAB0F9D8FD260F136B708DD053FD1AC146295064BB09E51D993",
+    "scopeCount":  243,
+    "uniqueCount":  243,
+    "duplicateCount":  0,
+    "duplicates":  [
+
+                   ],
+    "previousScope":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b27.txt",
+    "previousCount":  238,
+    "addedCount":  5,
+    "addedPaths":  [
+                       "native/tests/contracts/attribution.rs",
+                       "native/tests/contracts/binding_scope.rs",
+                       "native/tests/contracts/catalog/admissions.rs",
+                       "native/tests/contracts/fault_history.rs",
+                       "native/tests/contracts/platform_boundaries.rs"
+                   ],
+    "removedCount":  0,
+    "removedPaths":  [
+
+                     ],
+    "changedCount":  2,
+    "changedEntries":  [
+                           {
+                               "path":  "native/tests/contracts/catalog.rs",
+                               "before":  10195,
+                               "after":  10211
+                           },
+                           {
+                               "path":  "native/tests/contracts/mod.rs",
+                               "before":  2279,
+                               "after":  2359
+                           }
+                       ]
+}

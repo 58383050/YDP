@@ -1,0 +1,2037 @@
+{
+    "limitBytes":  20000,
+    "checkedCount":  243,
+    "nonExemptCount":  242,
+    "exemptCount":  1,
+    "overLimitCount":  0,
+    "overLimit":  [
+
+                  ],
+    "declaredMismatchCount":  0,
+    "declaredMismatches":  [
+
+                           ],
+    "maxNonExempt":  {
+                         "path":  "native/tests/download.rs",
+                         "length":  19652,
+                         "declared":  19652,
+                         "exempt":  false,
+                         "ok":  true,
+                         "declaredMatches":  true
+                     },
+    "newModuleCount":  5,
+    "maxNewModule":  {
+                         "path":  "native/tests/contracts/catalog/admissions.rs",
+                         "length":  11228,
+                         "declared":  11228,
+                         "exempt":  false,
+                         "ok":  true,
+                         "declaredMatches":  true
+                     },
+    "newModules":  [
+                       {
+                           "path":  "native/tests/contracts/fault_history.rs",
+                           "length":  7130,
+                           "declared":  7130,
+                           "exempt":  false,
+                           "ok":  true,
+                           "declaredMatches":  true
+                       },
+                       {
+                           "path":  "native/tests/contracts/platform_boundaries.rs",
+                           "length":  4017,
+                           "declared":  4017,
+                           "exempt":  false,
+                           "ok":  true,
+                           "declaredMatches":  true
+                       },
+                       {
+                           "path":  "native/tests/contracts/catalog/admissions.rs",
+                           "length":  11228,
+                           "declared":  11228,
+                           "exempt":  false,
+                           "ok":  true,
+                           "declaredMatches":  true
+                       },
+                       {
+                           "path":  "native/tests/contracts/attribution.rs",
+                           "length":  10035,
+                           "declared":  10035,
+                           "exempt":  false,
+                           "ok":  true,
+                           "declaredMatches":  true
+                       },
+                       {
+                           "path":  "native/tests/contracts/binding_scope.rs",
+                           "length":  6958,
+                           "declared":  6958,
+                           "exempt":  false,
+                           "ok":  true,
+                           "declaredMatches":  true
+                       }
+                   ],
+    "changedModules":  [
+                           {
+                               "path":  "native/tests/contracts/mod.rs",
+                               "length":  2359,
+                               "declared":  2359,
+                               "exempt":  false,
+                               "ok":  true,
+                               "declaredMatches":  true
+                           },
+                           {
+                               "path":  "native/tests/contracts/catalog.rs",
+                               "length":  10211,
+                               "declared":  10211,
+                               "exempt":  false,
+                               "ok":  true,
+                               "declaredMatches":  true
+                           }
+                       ],
+    "files":  [
+                  {
+                      "path":  "native/Cargo.lock",
+                      "length":  104558,
+                      "declared":  104558,
+                      "exempt":  true,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/Cargo.toml",
+                      "length":  1581,
+                      "declared":  1581,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/examples/capture/mod.rs",
+                      "length":  4759,
+                      "declared":  4759,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/examples/observe.rs",
+                      "length":  8465,
+                      "declared":  8465,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/sites.tsv",
+                      "length":  1428,
+                      "declared":  1428,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/bin/native-l0.rs",
+                      "length":  3738,
+                      "declared":  3738,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/cache.rs",
+                      "length":  5559,
+                      "declared":  5559,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/catalog.rs",
+                      "length":  4716,
+                      "declared":  4716,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/crawl/clock.rs",
+                      "length":  5393,
+                      "declared":  5393,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/crawl/feeds/galleries.rs",
+                      "length":  8308,
+                      "declared":  8308,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/crawl/feeds/social.rs",
+                      "length":  6613,
+                      "declared":  6613,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/crawl/feeds.rs",
+                      "length":  18003,
+                      "declared":  18003,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/crawl/protocol.rs",
+                      "length":  9501,
+                      "declared":  9501,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/crawl/store.rs",
+                      "length":  14818,
+                      "declared":  14818,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/crawl.rs",
+                      "length":  9606,
+                      "declared":  9606,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/desktop.rs",
+                      "length":  5737,
+                      "declared":  5737,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/dib.rs",
+                      "length":  3310,
+                      "declared":  3310,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/download/files.rs",
+                      "length":  12050,
+                      "declared":  12050,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/download/naming.rs",
+                      "length":  8334,
+                      "declared":  8334,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/download/queue.rs",
+                      "length":  17081,
+                      "declared":  17081,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/download/route.rs",
+                      "length":  4307,
+                      "declared":  4307,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/download/transfer.rs",
+                      "length":  6026,
+                      "declared":  6026,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/download.rs",
+                      "length":  8453,
+                      "declared":  8453,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/filters.rs",
+                      "length":  4486,
+                      "declared":  4486,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/card.rs",
+                      "length":  11328,
+                      "declared":  11328,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/hotkeys.rs",
+                      "length":  7147,
+                      "declared":  7147,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/icons.rs",
+                      "length":  4864,
+                      "declared":  4864,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/accounts.rs",
+                      "length":  9053,
+                      "declared":  9053,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/artists.rs",
+                      "length":  16606,
+                      "declared":  16606,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/catalog.rs",
+                      "length":  2889,
+                      "declared":  2889,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/drawer.rs",
+                      "length":  12028,
+                      "declared":  12028,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/filters.rs",
+                      "length":  3711,
+                      "declared":  3711,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/marker.rs",
+                      "length":  1492,
+                      "declared":  1492,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/settings.rs",
+                      "length":  8080,
+                      "declared":  8080,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/manage.rs",
+                      "length":  15311,
+                      "declared":  15311,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/navigation.rs",
+                      "length":  17860,
+                      "declared":  17860,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/notices.rs",
+                      "length":  14429,
+                      "declared":  14429,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/preview.rs",
+                      "length":  12876,
+                      "declared":  12876,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery/replay.rs",
+                      "length":  14009,
+                      "declared":  14009,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/gallery.rs",
+                      "length":  19006,
+                      "declared":  19006,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/identities.rs",
+                      "length":  8065,
+                      "declared":  8065,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/interaction/hd.rs",
+                      "length":  6611,
+                      "declared":  6611,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/interaction.rs",
+                      "length":  11181,
+                      "declared":  11181,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/lib.rs",
+                      "length":  4225,
+                      "declared":  4225,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/login/bilibili.rs",
+                      "length":  5930,
+                      "declared":  5930,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/login/window.rs",
+                      "length":  6295,
+                      "declared":  6295,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/login.rs",
+                      "length":  6960,
+                      "declared":  6960,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/main.rs",
+                      "length":  2888,
+                      "declared":  2888,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/matrix/admit.rs",
+                      "length":  11098,
+                      "declared":  11098,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/matrix/clusters.rs",
+                      "length":  12641,
+                      "declared":  12641,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/matrix/dedup.rs",
+                      "length":  6447,
+                      "declared":  6447,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/matrix/fingerprint.rs",
+                      "length":  5872,
+                      "declared":  5872,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/matrix/round.rs",
+                      "length":  8574,
+                      "declared":  8574,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/matrix/strong.rs",
+                      "length":  7757,
+                      "declared":  7757,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/matrix/tile.rs",
+                      "length":  4671,
+                      "declared":  4671,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/matrix/view.rs",
+                      "length":  8133,
+                      "declared":  8133,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/matrix/write.rs",
+                      "length":  11233,
+                      "declared":  11233,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/matrix.rs",
+                      "length":  7373,
+                      "declared":  7373,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/media.rs",
+                      "length":  6359,
+                      "declared":  6359,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/present.rs",
+                      "length":  3842,
+                      "declared":  3842,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/raster.rs",
+                      "length":  11796,
+                      "declared":  11796,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/review/feed.rs",
+                      "length":  13031,
+                      "declared":  13031,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/review/files.rs",
+                      "length":  6892,
+                      "declared":  6892,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/review/marker.rs",
+                      "length":  6328,
+                      "declared":  6328,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/review/misc.rs",
+                      "length":  8979,
+                      "declared":  8979,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/review/moderation.rs",
+                      "length":  12387,
+                      "declared":  12387,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/review/protocol.rs",
+                      "length":  5571,
+                      "declared":  5571,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/review/search.rs",
+                      "length":  8571,
+                      "declared":  8571,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/review.rs",
+                      "length":  4777,
+                      "declared":  4777,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/runtime.rs",
+                      "length":  3075,
+                      "declared":  3075,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/sample/boundary.rs",
+                      "length":  2016,
+                      "declared":  2016,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/sample/new_site.rs",
+                      "length":  3614,
+                      "declared":  3614,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/sample.rs",
+                      "length":  14479,
+                      "declared":  14479,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/simulation.rs",
+                      "length":  2088,
+                      "declared":  2088,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/storage/credentials.rs",
+                      "length":  6129,
+                      "declared":  6129,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/storage/daily.rs",
+                      "length":  2978,
+                      "declared":  2978,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/storage/full.rs",
+                      "length":  10229,
+                      "declared":  10229,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/storage/inspect.rs",
+                      "length":  3553,
+                      "declared":  3553,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/storage/merge.rs",
+                      "length":  8371,
+                      "declared":  8371,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/storage/package.rs",
+                      "length":  8758,
+                      "declared":  8758,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/storage/records.rs",
+                      "length":  11095,
+                      "declared":  11095,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/storage/relations.rs",
+                      "length":  8056,
+                      "declared":  8056,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/storage/schema.rs",
+                      "length":  7661,
+                      "declared":  7661,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/storage/snapshot.rs",
+                      "length":  7330,
+                      "declared":  7330,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/storage/worker.rs",
+                      "length":  3341,
+                      "declared":  3341,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/storage.rs",
+                      "length":  10978,
+                      "declared":  10978,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/surface.rs",
+                      "length":  10479,
+                      "declared":  10479,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/theme.rs",
+                      "length":  7142,
+                      "declared":  7142,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/vault.rs",
+                      "length":  4245,
+                      "declared":  4245,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/waterfall.rs",
+                      "length":  5212,
+                      "declared":  5212,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/src/windows.rs",
+                      "length":  6277,
+                      "declared":  6277,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/archive/mod.rs",
+                      "length":  9972,
+                      "declared":  9972,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/archive/site_names.rs",
+                      "length":  2400,
+                      "declared":  2400,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/archive/tag_names.rs",
+                      "length":  2432,
+                      "declared":  2432,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/authorization.rs",
+                      "length":  5295,
+                      "declared":  5295,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/combined.rs",
+                      "length":  8074,
+                      "declared":  8074,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/accounts.rs",
+                      "length":  6334,
+                      "declared":  6334,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/album_blocks.rs",
+                      "length":  3559,
+                      "declared":  3559,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/albums.rs",
+                      "length":  12181,
+                      "declared":  12181,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/append.rs",
+                      "length":  3821,
+                      "declared":  3821,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/arrivals.rs",
+                      "length":  6636,
+                      "declared":  6636,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/artists.rs",
+                      "length":  7324,
+                      "declared":  7324,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/attribution.rs",
+                      "length":  10035,
+                      "declared":  10035,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/backup.rs",
+                      "length":  7925,
+                      "declared":  7925,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/barrier.rs",
+                      "length":  7886,
+                      "declared":  7886,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/binding_scope.rs",
+                      "length":  6958,
+                      "declared":  6958,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/block_pages.rs",
+                      "length":  4534,
+                      "declared":  4534,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/blocklist.rs",
+                      "length":  4093,
+                      "declared":  4093,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/admissions.rs",
+                      "length":  11228,
+                      "declared":  11228,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/endpoints.rs",
+                      "length":  9328,
+                      "declared":  9328,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/observation.rs",
+                      "length":  8071,
+                      "declared":  8071,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/participants.rs",
+                      "length":  8688,
+                      "declared":  8688,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/pid_receipts.rs",
+                      "length":  6250,
+                      "declared":  6250,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/snapshots.rs",
+                      "length":  7097,
+                      "declared":  7097,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog.rs",
+                      "length":  10211,
+                      "declared":  10211,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog_restart.rs",
+                      "length":  7102,
+                      "declared":  7102,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/chronology.rs",
+                      "length":  5966,
+                      "declared":  5966,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/clipboard.rs",
+                      "length":  3087,
+                      "declared":  3087,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/closure.rs",
+                      "length":  7131,
+                      "declared":  7131,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/columns.rs",
+                      "length":  4191,
+                      "declared":  4191,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/composition.rs",
+                      "length":  2493,
+                      "declared":  2493,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/continuations.rs",
+                      "length":  9452,
+                      "declared":  9452,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/decisions.rs",
+                      "length":  8081,
+                      "declared":  8081,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/diagnostics.rs",
+                      "length":  6504,
+                      "declared":  6504,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/combined.rs",
+                      "length":  2994,
+                      "declared":  2994,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/editor.rs",
+                      "length":  3621,
+                      "declared":  3621,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/measurements.rs",
+                      "length":  3934,
+                      "declared":  3934,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/pages.rs",
+                      "length":  3624,
+                      "declared":  3624,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/predicates.rs",
+                      "length":  3351,
+                      "declared":  3351,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/reflow.rs",
+                      "length":  2838,
+                      "declared":  2838,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions.rs",
+                      "length":  6652,
+                      "declared":  6652,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/display.rs",
+                      "length":  2763,
+                      "declared":  2763,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/dpy.rs",
+                      "length":  7495,
+                      "declared":  7495,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/fault_history.rs",
+                      "length":  7130,
+                      "declared":  7130,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/feed.rs",
+                      "length":  10476,
+                      "declared":  10476,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/filtered_counts.rs",
+                      "length":  5339,
+                      "declared":  5339,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/focus.rs",
+                      "length":  7675,
+                      "declared":  7675,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/folding.rs",
+                      "length":  6307,
+                      "declared":  6307,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/foreground_catalog.rs",
+                      "length":  7003,
+                      "declared":  7003,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/fresh_filter.rs",
+                      "length":  4986,
+                      "declared":  4986,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/frozen_views.rs",
+                      "length":  3847,
+                      "declared":  3847,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/gestures.rs",
+                      "length":  4914,
+                      "declared":  4914,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/grant_scope.rs",
+                      "length":  7258,
+                      "declared":  7258,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/groups.rs",
+                      "length":  5690,
+                      "declared":  5690,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/hd.rs",
+                      "length":  8654,
+                      "declared":  8654,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/hotkeys/persisted.rs",
+                      "length":  5256,
+                      "declared":  5256,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/hotkeys/preview.rs",
+                      "length":  3774,
+                      "declared":  3774,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/hotkeys.rs",
+                      "length":  3607,
+                      "declared":  3607,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/identity.rs",
+                      "length":  11228,
+                      "declared":  11228,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inflight.rs",
+                      "length":  6707,
+                      "declared":  6707,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/adjudication.rs",
+                      "length":  5373,
+                      "declared":  5373,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/archives.rs",
+                      "length":  4733,
+                      "declared":  4733,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/artist_scope.rs",
+                      "length":  6339,
+                      "declared":  6339,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/authorization.rs",
+                      "length":  3711,
+                      "declared":  3711,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/browsing.rs",
+                      "length":  9102,
+                      "declared":  9102,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/controls.rs",
+                      "length":  9132,
+                      "declared":  9132,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/directory.rs",
+                      "length":  4763,
+                      "declared":  4763,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/incident.rs",
+                      "length":  6801,
+                      "declared":  6801,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/inspection.rs",
+                      "length":  4766,
+                      "declared":  4766,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/login_switch.rs",
+                      "length":  2913,
+                      "declared":  2913,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/operations.rs",
+                      "length":  9383,
+                      "declared":  9383,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/original_files.rs",
+                      "length":  6719,
+                      "declared":  6719,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/ownership.rs",
+                      "length":  14647,
+                      "declared":  14647,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/preferences.rs",
+                      "length":  5626,
+                      "declared":  5626,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/reading.rs",
+                      "length":  11814,
+                      "declared":  11814,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/separation.rs",
+                      "length":  9502,
+                      "declared":  9502,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/targeting.rs",
+                      "length":  5414,
+                      "declared":  5414,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/task_history.rs",
+                      "length":  6126,
+                      "declared":  6126,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/toolbar.rs",
+                      "length":  3601,
+                      "declared":  3601,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory.rs",
+                      "length":  7732,
+                      "declared":  7732,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/issue_counts.rs",
+                      "length":  6892,
+                      "declared":  6892,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/layout.rs",
+                      "length":  8443,
+                      "declared":  8443,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/links.rs",
+                      "length":  5314,
+                      "declared":  5314,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/live_search.rs",
+                      "length":  3855,
+                      "declared":  3855,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/live_view.rs",
+                      "length":  4826,
+                      "declared":  4826,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/local_image.rs",
+                      "length":  4606,
+                      "declared":  4606,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/lookup.rs",
+                      "length":  4324,
+                      "declared":  4324,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/marker_actions.rs",
+                      "length":  10240,
+                      "declared":  10240,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/marker_events.rs",
+                      "length":  5215,
+                      "declared":  5215,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/mod.rs",
+                      "length":  2359,
+                      "declared":  2359,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/notices.rs",
+                      "length":  5750,
+                      "declared":  5750,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/packages.rs",
+                      "length":  9028,
+                      "declared":  9028,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/page_input.rs",
+                      "length":  3202,
+                      "declared":  3202,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/paging.rs",
+                      "length":  4764,
+                      "declared":  4764,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/panel_reset.rs",
+                      "length":  5719,
+                      "declared":  5719,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/placement.rs",
+                      "length":  8057,
+                      "declared":  8057,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/platform_boundaries.rs",
+                      "length":  4017,
+                      "declared":  4017,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/portable_snapshots.rs",
+                      "length":  5706,
+                      "declared":  5706,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/post_owners.rs",
+                      "length":  5102,
+                      "declared":  5102,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/preview.rs",
+                      "length":  4668,
+                      "declared":  4668,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/progress.rs",
+                      "length":  6922,
+                      "declared":  6922,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/range_selection.rs",
+                      "length":  6644,
+                      "declared":  6644,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/reader.rs",
+                      "length":  9482,
+                      "declared":  9482,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/receipts.rs",
+                      "length":  5717,
+                      "declared":  5717,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/recovery.rs",
+                      "length":  4282,
+                      "declared":  4282,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/reminders.rs",
+                      "length":  5317,
+                      "declared":  5317,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/remote_boundary.rs",
+                      "length":  6056,
+                      "declared":  6056,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/reviews.rs",
+                      "length":  6475,
+                      "declared":  6475,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/revoke.rs",
+                      "length":  4031,
+                      "declared":  4031,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/route_limits.rs",
+                      "length":  6489,
+                      "declared":  6489,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/scheduler_hold.rs",
+                      "length":  4243,
+                      "declared":  4243,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/scope_changes.rs",
+                      "length":  5991,
+                      "declared":  5991,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/seeking.rs",
+                      "length":  7002,
+                      "declared":  7002,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/selection.rs",
+                      "length":  7280,
+                      "declared":  7280,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/settings.rs",
+                      "length":  7009,
+                      "declared":  7009,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/shell_state.rs",
+                      "length":  3441,
+                      "declared":  3441,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/similarity.rs",
+                      "length":  11069,
+                      "declared":  11069,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/sources.rs",
+                      "length":  11744,
+                      "declared":  11744,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/stale_grants.rs",
+                      "length":  3536,
+                      "declared":  3536,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/startup_switch.rs",
+                      "length":  4257,
+                      "declared":  4257,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/switch_wal.rs",
+                      "length":  4724,
+                      "declared":  4724,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/transfer.rs",
+                      "length":  3349,
+                      "declared":  3349,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/transport.rs",
+                      "length":  2501,
+                      "declared":  2501,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/viewer.rs",
+                      "length":  5901,
+                      "declared":  5901,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/contracts/watermark.rs",
+                      "length":  5248,
+                      "declared":  5248,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/crawl.rs",
+                      "length":  14844,
+                      "declared":  14844,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/crawl_catalog.rs",
+                      "length":  19138,
+                      "declared":  19138,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/desktop.rs",
+                      "length":  6434,
+                      "declared":  6434,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/desktop_fixture/mod.rs",
+                      "length":  765,
+                      "declared":  765,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/download.rs",
+                      "length":  19652,
+                      "declared":  19652,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/gallery.rs",
+                      "length":  13763,
+                      "declared":  13763,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/gate.rs",
+                      "length":  1226,
+                      "declared":  1226,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/interrupted/mod.rs",
+                      "length":  4388,
+                      "declared":  4388,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/interrupted/recovery.rs",
+                      "length":  6042,
+                      "declared":  6042,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/latency.rs",
+                      "length":  6559,
+                      "declared":  6559,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/login.rs",
+                      "length":  4686,
+                      "declared":  4686,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/loopback/mod.rs",
+                      "length":  591,
+                      "declared":  591,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/matrix.rs",
+                      "length":  12165,
+                      "declared":  12165,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/originals/mod.rs",
+                      "length":  6576,
+                      "declared":  6576,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/pairs_pixels.rs",
+                      "length":  3317,
+                      "declared":  3317,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/pairs_round.rs",
+                      "length":  16049,
+                      "declared":  16049,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/parity.rs",
+                      "length":  218,
+                      "declared":  218,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/projection.rs",
+                      "length":  5224,
+                      "declared":  5224,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/receipts/mod.rs",
+                      "length":  9309,
+                      "declared":  9309,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/reverse_search/handoff.rs",
+                      "length":  5600,
+                      "declared":  5600,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/reverse_search/mod.rs",
+                      "length":  4041,
+                      "declared":  4041,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/review.rs",
+                      "length":  10172,
+                      "declared":  10172,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/review_misc.rs",
+                      "length":  12342,
+                      "declared":  12342,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/scale.rs",
+                      "length":  3022,
+                      "declared":  3022,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/static_formats.rs",
+                      "length":  4772,
+                      "declared":  4772,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/storage.rs",
+                      "length":  15549,
+                      "declared":  15549,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/storage_full.rs",
+                      "length":  10570,
+                      "declared":  10570,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  },
+                  {
+                      "path":  "native/tests/storage_package.rs",
+                      "length":  18478,
+                      "declared":  18478,
+                      "exempt":  false,
+                      "ok":  true,
+                      "declaredMatches":  true
+                  }
+              ]
+}

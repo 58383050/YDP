@@ -1,0 +1,33 @@
+{
+    "source":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\astra-b28\\supplement.csv",
+    "total":  4,
+    "passed":  4,
+    "failed":  0,
+    "missing":  0,
+    "rows":  [
+                 {
+                     "testId":  "contracts::binding_scope::late_1046_rejected_candidate_cannot_start_a_catalog_or_remove_the_reminder",
+                     "assertion":  "native/tests/contracts/binding_scope.rs#L159",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "testId":  "contracts::fault_history::late_1103_resolution_then_new_fault_has_no_inherited_events",
+                     "assertion":  "native/tests/contracts/fault_history.rs#L178",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "testId":  "contracts::platform_boundaries::incompatible_grants_never_replace_an_authorized_identity",
+                     "assertion":  "native/tests/contracts/platform_boundaries.rs#L10",
+                     "passed":  true,
+                     "failed":  false
+                 },
+                 {
+                     "testId":  "contracts::platform_boundaries::independent_clocks_keep_longer_retry_after_across_an_invalid_header",
+                     "assertion":  "native/tests/contracts/platform_boundaries.rs#L80",
+                     "passed":  true,
+                     "failed":  false
+                 }
+             ]
+}

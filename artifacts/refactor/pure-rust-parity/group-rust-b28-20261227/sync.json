@@ -1,0 +1,51 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b28.txt",
+    "scopeSha256":  "DF3C21E82660ACAB0F9D8FD260F136B708DD053FD1AC146295064BB09E51D993",
+    "scopeCount":  243,
+    "copiedCount":  7,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/attribution.rs",
+                       "reason":  "missing",
+                       "sha256":  "ED5A79BDB1579830ED680741771415CF843F039CE33C2BE815CF8D381B2F79F1"
+                   },
+                   {
+                       "path":  "native/tests/contracts/binding_scope.rs",
+                       "reason":  "missing",
+                       "sha256":  "547DEE9DF74F222104D983AB3F638D230D4307670FBCC0F93E633FDBE6455D03"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/admissions.rs",
+                       "reason":  "missing",
+                       "sha256":  "AA3EA081AF48397945BF228F8120C59FA35ECF4EA440D34B2D84E3F6E9E79004"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog.rs",
+                       "reason":  "hash",
+                       "before":  "FAE3AD234983A0DCDEF48BC9C07E108D0FD061BFDB8225A0906A4FDF8FCAAE42",
+                       "after":  "EA8A25CBD32F8EED74B2AFF2E9F62CE09FA1386AA4E77F9888D3A700F2BD5A6B"
+                   },
+                   {
+                       "path":  "native/tests/contracts/fault_history.rs",
+                       "reason":  "missing",
+                       "sha256":  "892AA27172FD809C23F5169B643143D8B8ABC9AC828C4F8D83BCD79D27E62E32"
+                   },
+                   {
+                       "path":  "native/tests/contracts/mod.rs",
+                       "reason":  "hash",
+                       "before":  "56E1AEB84A4D895C97318EA6042CB5E3827ECBA27834011E097394DE920D0FC6",
+                       "after":  "7C6A364B3BE5A9803A5E807B0705092C4673399EA301AD6A49A61D539CFD60A5"
+                   },
+                   {
+                       "path":  "native/tests/contracts/platform_boundaries.rs",
+                       "reason":  "missing",
+                       "sha256":  "80D65B193CA8AD4DE4CA529DD57B59085BB202544B4EAC0C614ADD97D7A8ACEE"
+                   }
+               ],
+    "unchangedCount":  236,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

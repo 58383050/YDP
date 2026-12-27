@@ -1072,3 +1072,11 @@
 - **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b27/check-final.txt)无警告，[native-l0](../../refactor/pure-rust-parity/astra-b27/native-l0.txt) 238/238，[仓库 L0](../../refactor/pure-rust-parity/astra-b27/l0/validation.json) 238 路径。通用尺寸 checked=0，Rust 尺寸由 native-l0 核查。
 - **WARNING**　[逐项范围](../../refactor/pure-rust-parity/astra-b27/coverage.csv)限于端口时钟和失败回执、PID 详情重试、批次参与者、跨轮记录及阅读状态。未证明实际节点切换、逐页收录结算、成果筛选通知、历史开合、元数据写回和全部后发条件。保留 B26 其他 WARNING。
 - **待验证**　Astra 未跑行为或全量测试。待 Group 隔离复跑，预计 1,786 项（parity 1,573）。无新增环境阻塞或本批待裁决。未验收、未暂存、未提交、未发布。
+
+### 2026-12-27 · B28 纯 Rust 账号、归属及抓取契约迁移 · Astra
+
+- **静态迁移完成**　main f8bcec4，B27 已通过 1,786/1,786。B28 新增 105 个入口，其中 101 条首次部分映射（B03 62、B04 35、B12 4），另 4 项补后发契约。见[报告](../../refactor/pure-rust-parity/astra-test-migration-b28.md)和[同步清单](../../refactor/pure-rust-parity/scope-b28.txt)。
+- **追溯**　[累计索引](../../refactor/pure-rust-parity/astra-b28/ea-index.csv)共 2,313 条，1,094 条有关联、1,219 条未映射。[测试入口](../../refactor/pure-rust-parity/astra-b28/contracts.csv)逐行回读，[原件对照](../../refactor/pure-rust-parity/astra-b28/sources.csv)91 处一致，10 处差异涉及合作归档、排除 K、抓取日期撤销及分段标点。
+- **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b28/check-final.txt)无警告，[native-l0](../../refactor/pure-rust-parity/astra-b28/native-l0.txt) 243/243，[仓库 L0](../../refactor/pure-rust-parity/astra-b28/l0/validation.json) 243 路径。通用尺寸 checked=0，Rust 尺寸由 native-l0 核查。
+- **WARNING**　[逐项范围](../../refactor/pure-rust-parity/astra-b28/coverage.csv)限于账号故障、候选绑定、人工归属、目录候选和重试等可观察行为。尚缺真实探活与保护期、界面样式及实时交互、逐页批准与纠错、正式收录 KPI、成果页筛选和其余后发条件。保留 B27 其他 WARNING。
+- **待验证**　Astra 未运行行为或全量测试。待 Group 隔离复跑，预计 1,891 项（parity 1,678）。无新增环境阻塞或待裁决项。未验收、未暂存、未提交、未发布。
