@@ -122,6 +122,9 @@ mod artist_scope;
 mod login_switch;
 mod separation;
 mod inspection;
+mod incident;
+mod targeting;
+mod directory;
 
 fn start_observed_round(root: &Path) {
     inject(root, "INSERT INTO crawl_round(id,batch_id,kind,status,started_at)

@@ -1,0 +1,41 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b26.txt",
+    "scopeSha256":  "D9A3F27D48283D6B040BFA6AEB62AF8471A5978F4DA061FE875C842428D863DD",
+    "scopeCount":  234,
+    "copiedCount":  5,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/foreground_catalog.rs",
+                       "reason":  "hash",
+                       "before":  "E9275040BCF5E5C80BF83A5BA1D80B21497D220BF79D272200B51186D60E86EB",
+                       "after":  "6A2E95D380E7047FEE4E2B6367681C4D4E701C8FE3D5BEC534754C3FCC9A3FB1"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/directory.rs",
+                       "reason":  "missing",
+                       "sha256":  "1B57B8EF6BFECB881B9602082AFCE5D75403C56E6F9D66EBF461075C5367A499"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/incident.rs",
+                       "reason":  "missing",
+                       "sha256":  "E665873BE3802D3137422E1780E543C0F2E091DB2ADE2BD33237AFAE21882058"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/targeting.rs",
+                       "reason":  "missing",
+                       "sha256":  "1678A0218F3AE1C814EB5E6ED54E3A4297D56C9F7FFEC5933FDDE27BB07DCECF"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory.rs",
+                       "reason":  "hash",
+                       "before":  "5F55991631D4FE11CF8C051169228F9D3E348AEF9E4C05C965D53BE3C9D7CA4D",
+                       "after":  "4364489F8DF69EF883CE07525B441ADF81F746C6996EEE17ADF5D8C17F0DE92E"
+                   }
+               ],
+    "unchangedCount":  229,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

@@ -1,0 +1,2022 @@
+{
+    "associationRowCount":  105,
+    "associationRowsPassed":  105,
+    "associationRowsFailed":  0,
+    "uniqueTotal":  105,
+    "passed":  105,
+    "failed":  0,
+    "missing":  0,
+    "failedIds":  [
+
+                  ],
+    "missingIds":  [
+
+                   ],
+    "passedIds":  [
+                      "contracts::foreground_catalog::completed_catalog_preserves_cached_page_and_request_log",
+                      "contracts::foreground_catalog::completed_rescan_returns_without_a_statistics_dialog",
+                      "contracts::foreground_catalog::refresh_does_not_duplicate_startup_requests",
+                      "contracts::inventory::directory::authorized_alias",
+                      "contracts::inventory::directory::clear_preserves_list",
+                      "contracts::inventory::directory::contiguous_only",
+                      "contracts::inventory::directory::exact_only",
+                      "contracts::inventory::directory::exact_platform",
+                      "contracts::inventory::directory::exclude_falsified",
+                      "contracts::inventory::directory::existing_fields",
+                      "contracts::inventory::directory::existing_sequence",
+                      "contracts::inventory::directory::false_name_excluded",
+                      "contracts::inventory::directory::filter_only",
+                      "contracts::inventory::directory::interior_match",
+                      "contracts::inventory::directory::keep_nonparticipants",
+                      "contracts::inventory::directory::keep_valid_binding",
+                      "contracts::inventory::directory::latin_case",
+                      "contracts::inventory::directory::list_empty_state",
+                      "contracts::inventory::directory::list_name",
+                      "contracts::inventory::directory::literal_fragment",
+                      "contracts::inventory::directory::local_scope",
+                      "contracts::inventory::directory::natural_pair",
+                      "contracts::inventory::directory::no_approximation",
+                      "contracts::inventory::directory::no_false_partial",
+                      "contracts::inventory::directory::no_other_owner",
+                      "contracts::inventory::directory::no_source_or",
+                      "contracts::inventory::directory::no_token_join",
+                      "contracts::inventory::directory::no_uid_suffix",
+                      "contracts::inventory::directory::ordered_after_reset",
+                      "contracts::inventory::directory::qualified_owner",
+                      "contracts::inventory::directory::relative_order",
+                      "contracts::inventory::directory::stable_order",
+                      "contracts::inventory::directory::unchanged_lookup",
+                      "contracts::inventory::directory::unchanged_sort",
+                      "contracts::inventory::incident::all_attempts",
+                      "contracts::inventory::incident::before_and_after",
+                      "contracts::inventory::incident::both_directions",
+                      "contracts::inventory::incident::bounded_history",
+                      "contracts::inventory::incident::confirmation_time",
+                      "contracts::inventory::incident::cross_site",
+                      "contracts::inventory::incident::distinct_targets",
+                      "contracts::inventory::incident::earlier_history",
+                      "contracts::inventory::incident::elapsed_inputs",
+                      "contracts::inventory::incident::exact_step_times",
+                      "contracts::inventory::incident::genuine_detail",
+                      "contracts::inventory::incident::incident_identity",
+                      "contracts::inventory::incident::independent_neighbor",
+                      "contracts::inventory::incident::inner_steps",
+                      "contracts::inventory::incident::inserted_failure",
+                      "contracts::inventory::incident::interleaved_sources",
+                      "contracts::inventory::incident::later_failure_first",
+                      "contracts::inventory::incident::latest_first",
+                      "contracts::inventory::incident::missing_endpoint",
+                      "contracts::inventory::incident::nested_records",
+                      "contracts::inventory::incident::no_cross_task_resolution",
+                      "contracts::inventory::incident::no_inferred_time",
+                      "contracts::inventory::incident::no_merge_without_proof",
+                      "contracts::inventory::incident::old_evidence",
+                      "contracts::inventory::incident::prepend_without_loss",
+                      "contracts::inventory::incident::preserved_timestamps",
+                      "contracts::inventory::incident::recover_after_retries",
+                      "contracts::inventory::incident::recovery_not_first_failure",
+                      "contracts::inventory::incident::recovery_update",
+                      "contracts::inventory::incident::repeated_reads",
+                      "contracts::inventory::incident::restoration_record",
+                      "contracts::inventory::incident::restored_order",
+                      "contracts::inventory::incident::retained_steps",
+                      "contracts::inventory::incident::retired_failure",
+                      "contracts::inventory::incident::safe_step_payload",
+                      "contracts::inventory::incident::same_cause_other_owner",
+                      "contracts::inventory::incident::separate_outer_events",
+                      "contracts::inventory::incident::source_chronology",
+                      "contracts::inventory::incident::subsequent_fault",
+                      "contracts::inventory::incident::summary_inputs",
+                      "contracts::inventory::targeting::changed_owner",
+                      "contracts::inventory::targeting::close_only",
+                      "contracts::inventory::targeting::collapsed_switch",
+                      "contracts::inventory::targeting::compact_owner",
+                      "contracts::inventory::targeting::current_batch",
+                      "contracts::inventory::targeting::distinct_progress",
+                      "contracts::inventory::targeting::fault_evidence",
+                      "contracts::inventory::targeting::fault_on_new_artist",
+                      "contracts::inventory::targeting::fault_source",
+                      "contracts::inventory::targeting::new_source_only",
+                      "contracts::inventory::targeting::no_global_history",
+                      "contracts::inventory::targeting::no_new_classification",
+                      "contracts::inventory::targeting::no_parallel_review",
+                      "contracts::inventory::targeting::no_probe",
+                      "contracts::inventory::targeting::no_stale_detail",
+                      "contracts::inventory::targeting::open_switch",
+                      "contracts::inventory::targeting::parent_target",
+                      "contracts::inventory::targeting::progress_survives",
+                      "contracts::inventory::targeting::read_only_close",
+                      "contracts::inventory::targeting::reopen_target",
+                      "contracts::inventory::targeting::retained_target",
+                      "contracts::inventory::targeting::scroll_does_not_retarget",
+                      "contracts::inventory::targeting::scrolling_owner",
+                      "contracts::inventory::targeting::second_owner",
+                      "contracts::inventory::targeting::selected_detail",
+                      "contracts::inventory::targeting::selected_task",
+                      "contracts::inventory::targeting::source_preserved",
+                      "contracts::inventory::targeting::summary_identity",
+                      "contracts::inventory::targeting::switch_incident",
+                      "contracts::inventory::targeting::unchanged_identity",
+                      "contracts::inventory::targeting::wide_owner"
+                  ],
+    "failedDetails":  [
+
+                      ],
+    "missingDetails":  [
+
+                       ],
+    "uniqueRows":  [
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::foreground_catalog::completed_catalog_preserves_cached_page_and_request_log",
+                           "path":  "native/tests/contracts/foreground_catalog.rs#L53",
+                           "ea":  "EA-618",
+                           "reference":  "obligations.csv#EA-618",
+                           "boundary":  "启动查新时切换详情后返回。两次进出仪表盘，第二页原卡片序列绘制，Y/D 各一次回环请求，完成且诊断留痕。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::foreground_catalog::completed_rescan_returns_without_a_statistics_dialog",
+                           "path":  "native/tests/contracts/foreground_catalog.rs#L58",
+                           "ea":  "EA-630",
+                           "reference":  "obligations.csv#EA-630",
+                           "boundary":  "启动全量重扫。两次进出仪表盘，第二页原卡片序列绘制，Y/D 各一次回环请求，完成且诊断留痕。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::foreground_catalog::refresh_does_not_duplicate_startup_requests",
+                           "path":  "native/tests/contracts/foreground_catalog.rs#L48",
+                           "ea":  "EA-614",
+                           "reference":  "obligations.csv#EA-614",
+                           "boundary":  "启动查新时连续刷新两次并打开详情。两次进出仪表盘，第二页原卡片序列绘制，Y/D 各一次回环请求，完成且诊断留痕。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::authorized_alias",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L64",
+                           "ea":  "EA-354-02",
+                           "reference":  "obligations.csv#EA-354-02",
+                           "boundary":  "F17「冰mINg」→ Artist 10，排除 Artist 2。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::clear_preserves_list",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L67",
+                           "ea":  "EA-356-02",
+                           "reference":  "obligations.csv#EA-356-02",
+                           "boundary":  "F17「NotRegistered」→ 暂无匹配的画师，排除 Artist 5。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::contiguous_only",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L71",
+                           "ea":  "EA-361-06",
+                           "reference":  "obligations.csv#EA-361-06",
+                           "boundary":  "F17「Art 10」→ 暂无匹配的画师，排除 Artist 10。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::exact_only",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L61",
+                           "ea":  "EA-352-03",
+                           "reference":  "obligations.csv#EA-352-03",
+                           "boundary":  "F17「P/730」→ 暂无匹配的画师，排除 Artist 10。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::exact_platform",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L69",
+                           "ea":  "EA-358-05",
+                           "reference":  "obligations.csv#EA-358-05",
+                           "boundary":  "F17「p/73012」→ Artist 2，排除 Artist 10。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::exclude_falsified",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L58",
+                           "ea":  "EA-351-02",
+                           "reference":  "obligations.csv#EA-351-02",
+                           "boundary":  "F17「sProV」→ 暂无匹配的画师，排除 Artist 5。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::existing_fields",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L72",
+                           "ea":  "EA-362-06",
+                           "reference":  "obligations.csv#EA-362-06",
+                           "boundary":  "F17「OcEaN」→ Artist 5，排除 Artist 2。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::existing_sequence",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L80",
+                           "ea":  "EA-394-03",
+                           "reference":  "obligations.csv#EA-394-03",
+                           "boundary":  "F17「rTiSt」→ Artist 2|Artist 5|Artist 10，排除 Studio 01。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::false_name_excluded",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L81",
+                           "ea":  "EA-474-03",
+                           "reference":  "obligations.csv#EA-474-03",
+                           "boundary":  "F17「disPROVED」→ 暂无匹配的画师，排除 Artist 5。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::filter_only",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L83",
+                           "ea":  "EA-513-03",
+                           "reference":  "obligations.csv#EA-513-03",
+                           "boundary":  "F17「MyAlias」→ Artist 2，排除 Artist 10。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::interior_match",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L60",
+                           "ea":  "EA-352-01",
+                           "reference":  "obligations.csv#EA-352-01",
+                           "boundary":  "F17「yAli」→ Artist 2，排除 Artist 5。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::keep_nonparticipants",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L55",
+                           "ea":  "EA-347-03",
+                           "reference":  "obligations.csv#EA-347-03",
+                           "boundary":  "F17「Artist 5」→ Artist 5，排除 Artist 2。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::keep_valid_binding",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L75",
+                           "ea":  "EA-364-04",
+                           "reference":  "obligations.csv#EA-364-04",
+                           "boundary":  "F17「P/73012」→ Artist 2，排除 Artist 5。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::latin_case",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L63",
+                           "ea":  "EA-353-04",
+                           "reference":  "obligations.csv#EA-353-04",
+                           "boundary":  "F17「aRTist 2」→ Artist 2，排除 Artist 5。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::list_empty_state",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L68",
+                           "ea":  "EA-356-05",
+                           "reference":  "obligations.csv#EA-356-05",
+                           "boundary":  "F17「Unlisted」→ 暂无匹配的画师，排除 Artist 10。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::list_name",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L62",
+                           "ea":  "EA-352-04",
+                           "reference":  "obligations.csv#EA-352-04",
+                           "boundary":  "F17「ist 10」→ Artist 10，排除 Artist 2。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::literal_fragment",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L65",
+                           "ea":  "EA-355-02",
+                           "reference":  "obligations.csv#EA-355-02",
+                           "boundary":  "F17「InG猫」→ Artist 10，排除 Artist 5。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::local_scope",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L56",
+                           "ea":  "EA-348-01",
+                           "reference":  "obligations.csv#EA-348-01",
+                           "boundary":  "F17「Alias」→ Artist 2，排除 Artist 10。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::natural_pair",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L54",
+                           "ea":  "EA-346-02",
+                           "reference":  "obligations.csv#EA-346-02",
+                           "boundary":  "F17「shared」→ Artist 5|Artist 10，排除 Artist 2。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::no_approximation",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L77",
+                           "ea":  "EA-365-04",
+                           "reference":  "obligations.csv#EA-365-04",
+                           "boundary":  "F17「P/73010」→ 暂无匹配的画师，排除 Artist 10。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::no_false_partial",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L82",
+                           "ea":  "EA-498-03",
+                           "reference":  "obligations.csv#EA-498-03",
+                           "boundary":  "F17「proved」→ 暂无匹配的画师，排除 Artist 5。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::no_other_owner",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L70",
+                           "ea":  "EA-360-05",
+                           "reference":  "obligations.csv#EA-360-05",
+                           "boundary":  "F17「Y/7301」→ 暂无匹配的画师，排除 Artist 5。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::no_source_or",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L74",
+                           "ea":  "EA-364-03",
+                           "reference":  "obligations.csv#EA-364-03",
+                           "boundary":  "F17「p/7301」→ Artist 10，排除 Artist 5。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::no_token_join",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L76",
+                           "ea":  "EA-365-02",
+                           "reference":  "obligations.csv#EA-365-02",
+                           "boundary":  "F17「Ocean Blue」→ 暂无匹配的画师，排除 Artist 5。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::no_uid_suffix",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L66",
+                           "ea":  "EA-355-03",
+                           "reference":  "obligations.csv#EA-355-03",
+                           "boundary":  "F17「3012」→ 暂无匹配的画师，排除 Artist 2。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::ordered_after_reset",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L79",
+                           "ea":  "EA-390-03",
+                           "reference":  "obligations.csv#EA-390-03",
+                           "boundary":  "F17「ist」→ Artist 2|Artist 5|Artist 10，排除 Studio 01。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::qualified_owner",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L59",
+                           "ea":  "EA-351-04",
+                           "reference":  "obligations.csv#EA-351-04",
+                           "boundary":  "F17「D/7301」→ Artist 5，排除 Artist 10。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::relative_order",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L57",
+                           "ea":  "EA-349-02",
+                           "reference":  "obligations.csv#EA-349-02",
+                           "boundary":  "F17「aRtIs」→ Artist 2|Artist 5|Artist 10，排除 Studio 01。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::stable_order",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L53",
+                           "ea":  "EA-346-01",
+                           "reference":  "obligations.csv#EA-346-01",
+                           "boundary":  "F17「Artist」→ Artist 2|Artist 5|Artist 10，排除 Studio 01。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::unchanged_lookup",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L73",
+                           "ea":  "EA-363-04",
+                           "reference":  "obligations.csv#EA-363-04",
+                           "boundary":  "F17「d/73012」→ 暂无匹配的画师，排除 Artist 2。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::directory::unchanged_sort",
+                           "path":  "native/tests/contracts/inventory/directory.rs#L78",
+                           "ea":  "EA-389-02",
+                           "reference":  "obligations.csv#EA-389-02",
+                           "boundary":  "F17「HaReD」→ Artist 5|Artist 10，排除 Artist 2。验证日期/名称切序、异常筛选与草稿、重开和同号跨站定位。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::all_attempts",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L125",
+                           "ea":  "EA-308-04",
+                           "reference":  "obligations.csv#EA-308-04",
+                           "boundary":  "Y/Y 同因不同任务，502 × 3，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::before_and_after",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L119",
+                           "ea":  "EA-307-01",
+                           "reference":  "obligations.csv#EA-307-01",
+                           "boundary":  "P/P 同因不同任务，502 × 1，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::both_directions",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L123",
+                           "ea":  "EA-308-02",
+                           "reference":  "obligations.csv#EA-308-02",
+                           "boundary":  "Y/P 同因不同任务，503 × 4，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::bounded_history",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L128",
+                           "ea":  "EA-309-04",
+                           "reference":  "obligations.csv#EA-309-04",
+                           "boundary":  "P/D 同因不同任务，502 × 4，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::confirmation_time",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L133",
+                           "ea":  "EA-311-01",
+                           "reference":  "obligations.csv#EA-311-01",
+                           "boundary":  "Y/P 同因不同任务，502 × 2，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::cross_site",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L115",
+                           "ea":  "EA-305-04",
+                           "reference":  "obligations.csv#EA-305-04",
+                           "boundary":  "P/D 同因不同任务，503 × 3，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::distinct_targets",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L107",
+                           "ea":  "EA-303-02",
+                           "reference":  "obligations.csv#EA-303-02",
+                           "boundary":  "P/P 同因不同任务，503 × 2，无恢复仍保留待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::earlier_history",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L113",
+                           "ea":  "EA-305-02",
+                           "reference":  "obligations.csv#EA-305-02",
+                           "boundary":  "Y/D 同因不同任务，403 × 4，确认恢复后再失败从一次计起。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::elapsed_inputs",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L138",
+                           "ea":  "EA-312-01",
+                           "reference":  "obligations.csv#EA-312-01",
+                           "boundary":  "Y/D 同因不同任务，504 × 3，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::exact_step_times",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L126",
+                           "ea":  "EA-309-01",
+                           "reference":  "obligations.csv#EA-309-01",
+                           "boundary":  "D/Y 同因不同任务，504 × 2，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::genuine_detail",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L104",
+                           "ea":  "EA-300-03",
+                           "reference":  "obligations.csv#EA-300-03",
+                           "boundary":  "P/Y 同因不同任务，429 × 3，无恢复仍保留待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::incident_identity",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L131",
+                           "ea":  "EA-310-03",
+                           "reference":  "obligations.csv#EA-310-03",
+                           "boundary":  "Y/D 同因不同任务，502 × 4，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::independent_neighbor",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L120",
+                           "ea":  "EA-307-03",
+                           "reference":  "obligations.csv#EA-307-03",
+                           "boundary":  "Y/D 同因不同任务，429 × 2，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::inner_steps",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L122",
+                           "ea":  "EA-308-01",
+                           "reference":  "obligations.csv#EA-308-01",
+                           "boundary":  "P/D 同因不同任务，429 × 4，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::inserted_failure",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L109",
+                           "ea":  "EA-304-01",
+                           "reference":  "obligations.csv#EA-304-01",
+                           "boundary":  "P/D 同因不同任务，504 × 1，确认恢复后再失败从一次计起。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::interleaved_sources",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L103",
+                           "ea":  "EA-299-01",
+                           "reference":  "obligations.csv#EA-299-01",
+                           "boundary":  "Y/D 同因不同任务，503 × 2，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::later_failure_first",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L134",
+                           "ea":  "EA-311-02",
+                           "reference":  "obligations.csv#EA-311-02",
+                           "boundary":  "P/D 同因不同任务，403 × 1，确认恢复后再失败从一次计起。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::latest_first",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L106",
+                           "ea":  "EA-302-03",
+                           "reference":  "obligations.csv#EA-302-03",
+                           "boundary":  "D/Y 同因不同任务，403 × 3，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::missing_endpoint",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L139",
+                           "ea":  "EA-312-02",
+                           "reference":  "obligations.csv#EA-312-02",
+                           "boundary":  "P/Y 同因不同任务，429 × 2，仅 HTTP 成功不清除失败。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::nested_records",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L129",
+                           "ea":  "EA-310-01",
+                           "reference":  "obligations.csv#EA-310-01",
+                           "boundary":  "D/P 同因不同任务，429 × 4，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::no_cross_task_resolution",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L141",
+                           "ea":  "EA-312-04",
+                           "reference":  "obligations.csv#EA-312-04",
+                           "boundary":  "P/P 同因不同任务，429 × 1，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::no_inferred_time",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L136",
+                           "ea":  "EA-311-04",
+                           "reference":  "obligations.csv#EA-311-04",
+                           "boundary":  "Y/Y 同因不同任务，504 × 3，仅 HTTP 成功不清除失败。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::no_merge_without_proof",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L118",
+                           "ea":  "EA-306-05",
+                           "reference":  "obligations.csv#EA-306-05",
+                           "boundary":  "D/D 同因不同任务，429 × 1，仅 HTTP 成功不清除失败。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::old_evidence",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L110",
+                           "ea":  "EA-304-02",
+                           "reference":  "obligations.csv#EA-304-02",
+                           "boundary":  "Y/Y 同因不同任务，429 × 3，确认恢复后再失败从一次计起。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::prepend_without_loss",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L112",
+                           "ea":  "EA-305-01",
+                           "reference":  "obligations.csv#EA-305-01",
+                           "boundary":  "P/Y 同因不同任务，502 × 3，确认恢复后再失败从一次计起。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::preserved_timestamps",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L135",
+                           "ea":  "EA-311-03",
+                           "reference":  "obligations.csv#EA-311-03",
+                           "boundary":  "D/P 同因不同任务，403 × 4，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::recover_after_retries",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L132",
+                           "ea":  "EA-310-04",
+                           "reference":  "obligations.csv#EA-310-04",
+                           "boundary":  "D/Y 同因不同任务，503 × 3，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::recovery_not_first_failure",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L140",
+                           "ea":  "EA-312-03",
+                           "reference":  "obligations.csv#EA-312-03",
+                           "boundary":  "D/D 同因不同任务，502 × 4，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::recovery_update",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L111",
+                           "ea":  "EA-304-03",
+                           "reference":  "obligations.csv#EA-304-03",
+                           "boundary":  "D/P 同因不同任务，503 × 2，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::repeated_reads",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L130",
+                           "ea":  "EA-310-02",
+                           "reference":  "obligations.csv#EA-310-02",
+                           "boundary":  "P/P 同因不同任务，504 × 2，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::restoration_record",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L137",
+                           "ea":  "EA-311-05",
+                           "reference":  "obligations.csv#EA-311-05",
+                           "boundary":  "P/Y 同因不同任务，504 × 4，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::restored_order",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L117",
+                           "ea":  "EA-306-04",
+                           "reference":  "obligations.csv#EA-306-04",
+                           "boundary":  "P/Y 同因不同任务，403 × 2，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::retained_steps",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L114",
+                           "ea":  "EA-305-03",
+                           "reference":  "obligations.csv#EA-305-03",
+                           "boundary":  "D/Y 同因不同任务，429 × 1，确认恢复后再失败从一次计起。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::retired_failure",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L116",
+                           "ea":  "EA-306-01",
+                           "reference":  "obligations.csv#EA-306-01",
+                           "boundary":  "Y/P 同因不同任务，504 × 1，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::safe_step_payload",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L127",
+                           "ea":  "EA-309-02",
+                           "reference":  "obligations.csv#EA-309-02",
+                           "boundary":  "Y/P 同因不同任务，403 × 1，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::same_cause_other_owner",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L124",
+                           "ea":  "EA-308-03",
+                           "reference":  "obligations.csv#EA-308-03",
+                           "boundary":  "D/D 同因不同任务，403 × 2，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::separate_outer_events",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L105",
+                           "ea":  "EA-301-03",
+                           "reference":  "obligations.csv#EA-301-03",
+                           "boundary":  "D/P 同因不同任务，502 × 2，确认恢复后再失败从一次计起。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::source_chronology",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L108",
+                           "ea":  "EA-303-04",
+                           "reference":  "obligations.csv#EA-303-04",
+                           "boundary":  "Y/P 同因不同任务，429 × 4，确认恢复后再失败从一次计起。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::subsequent_fault",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L121",
+                           "ea":  "EA-307-04",
+                           "reference":  "obligations.csv#EA-307-04",
+                           "boundary":  "D/P 同因不同任务，504 × 3，确认恢复后再失败从一次计起。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::incident::summary_inputs",
+                           "path":  "native/tests/contracts/inventory/incident.rs#L142",
+                           "ea":  "EA-312-05",
+                           "reference":  "obligations.csv#EA-312-05",
+                           "boundary":  "Y/Y 同因不同任务，503 × 1，确认恢复只移除本任务待办。核对诊断事件、原始时间及请求数。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::changed_owner",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L99",
+                           "ea":  "EA-304-04",
+                           "reference":  "obligations.csv#EA-304-04",
+                           "boundary":  "Y #73 等待两帧后经通知改看 D #74，失败 4 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::close_only",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L85",
+                           "ea":  "EA-289-03",
+                           "reference":  "obligations.csv#EA-289-03",
+                           "boundary":  "Y #73 收起后经通知改看 P #74，失败 4 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::collapsed_switch",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L83",
+                           "ea":  "EA-289-01",
+                           "reference":  "obligations.csv#EA-289-01",
+                           "boundary":  "D #73 收起后经通知改看 Y #74，失败 5 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::compact_owner",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L76",
+                           "ea":  "EA-283-02",
+                           "reference":  "obligations.csv#EA-283-02",
+                           "boundary":  "D #73 缩窄后经通知改看 P #74，失败 5 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::current_batch",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L70",
+                           "ea":  "EA-248",
+                           "reference":  "obligations.csv#EA-248",
+                           "boundary":  "Y #73 等待两帧后经通知改看 P #74，失败 2 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::distinct_progress",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L98",
+                           "ea":  "EA-303-05",
+                           "reference":  "obligations.csv#EA-303-05",
+                           "boundary":  "D #73 往返滚动后经通知改看 P #74，失败 4 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::fault_evidence",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L91",
+                           "ea":  "EA-296-02",
+                           "reference":  "obligations.csv#EA-296-02",
+                           "boundary":  "P #73 往返滚动后经通知改看 Y #74，失败 5 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::fault_on_new_artist",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L92",
+                           "ea":  "EA-297-01",
+                           "reference":  "obligations.csv#EA-297-01",
+                           "boundary":  "P #73 等待两帧后经通知改看 D #74，失败 2 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::fault_source",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L90",
+                           "ea":  "EA-294-02",
+                           "reference":  "obligations.csv#EA-294-02",
+                           "boundary":  "D #73 等待两帧后经通知改看 Y #74，失败 4 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::new_source_only",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L94",
+                           "ea":  "EA-298-03",
+                           "reference":  "obligations.csv#EA-298-03",
+                           "boundary":  "D #73 加宽后经通知改看 P #74，失败 3 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::no_global_history",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L72",
+                           "ea":  "EA-278-03",
+                           "reference":  "obligations.csv#EA-278-03",
+                           "boundary":  "P #73 收起后经通知改看 Y #74，失败 4 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::no_new_classification",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L95",
+                           "ea":  "EA-298-05",
+                           "reference":  "obligations.csv#EA-298-05",
+                           "boundary":  "D #73 缩窄后经通知改看 Y #74，失败 2 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::no_parallel_review",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L87",
+                           "ea":  "EA-291-05",
+                           "reference":  "obligations.csv#EA-291-05",
+                           "boundary":  "Y #73 等待两帧后经通知改看 D #74，失败 2 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::no_probe",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L86",
+                           "ea":  "EA-290-03",
+                           "reference":  "obligations.csv#EA-290-03",
+                           "boundary":  "D #73 收起后经通知改看 P #74，失败 4 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::no_stale_detail",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L82",
+                           "ea":  "EA-288-02",
+                           "reference":  "obligations.csv#EA-288-02",
+                           "boundary":  "P #73 等待两帧后经通知改看 D #74，失败 4 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::open_switch",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L84",
+                           "ea":  "EA-289-02",
+                           "reference":  "obligations.csv#EA-289-02",
+                           "boundary":  "P #73 等待两帧后经通知改看 Y #74，失败 2 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::parent_target",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L93",
+                           "ea":  "EA-297-04",
+                           "reference":  "obligations.csv#EA-297-04",
+                           "boundary":  "Y #73 收起后经通知改看 D #74，失败 3 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::progress_survives",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L78",
+                           "ea":  "EA-285-05",
+                           "reference":  "obligations.csv#EA-285-05",
+                           "boundary":  "D #73 往返滚动后经通知改看 Y #74，失败 2 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::read_only_close",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L89",
+                           "ea":  "EA-293-02",
+                           "reference":  "obligations.csv#EA-293-02",
+                           "boundary":  "P #73 收起后经通知改看 D #74，失败 3 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::reopen_target",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L96",
+                           "ea":  "EA-300-02",
+                           "reference":  "obligations.csv#EA-300-02",
+                           "boundary":  "P #73 收起后经通知改看 Y #74，失败 5 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::retained_target",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L79",
+                           "ea":  "EA-286-02",
+                           "reference":  "obligations.csv#EA-286-02",
+                           "boundary":  "Y #73 往返滚动后经通知改看 P #74，失败 3 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::scroll_does_not_retarget",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L100",
+                           "ea":  "EA-305-05",
+                           "reference":  "obligations.csv#EA-305-05",
+                           "boundary":  "P #73 往返滚动后经通知改看 D #74，失败 5 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::scrolling_owner",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L74",
+                           "ea":  "EA-280-02",
+                           "reference":  "obligations.csv#EA-280-02",
+                           "boundary":  "P #73 往返滚动后经通知改看 D #74，失败 2 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::second_owner",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L81",
+                           "ea":  "EA-288-01",
+                           "reference":  "obligations.csv#EA-288-01",
+                           "boundary":  "D #73 等待两帧后经通知改看 P #74，失败 2 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::selected_detail",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L71",
+                           "ea":  "EA-278-01",
+                           "reference":  "obligations.csv#EA-278-01",
+                           "boundary":  "D #73 加宽后经通知改看 Y #74，失败 3 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::selected_task",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L80",
+                           "ea":  "EA-287-04",
+                           "reference":  "obligations.csv#EA-287-04",
+                           "boundary":  "Y #73 缩窄后经通知改看 D #74，失败 5 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::source_preserved",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L88",
+                           "ea":  "EA-292-02",
+                           "reference":  "obligations.csv#EA-292-02",
+                           "boundary":  "Y #73 收起后经通知改看 P #74，失败 5 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::summary_identity",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L77",
+                           "ea":  "EA-284-04",
+                           "reference":  "obligations.csv#EA-284-04",
+                           "boundary":  "P #73 缩窄后经通知改看 Y #74，失败 3 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::switch_incident",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L97",
+                           "ea":  "EA-303-01",
+                           "reference":  "obligations.csv#EA-303-01",
+                           "boundary":  "Y #73 加宽后经通知改看 P #74，失败 2 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::unchanged_identity",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L73",
+                           "ea":  "EA-279-02",
+                           "reference":  "obligations.csv#EA-279-02",
+                           "boundary":  "Y #73 加宽后经通知改看 D #74，失败 3 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::targeting::wide_owner",
+                           "path":  "native/tests/contracts/inventory/targeting.rs#L75",
+                           "ea":  "EA-281-02",
+                           "reference":  "obligations.csv#EA-281-02",
+                           "boundary":  "Y #73 加宽后经通知改看 P #74，失败 4 次。核对两画师归属、外批排除、收起重开、无手动重试及请求不变。",
+                           "status":  "B26 部分映射，行为待 Group",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       }
+                   ],
+    "eaRows":  [
+                   {
+                       "testId":  "contracts::inventory::targeting::current_batch",
+                       "ea":  "EA-248",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::selected_detail",
+                       "ea":  "EA-278-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::no_global_history",
+                       "ea":  "EA-278-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::unchanged_identity",
+                       "ea":  "EA-279-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::scrolling_owner",
+                       "ea":  "EA-280-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::wide_owner",
+                       "ea":  "EA-281-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::compact_owner",
+                       "ea":  "EA-283-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::summary_identity",
+                       "ea":  "EA-284-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::progress_survives",
+                       "ea":  "EA-285-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::retained_target",
+                       "ea":  "EA-286-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::selected_task",
+                       "ea":  "EA-287-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::second_owner",
+                       "ea":  "EA-288-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::no_stale_detail",
+                       "ea":  "EA-288-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::collapsed_switch",
+                       "ea":  "EA-289-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::open_switch",
+                       "ea":  "EA-289-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::close_only",
+                       "ea":  "EA-289-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::no_probe",
+                       "ea":  "EA-290-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::no_parallel_review",
+                       "ea":  "EA-291-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::source_preserved",
+                       "ea":  "EA-292-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::read_only_close",
+                       "ea":  "EA-293-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::fault_source",
+                       "ea":  "EA-294-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::fault_evidence",
+                       "ea":  "EA-296-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::fault_on_new_artist",
+                       "ea":  "EA-297-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::parent_target",
+                       "ea":  "EA-297-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::new_source_only",
+                       "ea":  "EA-298-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::no_new_classification",
+                       "ea":  "EA-298-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::interleaved_sources",
+                       "ea":  "EA-299-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::reopen_target",
+                       "ea":  "EA-300-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::genuine_detail",
+                       "ea":  "EA-300-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::separate_outer_events",
+                       "ea":  "EA-301-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::latest_first",
+                       "ea":  "EA-302-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::switch_incident",
+                       "ea":  "EA-303-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::distinct_targets",
+                       "ea":  "EA-303-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::source_chronology",
+                       "ea":  "EA-303-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::distinct_progress",
+                       "ea":  "EA-303-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::inserted_failure",
+                       "ea":  "EA-304-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::old_evidence",
+                       "ea":  "EA-304-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::recovery_update",
+                       "ea":  "EA-304-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::changed_owner",
+                       "ea":  "EA-304-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::prepend_without_loss",
+                       "ea":  "EA-305-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::earlier_history",
+                       "ea":  "EA-305-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::retained_steps",
+                       "ea":  "EA-305-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::cross_site",
+                       "ea":  "EA-305-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::targeting::scroll_does_not_retarget",
+                       "ea":  "EA-305-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::retired_failure",
+                       "ea":  "EA-306-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::restored_order",
+                       "ea":  "EA-306-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::no_merge_without_proof",
+                       "ea":  "EA-306-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::before_and_after",
+                       "ea":  "EA-307-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::independent_neighbor",
+                       "ea":  "EA-307-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::subsequent_fault",
+                       "ea":  "EA-307-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::inner_steps",
+                       "ea":  "EA-308-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::both_directions",
+                       "ea":  "EA-308-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::same_cause_other_owner",
+                       "ea":  "EA-308-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::all_attempts",
+                       "ea":  "EA-308-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::exact_step_times",
+                       "ea":  "EA-309-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::safe_step_payload",
+                       "ea":  "EA-309-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::bounded_history",
+                       "ea":  "EA-309-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::nested_records",
+                       "ea":  "EA-310-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::repeated_reads",
+                       "ea":  "EA-310-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::incident_identity",
+                       "ea":  "EA-310-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::recover_after_retries",
+                       "ea":  "EA-310-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::confirmation_time",
+                       "ea":  "EA-311-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::later_failure_first",
+                       "ea":  "EA-311-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::preserved_timestamps",
+                       "ea":  "EA-311-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::no_inferred_time",
+                       "ea":  "EA-311-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::restoration_record",
+                       "ea":  "EA-311-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::elapsed_inputs",
+                       "ea":  "EA-312-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::missing_endpoint",
+                       "ea":  "EA-312-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::recovery_not_first_failure",
+                       "ea":  "EA-312-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::no_cross_task_resolution",
+                       "ea":  "EA-312-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::incident::summary_inputs",
+                       "ea":  "EA-312-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::stable_order",
+                       "ea":  "EA-346-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::natural_pair",
+                       "ea":  "EA-346-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::keep_nonparticipants",
+                       "ea":  "EA-347-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::local_scope",
+                       "ea":  "EA-348-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::relative_order",
+                       "ea":  "EA-349-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::exclude_falsified",
+                       "ea":  "EA-351-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::qualified_owner",
+                       "ea":  "EA-351-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::interior_match",
+                       "ea":  "EA-352-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::exact_only",
+                       "ea":  "EA-352-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::list_name",
+                       "ea":  "EA-352-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::latin_case",
+                       "ea":  "EA-353-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::authorized_alias",
+                       "ea":  "EA-354-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::literal_fragment",
+                       "ea":  "EA-355-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::no_uid_suffix",
+                       "ea":  "EA-355-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::clear_preserves_list",
+                       "ea":  "EA-356-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::list_empty_state",
+                       "ea":  "EA-356-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::exact_platform",
+                       "ea":  "EA-358-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::no_other_owner",
+                       "ea":  "EA-360-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::contiguous_only",
+                       "ea":  "EA-361-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::existing_fields",
+                       "ea":  "EA-362-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::unchanged_lookup",
+                       "ea":  "EA-363-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::no_source_or",
+                       "ea":  "EA-364-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::keep_valid_binding",
+                       "ea":  "EA-364-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::no_token_join",
+                       "ea":  "EA-365-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::no_approximation",
+                       "ea":  "EA-365-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::unchanged_sort",
+                       "ea":  "EA-389-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::ordered_after_reset",
+                       "ea":  "EA-390-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::existing_sequence",
+                       "ea":  "EA-394-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::false_name_excluded",
+                       "ea":  "EA-474-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::no_false_partial",
+                       "ea":  "EA-498-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::directory::filter_only",
+                       "ea":  "EA-513-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::foreground_catalog::refresh_does_not_duplicate_startup_requests",
+                       "ea":  "EA-614",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::foreground_catalog::completed_catalog_preserves_cached_page_and_request_log",
+                       "ea":  "EA-618",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::foreground_catalog::completed_rescan_returns_without_a_statistics_dialog",
+                       "ea":  "EA-630",
+                       "passed":  true,
+                       "failed":  false
+                   }
+               ]
+}

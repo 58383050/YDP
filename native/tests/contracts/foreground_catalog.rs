@@ -1,6 +1,63 @@
 use super::catalog_restart::{fetch, library};
 use super::*;
 
+// docs/dashboard-switch-cover-slowdown-diagnostics.md — exercise the return
+// path with startup work present. Timing and WAL size need separate telemetry.
+fn dashboard_return(ea: &str, operation: &str, actions: &[&str]) {
+    let d = library();
+    let root = d.path();
+    let expected = layout::boxes(root, &["next"]);
+    let calls = transport::observe(
+        |_, _| (200, b"[]".to_vec()),
+        |port| {
+            let route = format!("local:{port}");
+            let mut args = vec!["headless", "next"];
+            args.extend_from_slice(actions);
+            args.extend(["crawl", "visible=完整重扫", "back",
+                "crawl", "visible=抓取 / 继续", "back", "absent=统计页",
+                "absent=重扫完成", "absent=任务完成", "geometry",
+                "--crawl", operation, "returning", &route, "4", "11", "12"]);
+            let result = run(root, &args);
+            let (last, cards) = layout::read_geometry(&result);
+            assert!(last.contains("page=2/4 count=40 first=41 "), "{ea} {last}");
+            assert!(last.contains("painted=true"), "{ea} {last}");
+            assert!(last.contains("panel=None"), "{ea} {last}");
+            let ids = |rows: &[layout::Card]| rows.iter().map(|c| c.id).collect::<Vec<_>>();
+            assert_eq!(ids(&cards), ids(&expected), "{ea}");
+        },
+    );
+    assert_eq!(calls.len(), 2, "{ea}");
+    let batch = json(root, &["crawl", "monitor", "returning"]);
+    let tasks = batch["tasks"].as_array().unwrap();
+    assert_eq!(tasks.len(), 2, "{ea}");
+    for site in ["Y","D"] {
+        assert!(tasks.iter().any(|t| t["site"] == site && t["requests"] == 1
+            && t["status"] == "done" && t["last"]["result"] == "ok"), "{ea} {batch}");
+    }
+    let history = json(root, &["review","diagnostics"]);
+    let records = history["requests"].as_array().unwrap();
+    assert_eq!(records.len(), 2, "{ea}");
+    for task in tasks {
+        assert!(records.iter().any(|e| e["taskId"] == task["task"]
+            && e["kind"] == "native_http"), "{ea} {history}");
+    }
+}
+
+#[test]
+fn refresh_does_not_duplicate_startup_requests() {
+    dashboard_return("EA-614", "run", &["refresh","refresh","open","visible=Y 41","back"]);
+}
+
+#[test]
+fn completed_catalog_preserves_cached_page_and_request_log() {
+    dashboard_return("EA-618", "run", &["open","visible=Y 41","label=›","visible=Y 42","back"]);
+}
+
+#[test]
+fn completed_rescan_returns_without_a_statistics_dialog() {
+    dashboard_return("EA-630", "rescan", &["idle"]);
+}
+
 fn desktop(d: &TempDir, actions: &[&str], facts: &[&str], accounts: &[&str]) -> Vec<String> {
     transport::observe(
         |_, _| (200, b"[]".to_vec()),

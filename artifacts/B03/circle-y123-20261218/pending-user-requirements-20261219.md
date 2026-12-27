@@ -1049,3 +1049,18 @@
 - **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b25/check-verified.txt) 无警告，[native-l0](../../refactor/pure-rust-parity/astra-b25/native-l0.txt) 231/231，[仓库 L0](../../refactor/pure-rust-parity/astra-b25/l0/validation.json) 231 路径。通用尺寸 checked=0，Rust 由 native-l0 检查。
 - **WARNING**　[逐条范围](../../refactor/pure-rust-parity/astra-b25/coverage.csv)均为部分映射。72 条只核 G216 共用约束，独立成果页、真实统计口径、封面链和其余后发条件仍待补。保留 B24 既有 WARNING。
 - **待验证**　Astra 未运行行为或全量测试，待 Group 按清单隔离复跑，预计 1,573 项。无新增阻塞或待裁决。未验收、未暂存、未提交、未发布。
+
+### 2026-12-27 · B26 纯 Rust 契约迁移 · Astra
+
+- **基线更新**　[B25 Group 复跑](../../refactor/pure-rust-parity/group-rust-b25-report.md) 1,573/1,573 通过，已提交 main 7c3ae0f。
+- **已完成**　[报告](../../refactor/pure-rust-parity/astra-test-migration-b26.md)与[清单](../../refactor/pure-rust-parity/scope-b26.txt)。新增 105 个 parity 测试，涉及故障恢复记录、任务定位、F17 搜索和切回图库。[索引](../../refactor/pure-rust-parity/astra-b26/ea-index.csv)新增 105 条首次部分映射，累计 887/2313，仍有 1426 条未映射。101 条与原件一致，4 条按 LAT-NO-KONA 排除 K。
+- **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b26/check-verified.txt) 无警告，[native-l0](../../refactor/pure-rust-parity/astra-b26/native-l0-final.txt) 234/234，[仓库 L0](../../refactor/pure-rust-parity/astra-b26/l0-final/validation.json) 234 路径。通用尺寸 checked=0，Rust 尺寸由 native-l0 核对。
+- **WARNING**　[逐项范围](../../refactor/pure-rust-parity/astra-b26/coverage.csv)含数据前提及原列表约束。未证明 S04 分栏、事件合并交互、成果页筛选和通知、长时性能及全部后发要求。保留 B25 其他 WARNING。
+- **待验证**　Astra 未运行行为或全量测试。待 Group 隔离复跑，预计 1,678 项。无新增阻塞或待裁决。未验收、未暂存、未提交、未发布。
+
+### 2026-12-27 · B26 画师目录搜索契约修正 · Astra
+
+- **修复前 FAIL**　[Group 门禁](../../refactor/pure-rust-parity/group-rust-b26-report.md) 1,674/1,678 通过。[全量日志](../../refactor/pure-rust-parity/group-rust-b26-20261227/logs/rust-test.stderr.log)和[目录复跑日志](../../refactor/pure-rust-parity/group-rust-b26-20261227/logs/rust-test-directory-rerun.stderr.log)均有 4 项报「意外显示 Studio 01」。
+- **已修正测试**　seq 346、349、390、394（EA-346-01 stable_order、EA-349-02 relative_order、EA-390-03 ordered_after_reset、EA-394-03 existing_sequence）。整帧 absent 会命中导航栏保留的唯一已选画师 Studio 01。四项保留 Artist 2、5、10 的显示顺序，以「已选总数 1 · 当前筛选内已选 0」核对 Studio 01 未进结果，并断言空列表提示不出现。代码只改 native/tests/contracts/inventory/directory.rs，[清单](../../refactor/pure-rust-parity/scope-b26.txt)更新为 4,763 B，仍为 234 路径。产品未改。
+- **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b26-directory-fix/check.txt)、[native-l0](../../refactor/pure-rust-parity/astra-b26-directory-fix/native-l0.txt) 234/234、[仓库 L0](../../refactor/pure-rust-parity/astra-b26-directory-fix/l0/validation.json) 234 路径。通用尺寸 checked=0，Rust 尺寸由 native-l0 核查。
+- **待验证**　按本轮限制未运行行为测试，待 Group 依据更新后的清单隔离复跑。保留 B26 部分映射 WARNING，无新增阻塞或待裁决。未验收、未暂存、未提交、未发布。

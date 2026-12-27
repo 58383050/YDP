@@ -1,0 +1,36 @@
+{
+    "capturedAtUtc":  "2026-12-27T14:43:12.0741354Z",
+    "currentLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b26-rerun-20261227\\logs\\rust-test.stdout.log",
+    "previousB26Log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b26-20261227\\logs\\rust-test.stdout.log",
+    "b25Log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b25-20261227\\logs\\rust-test.stdout.log",
+    "currentPassed":  1678,
+    "currentFailed":  0,
+    "previousB26Passed":  1674,
+    "previousB26Failed":  4,
+    "prevFailedNowPass":  [
+                              "contracts::inventory::directory::existing_sequence",
+                              "contracts::inventory::directory::ordered_after_reset",
+                              "contracts::inventory::directory::relative_order",
+                              "contracts::inventory::directory::stable_order"
+                          ],
+    "prevFailedNowPassCount":  4,
+    "prevFailedStillFail":  [
+
+                            ],
+    "prevFailedStillFailCount":  0,
+    "prevPassedNowFail":  [
+
+                          ],
+    "prevPassedNowFailCount":  0,
+    "b25Passed":  1573,
+    "b25Failed":  0,
+    "b25Missing":  [
+
+                   ],
+    "b25MissingCount":  0,
+    "newPassCount":  0,
+    "newFailCount":  0,
+    "newFails":  [
+
+                 ]
+}

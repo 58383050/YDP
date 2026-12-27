@@ -1,0 +1,22 @@
+{
+    "warningCount":  0,
+    "errorCount":  6,
+    "panicCount":  4,
+    "warnings":  [
+
+                 ],
+    "errors":  [
+                   "Error: \"意外显示 Studio 01\"",
+                   "Error: \"意外显示 Studio 01\"",
+                   "Error: \"意外显示 Studio 01\"",
+                   "Error: \"意外显示 Studio 01\"",
+                   "error: test failed, to rerun pass `--test parity`",
+                   "error: 1 target failed:"
+               ],
+    "panics":  [
+                   "thread \u0027contracts::inventory::directory::existing_sequence\u0027 (40672) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                   "thread \u0027contracts::inventory::directory::ordered_after_reset\u0027 (49796) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                   "thread \u0027contracts::inventory::directory::relative_order\u0027 (48592) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                   "thread \u0027contracts::inventory::directory::stable_order\u0027 (42380) panicked at tests\\desktop_fixture\\mod.rs:12:5:"
+               ]
+}
