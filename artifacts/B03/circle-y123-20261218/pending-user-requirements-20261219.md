@@ -935,3 +935,10 @@
 - **已完成**　B11 的 16 个 live_view 前置失败定位到默认窗口深滚触发自动追加。缩短准备窗口并保留页码和偏移断言，新增 45 条滚动追加、双窗口冻结、跨页簇和多图详情契约。产品代码未改。[报告](../../refactor/pure-rust-parity/astra-test-migration-b12.md) · [同步清单](../../refactor/pure-rust-parity/scope-b12.txt) · [逐项映射](../../refactor/pure-rust-parity/astra-b12/contracts.csv)
 - **本轮实测**　cargo check --tests 最终无警告，native-l0 172/172、仓库 L0 PASS。未运行行为测试或压测。[索引](../../refactor/pure-rust-parity/astra-b12/ea-index.csv) 累计部分关联 297/2313，剩余 2016 条未映射。
 - **阻塞与下一步**　B11 行为门禁仍待 Group 隔离全量复验，预计 Rust 760 项、parity 605 项。分列既有 699、前置调整 16、新增 45。**进行中**　网络乱序、超时与实机验证等前批余项。**WARNING**　沿用相似成员按钮偶发缺失及 Node 并发记录。无新增待裁决。未验收、未暂存、未提交、未发布。
+
+
+### B13 · 2026-12-27 · 测试迁移与 DPY 通知整改，待 Group
+
+- **已完成**　用户确认 52d9bb5 的 B11–B12 Group 门禁 Rust 760/760、parity 605/605 通过，前条 B11 待复验已解除。B13 新增 48 项，并修正 A15 同序重试残留和画师移除后仍提醒。[报告](../../refactor/pure-rust-parity/astra-test-migration-b13.md) · [同步清单](../../refactor/pure-rust-parity/scope-b13.txt) · [逐项映射](../../refactor/pure-rust-parity/astra-b13/contracts.csv)
+- **本轮实测**　cargo check --tests 无警告，native-l0 177/177，仓库 L0 PASS。未跑行为测试或压测。[EA 索引](../../refactor/pure-rust-parity/astra-b13/ea-index.csv) 累计部分关联 300/2313，2013 条未映射。
+- **进行中及阻塞**　DPY 人工确认提交和主动重试缺原生操作入口。系统剪贴板、实机全屏、图片链路乱序和超时尚待验证。**下一步**　Group 隔离全量门禁预计 Rust 808、parity 653，分列新增 48。**WARNING**　沿用相似成员按钮偶发缺失及 Node 并发记录。无新增待裁决，未验收、未暂存、未提交、未发布。

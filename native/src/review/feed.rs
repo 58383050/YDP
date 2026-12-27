@@ -84,8 +84,10 @@ fn snapshot(db: &Connection, previous: &[Value]) -> Result<(Vec<Value>, &'static
             db,
             "SELECT json_object('id',artist_id||':'||platform,'artistId',artist_id,
         'platform',platform,'state',status) FROM dpy_target t WHERE status IN ('partial','failed')
+        AND EXISTS(SELECT 1 FROM artist a WHERE a.id=t.artist_id)
         AND NOT EXISTS(SELECT 1 FROM dpy_target n WHERE n.artist_id=t.artist_id
-         AND n.platform=t.platform AND n.decision_seq>t.decision_seq)",
+         AND n.platform=t.platform
+         AND (n.decision_seq,n.computation_id)>(t.decision_seq,t.computation_id))",
             [],
         )?,
     );

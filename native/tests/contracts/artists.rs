@@ -21,8 +21,7 @@ pub(super) fn artists() -> TempDir {
 
 pub(super) const SEARCH: &str = "label=画师名 / 别名 / UID";
 
-#[test]
-fn natural_order_and_registered_folder_time_are_independent_of_insertion_order() {
+pub(super) fn dated_artists() -> TempDir {
     let dir = artists();
     let root = dir.path();
     let db = Connection::open(root.join("sample.db")).unwrap();
@@ -48,8 +47,14 @@ fn natural_order_and_registered_folder_time_are_independent_of_insertion_order()
             )
             .unwrap();
     }
+    dir
+}
+
+#[test]
+fn natural_order_and_registered_folder_time_are_independent_of_insertion_order() {
+    let dir = dated_artists();
     frame(
-        root,
+        dir.path(),
         &[
             "artists",
             "visible=Artist 2|Artist 5|Artist 10|Studio 01",

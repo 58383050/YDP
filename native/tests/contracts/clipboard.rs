@@ -1,6 +1,6 @@
 use super::*;
 
-fn library() -> TempDir {
+pub(super) fn library() -> TempDir {
     seeded(
         r#"INSERT INTO work_meta(work_id,tags_json,meta_source,updated_at)
         VALUES(1,'["rain"]','Y',1),(2,'["青空"]','Y',1),(3,'["rainbow"]','Y',1);
@@ -8,7 +8,7 @@ fn library() -> TempDir {
     )
 }
 
-fn edit(dir: &TempDir, commands: &[&str], facts: &[&str]) {
+pub(super) fn edit(dir: &TempDir, commands: &[&str], facts: &[&str]) {
     let mut actions = vec![
         "viewport=1200x2200",
         "next",
@@ -19,9 +19,9 @@ fn edit(dir: &TempDir, commands: &[&str], facts: &[&str]) {
     frame(dir.path(), &actions, facts);
 }
 
-const SELECT: &str = "label=全选名单";
-const COPY: &str = "label=复制名单";
-const SAVE: &str = "label=应用筛选并返回首页";
+pub(super) const SELECT: &str = "label=全选名单";
+pub(super) const COPY: &str = "label=复制名单";
+pub(super) const SAVE: &str = "label=应用筛选并返回首页";
 
 #[test]
 fn multiline_replacement_trims_and_deduplicates_in_first_occurrence_order() {
