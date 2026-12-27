@@ -47,6 +47,8 @@ fn window(
     let mut links = Vec::new();
     let mut copied = None;
     for action in std::iter::once("start").chain(actions.iter().map(String::as_str)) {
+        let first_frame = action.strip_prefix("first-frame=");
+        let action = first_frame.unwrap_or(action);
         let locate = |text: &str| {
             labels
                 .iter()
@@ -133,6 +135,10 @@ fn window(
         };
         let key = match action {
             "start" => None,
+            "idle" => {
+                input.time = Some(ctx.input(|i| i.time) + 4.);
+                None
+            }
             _ if action.starts_with("viewport=") => {
                 let (w, h) = action[9..].split_once('x').ok_or("viewport=WxH")?;
                 width = w.parse()?;
@@ -165,7 +171,29 @@ fn window(
                 });
                 None
             }
-            "open" => Some(Key::Enter),
+            "ime-start" | "ime-end" => {
+                let event = if action == "ime-start" {
+                    egui::ImeEvent::Enabled
+                } else {
+                    egui::ImeEvent::Disabled
+                };
+                input.events.push(egui::Event::Ime(event));
+                None
+            }
+            _ if action.starts_with("preedit=") => {
+                input.events.push(egui::Event::Ime(egui::ImeEvent::Preedit(
+                    action[8..].to_owned(),
+                )));
+                None
+            }
+            _ if action.starts_with("commit=") => {
+                input.events.push(egui::Event::Ime(egui::ImeEvent::Commit(
+                    action[7..].to_owned(),
+                )));
+                None
+            }
+            "refresh+open" | "open" => Some(Key::Enter),
+            "hold-down" => Some(Key::ArrowDown),
             "back" => Some(Key::Escape),
             "next" => Some(Key::PageDown),
             "previous" => Some(Key::PageUp),
@@ -230,8 +258,12 @@ fn window(
             }
             _ => return Err("unknown action".into()),
         };
-        if let Some(key) = key {
+        let refresh = (action == "refresh+open").then_some(Key::F5);
+        for key in refresh.into_iter().chain(key) {
             for pressed in [true, false] {
+                if !pressed && action == "hold-down" {
+                    break;
+                }
                 input.events.push(egui::Event::Key {
                     key,
                     physical_key: None,
@@ -260,18 +292,23 @@ fn window(
             if render {
                 surface.paint(&ctx, output.clone(), &mut pixels, width, height)?
             }
-            if gallery.ready()
-                && gallery.management.ready()
-                && before == gallery.actions.detail.as_ref().map(|d| d.id)
-                && ctx.input(|i| i.smooth_scroll_delta.y == 0.)
+            if first_frame.is_some()
+                || gallery.ready()
+                    && gallery.management.ready()
+                    && before == gallery.actions.detail.as_ref().map(|d| d.id)
+                    && ctx.input(|i| i.smooth_scroll_delta.y == 0.)
             {
-                if !settled {
+                if !settled && first_frame.is_none() {
                     settled = true;
                     continue;
                 }
                 labels.clear();
                 for item in &output.shapes {
                     collect(&item.shape, item.clip_rect, &mut labels);
+                }
+                if first_frame.is_some() {
+                    println!("first {}", gallery.description());
+                    break;
                 }
                 let meshes = ctx.tessellate(output.shapes, output.pixels_per_point);
                 let textured = meshes.iter().any(|p| match &p.primitive {
@@ -284,9 +321,10 @@ fn window(
                     return Err("missing textured mesh".into());
                 }
                 println!(
-                    "peak={} uploads={} {}",
+                    "peak={} uploads={} offset={} {}",
                     gallery.cache.peak,
                     gallery.cache.uploads,
+                    gallery.offset,
                     gallery.description()
                 );
                 break;

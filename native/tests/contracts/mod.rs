@@ -5,6 +5,14 @@ use std::path::Path;
 use tempfile::TempDir;
 
 mod accounts;
+mod album_blocks;
+mod append;
+mod block_pages;
+mod frozen_views;
+mod composition;
+mod folding;
+mod live_view;
+mod seeking;
 mod albums;
 mod arrivals;
 mod artists;

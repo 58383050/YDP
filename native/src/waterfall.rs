@@ -90,23 +90,47 @@ pub struct Window {
 }
 
 impl Window {
+    pub fn restore_page(&mut self, data: &Snapshot, page: &mut usize, offset: f32) {
+        let anchor = self.visible(offset, f32::MAX).next();
+        if offset > 0.
+            && let Some((anchor, _)) = anchor
+            && let Some(index) = data.pages.iter().position(|ids| ids.contains(&anchor))
+            && !(self.first..=*page).contains(&index)
+        {
+            self.first = index;
+            *page = index;
+        }
+    }
+
     pub fn position(
         &mut self,
         data: &Snapshot,
         page: usize,
         revision: u64,
+        offset: &mut f32,
         width: f32,
         viewport: f32,
     ) -> f32 {
         self.first = self.first.min(page);
         let key = (self.first, page, revision, width, data.display);
         if self.key != Some(key) {
+            let anchor = self.key.and_then(|(_, _, old, _, _)| {
+                if *offset == 0. || old == revision {
+                    return None;
+                }
+                self.visible(*offset, f32::MAX).next()
+            });
             let ids = data.pages[self.first..=page]
                 .iter()
                 .flatten()
                 .copied()
                 .collect::<Vec<_>>();
             (self.cards, self.total) = layout(data, viewport, width, &ids);
+            if let Some((id, before)) = anchor
+                && let Some((_, after)) = self.cards.iter().find(|(key, _)| *key == id)
+            {
+                *offset += after.top() - before.top();
+            }
             self.bottoms.clear();
             let mut bottom = 0f32;
             for (_, rect) in &self.cards {

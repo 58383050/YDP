@@ -91,7 +91,7 @@ impl Gallery {
         self.data.pages.get(self.page).map_or(&[], Vec::as_slice)
     }
     pub fn ready(&self) -> bool {
-        self.actions.ready() && self.cache.ready()
+        self.bar.pending.is_none() && self.actions.ready() && self.cache.ready()
     }
     fn sequence(&self) -> Vec<CardId> {
         self.data
@@ -203,6 +203,7 @@ impl Gallery {
     }
 
     fn reset(&mut self) {
+        self.bar.pending = None;
         self.bar.tiers = None;
         self.window.first = 0;
         self.page = 0;
@@ -216,13 +217,23 @@ impl Gallery {
         }
         let following = self.viewer.following(self.detail, self.data.display);
         let prior = self.data.only;
+        let completed = self.data.completed;
+        let revision = self.actions.revision;
         self.actions
             .update(&mut self.data, self.detail, following, &mut self.status)?;
-        if prior.is_some() && self.data.only.is_none() {
+        if self.data.pages.is_empty() {
+            self.bar.pending = None;
+        }
+        if self.data.completed > completed && self.detail.is_none() {
+            self.reset();
+        } else if prior.is_some() && self.data.only.is_none() {
             self.page =
                 std::mem::take(&mut self.return_page).min(self.data.pages.len().saturating_sub(1));
             self.window.first = self.page;
             self.offset = 0.;
+        } else if revision != self.actions.revision {
+            self.window
+                .restore_page(&self.data, &mut self.page, self.offset);
         }
         Ok(())
     }
@@ -250,44 +261,13 @@ impl Gallery {
                 }
             }
         }
-        if !recording
+        let shortcuts = !recording
             && !escape
             && !popup
-            && !self.bar.typing(ctx)
             && self.detail.is_none()
-            && !ctx.input(|i| i.modifiers.any())
-        {
-            if key(Key::F11) {
-                self.bar.fullscreen = !self.bar.fullscreen
-            } else if self.bar.panel.is_none() && self.bar.tiers.is_none() {
-                // A dismissed drawer restores button focus. Enter belongs to that
-                // button, but letter shortcuts still work outside the page editor.
-                if key(Key::Enter) && !ctx.wants_keyboard_input() {
-                    self.detail = self.ids().first().copied();
-                    self.viewer.sequence = self.sequence();
-                    self.viewer.opened_by_enter = true;
-                }
-                if key(Key::F5) && self.detail.is_none() {
-                    self.cache.refresh();
-                    self.actions.queue(Request::Refresh)?
-                }
-                if key(Key::T) {
-                    self.data.display.dark = !self.data.display.dark
-                }
-                if key(Key::L) {
-                    self.data.display.horizontal = !self.data.display.horizontal
-                }
-                for (k, p) in [
-                    (Key::A, Panel::Artists),
-                    (Key::D, Panel::Downloads),
-                    (Key::C, Panel::Crawl),
-                    (Key::S, Panel::Settings),
-                ] {
-                    if key(k) {
-                        self.bar.panel = Some(p)
-                    }
-                }
-            }
+            && !ctx.input(|i| i.modifiers.any());
+        if shortcuts {
+            navigation::shortcuts(self, ctx)?;
         }
         let zoom = ctx.input(|i| i.zoom_delta());
         if zoom != 1. && self.detail.is_none() {
@@ -362,6 +342,7 @@ impl Gallery {
                     &self.data,
                     self.page,
                     self.actions.revision,
+                    &mut self.offset,
                     area.width(),
                     ctx.screen_rect().width(),
                 );
@@ -511,7 +492,9 @@ impl Gallery {
                 .queue(Request::Display(self.data.display, reload))?;
             ctx.request_repaint();
         }
-        self.sync_view()?;
+        if self.bar.pending.is_none() {
+            self.sync_view()?;
+        }
         let busy =
             !self.ready() || scroll.is_some() || ctx.input(|i| i.smooth_scroll_delta.y.abs() > 0.);
         self.runtime.busy.send_if_modified(|v| {

@@ -119,6 +119,7 @@ pub struct Card {
 }
 
 pub struct Snapshot {
+    pub completed: i64,
     pub new_site: std::collections::HashMap<i64, new_site::Summary>,
     pub only: Option<i64>,
     pub downloads: std::collections::HashMap<(u32, u32), String>,
@@ -261,12 +262,23 @@ impl Snapshot {
             .query_map([], |r| Ok(((r.get(0)?, r.get(1)?), r.get(2)?)))?
             .collect::<rusqlite::Result<_>>()?;
         let mut pages: Vec<Vec<CardId>> = vec![];
-        r275_lab::matrix::visit_blocks(
+        r275_lab::matrix::visit_publications(
+            &db,
             stream.len(),
-            |i| stream[i].1,
-            |i| stream[i].2,
+            |i| {
+                let (id, date, membership) = stream[i];
+                (
+                    i64::from(id.work),
+                    id.page.map(|n| format!("p{n}")),
+                    date,
+                    membership,
+                )
+            },
             |block| {
-                if pages.last().is_none_or(|p| p.len() + block.len() > PAGE_SIZE) {
+                if pages
+                    .last()
+                    .is_none_or(|p| p.len() + block.len() > PAGE_SIZE)
+                {
                     pages.push(Vec::with_capacity(PAGE_SIZE));
                 }
                 let page = pages.last_mut().unwrap();
@@ -278,13 +290,15 @@ impl Snapshot {
                     page.push(id);
                 }
             },
-        );
+        )?;
         let converting = db.query_row(
             "SELECT EXISTS(SELECT 1 FROM similarity_conversion)",
             [],
             |r| r.get(0),
         )?;
+        let completed = completed_sequence(&db)?;
         Ok(Self {
+            completed,
             new_site,
             only,
             cards,
@@ -323,4 +337,13 @@ fn post_url(site: Option<&str>, pid: Option<&str>, domain: Option<String>) -> Op
         .extend(path.split('/'))
         .push(id);
     Some(url.into())
+}
+
+pub(crate) fn completed_sequence(db: &Connection) -> rusqlite::Result<i64> {
+    db.query_row(
+        "SELECT coalesce(max(completed_seq),0) FROM similarity_round
+         JOIN artist_selection USING(artist_id) WHERE status='completed'",
+        [],
+        |row| row.get(0),
+    )
 }

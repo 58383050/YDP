@@ -77,7 +77,7 @@ pub(super) fn reconcile(writer: &Writer, artist: i64, pages: &[Page]) -> Result<
 // fold two Y pages. Resolve exact/manual links before descending visual score.
 pub(super) fn representatives(
     db: &Connection,
-    artist: i64,
+    artist: Option<i64>,
     stream: &[(Page, Option<i64>)],
 ) -> Result<HashMap<Page, Page>> {
     let mut q=db.prepare("SELECT work_id,page_key,peer_work_id,peer_page_key,decision
@@ -86,12 +86,14 @@ pub(super) fn representatives(
             THEN json_extract(metrics_json,'$.score') ELSE 0 END DESC,
             work_id,page_key,peer_work_id,peer_page_key")?;
     let mut rows = q.query([artist])?;
-    let visible: HashSet<_> = stream.iter().map(|(p, _)| p).collect();
+    let mut visible = None;
     let mut edges = vec![];
     let mut separate = HashSet::new();
     let mut sources = HashMap::new();
     while let Some(r) = rows.next()? {
         let (a, b) = (Page(r.get(0)?, r.get(1)?), Page(r.get(2)?, r.get(3)?));
+        let visible =
+            visible.get_or_insert_with(|| stream.iter().map(|(p, _)| p).collect::<HashSet<_>>());
         if !visible.contains(&a) || !visible.contains(&b) {
             continue;
         }

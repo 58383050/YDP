@@ -1,0 +1,490 @@
+﻿[
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::short_viewport_scrolls_inside_the_second_page",
+        "path":  "native/tests/contracts/append.rs#L20",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::taller_viewport_appends_from_the_same_second_page_origin",
+        "path":  "native/tests/contracts/append.rs#L31",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::automatic_append_and_idle_preserve_the_partial_tail_exactly_once",
+        "path":  "native/tests/contracts/append.rs#L42",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::single_terminal_card_is_reachable_from_a_scrolled_second_page",
+        "path":  "native/tests/contracts/append.rs#L53",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::scrolling_back_to_the_origin_retains_appended_cards",
+        "path":  "native/tests/contracts/append.rs#L64",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::small_downward_motion_after_append_does_not_skip_to_the_tail",
+        "path":  "native/tests/contracts/append.rs#L75",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::a_second_approach_to_the_bottom_extends_the_existing_interval",
+        "path":  "native/tests/contracts/append.rs#L86",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::previous_after_automatic_append_restores_the_seek_origin",
+        "path":  "native/tests/contracts/append.rs#L97",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::next_after_automatic_append_skips_no_unseen_page",
+        "path":  "native/tests/contracts/append.rs#L108",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::resizing_without_wheel_input_does_not_chain_appends",
+        "path":  "native/tests/contracts/append.rs#L119",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::a_full_terminal_page_has_no_phantom_following_page",
+        "path":  "native/tests/contracts/append.rs#L130",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::appending_preserves_every_previously_visible_card_origin",
+        "path":  "native/tests/contracts/append.rs#L141",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::append::appending_pages_does_not_paint_the_whole_loaded_interval",
+        "path":  "native/tests/contracts/append.rs#L152",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::block_pages::three_members_exactly_fill_the_last_three_slots",
+        "path":  "native/tests/contracts/block_pages.rs#L25",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::block_pages::two_spare_slots_cannot_split_a_three_member_group",
+        "path":  "native/tests/contracts/block_pages.rs#L34",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::block_pages::a_group_anchored_on_the_first_tail_card_stays_expanded",
+        "path":  "native/tests/contracts/block_pages.rs#L43",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::block_pages::removing_one_unpublished_peer_makes_the_remaining_pair_fit",
+        "path":  "native/tests/contracts/block_pages.rs#L52",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::block_pages::a_blocked_anchor_leaves_the_surviving_pair_at_its_own_position",
+        "path":  "native/tests/contracts/block_pages.rs#L61",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::block_pages::hiding_both_peers_releases_the_anchor_slot_to_ordinary_paging",
+        "path":  "native/tests/contracts/block_pages.rs#L75",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::block_pages::qualified_tail_moves_the_entire_group_after_earlier_singles",
+        "path":  "native/tests/contracts/block_pages.rs#L84",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::block_pages::latest_qualified_peer_wins_even_when_the_anchor_also_qualifies",
+        "path":  "native/tests/contracts/block_pages.rs#L97",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::block_pages::a_gated_qualified_peer_cannot_pull_the_pair_off_the_first_page",
+        "path":  "native/tests/contracts/block_pages.rs#L111",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::block_pages::appending_after_a_short_nonterminal_page_does_not_skip_the_group",
+        "path":  "native/tests/contracts/block_pages.rs#L121",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::block_pages::the_detail_sequence_includes_every_peer_before_the_next_single",
+        "path":  "native/tests/contracts/block_pages.rs#L135",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::block_pages::a_new_completed_round_reclaims_the_short_page_gap",
+        "path":  "native/tests/contracts/block_pages.rs#L156",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::album_blocks::a_later_anchor_takes_only_its_matching_album_page",
+        "path":  "native/tests/contracts/album_blocks.rs#L38",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::album_blocks::a_qualified_album_page_places_its_block_after_equal_date_siblings",
+        "path":  "native/tests/contracts/album_blocks.rs#L43",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::album_blocks::two_qualified_members_use_the_later_post_without_reversing_the_pair",
+        "path":  "native/tests/contracts/album_blocks.rs#L51",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::album_blocks::a_saved_member_leaves_no_duplicate_of_its_siblings",
+        "path":  "native/tests/contracts/album_blocks.rs#L59",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::album_blocks::a_saved_sibling_does_not_break_the_middle_pages_group",
+        "path":  "native/tests/contracts/album_blocks.rs#L68",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::album_blocks::losing_the_other_post_rejoins_the_middle_page_in_numeric_order",
+        "path":  "native/tests/contracts/album_blocks.rs#L77",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::album_blocks::two_versions_of_the_grouped_page_fill_only_one_detail_slot",
+        "path":  "native/tests/contracts/album_blocks.rs#L85",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::album_blocks::two_pages_of_one_post_can_follow_separate_anchors",
+        "path":  "native/tests/contracts/album_blocks.rs#L94",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::album_blocks::multiple_siblings_inside_one_group_follow_numeric_order_after_its_anchor",
+        "path":  "native/tests/contracts/album_blocks.rs#L104",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::album_blocks::superseding_the_completed_cluster_restores_the_original_album_sequence",
+        "path":  "native/tests/contracts/album_blocks.rs#L113",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::frozen_views::a_second_reader_can_visit_a_new_tail_without_extending_the_first",
+        "path":  "native/tests/contracts/frozen_views.rs#L36",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::frozen_views::the_first_reader_can_still_append_its_own_terminal_page",
+        "path":  "native/tests/contracts/frozen_views.rs#L48",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::frozen_views::refresh_adopts_the_new_tail_after_the_second_reader_closes",
+        "path":  "native/tests/contracts/frozen_views.rs#L60",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::frozen_views::losing_a_page_in_a_new_snapshot_does_not_revoke_a_frozen_seek",
+        "path":  "native/tests/contracts/frozen_views.rs#L72",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::frozen_views::automatic_append_uses_the_frozen_tail_even_when_the_other_window_has_none",
+        "path":  "native/tests/contracts/frozen_views.rs#L84",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::frozen_views::explicit_refresh_drops_the_expired_tail_and_its_button",
+        "path":  "native/tests/contracts/frozen_views.rs#L96",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::frozen_views::a_date_correction_in_the_second_window_cannot_duplicate_a_seam_card",
+        "path":  "native/tests/contracts/frozen_views.rs#L108",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::frozen_views::refreshing_the_first_reader_replaces_both_sides_of_the_corrected_cut",
+        "path":  "native/tests/contracts/frozen_views.rs#L120",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::frozen_views::an_empty_new_snapshot_does_not_erase_the_older_readers_page",
+        "path":  "native/tests/contracts/frozen_views.rs#L132",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::frozen_views::another_windows_detail_navigation_does_not_mark_cards_visited_in_the_first",
+        "path":  "native/tests/contracts/frozen_views.rs#L144",
+        "status":  "B12 新增，待 Group",
+        "passed":  true,
+        "category":  "new"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::refresh_without_publication_keeps_page_and_pixel_position",
+        "path":  "native/tests/contracts/live_view.rs#L41",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::removing_a_row_above_the_anchor_preserves_its_screen_position",
+        "path":  "native/tests/contracts/live_view.rs#L46",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::inserting_a_row_before_the_anchor_moves_the_scroll_origin_once",
+        "path":  "native/tests/contracts/live_view.rs#L56",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::a_change_below_the_viewport_does_not_move_the_anchor",
+        "path":  "native/tests/contracts/live_view.rs#L66",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::unfinished_membership_never_reorders_the_visible_stream",
+        "path":  "native/tests/contracts/live_view.rs#L76",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::a_partial_release_is_not_a_completion_signal",
+        "path":  "native/tests/contracts/live_view.rs#L81",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::completion_without_reorder_still_returns_to_the_stream_origin",
+        "path":  "native/tests/contracts/live_view.rs#L91",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::completion_rebuilds_members_across_the_old_page_cut",
+        "path":  "native/tests/contracts/live_view.rs#L96",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::a_completed_round_is_consumed_once_across_idle_intervals",
+        "path":  "native/tests/contracts/live_view.rs#L105",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::completion_by_an_unselected_artist_keeps_the_readers_position",
+        "path":  "native/tests/contracts/live_view.rs#L115",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::opening_and_closing_detail_restores_the_same_scrolled_page",
+        "path":  "native/tests/contracts/live_view.rs#L127",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::keyboard_seek_returns_to_the_top_of_the_destination",
+        "path":  "native/tests/contracts/live_view.rs#L132",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::idle_publication_without_completion_keeps_frozen_page_members",
+        "path":  "native/tests/contracts/live_view.rs#L137",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::a_running_round_cannot_move_a_member_across_the_seam_on_idle",
+        "path":  "native/tests/contracts/live_view.rs#L147",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::related_completion_also_resets_on_explicit_refresh",
+        "path":  "native/tests/contracts/live_view.rs#L152",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    },
+    {
+        "suite":  "parity",
+        "testId":  "contracts::live_view::ordinary_refresh_follows_the_visible_work_across_a_full_page_boundary",
+        "path":  "native/tests/contracts/live_view.rs#L157",
+        "status":  "B11 前置失败，B12 调整准备窗口，待 Group",
+        "passed":  true,
+        "category":  "live_view_recheck"
+    }
+]

@@ -1,0 +1,1567 @@
+﻿{
+    "limitBytes":  20000,
+    "scopeCount":  172,
+    "checkedNonExempt":  171,
+    "exemptCount":  1,
+    "violationCount":  0,
+    "declaredMismatchCount":  0,
+    "maxNonExempt":  {
+                         "path":  "native/tests/download.rs",
+                         "bytes":  19635,
+                         "declaredBytes":  19635,
+                         "limitBytes":  20000,
+                         "exempt":  false,
+                         "sizePass":  true,
+                         "declaredMatch":  true
+                     },
+    "checks":  [
+                   {
+                       "path":  "native/Cargo.lock",
+                       "bytes":  104558,
+                       "declaredBytes":  104558,
+                       "limitBytes":  20000,
+                       "exempt":  true,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/Cargo.toml",
+                       "bytes":  1581,
+                       "declaredBytes":  1581,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/examples/capture/mod.rs",
+                       "bytes":  4759,
+                       "declaredBytes":  4759,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/examples/observe.rs",
+                       "bytes":  8465,
+                       "declaredBytes":  8465,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/sites.tsv",
+                       "bytes":  1428,
+                       "declaredBytes":  1428,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/bin/native-l0.rs",
+                       "bytes":  3738,
+                       "declaredBytes":  3738,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/cache.rs",
+                       "bytes":  5559,
+                       "declaredBytes":  5559,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/catalog.rs",
+                       "bytes":  4716,
+                       "declaredBytes":  4716,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/crawl.rs",
+                       "bytes":  9615,
+                       "declaredBytes":  9615,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/crawl/clock.rs",
+                       "bytes":  5446,
+                       "declaredBytes":  5446,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/crawl/feeds.rs",
+                       "bytes":  18003,
+                       "declaredBytes":  18003,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/crawl/feeds/galleries.rs",
+                       "bytes":  8308,
+                       "declaredBytes":  8308,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/crawl/feeds/social.rs",
+                       "bytes":  6613,
+                       "declaredBytes":  6613,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/crawl/protocol.rs",
+                       "bytes":  9501,
+                       "declaredBytes":  9501,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/crawl/store.rs",
+                       "bytes":  13563,
+                       "declaredBytes":  13563,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/desktop.rs",
+                       "bytes":  5737,
+                       "declaredBytes":  5737,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/dib.rs",
+                       "bytes":  3310,
+                       "declaredBytes":  3310,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/download.rs",
+                       "bytes":  8453,
+                       "declaredBytes":  8453,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/download/files.rs",
+                       "bytes":  12050,
+                       "declaredBytes":  12050,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/download/naming.rs",
+                       "bytes":  8334,
+                       "declaredBytes":  8334,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/download/queue.rs",
+                       "bytes":  17081,
+                       "declaredBytes":  17081,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/download/route.rs",
+                       "bytes":  4307,
+                       "declaredBytes":  4307,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/download/transfer.rs",
+                       "bytes":  6026,
+                       "declaredBytes":  6026,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/filters.rs",
+                       "bytes":  4486,
+                       "declaredBytes":  4486,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery.rs",
+                       "bytes":  18523,
+                       "declaredBytes":  18523,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/card.rs",
+                       "bytes":  11328,
+                       "declaredBytes":  11328,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/hotkeys.rs",
+                       "bytes":  7147,
+                       "declaredBytes":  7147,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/icons.rs",
+                       "bytes":  4864,
+                       "declaredBytes":  4864,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/manage.rs",
+                       "bytes":  14617,
+                       "declaredBytes":  14617,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/manage/accounts.rs",
+                       "bytes":  7531,
+                       "declaredBytes":  7531,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/manage/artists.rs",
+                       "bytes":  16448,
+                       "declaredBytes":  16448,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/manage/catalog.rs",
+                       "bytes":  2889,
+                       "declaredBytes":  2889,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/manage/drawer.rs",
+                       "bytes":  11980,
+                       "declaredBytes":  11980,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/manage/filters.rs",
+                       "bytes":  3711,
+                       "declaredBytes":  3711,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/manage/settings.rs",
+                       "bytes":  8080,
+                       "declaredBytes":  8080,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/navigation.rs",
+                       "bytes":  17880,
+                       "declaredBytes":  17880,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/notices.rs",
+                       "bytes":  14018,
+                       "declaredBytes":  14018,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/preview.rs",
+                       "bytes":  12876,
+                       "declaredBytes":  12876,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/gallery/replay.rs",
+                       "bytes":  13734,
+                       "declaredBytes":  13734,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/identities.rs",
+                       "bytes":  8065,
+                       "declaredBytes":  8065,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/interaction.rs",
+                       "bytes":  11181,
+                       "declaredBytes":  11181,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/interaction/hd.rs",
+                       "bytes":  6611,
+                       "declaredBytes":  6611,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/lib.rs",
+                       "bytes":  4153,
+                       "declaredBytes":  4153,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/login.rs",
+                       "bytes":  6334,
+                       "declaredBytes":  6334,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/login/bilibili.rs",
+                       "bytes":  5930,
+                       "declaredBytes":  5930,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/login/window.rs",
+                       "bytes":  6295,
+                       "declaredBytes":  6295,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/main.rs",
+                       "bytes":  2499,
+                       "declaredBytes":  2499,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/matrix.rs",
+                       "bytes":  7373,
+                       "declaredBytes":  7373,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/matrix/admit.rs",
+                       "bytes":  11098,
+                       "declaredBytes":  11098,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/matrix/clusters.rs",
+                       "bytes":  12641,
+                       "declaredBytes":  12641,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/matrix/dedup.rs",
+                       "bytes":  6447,
+                       "declaredBytes":  6447,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/matrix/fingerprint.rs",
+                       "bytes":  5872,
+                       "declaredBytes":  5872,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/matrix/round.rs",
+                       "bytes":  8574,
+                       "declaredBytes":  8574,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/matrix/strong.rs",
+                       "bytes":  7757,
+                       "declaredBytes":  7757,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/matrix/tile.rs",
+                       "bytes":  4671,
+                       "declaredBytes":  4671,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/matrix/view.rs",
+                       "bytes":  8133,
+                       "declaredBytes":  8133,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/matrix/write.rs",
+                       "bytes":  11233,
+                       "declaredBytes":  11233,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/media.rs",
+                       "bytes":  6359,
+                       "declaredBytes":  6359,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/present.rs",
+                       "bytes":  3842,
+                       "declaredBytes":  3842,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/raster.rs",
+                       "bytes":  11796,
+                       "declaredBytes":  11796,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/review.rs",
+                       "bytes":  4537,
+                       "declaredBytes":  4537,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/review/feed.rs",
+                       "bytes":  13063,
+                       "declaredBytes":  13063,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/review/files.rs",
+                       "bytes":  6892,
+                       "declaredBytes":  6892,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/review/misc.rs",
+                       "bytes":  8979,
+                       "declaredBytes":  8979,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/review/moderation.rs",
+                       "bytes":  12387,
+                       "declaredBytes":  12387,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/review/protocol.rs",
+                       "bytes":  5571,
+                       "declaredBytes":  5571,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/review/search.rs",
+                       "bytes":  8571,
+                       "declaredBytes":  8571,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/runtime.rs",
+                       "bytes":  3075,
+                       "declaredBytes":  3075,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/sample.rs",
+                       "bytes":  14479,
+                       "declaredBytes":  14479,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/sample/boundary.rs",
+                       "bytes":  2016,
+                       "declaredBytes":  2016,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/sample/new_site.rs",
+                       "bytes":  3614,
+                       "declaredBytes":  3614,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/simulation.rs",
+                       "bytes":  2088,
+                       "declaredBytes":  2088,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/storage.rs",
+                       "bytes":  10815,
+                       "declaredBytes":  10815,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/storage/credentials.rs",
+                       "bytes":  6124,
+                       "declaredBytes":  6124,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/storage/daily.rs",
+                       "bytes":  2978,
+                       "declaredBytes":  2978,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/storage/full.rs",
+                       "bytes":  10229,
+                       "declaredBytes":  10229,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/storage/inspect.rs",
+                       "bytes":  3553,
+                       "declaredBytes":  3553,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/storage/merge.rs",
+                       "bytes":  8371,
+                       "declaredBytes":  8371,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/storage/package.rs",
+                       "bytes":  8758,
+                       "declaredBytes":  8758,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/storage/records.rs",
+                       "bytes":  11095,
+                       "declaredBytes":  11095,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/storage/relations.rs",
+                       "bytes":  8056,
+                       "declaredBytes":  8056,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/storage/schema.rs",
+                       "bytes":  7661,
+                       "declaredBytes":  7661,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/storage/snapshot.rs",
+                       "bytes":  6187,
+                       "declaredBytes":  6187,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/storage/worker.rs",
+                       "bytes":  3341,
+                       "declaredBytes":  3341,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/surface.rs",
+                       "bytes":  10479,
+                       "declaredBytes":  10479,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/theme.rs",
+                       "bytes":  7142,
+                       "declaredBytes":  7142,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/vault.rs",
+                       "bytes":  3200,
+                       "declaredBytes":  3200,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/waterfall.rs",
+                       "bytes":  5212,
+                       "declaredBytes":  5212,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/src/windows.rs",
+                       "bytes":  6277,
+                       "declaredBytes":  6277,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/archive/mod.rs",
+                       "bytes":  9941,
+                       "declaredBytes":  9941,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/authorization.rs",
+                       "bytes":  5295,
+                       "declaredBytes":  5295,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/combined.rs",
+                       "bytes":  8074,
+                       "declaredBytes":  8074,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/accounts.rs",
+                       "bytes":  6334,
+                       "declaredBytes":  6334,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/album_blocks.rs",
+                       "bytes":  3559,
+                       "declaredBytes":  3559,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/albums.rs",
+                       "bytes":  12181,
+                       "declaredBytes":  12181,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/append.rs",
+                       "bytes":  3821,
+                       "declaredBytes":  3821,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/arrivals.rs",
+                       "bytes":  6636,
+                       "declaredBytes":  6636,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/artists.rs",
+                       "bytes":  7233,
+                       "declaredBytes":  7233,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/backup.rs",
+                       "bytes":  7914,
+                       "declaredBytes":  7914,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/barrier.rs",
+                       "bytes":  7886,
+                       "declaredBytes":  7886,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/block_pages.rs",
+                       "bytes":  4534,
+                       "declaredBytes":  4534,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/blocklist.rs",
+                       "bytes":  4093,
+                       "declaredBytes":  4093,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog.rs",
+                       "bytes":  10090,
+                       "declaredBytes":  10090,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/chronology.rs",
+                       "bytes":  5966,
+                       "declaredBytes":  5966,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/clipboard.rs",
+                       "bytes":  3032,
+                       "declaredBytes":  3032,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/closure.rs",
+                       "bytes":  7131,
+                       "declaredBytes":  7131,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/columns.rs",
+                       "bytes":  4191,
+                       "declaredBytes":  4191,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/composition.rs",
+                       "bytes":  2493,
+                       "declaredBytes":  2493,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/continuations.rs",
+                       "bytes":  9452,
+                       "declaredBytes":  9452,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/decisions.rs",
+                       "bytes":  8081,
+                       "declaredBytes":  8081,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/diagnostics.rs",
+                       "bytes":  6504,
+                       "declaredBytes":  6504,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/dimensions.rs",
+                       "bytes":  6568,
+                       "declaredBytes":  6568,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/display.rs",
+                       "bytes":  2763,
+                       "declaredBytes":  2763,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/dpy.rs",
+                       "bytes":  7495,
+                       "declaredBytes":  7495,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/feed.rs",
+                       "bytes":  10476,
+                       "declaredBytes":  10476,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/focus.rs",
+                       "bytes":  7675,
+                       "declaredBytes":  7675,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/folding.rs",
+                       "bytes":  6307,
+                       "declaredBytes":  6307,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/frozen_views.rs",
+                       "bytes":  3847,
+                       "declaredBytes":  3847,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/gestures.rs",
+                       "bytes":  4914,
+                       "declaredBytes":  4914,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/groups.rs",
+                       "bytes":  5690,
+                       "declaredBytes":  5690,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/hd.rs",
+                       "bytes":  8654,
+                       "declaredBytes":  8654,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/identity.rs",
+                       "bytes":  11228,
+                       "declaredBytes":  11228,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/layout.rs",
+                       "bytes":  8443,
+                       "declaredBytes":  8443,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/links.rs",
+                       "bytes":  5314,
+                       "declaredBytes":  5314,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/live_view.rs",
+                       "bytes":  4826,
+                       "declaredBytes":  4826,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/local_image.rs",
+                       "bytes":  4595,
+                       "declaredBytes":  4595,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/lookup.rs",
+                       "bytes":  4324,
+                       "declaredBytes":  4324,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/mod.rs",
+                       "bytes":  1794,
+                       "declaredBytes":  1794,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/notices.rs",
+                       "bytes":  5750,
+                       "declaredBytes":  5750,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/packages.rs",
+                       "bytes":  9028,
+                       "declaredBytes":  9028,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/page_input.rs",
+                       "bytes":  3202,
+                       "declaredBytes":  3202,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/paging.rs",
+                       "bytes":  4764,
+                       "declaredBytes":  4764,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/placement.rs",
+                       "bytes":  8057,
+                       "declaredBytes":  8057,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/preview.rs",
+                       "bytes":  4668,
+                       "declaredBytes":  4668,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/progress.rs",
+                       "bytes":  6922,
+                       "declaredBytes":  6922,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/reader.rs",
+                       "bytes":  9482,
+                       "declaredBytes":  9482,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/receipts.rs",
+                       "bytes":  5717,
+                       "declaredBytes":  5717,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/reminders.rs",
+                       "bytes":  5317,
+                       "declaredBytes":  5317,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/reviews.rs",
+                       "bytes":  6475,
+                       "declaredBytes":  6475,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/seeking.rs",
+                       "bytes":  7002,
+                       "declaredBytes":  7002,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/selection.rs",
+                       "bytes":  7280,
+                       "declaredBytes":  7280,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/settings.rs",
+                       "bytes":  7009,
+                       "declaredBytes":  7009,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/similarity.rs",
+                       "bytes":  11069,
+                       "declaredBytes":  11069,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/sources.rs",
+                       "bytes":  11744,
+                       "declaredBytes":  11744,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/transport.rs",
+                       "bytes":  2501,
+                       "declaredBytes":  2501,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/viewer.rs",
+                       "bytes":  5901,
+                       "declaredBytes":  5901,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/contracts/watermark.rs",
+                       "bytes":  5248,
+                       "declaredBytes":  5248,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/crawl.rs",
+                       "bytes":  14844,
+                       "declaredBytes":  14844,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/crawl_catalog.rs",
+                       "bytes":  19138,
+                       "declaredBytes":  19138,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/desktop.rs",
+                       "bytes":  6434,
+                       "declaredBytes":  6434,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/desktop_fixture/mod.rs",
+                       "bytes":  765,
+                       "declaredBytes":  765,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/download.rs",
+                       "bytes":  19635,
+                       "declaredBytes":  19635,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/gallery.rs",
+                       "bytes":  13763,
+                       "declaredBytes":  13763,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/gate.rs",
+                       "bytes":  1226,
+                       "declaredBytes":  1226,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/latency.rs",
+                       "bytes":  6559,
+                       "declaredBytes":  6559,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/login.rs",
+                       "bytes":  4686,
+                       "declaredBytes":  4686,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/loopback/mod.rs",
+                       "bytes":  591,
+                       "declaredBytes":  591,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/matrix.rs",
+                       "bytes":  12165,
+                       "declaredBytes":  12165,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/originals/mod.rs",
+                       "bytes":  6576,
+                       "declaredBytes":  6576,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/pairs_pixels.rs",
+                       "bytes":  3317,
+                       "declaredBytes":  3317,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/pairs_round.rs",
+                       "bytes":  16049,
+                       "declaredBytes":  16049,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/parity.rs",
+                       "bytes":  218,
+                       "declaredBytes":  218,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/projection.rs",
+                       "bytes":  5224,
+                       "declaredBytes":  5224,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/receipts/mod.rs",
+                       "bytes":  9309,
+                       "declaredBytes":  9309,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/reverse_search/mod.rs",
+                       "bytes":  4028,
+                       "declaredBytes":  4028,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/review.rs",
+                       "bytes":  10172,
+                       "declaredBytes":  10172,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/review_misc.rs",
+                       "bytes":  12342,
+                       "declaredBytes":  12342,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/scale.rs",
+                       "bytes":  3022,
+                       "declaredBytes":  3022,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/static_formats.rs",
+                       "bytes":  4772,
+                       "declaredBytes":  4772,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/storage.rs",
+                       "bytes":  13142,
+                       "declaredBytes":  13142,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/storage_full.rs",
+                       "bytes":  10570,
+                       "declaredBytes":  10570,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   },
+                   {
+                       "path":  "native/tests/storage_package.rs",
+                       "bytes":  18478,
+                       "declaredBytes":  18478,
+                       "limitBytes":  20000,
+                       "exempt":  false,
+                       "sizePass":  true,
+                       "declaredMatch":  true
+                   }
+               ]
+}

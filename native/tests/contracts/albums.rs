@@ -1,7 +1,7 @@
 use super::*;
 use std::fs;
 
-fn album() -> TempDir {
+pub(super) fn album() -> TempDir {
     let dir = seeded(
         "UPDATE crawl_work SET release_state='candidate' WHERE work_id<>3;
          UPDATE work_source SET source='P',image_count=12 WHERE work_id=3;

@@ -18,6 +18,10 @@ pub(super) fn geometry(root: &Path, steps: &[&str]) -> (String, Vec<Card>) {
     args.extend_from_slice(steps);
     args.push("geometry");
     let result = run(root, &args);
+    read_geometry(&result)
+}
+
+pub(super) fn read_geometry(result: &str) -> (String, Vec<Card>) {
     let cards: Vec<_> = result
         .lines()
         .filter_map(|line| line.strip_prefix("card="))
@@ -48,6 +52,10 @@ pub(super) fn geometry(root: &Path, steps: &[&str]) -> (String, Vec<Card>) {
         .find(|line| line.starts_with("peak="))
         .unwrap();
     (frame.to_owned(), cards)
+}
+
+pub(super) fn card_ids(log: &str) -> Vec<u32> {
+    read_geometry(log).1.into_iter().map(|c| c.id).collect()
 }
 
 fn sized(values: &[&str]) -> TempDir {

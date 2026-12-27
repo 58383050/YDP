@@ -34,7 +34,7 @@ pub(super) struct Management {
     accounts: accounts::Accounts,
     drawer: drawer::State,
     target: notices::Target,
-    notices_due: Option<Instant>,
+    notices_due: Option<f64>,
     pub(super) unread: u64,
     diagnostics: Value,
     safety: String,
@@ -97,7 +97,8 @@ impl Management {
                 }
                 ["badge"] => {
                     let feed = r275_lab::review::run(&writer, &["feed".into()])?;
-                    Ok(json!({"badge_only":true,"unread":feed["unread"]}))
+                    let completed = crate::sample::completed_sequence(&crate::sample::reader()?)?;
+                    Ok(json!({"badge_only":true,"unread":feed["unread"],"completed":completed}))
                 }
                 ["find", term] => artists::find(term),
                 ["accounts", ..] => accounts::read(&writer, &args[1..]),
@@ -267,13 +268,21 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
             Ok(v) if v["catalog"] == true => m.next = None,
             Ok(v) if v["badge_only"] == true => {
                 m.unread = v["unread"].as_u64().unwrap_or(0);
+                if v["completed"]
+                    .as_i64()
+                    .is_some_and(|seq| seq > g.data.completed)
+                    && g.detail.is_none()
+                    && !g.actions.reading_view()
+                {
+                    g.actions.queue(Request::Refresh)?;
+                }
             }
             Ok(v) if v["crawl"].is_array() => m.crawl = v["crawl"].clone(),
             Ok(mut v) if !v["review"].is_null() => {
                 refresh = v["refresh"] == true;
                 if let Some(n) = v["review"]["unread"].as_u64() {
                     m.unread = n;
-                    m.notices_due = Some(Instant::now() + Duration::from_millis(500));
+                    m.notices_due = Some(ctx.input(|i| i.time) + 0.5);
                 }
                 m.review = v["review"].take();
             }
@@ -348,16 +357,13 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
     }
 
     if g.bar.panel.is_none() && g.detail.is_none() && g.actions.ready() && m.ready() {
-        let now = Instant::now();
-        let due = *m.notices_due.get_or_insert(now + Duration::from_secs(2));
+        let now = ctx.input(|i| i.time);
+        let due = *m.notices_due.get_or_insert(now + 2.);
         if due <= now && !ctx.input(|i| i.pointer.any_down() || i.smooth_scroll_delta.y != 0.) {
-            m.notices_due = Some(now + Duration::from_secs(3));
+            m.notices_due = Some(now + 3.);
             m.run(&g.runtime, vec!["badge".into()]);
         } else {
-            ctx.request_repaint_after(
-                due.saturating_duration_since(now)
-                    .max(Duration::from_millis(100)),
-            );
+            ctx.request_repaint_after(Duration::from_secs_f64((due - now).max(0.1)));
         }
     }
     drawer::show(g, ctx)

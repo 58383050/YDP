@@ -1,7 +1,7 @@
 //! Schema 065. Tiles are authoritative in SQLite. Only disposable projections live outside WAL.
 mod admit;
 mod clusters;
-pub use clusters::visit_blocks;
+pub use clusters::visit_publications;
 mod dedup;
 mod fingerprint;
 pub(crate) use fingerprint::Print;

@@ -83,11 +83,12 @@ fn load(g: &mut Gallery, ctx: &egui::Context, panel: Panel) {
         && m.review["cards"].is_array()
         && let Some(t) = m.notices_due
     {
-        if t <= Instant::now() && m.job.is_none() {
+        let now = ctx.input(|i| i.time);
+        if t <= now && m.job.is_none() {
             m.notices_due = None;
             m.run(&g.runtime, vec!["review".into(), "feed".into()]);
-        } else if t > Instant::now() {
-            ctx.request_repaint_after(t.saturating_duration_since(Instant::now()));
+        } else if t > now {
+            ctx.request_repaint_after(Duration::from_secs_f64(t - now));
         }
     }
 }

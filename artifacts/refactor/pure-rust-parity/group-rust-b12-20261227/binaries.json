@@ -1,0 +1,14 @@
+﻿[
+    {
+        "name":  "r275-lab.exe",
+        "length":  41744384,
+        "lastWriteTimeUtc":  "2026-12-27T08:11:13.7795967Z",
+        "sha256":  "4C01BE638D19D4E874B688AC085DFF064AF18A03F9B5AAACFE08964003C04A40"
+    },
+    {
+        "name":  "native-l0.exe",
+        "length":  1549824,
+        "lastWriteTimeUtc":  "2026-12-27T08:10:52.0006516Z",
+        "sha256":  "522B9FCA3A44F6432A72898506A501B2B75E808437AD3E348140BAE6C733F886"
+    }
+]

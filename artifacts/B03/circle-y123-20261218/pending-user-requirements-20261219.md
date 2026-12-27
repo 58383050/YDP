@@ -922,3 +922,16 @@
 - **已完成**　[Group B9](../../refactor/pure-rust-parity/group-rust-b9-report.md) 609/615，watermark 9/9。修正 6 条列数、排版与长图夹具或参照值，新增 40 条分页、页码输入和几何契约，未改产品。[报告](../../refactor/pure-rust-parity/astra-test-migration-b10.md) · [清单](../../refactor/pure-rust-parity/scope-b10.txt) · [逐项对应](../../refactor/pure-rust-parity/astra-b10/contracts.csv)。
 - **本轮实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b10/cargo-check.log)、[native-l0 164/164](../../refactor/pure-rust-parity/astra-b10/native-l0.log)、[仓库 L0](../../refactor/pure-rust-parity/astra-b10/l0/report.md) 均退出 0。通用尺寸 checked=0，Rust 由 native-l0 检查。未运行行为、全量或压测。
 - **阻塞待复验**　Group 按清单复验原 6 项、新增 40 项与完整 Rust 回归，预计 655 项。[十批索引](../../refactor/pure-rust-parity/astra-b10/ea-index.csv) 本批部分关联 21 条，首次关联 3 条，累计 290/2313，余 2023 条未映射。**进行中**　未知末页、异步跳转、IME、滚动锚点及前批余项。**WARNING**　保留相似成员按钮偶发缺失及 Node 并发记录。无新增待裁决。未验收、未暂存、未提交、未发布。
+
+## 2026-12-27 纯 Rust 测试迁移 B11 · Astra Medium
+
+- **已完成**　基线 982680e。[Group B10](../../refactor/pure-rust-parity/group-rust-b10-report.md) 655/655，parity 500/500，前六项解除阻塞。B11 新增 60 条契约，调整冻结分页与异步跳转、IME、跨平台去重投影、滚动锚点和相关整轮完成刷新。[报告](../../refactor/pure-rust-parity/astra-test-migration-b11.md) · [清单](../../refactor/pure-rust-parity/scope-b11.txt) · [逐项对应](../../refactor/pure-rust-parity/astra-b11/contracts.csv)。
+- **本轮实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b11/cargo-check-b11.log)、[native-l0 168/168](../../refactor/pure-rust-parity/astra-b11/native-l0.log)、[仓库 L0](../../refactor/pure-rust-parity/astra-b11/l0/report.md) 均退出 0。通用尺寸 checked=0，Rust 由 native-l0 覆盖。未运行行为、全量或压测。
+- **待验证**　Group 按清单隔离全量复验，预计 Rust 715、parity 560。[十一批索引](../../refactor/pure-rust-parity/astra-b11/ea-index.csv) 本批部分关联 25 条，首次关联 5 条，累计 295/2313，余 2018 条未映射。**进行中**　异步迟到与超时、实机 IME、同图原始证据与下载联动、真实整轮通知及前批余项。**WARNING**　保留相似成员按钮偶发缺失与 Node 并发记录。无新增阻塞或待裁决。未验收、未暂存、未提交、未发布。
+- **Group B11 纯 Rust 门禁 FAIL（2026-12-27）**　[事实报告](../../refactor/pure-rust-parity/group-rust-b11-report.md)。固定复用 `D:\tmp\r275-l2-runner`，按 [scope-b11.txt](../../refactor/pure-rust-parity/scope-b11.txt) 增量同步 168 项（复制 16、不变 152，extras/missing 均 0），门禁前后 168/168 哈希一致；20,000 B 超限 0（最大 `native/tests/download.rs` 19,635 B）；`native-l0` 168/168；Rust release 编译通过；Rust 全量退出 101，715 项中 699 通过、16 失败、0 ignored（`parity` 544/560）。既有 655/655，B11 新增 60 项中 44/60，失败全部为 `contracts::live_view`（0/16），均在同一前置断言处因准备帧为 `page=3/4 first=81 offset=600` 而非预期 `page=2/4 first=41 offset>500` 中止。未跑 Node 测试，未改生产库、未启停服务、未提交未发布。**阻塞 / 下一步**　待 Astra 判断契约准备输入或产品行为并整改后，由 Group 重跑 B11 全量。
+
+### B12 · 2026-12-27 · 测试迁移，待 Group 复验
+
+- **已完成**　B11 的 16 个 live_view 前置失败定位到默认窗口深滚触发自动追加。缩短准备窗口并保留页码和偏移断言，新增 45 条滚动追加、双窗口冻结、跨页簇和多图详情契约。产品代码未改。[报告](../../refactor/pure-rust-parity/astra-test-migration-b12.md) · [同步清单](../../refactor/pure-rust-parity/scope-b12.txt) · [逐项映射](../../refactor/pure-rust-parity/astra-b12/contracts.csv)
+- **本轮实测**　cargo check --tests 最终无警告，native-l0 172/172、仓库 L0 PASS。未运行行为测试或压测。[索引](../../refactor/pure-rust-parity/astra-b12/ea-index.csv) 累计部分关联 297/2313，剩余 2016 条未映射。
+- **阻塞与下一步**　B11 行为门禁仍待 Group 隔离全量复验，预计 Rust 760 项、parity 605 项。分列既有 699、前置调整 16、新增 45。**进行中**　网络乱序、超时与实机验证等前批余项。**WARNING**　沿用相似成员按钮偶发缺失及 Node 并发记录。无新增待裁决。未验收、未暂存、未提交、未发布。

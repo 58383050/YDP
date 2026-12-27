@@ -1,7 +1,7 @@
 use super::layout::boxes;
 use super::*;
 
-fn published(n: u32) -> TempDir {
+pub(super) fn published(n: u32) -> TempDir {
     seeded(&format!(
         "UPDATE crawl_work SET release_state='candidate' WHERE work_id>{n};"
     ))
@@ -14,7 +14,7 @@ fn ids(d: &TempDir, steps: &[&str]) -> Vec<u32> {
         .collect()
 }
 
-fn page(d: &TempDir, steps: &[&str], number: usize, total: usize, expected: &[u32]) {
+pub(super) fn page(d: &TempDir, steps: &[&str], number: usize, total: usize, expected: &[u32]) {
     let summary = format!(
         "page={number}/{total} count={} first={} ",
         expected.len(),

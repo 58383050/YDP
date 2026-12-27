@@ -1,0 +1,632 @@
+{
+    "exitCode":  101,
+    "namedTests":  715,
+    "passed":  699,
+    "failed":  16,
+    "ignored":  0,
+    "summaryCount":  26,
+    "summaryPassed":  699,
+    "summaryFailed":  16,
+    "summaryIgnored":  0,
+    "paritySuite":  {
+                        "named":  560,
+                        "passed":  544,
+                        "failed":  16,
+                        "failedTests":  [
+                                            "contracts::live_view::a_change_below_the_viewport_does_not_move_the_anchor",
+                                            "contracts::live_view::a_completed_round_is_consumed_once_across_idle_intervals",
+                                            "contracts::live_view::a_partial_release_is_not_a_completion_signal",
+                                            "contracts::live_view::a_running_round_cannot_move_a_member_across_the_seam_on_idle",
+                                            "contracts::live_view::completion_by_an_unselected_artist_keeps_the_readers_position",
+                                            "contracts::live_view::completion_rebuilds_members_across_the_old_page_cut",
+                                            "contracts::live_view::completion_without_reorder_still_returns_to_the_stream_origin",
+                                            "contracts::live_view::idle_publication_without_completion_keeps_frozen_page_members",
+                                            "contracts::live_view::inserting_a_row_before_the_anchor_moves_the_scroll_origin_once",
+                                            "contracts::live_view::keyboard_seek_returns_to_the_top_of_the_destination",
+                                            "contracts::live_view::opening_and_closing_detail_restores_the_same_scrolled_page",
+                                            "contracts::live_view::ordinary_refresh_follows_the_visible_work_across_a_full_page_boundary",
+                                            "contracts::live_view::refresh_without_publication_keeps_page_and_pixel_position",
+                                            "contracts::live_view::related_completion_also_resets_on_explicit_refresh",
+                                            "contracts::live_view::removing_a_row_above_the_anchor_preserves_its_screen_position",
+                                            "contracts::live_view::unfinished_membership_never_reorders_the_visible_stream"
+                                        ]
+                    },
+    "contractModules":  [
+                            {
+                                "module":  "accounts",
+                                "total":  5,
+                                "passed":  5,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "albums",
+                                "total":  17,
+                                "passed":  17,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "arrivals",
+                                "total":  12,
+                                "passed":  12,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "artists",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "backup",
+                                "total":  8,
+                                "passed":  8,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "barrier",
+                                "total":  9,
+                                "passed":  9,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "blocklist",
+                                "total":  12,
+                                "passed":  12,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "catalog",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "chronology",
+                                "total":  9,
+                                "passed":  9,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "clipboard",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "closure",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "columns",
+                                "total":  13,
+                                "passed":  13,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "composition",
+                                "total":  13,
+                                "passed":  13,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "continuations",
+                                "total":  12,
+                                "passed":  12,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "decisions",
+                                "total":  9,
+                                "passed":  9,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "diagnostics",
+                                "total":  8,
+                                "passed":  8,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "dimensions",
+                                "total":  12,
+                                "passed":  12,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "display",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "dpy",
+                                "total":  21,
+                                "passed":  21,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "feed",
+                                "total":  9,
+                                "passed":  9,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "focus",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "folding",
+                                "total":  18,
+                                "passed":  18,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "gestures",
+                                "total":  10,
+                                "passed":  10,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "groups",
+                                "total":  12,
+                                "passed":  12,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "hd",
+                                "total":  10,
+                                "passed":  10,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "identity",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "layout",
+                                "total":  20,
+                                "passed":  20,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "links",
+                                "total":  9,
+                                "passed":  9,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "live_view",
+                                "total":  16,
+                                "passed":  0,
+                                "failed":  16
+                            },
+                            {
+                                "module":  "local_image",
+                                "total":  13,
+                                "passed":  13,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "lookup",
+                                "total":  13,
+                                "passed":  13,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "notices",
+                                "total":  6,
+                                "passed":  6,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "packages",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "page_input",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "paging",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "placement",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "preview",
+                                "total":  6,
+                                "passed":  6,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "progress",
+                                "total":  11,
+                                "passed":  11,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "reader",
+                                "total":  14,
+                                "passed":  14,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "receipts",
+                                "total":  11,
+                                "passed":  11,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "reminders",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "reviews",
+                                "total":  7,
+                                "passed":  7,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "seeking",
+                                "total":  13,
+                                "passed":  13,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "selection",
+                                "total":  13,
+                                "passed":  13,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "settings",
+                                "total":  10,
+                                "passed":  10,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "similarity",
+                                "total":  13,
+                                "passed":  13,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "sources",
+                                "total":  15,
+                                "passed":  15,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "viewer",
+                                "total":  10,
+                                "passed":  10,
+                                "failed":  0
+                            },
+                            {
+                                "module":  "watermark",
+                                "total":  9,
+                                "passed":  9,
+                                "failed":  0
+                            }
+                        ],
+    "summaries":  [
+                      {
+                          "status":  "ok",
+                          "passed":  0,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "0.01s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  0,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "0.00s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  0,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "0.00s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  3,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "0.19s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  4,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "2.19s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  10,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "4.72s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  6,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "7.24s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  6,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "1.49s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  38,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "6.38s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  15,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "3.17s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  1,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "0.10s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  1,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "18.93s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  3,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "3.35s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  9,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "0.85s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  3,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "0.44s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  8,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "2.60s"
+                      },
+                      {
+                          "status":  "FAILED",
+                          "passed":  544,
+                          "failed":  16,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "65.16s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  4,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "1.57s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  6,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "2.27s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  11,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "2.75s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  1,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "1.49s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  2,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "2.18s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  10,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "2.15s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  5,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "3.79s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  9,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "2.96s"
+                      },
+                      {
+                          "status":  "ok",
+                          "passed":  0,
+                          "failed":  0,
+                          "ignored":  0,
+                          "measured":  0,
+                          "filtered":  0,
+                          "finished":  "0.00s"
+                      }
+                  ],
+    "failures":  [
+                     {
+                         "name":  "contracts::live_view::a_change_below_the_viewport_does_not_move_the_anchor",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::a_completed_round_is_consumed_once_across_idle_intervals",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::a_partial_release_is_not_a_completion_signal",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::a_running_round_cannot_move_a_member_across_the_seam_on_idle",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::completion_by_an_unselected_artist_keeps_the_readers_position",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::completion_rebuilds_members_across_the_old_page_cut",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::completion_without_reorder_still_returns_to_the_stream_origin",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::idle_publication_without_completion_keeps_frozen_page_members",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::inserting_a_row_before_the_anchor_moves_the_scroll_origin_once",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::keyboard_seek_returns_to_the_top_of_the_destination",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::opening_and_closing_detail_restores_the_same_scrolled_page",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::ordinary_refresh_follows_the_visible_work_across_a_full_page_boundary",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::refresh_without_publication_keeps_page_and_pixel_position",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::related_completion_also_resets_on_explicit_refresh",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::removing_a_row_above_the_anchor_preserves_its_screen_position",
+                         "result":  "FAILED"
+                     },
+                     {
+                         "name":  "contracts::live_view::unfinished_membership_never_reorders_the_visible_stream",
+                         "result":  "FAILED"
+                     }
+                 ]
+}

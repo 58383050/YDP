@@ -305,6 +305,10 @@ impl Actions {
         Ok(())
     }
 
+    pub fn reading_view(&self) -> bool {
+        self.views != 0
+    }
+
     pub fn ready(&self) -> bool {
         self.outstanding == 0 && !self.hd.pending
     }

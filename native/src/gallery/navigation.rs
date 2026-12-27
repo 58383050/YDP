@@ -24,6 +24,7 @@ pub struct Bar {
     hidden: bool,
     travel: f32,
     composing: bool,
+    pub(super) pending: Option<(usize, u64)>,
     pub fullscreen: bool,
     pub exit: bool,
     pub opener: Option<egui::Id>,
@@ -43,12 +44,14 @@ impl Bar {
             .is_some_and(|id| ctx.memory(|m| m.had_focus_last_frame(id)));
         if editing {
             self.composing = false;
+            self.pending = None;
         }
         editing
     }
 }
 
 fn jump(g: &mut Gallery, target: usize) {
+    g.bar.pending = None;
     if g.ids().is_empty() {
         return;
     }
@@ -70,13 +73,15 @@ fn pager(g: &mut Gallery, ui: &mut egui::Ui, field: Rect) {
     g.bar.page_field = Some(id);
     let focused = ui.memory(|m| m.has_focus(id));
     if !focused {
+        g.bar.composing = false;
+        g.bar.pending = None;
         g.bar.draft = current.to_string()
     }
     let prior = g.bar.draft.clone();
     let mut ime = g.bar.composing;
     ui.input(|input| {
         for event in &input.events {
-            if let egui::Event::Ime(e) = event {
+            if focused && let egui::Event::Ime(e) = event {
                 ime = true;
                 g.bar.composing = matches!(e, egui::ImeEvent::Enabled | egui::ImeEvent::Preedit(_));
             }
@@ -115,6 +120,27 @@ fn pager(g: &mut Gallery, ui: &mut egui::Ui, field: Rect) {
             })
         });
     }
+    if action.is_some()
+        || ctx.input(|i| {
+            i.events.iter().any(|event| {
+                matches!(
+                    event,
+                    egui::Event::Paste(_) | egui::Event::Text(_) | egui::Event::Ime(_)
+                )
+            })
+        })
+    {
+        g.bar.pending = None;
+    }
+    if !g.actions.reading_view()
+        && let Some((target, revision)) = g.bar.pending.take()
+    {
+        if g.actions.revision != revision {
+            jump(g, target);
+        } else {
+            g.bar.draft = current.to_string();
+        }
+    }
     let field = ui.put(
         field,
         egui::TextEdit::singleline(&mut g.bar.draft)
@@ -126,6 +152,9 @@ fn pager(g: &mut Gallery, ui: &mut egui::Ui, field: Rect) {
             .margin(egui::Margin::symmetric(4, 4)),
     );
     let invalid = !g.bar.draft.bytes().all(|b| b.is_ascii_digit());
+    if field.lost_focus() {
+        g.bar.pending = None;
+    }
     if invalid {
         g.bar.draft = prior
     }
@@ -151,8 +180,14 @@ fn pager(g: &mut Gallery, ui: &mut egui::Ui, field: Rect) {
             } else {
                 value - 1
             };
-            jump(g, target);
             g.status.clear();
+            // A normal seek stays on the frozen view. Only an in-flight
+            // view replacement can make the destination boundary unknown.
+            if g.actions.reading_view() {
+                g.bar.pending = Some((target, g.actions.revision));
+            } else {
+                jump(g, target);
+            }
         }
         field.request_focus();
     }
@@ -360,11 +395,16 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> f32 {
                     }
                 }
             });
-            if !g.status.is_empty() {
+            let status = if g.bar.pending.is_some() {
+                "正在准备目标页"
+            } else {
+                &g.status
+            };
+            if !status.is_empty() {
                 ui.painter().text(
                     pos2(16., 60.),
                     Align2::LEFT_BOTTOM,
-                    &g.status,
+                    status,
                     FontId::proportional(12.),
                     ink,
                 );
@@ -420,6 +460,45 @@ pub(super) fn new_site(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
             Some(info) => Request::Ack(id, info.watermark),
             None => Request::Select(vec![], None),
         })?;
+    }
+    Ok(())
+}
+
+pub(super) fn shortcuts(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
+    let key = |k| ctx.input(|i| i.key_pressed(k));
+    if key(Key::F5) && g.bar.panel.is_none() && g.bar.tiers.is_none() {
+        g.bar.pending = None;
+        g.cache.refresh();
+        g.actions.queue(Request::Refresh)?;
+    }
+    if !g.bar.typing(ctx) {
+        if key(Key::F11) {
+            g.bar.fullscreen = !g.bar.fullscreen
+        } else if g.bar.panel.is_none() && g.bar.tiers.is_none() {
+            // A dismissed drawer restores button focus. Enter belongs to that
+            // button, but letter shortcuts still work outside the page editor.
+            if key(Key::Enter) && !ctx.wants_keyboard_input() {
+                g.detail = g.ids().first().copied();
+                g.viewer.sequence = g.sequence();
+                g.viewer.opened_by_enter = true;
+            }
+            if key(Key::T) {
+                g.data.display.dark = !g.data.display.dark
+            }
+            if key(Key::L) {
+                g.data.display.horizontal = !g.data.display.horizontal
+            }
+            for (k, p) in [
+                (Key::A, Panel::Artists),
+                (Key::D, Panel::Downloads),
+                (Key::C, Panel::Crawl),
+                (Key::S, Panel::Settings),
+            ] {
+                if key(k) {
+                    g.bar.panel = Some(p)
+                }
+            }
+        }
     }
     Ok(())
 }

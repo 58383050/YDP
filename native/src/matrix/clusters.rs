@@ -132,7 +132,7 @@ pub(super) fn materialize(
     }
     let reordered = if complete {
         let mut stream = visible(db, scope.artist)?;
-        let aliases = super::dedup::representatives(db, scope.artist, &stream)?;
+        let aliases = super::dedup::representatives(db, Some(scope.artist), &stream)?;
         stream.retain(|(p, _)| !aliases.contains_key(p));
         order(db, scope.artist, None, &stream, &aliases)?
             != order(db, scope.artist, Some(scope.round), &stream, &aliases)?
@@ -193,12 +193,67 @@ fn order(
         JOIN similarity_cluster c ON c.round_id=latest.id JOIN similarity_cluster_member m ON m.cluster_id=c.id
         ORDER BY c.id")?;
     let mut rows = q.query(params![artist, replace])?;
+    let mut members = Vec::new();
+    while let Some(r) = rows.next()? {
+        members.push((
+            Page(r.get(1)?, r.get(2)?),
+            (r.get(0)?, r.get(3)?, r.get(4)?),
+        ));
+    }
+    let mut out = Vec::with_capacity(stream.len());
+    project(stream, aliases, members, |block| {
+        out.extend_from_slice(block)
+    });
+    Ok(out)
+}
+
+// Use the same representative and cluster projection as the round comparison.
+// Return original input indices so the gallery retains the selected card's assets.
+pub fn visit_publications(
+    db: &Connection,
+    len: usize,
+    row: impl Fn(usize) -> (i64, Option<String>, Option<i64>, Option<(i64, bool, bool)>),
+    mut emit: impl FnMut(&[usize]),
+) -> Result<()> {
+    let mut stream = Vec::with_capacity(len);
+    let mut members = Vec::new();
+    for i in 0..len {
+        let (work, page, time, membership) = row(i);
+        let key = Page(work, page);
+        if let Some(m) = membership {
+            members.push((key.clone(), m));
+        }
+        stream.push((key, time));
+    }
+    let aliases = super::dedup::representatives(db, None, &stream)?;
+    if aliases.is_empty() {
+        project(&stream, &aliases, members, emit);
+    } else {
+        let kept: Vec<_> = (0..len)
+            .filter(|&i| !aliases.contains_key(&stream[i].0))
+            .collect();
+        stream.retain(|(p, _)| !aliases.contains_key(p));
+        let mut indices = Vec::new();
+        project(&stream, &aliases, members, |block| {
+            indices.clear();
+            indices.extend(block.iter().map(|&i| kept[i]));
+            emit(&indices);
+        });
+    }
+    Ok(())
+}
+
+fn project(
+    stream: &Stream,
+    aliases: &HashMap<Page, Page>,
+    members: Vec<(Page, (i64, bool, bool))>,
+    emit: impl FnMut(&[usize]),
+) {
     let mut membership = HashMap::new();
     let mut ids = HashMap::new();
     let mut parent = Vec::new();
-    while let Some(r) = rows.next()? {
-        let p = Page(r.get(1)?, r.get(2)?);
-        let id = *ids.entry(r.get::<_, i64>(0)?).or_insert_with(|| {
+    for (p, (cluster, qualified, is_anchor)) in members {
+        let id = *ids.entry(cluster).or_insert_with(|| {
             let i = parent.len();
             parent.push(i);
             i
@@ -207,24 +262,24 @@ fn order(
         let (prior, new, anchor) = membership.entry(key.clone()).or_insert((id, false, false));
         let other = root(&mut parent, *prior);
         parent[other] = root(&mut parent, id);
-        *new |= key == &p && r.get::<_, bool>(3)?;
-        *anchor |= key == &p && r.get::<_, bool>(4)?;
+        *new |= key == &p && qualified;
+        *anchor |= key == &p && is_anchor;
     }
-    let mut out = Vec::with_capacity(stream.len());
     visit_blocks(
         stream.len(),
         |i| stream[i].1,
-        |i| membership.get(&stream[i].0).map(|&(id, new, anchor)| {
-            (root(&mut parent, id), new, anchor)
-        }),
-        |block| out.extend_from_slice(block),
+        |i| {
+            membership
+                .get(&stream[i].0)
+                .map(|&(id, new, anchor)| (root(&mut parent, id), new, anchor))
+        },
+        emit,
     );
-    Ok(out)
 }
 
 /// Consume the visible, chronological stream as indivisible blocks. Membership
 /// gives the cluster, new-image qualification and explicit anchor for this page.
-pub fn visit_blocks<K: Eq + std::hash::Hash>(
+fn visit_blocks<K: Eq + std::hash::Hash>(
     len: usize,
     date: impl Fn(usize) -> Option<i64>,
     mut membership: impl FnMut(usize) -> Option<(K, bool, bool)>,
