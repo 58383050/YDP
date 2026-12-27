@@ -1064,3 +1064,11 @@
 - **已修正测试**　seq 346、349、390、394（EA-346-01 stable_order、EA-349-02 relative_order、EA-390-03 ordered_after_reset、EA-394-03 existing_sequence）。整帧 absent 会命中导航栏保留的唯一已选画师 Studio 01。四项保留 Artist 2、5、10 的显示顺序，以「已选总数 1 · 当前筛选内已选 0」核对 Studio 01 未进结果，并断言空列表提示不出现。代码只改 native/tests/contracts/inventory/directory.rs，[清单](../../refactor/pure-rust-parity/scope-b26.txt)更新为 4,763 B，仍为 234 路径。产品未改。
 - **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b26-directory-fix/check.txt)、[native-l0](../../refactor/pure-rust-parity/astra-b26-directory-fix/native-l0.txt) 234/234、[仓库 L0](../../refactor/pure-rust-parity/astra-b26-directory-fix/l0/validation.json) 234 路径。通用尺寸 checked=0，Rust 尺寸由 native-l0 核查。
 - **待验证**　按本轮限制未运行行为测试，待 Group 依据更新后的清单隔离复跑。保留 B26 部分映射 WARNING，无新增阻塞或待裁决。未验收、未暂存、未提交、未发布。
+
+### 2026-12-27 · B27 纯 Rust 抓取目录契约迁移 · Astra
+
+- **已完成静态迁移**　main a6e70aa，B26 经 Group 复跑 1,678/1,678。B27 新增 108 项，其中 106 条首次部分映射（B04 96、B02 5、B12 3、B03 2），另两项为 821 与限流文档的后发契约。[报告](../../refactor/pure-rust-parity/astra-test-migration-b27.md)和[清单](../../refactor/pure-rust-parity/scope-b27.txt)。
+- **追溯**　[累计索引](../../refactor/pure-rust-parity/astra-b27/ea-index.csv)共 2,313 条，993 条有关联、1,320 条未映射。[106 个独立入口](../../refactor/pure-rust-parity/astra-b27/contracts.csv)逐项回读。[原件](../../refactor/pure-rust-parity/astra-b27/sources.csv)共 107 处，含 seq 92 和 1083 双来源，102 处一致，5 处依 LAT-NO-KONA 排除 K。
+- **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b27/check-final.txt)无警告，[native-l0](../../refactor/pure-rust-parity/astra-b27/native-l0.txt) 238/238，[仓库 L0](../../refactor/pure-rust-parity/astra-b27/l0/validation.json) 238 路径。通用尺寸 checked=0，Rust 尺寸由 native-l0 核查。
+- **WARNING**　[逐项范围](../../refactor/pure-rust-parity/astra-b27/coverage.csv)限于端口时钟和失败回执、PID 详情重试、批次参与者、跨轮记录及阅读状态。未证明实际节点切换、逐页收录结算、成果筛选通知、历史开合、元数据写回和全部后发条件。保留 B26 其他 WARNING。
+- **待验证**　Astra 未跑行为或全量测试。待 Group 隔离复跑，预计 1,786 项（parity 1,573）。无新增环境阻塞或本批待裁决。未验收、未暂存、未提交、未发布。

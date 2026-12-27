@@ -1,6 +1,10 @@
 use super::*;
 use crate::loopback;
 mod observation;
+mod endpoints;
+mod pid_receipts;
+mod participants;
+mod snapshots;
 use std::{
     io::{BufRead, BufReader, Write},
     net::{TcpListener, TcpStream},

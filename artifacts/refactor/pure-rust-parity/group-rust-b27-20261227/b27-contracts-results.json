@@ -1,0 +1,2041 @@
+{
+    "associationRowCount":  106,
+    "associationRowsPassed":  106,
+    "associationRowsFailed":  0,
+    "uniqueTotal":  106,
+    "passed":  106,
+    "failed":  0,
+    "missing":  0,
+    "failedIds":  [
+
+                  ],
+    "missingIds":  [
+
+                   ],
+    "passedIds":  [
+                      "contracts::catalog::endpoints::actual_cooldown",
+                      "contracts::catalog::endpoints::candidate_range",
+                      "contracts::catalog::endpoints::compact_error",
+                      "contracts::catalog::endpoints::compare_ports",
+                      "contracts::catalog::endpoints::eight_lanes",
+                      "contracts::catalog::endpoints::error_code",
+                      "contracts::catalog::endpoints::fixed_identity",
+                      "contracts::catalog::endpoints::http_record",
+                      "contracts::catalog::endpoints::last_observation",
+                      "contracts::catalog::endpoints::network_section",
+                      "contracts::catalog::endpoints::no_bottom_button",
+                      "contracts::catalog::endpoints::no_false_login",
+                      "contracts::catalog::endpoints::no_global_alarm",
+                      "contracts::catalog::endpoints::no_heartbeat",
+                      "contracts::catalog::endpoints::no_peer_claim",
+                      "contracts::catalog::endpoints::no_recovery",
+                      "contracts::catalog::endpoints::no_switch_proof",
+                      "contracts::catalog::endpoints::not_idle",
+                      "contracts::catalog::endpoints::online_unproven",
+                      "contracts::catalog::endpoints::passive_details",
+                      "contracts::catalog::endpoints::passive_updates",
+                      "contracts::catalog::endpoints::retired_diagnosis",
+                      "contracts::catalog::endpoints::single_failure",
+                      "contracts::catalog::endpoints::throttle_stage",
+                      "contracts::catalog::endpoints::unchanged_route",
+                      "contracts::catalog::endpoints::unconfirmed_destination",
+                      "contracts::catalog::endpoints::unverified_route",
+                      "contracts::catalog::participants::active_artist",
+                      "contracts::catalog::participants::all_sources",
+                      "contracts::catalog::participants::artist_first",
+                      "contracts::catalog::participants::batch_not_artist",
+                      "contracts::catalog::participants::current_batch",
+                      "contracts::catalog::participants::current_owners",
+                      "contracts::catalog::participants::d_only_control",
+                      "contracts::catalog::participants::distinct_units",
+                      "contracts::catalog::participants::grouped_sources",
+                      "contracts::catalog::participants::included_zero",
+                      "contracts::catalog::participants::individual_owners",
+                      "contracts::catalog::participants::known_site",
+                      "contracts::catalog::participants::later_participant",
+                      "contracts::catalog::participants::legal_extra",
+                      "contracts::catalog::participants::new_owner",
+                      "contracts::catalog::participants::no_cross_source_sum",
+                      "contracts::catalog::participants::no_empty_peer",
+                      "contracts::catalog::participants::no_missing_source",
+                      "contracts::catalog::participants::no_phantom_pages",
+                      "contracts::catalog::participants::other_artist_only",
+                      "contracts::catalog::participants::overlap",
+                      "contracts::catalog::participants::parallel_owners",
+                      "contracts::catalog::participants::participant_only",
+                      "contracts::catalog::participants::peer_source",
+                      "contracts::catalog::participants::pixiv_participation",
+                      "contracts::catalog::participants::selection_priority",
+                      "contracts::catalog::participants::shared_artist",
+                      "contracts::catalog::participants::source_identity",
+                      "contracts::catalog::participants::stable_identity",
+                      "contracts::catalog::participants::stable_receipt",
+                      "contracts::catalog::participants::summary_members",
+                      "contracts::catalog::participants::two_sources",
+                      "contracts::catalog::participants::verified_totals",
+                      "contracts::catalog::participants::zero_or_absent",
+                      "contracts::catalog::pid_receipts::absent_not_zero",
+                      "contracts::catalog::pid_receipts::candidate_not_accepted",
+                      "contracts::catalog::pid_receipts::count_unit",
+                      "contracts::catalog::pid_receipts::fresh_binding",
+                      "contracts::catalog::pid_receipts::incomplete_details",
+                      "contracts::catalog::pid_receipts::no_synthetic_hit",
+                      "contracts::catalog::pid_receipts::no_terminal_evidence",
+                      "contracts::catalog::pid_receipts::partial_not_complete",
+                      "contracts::catalog::pid_receipts::pending_at_failure",
+                      "contracts::catalog::pid_receipts::pid_not_pages",
+                      "contracts::catalog::pid_receipts::prior_snapshot",
+                      "contracts::catalog::pid_receipts::resumable",
+                      "contracts::catalog::pid_receipts::source_position",
+                      "contracts::catalog::pid_receipts::source_stage",
+                      "contracts::catalog::pid_receipts::transferred_contribution",
+                      "contracts::catalog::pid_receipts::uid_error",
+                      "contracts::catalog::pid_receipts::unconfirmed_pages",
+                      "contracts::catalog::pid_receipts::unknown_total",
+                      "contracts::catalog::snapshots::binding_history",
+                      "contracts::catalog::snapshots::changed_tag",
+                      "contracts::catalog::snapshots::checked_again",
+                      "contracts::catalog::snapshots::detailed_evidence",
+                      "contracts::catalog::snapshots::explicit_revisit",
+                      "contracts::catalog::snapshots::failed_not_zero",
+                      "contracts::catalog::snapshots::failure_association",
+                      "contracts::catalog::snapshots::first_scan",
+                      "contracts::catalog::snapshots::history_overlap",
+                      "contracts::catalog::snapshots::history_source",
+                      "contracts::catalog::snapshots::history_units",
+                      "contracts::catalog::snapshots::independent_lookup",
+                      "contracts::catalog::snapshots::independent_progress",
+                      "contracts::catalog::snapshots::last_event_vs_round",
+                      "contracts::catalog::snapshots::no_cancel",
+                      "contracts::catalog::snapshots::no_global_history",
+                      "contracts::catalog::snapshots::not_republished",
+                      "contracts::catalog::snapshots::old_round_only",
+                      "contracts::catalog::snapshots::old_work",
+                      "contracts::catalog::snapshots::older_pair",
+                      "contracts::catalog::snapshots::registered_guest",
+                      "contracts::catalog::snapshots::rescan_replay",
+                      "contracts::catalog::snapshots::retrying",
+                      "contracts::catalog::snapshots::round_receipts",
+                      "contracts::catalog::snapshots::separate_rounds",
+                      "contracts::catalog::snapshots::stages_separate",
+                      "contracts::catalog::snapshots::true_chronology"
+                  ],
+    "failedDetails":  [
+
+                      ],
+    "missingDetails":  [
+
+                       ],
+    "uniqueRows":  [
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::actual_cooldown",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L193",
+                           "ea":  "EA-215",
+                           "reference":  "obligations.csv#EA-215",
+                           "boundary":  "逻辑口 7912 的 429 冷却、其余七口及图片时钟。回环 HTTP 429 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=全部可用\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::candidate_range",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L191",
+                           "ea":  "EA-213",
+                           "reference":  "obligations.csv#EA-213",
+                           "boundary":  "逻辑口 7911 的 429 冷却、其余七口及图片时钟。回环 HTTP 502 单次失败的时间、次数和错误码，\"viewport=1500x960\" 下重开前后不发请求，核对 \"absent=全部在线\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::compact_error",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L213",
+                           "ea":  "EA-246",
+                           "reference":  "obligations.csv#EA-246",
+                           "boundary":  "逻辑口 7915 的 429 冷却、其余七口及图片时钟。回环 HTTP 504 单次失败的时间、次数和错误码，\"viewport=850x900\" 下重开前后不发请求，核对 \"absent=展开本端口详情\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::compare_ports",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L192",
+                           "ea":  "EA-214",
+                           "reference":  "obligations.csv#EA-214",
+                           "boundary":  "逻辑口 7914 的 429 冷却、其余七口及图片时钟。回环 HTTP 503 单次失败的时间、次数和错误码，\"viewport=850x900\" 下重开前后不发请求，核对 \"absent=全部空闲\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::eight_lanes",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L190",
+                           "ea":  "EA-92",
+                           "reference":  "obligations.csv#EA-92",
+                           "boundary":  "逻辑口 7918 的 429 冷却、其余七口及图片时钟。回环 HTTP 429 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=仅前三个端口\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::error_code",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L207",
+                           "ea":  "EA-233",
+                           "reference":  "obligations.csv#EA-233",
+                           "boundary":  "逻辑口 7916 的 429 冷却、其余七口及图片时钟。回环 HTTP 503 单次失败的时间、次数和错误码，\"viewport=1500x960\" 下重开前后不发请求，核对 \"absent=无错误\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::fixed_identity",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L194",
+                           "ea":  "EA-216",
+                           "reference":  "obligations.csv#EA-216",
+                           "boundary":  "逻辑口 7917 的 429 冷却、其余七口及图片时钟。回环 HTTP 502 单次失败的时间、次数和错误码，\"viewport=1500x960\" 下重开前后不发请求，核对 \"absent=自动换口\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::http_record",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L199",
+                           "ea":  "EA-221",
+                           "reference":  "obligations.csv#EA-221",
+                           "boundary":  "逻辑口 7911 的 429 冷却、其余七口及图片时钟。回环 HTTP 504 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=无请求\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::last_observation",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L197",
+                           "ea":  "EA-219",
+                           "reference":  "obligations.csv#EA-219",
+                           "boundary":  "逻辑口 7915 的 429 冷却、其余七口及图片时钟。回环 HTTP 504 单次失败的时间、次数和错误码，\"viewport=850x900\" 下重开前后不发请求，核对 \"absent=实时在线\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::network_section",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L211",
+                           "ea":  "EA-241",
+                           "reference":  "obligations.csv#EA-241",
+                           "boundary":  "逻辑口 7914 的 429 冷却、其余七口及图片时钟。回环 HTTP 502 单次失败的时间、次数和错误码，\"viewport=1500x960\" 下重开前后不发请求，核对 \"absent=Pixiv访问正常\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::no_bottom_button",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L214",
+                           "ea":  "EA-255",
+                           "reference":  "obligations.csv#EA-255",
+                           "boundary":  "逻辑口 7913 的 429 冷却、其余七口及图片时钟。回环 HTTP 502 单次失败的时间、次数和错误码，\"viewport=1500x960\" 下重开前后不发请求，核对 \"absent=展开本端口详情\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::no_false_login",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L216",
+                           "ea":  "EA-878",
+                           "reference":  "obligations.csv#EA-878",
+                           "boundary":  "逻辑口 7916 的 429 冷却、其余七口及图片时钟。回环 HTTP 503 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=登录已失效\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::no_global_alarm",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L204",
+                           "ea":  "EA-229",
+                           "reference":  "obligations.csv#EA-229",
+                           "boundary":  "逻辑口 7917 的 429 冷却、其余七口及图片时钟。回环 HTTP 429 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=异常端口数量\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::no_heartbeat",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L201",
+                           "ea":  "EA-224",
+                           "reference":  "obligations.csv#EA-224",
+                           "boundary":  "逻辑口 7914 的 429 冷却、其余七口及图片时钟。回环 HTTP 504 单次失败的时间、次数和错误码，\"viewport=850x900\" 下重开前后不发请求，核对 \"absent=心跳正常\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::no_peer_claim",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L212",
+                           "ea":  "EA-247",
+                           "reference":  "obligations.csv#EA-247",
+                           "boundary":  "逻辑口 7918 的 429 冷却、其余七口及图片时钟。回环 HTTP 503 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=其他来源全部正常\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::no_recovery",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L205",
+                           "ea":  "EA-230",
+                           "reference":  "obligations.csv#EA-230",
+                           "boundary":  "逻辑口 7911 的 429 冷却、其余七口及图片时钟。回环 HTTP 429 单次失败的时间、次数和错误码，\"viewport=850x900\" 下重开前后不发请求，核对 \"absent=已恢复\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::no_switch_proof",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L208",
+                           "ea":  "EA-234",
+                           "reference":  "obligations.csv#EA-234",
+                           "boundary":  "逻辑口 7912 的 429 冷却、其余七口及图片时钟。回环 HTTP 429 单次失败的时间、次数和错误码，\"viewport=850x900\" 下重开前后不发请求，核对 \"absent=节点切换成功\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::not_idle",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L206",
+                           "ea":  "EA-232",
+                           "reference":  "obligations.csv#EA-232",
+                           "boundary":  "逻辑口 7912 的 429 冷却、其余七口及图片时钟。回环 HTTP 502 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=近5分钟0次抓取请求\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::online_unproven",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L203",
+                           "ea":  "EA-228",
+                           "reference":  "obligations.csv#EA-228",
+                           "boundary":  "逻辑口 7915 的 429 冷却、其余七口及图片时钟。回环 HTTP 429 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=节点在线\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::passive_details",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L195",
+                           "ea":  "EA-217",
+                           "reference":  "obligations.csv#EA-217",
+                           "boundary":  "逻辑口 7916 的 429 冷却、其余七口及图片时钟。回环 HTTP 429 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=主动探测\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::passive_updates",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L196",
+                           "ea":  "EA-218",
+                           "reference":  "obligations.csv#EA-218",
+                           "boundary":  "逻辑口 7913 的 429 冷却、其余七口及图片时钟。回环 HTTP 503 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=重新探测\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::retired_diagnosis",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L202",
+                           "ea":  "EA-226",
+                           "reference":  "obligations.csv#EA-226",
+                           "boundary":  "逻辑口 7918 的 429 冷却、其余七口及图片时钟。回环 HTTP 429 单次失败的时间、次数和错误码，\"viewport=1500x960\" 下重开前后不发请求，核对 \"absent=抓取频率诊断\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::single_failure",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L198",
+                           "ea":  "EA-220",
+                           "reference":  "obligations.csv#EA-220",
+                           "boundary":  "逻辑口 7912 的 429 冷却、其余七口及图片时钟。回环 HTTP 503 单次失败的时间、次数和错误码，\"viewport=1500x960\" 下重开前后不发请求，核对 \"absent=近5分钟0次抓取请求\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::throttle_stage",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L200",
+                           "ea":  "EA-222",
+                           "reference":  "obligations.csv#EA-222",
+                           "boundary":  "逻辑口 7912 的 429 冷却、其余七口及图片时钟。回环 HTTP 429 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=已解除限流\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::unchanged_route",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L215",
+                           "ea":  "EA-261-06",
+                           "reference":  "obligations.csv#EA-261-06",
+                           "boundary":  "逻辑口 7911 的 429 冷却、其余七口及图片时钟。回环 HTTP 429 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=已切换节点\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::unconfirmed_destination",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L210",
+                           "ea":  "EA-237",
+                           "reference":  "obligations.csv#EA-237",
+                           "boundary":  "逻辑口 7912 的 429 冷却、其余七口及图片时钟。回环 HTTP 429 单次失败的时间、次数和错误码，\"viewport=1500x960\" 下重开前后不发请求，核对 \"absent=已切至节点\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::unverified_route",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L209",
+                           "ea":  "EA-236",
+                           "reference":  "obligations.csv#EA-236",
+                           "boundary":  "逻辑口 7913 的 429 冷却、其余七口及图片时钟。回环 HTTP 429 单次失败的时间、次数和错误码，\"viewport=1200x900\" 下重开前后不发请求，核对 \"absent=新节点已验证\"。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::active_artist",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L185",
+                           "ea":  "EA-384-01",
+                           "reference":  "obligations.csv#EA-384-01",
+                           "boundary":  "甲Y、甲D、乙D，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1500x960\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::all_sources",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L161",
+                           "ea":  "EA-315-03",
+                           "reference":  "obligations.csv#EA-315-03",
+                           "boundary":  "甲D、甲Y、甲P，先请求甲D。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1500x960\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::artist_first",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L170",
+                           "ea":  "EA-342-01",
+                           "reference":  "obligations.csv#EA-342-01",
+                           "boundary":  "乙D、甲Y、甲P，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=850x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::batch_not_artist",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L189",
+                           "ea":  "EA-435-02",
+                           "reference":  "obligations.csv#EA-435-02",
+                           "boundary":  "甲D、乙P、乙Y、甲Y，先请求甲D。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::current_batch",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L158",
+                           "ea":  "EA-243",
+                           "reference":  "obligations.csv#EA-243",
+                           "boundary":  "乙Y、甲Y、乙D、甲P，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1500x960\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::current_owners",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L168",
+                           "ea":  "EA-341-01",
+                           "reference":  "obligations.csv#EA-341-01",
+                           "boundary":  "乙Y、乙D、甲Y，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::d_only_control",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L183",
+                           "ea":  "EA-364-02",
+                           "reference":  "obligations.csv#EA-364-02",
+                           "boundary":  "甲Y、乙D、甲P，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=850x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::distinct_units",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L160",
+                           "ea":  "EA-314-03",
+                           "reference":  "obligations.csv#EA-314-03",
+                           "boundary":  "甲P、甲D、甲Y，先请求甲P。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=850x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::grouped_sources",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L171",
+                           "ea":  "EA-342-02",
+                           "reference":  "obligations.csv#EA-342-02",
+                           "boundary":  "乙Y、甲P、乙P，先请求甲P。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1500x960\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::included_zero",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L177",
+                           "ea":  "EA-347-04",
+                           "reference":  "obligations.csv#EA-347-04",
+                           "boundary":  "乙D、甲D，先请求甲D。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=850x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::individual_owners",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L174",
+                           "ea":  "EA-345-02",
+                           "reference":  "obligations.csv#EA-345-02",
+                           "boundary":  "乙D、甲P、甲Y，先请求甲P。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=850x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::known_site",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L178",
+                           "ea":  "EA-362-02",
+                           "reference":  "obligations.csv#EA-362-02",
+                           "boundary":  "乙G、甲D、乙P，先请求甲D。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1500x960\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::later_participant",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L184",
+                           "ea":  "EA-383-01",
+                           "reference":  "obligations.csv#EA-383-01",
+                           "boundary":  "乙Y、甲P、乙D，先请求甲P。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::legal_extra",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L164",
+                           "ea":  "EA-331-01",
+                           "reference":  "obligations.csv#EA-331-01",
+                           "boundary":  "乙G、甲Y、甲P、甲D，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1500x960\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::new_owner",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L187",
+                           "ea":  "EA-385-01",
+                           "reference":  "obligations.csv#EA-385-01",
+                           "boundary":  "乙D、甲Y，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=850x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::no_cross_source_sum",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L163",
+                           "ea":  "EA-320-04",
+                           "reference":  "obligations.csv#EA-320-04",
+                           "boundary":  "甲P、甲Y、甲D，先请求甲P。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::no_empty_peer",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L166",
+                           "ea":  "EA-334-01",
+                           "reference":  "obligations.csv#EA-334-01",
+                           "boundary":  "甲Y、甲D，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=850x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::no_missing_source",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L162",
+                           "ea":  "EA-319-02",
+                           "reference":  "obligations.csv#EA-319-02",
+                           "boundary":  "甲P、乙Y，先请求甲P。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::no_phantom_pages",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L190",
+                           "ea":  "EA-435-03",
+                           "reference":  "obligations.csv#EA-435-03",
+                           "boundary":  "乙D、甲Y、乙P、甲P，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1500x960\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::other_artist_only",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L167",
+                           "ea":  "EA-334-02",
+                           "reference":  "obligations.csv#EA-334-02",
+                           "boundary":  "乙G、甲P，先请求甲P。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::overlap",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L182",
+                           "ea":  "EA-364-01",
+                           "reference":  "obligations.csv#EA-364-01",
+                           "boundary":  "乙Y、甲Y、甲P、乙P，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1500x960\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::parallel_owners",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L173",
+                           "ea":  "EA-344-02",
+                           "reference":  "obligations.csv#EA-344-02",
+                           "boundary":  "甲Y、乙D、甲P，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::participant_only",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L175",
+                           "ea":  "EA-347-01",
+                           "reference":  "obligations.csv#EA-347-01",
+                           "boundary":  "乙P、甲Y，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1500x960\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::peer_source",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L165",
+                           "ea":  "EA-332-01",
+                           "reference":  "obligations.csv#EA-332-01",
+                           "boundary":  "乙D、乙G、甲Y，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::pixiv_participation",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L179",
+                           "ea":  "EA-362-03",
+                           "reference":  "obligations.csv#EA-362-03",
+                           "boundary":  "乙P、甲D、乙Y，先请求甲D。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::selection_priority",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L191",
+                           "ea":  "EA-864",
+                           "reference":  "obligations.csv#EA-864",
+                           "boundary":  "乙Y、乙D、乙P、甲Y，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::shared_artist",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L181",
+                           "ea":  "EA-363-02",
+                           "reference":  "obligations.csv#EA-363-02",
+                           "boundary":  "甲P、乙Y、甲Y，先请求甲P。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=850x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::source_identity",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L159",
+                           "ea":  "EA-313-02",
+                           "reference":  "obligations.csv#EA-313-02",
+                           "boundary":  "甲Y、甲P、甲D，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::stable_identity",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L188",
+                           "ea":  "EA-385-02",
+                           "reference":  "obligations.csv#EA-385-02",
+                           "boundary":  "乙G、乙Y、甲P，先请求甲P。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1500x960\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::stable_receipt",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L186",
+                           "ea":  "EA-384-02",
+                           "reference":  "obligations.csv#EA-384-02",
+                           "boundary":  "乙P、甲P、甲D，先请求甲P。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::summary_members",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L172",
+                           "ea":  "EA-343-01",
+                           "reference":  "obligations.csv#EA-343-01",
+                           "boundary":  "甲D、乙D、乙Y，先请求甲D。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::two_sources",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L180",
+                           "ea":  "EA-363-01",
+                           "reference":  "obligations.csv#EA-363-01",
+                           "boundary":  "甲Y、乙P、乙D，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::verified_totals",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L169",
+                           "ea":  "EA-341-02",
+                           "reference":  "obligations.csv#EA-341-02",
+                           "boundary":  "乙P、甲Y、乙D、甲D，先请求甲Y。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1500x960\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::zero_or_absent",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L176",
+                           "ea":  "EA-347-02",
+                           "reference":  "obligations.csv#EA-347-02",
+                           "boundary":  "乙Y、甲D，先请求甲D。核未请求与成功零条、重复账号、所有任务归属、丙越界回滚及 \"viewport=1200x900\" 来源汇总。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::absent_not_zero",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L149",
+                           "ea":  "EA-259-04",
+                           "reference":  "obligations.csv#EA-259-04",
+                           "boundary":  "重复 PID 901 与 902，901 页数 None，Offline 后换轮接续，保留前轮回执。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::candidate_not_accepted",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L137",
+                           "ea":  "EA-200",
+                           "reference":  "obligations.csv#EA-200",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(4)，WrongOwner 后原任务重试。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::count_unit",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L142",
+                           "ea":  "EA-206",
+                           "reference":  "obligations.csv#EA-206",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(7)，WrongOwner 后原任务重试。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::fresh_binding",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L154",
+                           "ea":  "EA-594",
+                           "reference":  "obligations.csv#EA-594",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(2)，WrongOwner 后原任务重试。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::incomplete_details",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L139",
+                           "ea":  "EA-203",
+                           "reference":  "obligations.csv#EA-203",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(6)，BadTags 后原任务重试。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::no_synthetic_hit",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L153",
+                           "ea":  "EA-263-03",
+                           "reference":  "obligations.csv#EA-263-03",
+                           "boundary":  "重复 PID 901 与 902，901 页数 None，BadTags 后换轮接续，保留前轮回执。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::no_terminal_evidence",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L147",
+                           "ea":  "EA-259-02",
+                           "reference":  "obligations.csv#EA-259-02",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(5)，WrongOwner 后换轮接续，保留前轮回执。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::partial_not_complete",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L138",
+                           "ea":  "EA-202",
+                           "reference":  "obligations.csv#EA-202",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(5)，Missing 后原任务重试。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::pending_at_failure",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L141",
+                           "ea":  "EA-205",
+                           "reference":  "obligations.csv#EA-205",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(5)，Offline 后原任务重试。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::pid_not_pages",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L145",
+                           "ea":  "EA-211",
+                           "reference":  "obligations.csv#EA-211",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(12)，BadTags 后原任务重试。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::prior_snapshot",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L143",
+                           "ea":  "EA-207",
+                           "reference":  "obligations.csv#EA-207",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(5)，Offline 后换轮接续，保留前轮回执。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::resumable",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L146",
+                           "ea":  "EA-259-01",
+                           "reference":  "obligations.csv#EA-259-01",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(5)，Offline 后原任务重试。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::source_position",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L151",
+                           "ea":  "EA-262-02",
+                           "reference":  "obligations.csv#EA-262-02",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(10)，WrongOwner 后原任务重试。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::source_stage",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L150",
+                           "ea":  "EA-262-01",
+                           "reference":  "obligations.csv#EA-262-01",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(9)，Missing 后原任务重试。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::transferred_contribution",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L148",
+                           "ea":  "EA-259-03",
+                           "reference":  "obligations.csv#EA-259-03",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(5)，Missing 后换轮接续，保留前轮回执。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::uid_error",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L152",
+                           "ea":  "EA-262-04",
+                           "reference":  "obligations.csv#EA-262-04",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(8)，WrongOwner 后换轮接续，保留前轮回执。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::unconfirmed_pages",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L140",
+                           "ea":  "EA-204",
+                           "reference":  "obligations.csv#EA-204",
+                           "boundary":  "重复 PID 901 与 902，901 页数 Some(3)，Missing 后换轮接续，保留前轮回执。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::pid_receipts::unknown_total",
+                           "path":  "native/tests/contracts/catalog/pid_receipts.rs#L144",
+                           "ea":  "EA-209",
+                           "reference":  "obligations.csv#EA-209",
+                           "boundary":  "重复 PID 901 与 902，901 页数 None，Missing 后原任务重试。核失败无计数、详情去重、2 条有效记录、重开不重发及无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::binding_history",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L154",
+                           "ea":  "EA-544",
+                           "reference":  "obligations.csv#EA-544",
+                           "boundary":  "画师 1 \"Y\" 账号 \"1\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 818。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::changed_tag",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L158",
+                           "ea":  "EA-609",
+                           "reference":  "obligations.csv#EA-609",
+                           "boundary":  "画师 1 \"Y\" 账号 \"1\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 822。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::checked_again",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L137",
+                           "ea":  "EA-197",
+                           "reference":  "obligations.csv#EA-197",
+                           "boundary":  "画师 1 \"Y\" 账号 \"1\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 801。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::detailed_evidence",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L143",
+                           "ea":  "EA-321-03",
+                           "reference":  "obligations.csv#EA-321-03",
+                           "boundary":  "画师 2 \"G\" 账号 \"8\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 807。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::explicit_revisit",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L157",
+                           "ea":  "EA-605",
+                           "reference":  "obligations.csv#EA-605",
+                           "boundary":  "画师 1 \"Y\" 账号 \"1\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 821。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::failed_not_zero",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L141",
+                           "ea":  "EA-320-03",
+                           "reference":  "obligations.csv#EA-320-03",
+                           "boundary":  "画师 2 \"D\" 账号 \"3\" 以 \"rescan\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 805。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::failure_association",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L142",
+                           "ea":  "EA-320-06",
+                           "reference":  "obligations.csv#EA-320-06",
+                           "boundary":  "画师 1 \"Y\" 账号 \"1\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 806。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::first_scan",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L155",
+                           "ea":  "EA-545",
+                           "reference":  "obligations.csv#EA-545",
+                           "boundary":  "画师 2 \"D\" 账号 \"3\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 819。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::history_overlap",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L163",
+                           "ea":  "EA-868",
+                           "reference":  "obligations.csv#EA-868",
+                           "boundary":  "画师 1 \"Y\" 账号 \"1\" 以 \"rescan\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 827。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::history_source",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L151",
+                           "ea":  "EA-330-01",
+                           "reference":  "obligations.csv#EA-330-01",
+                           "boundary":  "画师 2 \"Y\" 账号 \"2\" 以 \"rescan\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 815。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::history_units",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L153",
+                           "ea":  "EA-330-03",
+                           "reference":  "obligations.csv#EA-330-03",
+                           "boundary":  "画师 2 \"D\" 账号 \"3\" 以 \"rescan\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 817。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::independent_lookup",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L150",
+                           "ea":  "EA-329-02",
+                           "reference":  "obligations.csv#EA-329-02",
+                           "boundary":  "画师 2 \"D\" 账号 \"3\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 814。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::independent_progress",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L162",
+                           "ea":  "EA-638",
+                           "reference":  "obligations.csv#EA-638",
+                           "boundary":  "画师 1 \"Y\" 账号 \"1\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 826。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::last_event_vs_round",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L146",
+                           "ea":  "EA-326-02",
+                           "reference":  "obligations.csv#EA-326-02",
+                           "boundary":  "画师 2 \"Y\" 账号 \"2\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 810。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::no_cancel",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L160",
+                           "ea":  "EA-627",
+                           "reference":  "obligations.csv#EA-627",
+                           "boundary":  "画师 1 \"Y\" 账号 \"1\" 以 \"rescan\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 824。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::no_global_history",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L147",
+                           "ea":  "EA-326-03",
+                           "reference":  "obligations.csv#EA-326-03",
+                           "boundary":  "画师 2 \"D\" 账号 \"3\" 以 \"rescan\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 811。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::not_republished",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L138",
+                           "ea":  "EA-198",
+                           "reference":  "obligations.csv#EA-198",
+                           "boundary":  "画师 1 \"Y\" 账号 \"1\" 以 \"rescan\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 802。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::old_round_only",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L148",
+                           "ea":  "EA-327-03",
+                           "reference":  "obligations.csv#EA-327-03",
+                           "boundary":  "画师 2 \"G\" 账号 \"8\" 以 \"rescan\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 812。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::old_work",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L156",
+                           "ea":  "EA-604",
+                           "reference":  "obligations.csv#EA-604",
+                           "boundary":  "画师 1 \"Y\" 账号 \"1\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 820。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::older_pair",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L149",
+                           "ea":  "EA-328-02",
+                           "reference":  "obligations.csv#EA-328-02",
+                           "boundary":  "画师 1 \"Y\" 账号 \"1\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 813。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::registered_guest",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L152",
+                           "ea":  "EA-330-02",
+                           "reference":  "obligations.csv#EA-330-02",
+                           "boundary":  "画师 2 \"G\" 账号 \"8\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 816。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::rescan_replay",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L159",
+                           "ea":  "EA-626",
+                           "reference":  "obligations.csv#EA-626",
+                           "boundary":  "画师 2 \"D\" 账号 \"3\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 823。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::retrying",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L161",
+                           "ea":  "EA-629",
+                           "reference":  "obligations.csv#EA-629",
+                           "boundary":  "画师 2 \"D\" 账号 \"3\" 以 \"rescan\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 825。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::round_receipts",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L140",
+                           "ea":  "EA-320-01",
+                           "reference":  "obligations.csv#EA-320-01",
+                           "boundary":  "画师 2 \"Y\" 账号 \"2\" 以 \"rescan\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 804。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::separate_rounds",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L144",
+                           "ea":  "EA-325-02",
+                           "reference":  "obligations.csv#EA-325-02",
+                           "boundary":  "画师 2 \"D\" 账号 \"3\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 808。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::stages_separate",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L139",
+                           "ea":  "EA-267-02",
+                           "reference":  "obligations.csv#EA-267-02",
+                           "boundary":  "画师 2 \"D\" 账号 \"3\" 以 \"run\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 803。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::snapshots::true_chronology",
+                           "path":  "native/tests/contracts/catalog/snapshots.rs#L145",
+                           "ea":  "EA-326-01",
+                           "reference":  "obligations.csv#EA-326-01",
+                           "boundary":  "画师 1 \"Y\" 账号 \"1\" 以 \"rescan\" 从第 1 页读到空页。中轮失败，后轮独立完成，再重访 809。核三轮六次请求及倒序日志、旧回执、图库页和无下载。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       }
+                   ],
+    "eaRows":  [
+                   {
+                       "testId":  "contracts::catalog::endpoints::eight_lanes",
+                       "ea":  "EA-92",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::candidate_range",
+                       "ea":  "EA-213",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::compare_ports",
+                       "ea":  "EA-214",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::actual_cooldown",
+                       "ea":  "EA-215",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::fixed_identity",
+                       "ea":  "EA-216",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::passive_details",
+                       "ea":  "EA-217",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::passive_updates",
+                       "ea":  "EA-218",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::last_observation",
+                       "ea":  "EA-219",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::single_failure",
+                       "ea":  "EA-220",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::http_record",
+                       "ea":  "EA-221",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::throttle_stage",
+                       "ea":  "EA-222",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::no_heartbeat",
+                       "ea":  "EA-224",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::retired_diagnosis",
+                       "ea":  "EA-226",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::online_unproven",
+                       "ea":  "EA-228",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::no_global_alarm",
+                       "ea":  "EA-229",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::no_recovery",
+                       "ea":  "EA-230",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::not_idle",
+                       "ea":  "EA-232",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::error_code",
+                       "ea":  "EA-233",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::no_switch_proof",
+                       "ea":  "EA-234",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::unverified_route",
+                       "ea":  "EA-236",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::unconfirmed_destination",
+                       "ea":  "EA-237",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::network_section",
+                       "ea":  "EA-241",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::no_peer_claim",
+                       "ea":  "EA-247",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::compact_error",
+                       "ea":  "EA-246",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::no_bottom_button",
+                       "ea":  "EA-255",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::unchanged_route",
+                       "ea":  "EA-261-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::no_false_login",
+                       "ea":  "EA-878",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::candidate_not_accepted",
+                       "ea":  "EA-200",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::partial_not_complete",
+                       "ea":  "EA-202",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::incomplete_details",
+                       "ea":  "EA-203",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::unconfirmed_pages",
+                       "ea":  "EA-204",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::pending_at_failure",
+                       "ea":  "EA-205",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::count_unit",
+                       "ea":  "EA-206",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::prior_snapshot",
+                       "ea":  "EA-207",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::unknown_total",
+                       "ea":  "EA-209",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::pid_not_pages",
+                       "ea":  "EA-211",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::resumable",
+                       "ea":  "EA-259-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::no_terminal_evidence",
+                       "ea":  "EA-259-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::transferred_contribution",
+                       "ea":  "EA-259-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::absent_not_zero",
+                       "ea":  "EA-259-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::source_stage",
+                       "ea":  "EA-262-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::source_position",
+                       "ea":  "EA-262-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::uid_error",
+                       "ea":  "EA-262-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::no_synthetic_hit",
+                       "ea":  "EA-263-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::pid_receipts::fresh_binding",
+                       "ea":  "EA-594",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::current_batch",
+                       "ea":  "EA-243",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::source_identity",
+                       "ea":  "EA-313-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::distinct_units",
+                       "ea":  "EA-314-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::all_sources",
+                       "ea":  "EA-315-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::no_missing_source",
+                       "ea":  "EA-319-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::no_cross_source_sum",
+                       "ea":  "EA-320-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::legal_extra",
+                       "ea":  "EA-331-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::peer_source",
+                       "ea":  "EA-332-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::no_empty_peer",
+                       "ea":  "EA-334-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::other_artist_only",
+                       "ea":  "EA-334-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::current_owners",
+                       "ea":  "EA-341-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::verified_totals",
+                       "ea":  "EA-341-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::artist_first",
+                       "ea":  "EA-342-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::grouped_sources",
+                       "ea":  "EA-342-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::summary_members",
+                       "ea":  "EA-343-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::parallel_owners",
+                       "ea":  "EA-344-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::individual_owners",
+                       "ea":  "EA-345-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::participant_only",
+                       "ea":  "EA-347-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::zero_or_absent",
+                       "ea":  "EA-347-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::included_zero",
+                       "ea":  "EA-347-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::known_site",
+                       "ea":  "EA-362-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::pixiv_participation",
+                       "ea":  "EA-362-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::two_sources",
+                       "ea":  "EA-363-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::shared_artist",
+                       "ea":  "EA-363-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::overlap",
+                       "ea":  "EA-364-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::d_only_control",
+                       "ea":  "EA-364-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::later_participant",
+                       "ea":  "EA-383-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::active_artist",
+                       "ea":  "EA-384-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::stable_receipt",
+                       "ea":  "EA-384-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::new_owner",
+                       "ea":  "EA-385-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::stable_identity",
+                       "ea":  "EA-385-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::batch_not_artist",
+                       "ea":  "EA-435-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::no_phantom_pages",
+                       "ea":  "EA-435-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::selection_priority",
+                       "ea":  "EA-864",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::checked_again",
+                       "ea":  "EA-197",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::not_republished",
+                       "ea":  "EA-198",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::stages_separate",
+                       "ea":  "EA-267-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::round_receipts",
+                       "ea":  "EA-320-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::failed_not_zero",
+                       "ea":  "EA-320-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::failure_association",
+                       "ea":  "EA-320-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::detailed_evidence",
+                       "ea":  "EA-321-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::separate_rounds",
+                       "ea":  "EA-325-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::true_chronology",
+                       "ea":  "EA-326-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::last_event_vs_round",
+                       "ea":  "EA-326-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::no_global_history",
+                       "ea":  "EA-326-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::old_round_only",
+                       "ea":  "EA-327-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::older_pair",
+                       "ea":  "EA-328-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::independent_lookup",
+                       "ea":  "EA-329-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::history_source",
+                       "ea":  "EA-330-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::registered_guest",
+                       "ea":  "EA-330-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::history_units",
+                       "ea":  "EA-330-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::binding_history",
+                       "ea":  "EA-544",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::first_scan",
+                       "ea":  "EA-545",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::old_work",
+                       "ea":  "EA-604",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::explicit_revisit",
+                       "ea":  "EA-605",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::changed_tag",
+                       "ea":  "EA-609",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::rescan_replay",
+                       "ea":  "EA-626",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::no_cancel",
+                       "ea":  "EA-627",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::retrying",
+                       "ea":  "EA-629",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::independent_progress",
+                       "ea":  "EA-638",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::snapshots::history_overlap",
+                       "ea":  "EA-868",
+                       "passed":  true,
+                       "failed":  false
+                   }
+               ]
+}
