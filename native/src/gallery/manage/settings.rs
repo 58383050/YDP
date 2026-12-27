@@ -7,6 +7,7 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
         ui.selectable_value(&mut style.horizontal, false, "纵向瀑布流");
         ui.selectable_value(&mut style.horizontal, true, "横向排列");
         ui.checkbox(&mut style.dark, "深色主题");
+        ui.checkbox(&mut style.resolution, "显示图片尺寸");
     });
     if style.horizontal {
         ui.add(egui::Slider::new(&mut style.base, 100..=1200).text("基准宽度"));
@@ -163,23 +164,6 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
     ui.separator();
     if ui.button("登录 Bilibili").clicked() {
         action = Some(vec!["login".into()])
-    }
-    ui.separator();
-    if let Some(mut args) = crate::gallery::notices::show(
-        ui,
-        &m.review,
-        !m.input.is_empty(),
-        &g.data.artists,
-        &mut m.owner,
-    ) {
-        args.insert(0, "review".into());
-        action = Some(args)
-    }
-    if ui
-        .add_enabled(!m.input.is_empty(), egui::Button::new("扫描源目录杂图"))
-        .clicked()
-    {
-        action = Some(vec!["review".into(), "scan".into(), m.input.clone()])
     }
     if let Some(args) = action {
         m.run(&g.runtime, args)

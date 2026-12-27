@@ -71,11 +71,13 @@ fn editor_scopes_arrows_rejects_whole_mixed_paste_and_clamps_oversized_integer()
 fn toolbar_buttons_open_and_dismiss_distinct_panels() {
     let dir = fixture();
     for (pointer, name) in [
-        ("click=728,25", "Artists"),
-        ("click=801,25", "Downloads"),
-        ("click=873,25", "Crawl"),
-        ("click=1050,25", "Settings"),
-        ("click=1104,25", "Exit"),
+        ("click=856,32", "Misc"),
+        ("click=1170,415", "Notices"),
+        ("click=900,32", "Artists"),
+        ("click=944,32", "Downloads"),
+        ("click=988,32", "Crawl"),
+        ("click=1120,32", "Settings"),
+        ("click=1164,32", "Exit"),
     ] {
         let text = run(dir.path(), &["headless", pointer, "back"]);
         assert!(text.contains(&format!("panel=Some({name})")), "{text}");
@@ -119,8 +121,8 @@ fn stored_theme_and_justified_layout_change_output_and_preserve_page_capacity() 
     let light = image::open(&frame).unwrap().into_rgb8();
     assert!(dark.get_pixel(520, 28)[0] < 70);
     assert!(light.get_pixel(520, 28)[0] > 220);
-    assert!(dark.get_pixel(10, 59) != dark.get_pixel(50, 70));
-    assert!(dark.get_pixel(50, 70)[2] > dark.get_pixel(50, 70)[0] + 30);
+    assert!(dark.get_pixel(10, 67) != dark.get_pixel(50, 120));
+    assert!(dark.get_pixel(50, 120)[2] > dark.get_pixel(50, 120)[0] + 30);
     assert_ne!(dark.get_pixel(204, 100), light.get_pixel(204, 100));
     let after = run(dir.path(), &["headless", "next"]);
     assert!(
@@ -201,4 +203,50 @@ fn artist_panel_snoozes_only_the_chosen_source_across_restart() {
     assert_eq!(rows[0]["platform"], "Y");
     assert_eq!(rows[1]["platform"], "D");
     assert!(view["nextDueInMs"].as_i64().unwrap() > 0);
+}
+
+#[test]
+fn six_columns_and_justified_use_original_sizes_even_for_square_thumbnails() {
+    let dir = fixture();
+    let root = dir.path();
+    let db = Connection::open(root.join("sample.db")).unwrap();
+    db.execute_batch(
+        "INSERT INTO work_version(work_id,source,source_pid,resolution,created_at)
+        SELECT id,'Y',id,CASE (id-1)%3 WHEN 0 THEN '800x600' WHEN 1 THEN '600x900'
+        ELSE '900x500' END,1 FROM work WHERE id<=40;",
+    )
+    .unwrap();
+    for id in 1..=40 {
+        image::RgbImage::from_pixel(40, 40, image::Rgb([192u8, 56, 35]))
+            .save(root.join(format!("covers/{id}.webp")))
+            .unwrap();
+    }
+    let frame = root.join("view.png");
+    run(root, &["render", "viewport=1280x720", "theme"]);
+    let vertical = image::open(&frame).unwrap().into_rgb8();
+    assert_eq!(vertical.dimensions(), (1280, 720));
+    let red = |x, y| vertical.get_pixel(x, y)[1] < 80;
+    // Width 204. First card 153 high, second 306. Next two choose the tied shortest lanes.
+    assert!(!red(80, 71) && red(80, 72) && red(80, 224) && !red(80, 225));
+    assert!(!red(18, 100) && red(42, 100));
+    assert!(!red(310, 118) && red(310, 124) && !red(310, 330));
+    for x in [530, 1166] {
+        assert!(red(x, 185) && !red(x, 186) && red(x, 250));
+    }
+    assert!(run(root, &["headless", "viewport=1280x720", "click=530,208"]).contains("detail=7 "));
+    std::fs::rename(&frame, root.join("columns.png")).unwrap();
+    run(root, &["render", "viewport=1280x720", "layout"]);
+    let horizontal = image::open(frame).unwrap().into_rgb8();
+    for (x, y, inside) in [
+        (8, 200, true),
+        (844, 200, true),
+        (845, 200, false),
+        (852, 200, false),
+        (853, 200, true),
+        (121, 699, true),
+        (121, 700, false),
+        (121, 708, true),
+    ] {
+        assert_eq!(horizontal.get_pixel(x, y)[1] < 80, inside, "{x},{y}");
+    }
 }

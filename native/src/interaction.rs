@@ -169,9 +169,11 @@ impl Actions {
                             if self.views > 0 {
                                 continue;
                             }
-                            snapshot.filters = view.filters;
-                            snapshot.pages = view.pages;
-                            snapshot.artists = view.artists;
+                            // A newer theme/layout may already be visible while this read was pending.
+                            *snapshot = Snapshot {
+                                display: snapshot.display,
+                                ..view
+                            };
                         }
                         _ => {}
                     }

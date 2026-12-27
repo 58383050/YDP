@@ -3,6 +3,8 @@ use image::{Rgb, RgbImage};
 use rusqlite::{Connection, OpenFlags};
 use std::{fs, path::Path};
 
+pub const PAGE_SIZE: usize = 40;
+
 pub fn seed(migrations: &Path) -> Result<()> {
     fs::create_dir("covers")?;
     fs::File::create_new("sample.db")?;
@@ -79,7 +81,16 @@ pub fn seed(migrations: &Path) -> Result<()> {
     Ok(())
 }
 
+pub struct Card {
+    pub source: Option<String>,
+    pub resolution: Option<String>,
+    pub link: Option<String>,
+    pub group: usize,
+}
+
 pub struct Snapshot {
+    pub downloads: std::collections::HashMap<u32, String>,
+    pub cards: std::collections::HashMap<u32, Card>,
     pub converting: bool,
     pub artists: Vec<(i64, String, bool)>,
     pub filters: r275_lab::filters::Filters,
@@ -133,29 +144,61 @@ impl Snapshot {
                 AND NOT EXISTS(SELECT 1 FROM work_version v JOIN local_file f ON f.version_id=v.id
                     WHERE v.work_id=w.work_id AND f.owned AND (NOT ?1 OR f.present))
                 GROUP BY w.work_id
-            )
-            SELECT a.work_id,a.anchor FROM shown a JOIN work u ON u.id=a.anchor
-            LEFT JOIN work_source src ON src.id=(
+            ), keys AS (SELECT work_id FROM shown UNION SELECT anchor FROM shown),
+            picked AS MATERIALIZED (
+                SELECT k.work_id,src.source,src.source_pid,src.posted_at,site.target_domain,pr.key AS priority
+                FROM keys k LEFT JOIN work_source src ON src.id=(
                 SELECT t.id FROM work_source t JOIN json_each(?2) p ON p.value=t.source
-                WHERE t.work_id=a.anchor AND t.status='available'
+                WHERE t.work_id=k.work_id AND t.status='available'
                 AND (NOT ?3 OR EXISTS(SELECT 1 FROM work_version v WHERE v.work_id=t.work_id AND v.source=t.source AND allowed_size(v.resolution))) ORDER BY p.key,t.id LIMIT 1)
             LEFT JOIN json_each(?2) pr ON pr.value=src.source
-            ORDER BY coalesce(src.posted_at,u.created_at),pr.key,a.anchor,a.work_id",
+            LEFT JOIN source_adapter site ON site.source=src.source)
+            SELECT a.work_id,a.anchor,card.source,card.source_pid,card.target_domain,
+                (SELECT resolution FROM work_version v WHERE v.work_id=a.work_id
+                 AND v.source=card.source AND v.source_pid=card.source_pid
+                 AND (NOT ?3 OR allowed_size(v.resolution)) ORDER BY v.id LIMIT 1)
+            FROM shown a JOIN work u ON u.id=a.anchor
+            JOIN picked sort ON sort.work_id=a.anchor JOIN picked card ON card.work_id=a.work_id
+            ORDER BY coalesce(sort.posted_at,u.created_at),sort.priority,a.anchor,a.work_id",
         )?;
+        let mut cards = std::collections::HashMap::new();
         let mut chunks: Vec<(u32, Vec<u32>)> = vec![];
         for row in query.query_map(
             rusqlite::params![display.strict, policy.image_order()?, sizes, blocked],
-            |r| Ok((r.get::<_, u32>(0)?, r.get::<_, u32>(1)?)),
+            |r| {
+                let source: Option<String> = r.get(2)?;
+                let link = post_url(source.as_deref(), r.get(3)?, r.get(4)?);
+                Ok((
+                    r.get::<_, u32>(0)?,
+                    r.get::<_, u32>(1)?,
+                    Card {
+                        source,
+                        link,
+                        resolution: r.get(5)?,
+                        group: 1,
+                    },
+                ))
+            },
         )? {
-            let (id, anchor) = row?;
+            let (id, anchor, card) = row?;
+            cards.insert(id, card);
             if chunks.last().is_none_or(|(key, _)| *key != anchor) {
                 chunks.push((anchor, vec![]))
             }
             chunks.last_mut().unwrap().1.push(id);
         }
+        let mut active=db.prepare(
+            "SELECT work_id,status FROM download_task WHERE status IN ('pending','running','failed')
+            AND page_index=0 UNION ALL SELECT work_id,'waiting' FROM download_deferred WHERE active=1 AND page_key=''")?;
+        let downloads = active
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?;
         let mut pages: Vec<Vec<u32>> = vec![];
         for (_, ids) in chunks {
-            if pages.last().is_none_or(|p| p.len() + ids.len() > 40) {
+            for id in &ids {
+                cards.get_mut(id).unwrap().group = ids.len();
+            }
+            if pages.last().is_none_or(|p| p.len() + ids.len() > PAGE_SIZE) {
                 pages.push(vec![])
             }
             pages.last_mut().unwrap().extend(ids);
@@ -166,6 +209,8 @@ impl Snapshot {
             |r| r.get(0),
         )?;
         Ok(Self {
+            cards,
+            downloads,
             pages,
             artists,
             display,
@@ -173,4 +218,23 @@ impl Snapshot {
             filters,
         })
     }
+}
+
+fn post_url(site: Option<&str>, pid: Option<String>, domain: Option<String>) -> Option<String> {
+    let path = match site? {
+        "Y" | "S" => "post/show",
+        "P" => "artworks",
+        "D" => "posts",
+        _ => return None,
+    };
+    let id = pid.filter(|v| !v.is_empty())?;
+    let mut url = url::Url::parse(&domain?).ok()?;
+    if url.scheme() != "https" {
+        return None;
+    }
+    url.path_segments_mut()
+        .ok()?
+        .extend(path.split('/'))
+        .push(&id);
+    Some(url.into())
 }

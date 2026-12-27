@@ -4,11 +4,10 @@ use serde_json::Value;
 pub(super) fn show(
     ui: &mut egui::Ui,
     view: &Value,
-    has_input: bool,
+    misc: bool,
     artists: &[(i64, String, bool)],
     owner: &mut Option<(i64, String)>,
 ) -> Option<Vec<String>> {
-    ui.heading("通知与审核");
     let mut action = None;
     ui.horizontal_wrapped(|ui| {
         for (name, op) in [
@@ -16,7 +15,7 @@ pub(super) fn show(
             ("待审核", "pending"),
             ("杂图批次", "batches"),
         ] {
-            if ui.button(name).clicked() {
+            if (op == "batches") == misc && ui.button(name).clicked() {
                 action = Some(vec![op.into()])
             }
         }
@@ -25,7 +24,18 @@ pub(super) fn show(
         if rows.is_empty() {
             ui.weak("暂无通知");
         }
+        let mut zone = None;
         for card in rows {
+            let current = card["zone"].as_str();
+            if zone != current {
+                zone = current;
+                ui.separator();
+                ui.weak(if zone == Some("important") {
+                    "重要通知"
+                } else {
+                    "普通通知"
+                });
+            }
             ui.horizontal_wrapped(|ui| {
                 let total = card["count"].as_u64().unwrap_or(0);
                 ui.strong(format!(
@@ -36,6 +46,22 @@ pub(super) fn show(
                     action = Some(vec!["clear".into(), card["key"].as_str().unwrap().into()])
                 }
             });
+            if card["code"] == "A01"
+                && let Some(items) = card["items"].as_array()
+            {
+                for item in items {
+                    if let Some((_, name, _)) = artists
+                        .iter()
+                        .find(|(id, ..)| Some(*id) == item["id"].as_i64())
+                    {
+                        ui.label(format!(
+                            "{}　{}",
+                            name,
+                            item["title"].as_str().unwrap_or_default()
+                        ));
+                    }
+                }
+            }
         }
     }
     if let Some(rows) = view["items"].as_array() {
@@ -109,9 +135,6 @@ pub(super) fn show(
                 });
             }
         }
-    }
-    if has_input {
-        ui.weak("杂图扫描使用上方指定的源目录。");
     }
     action
 }

@@ -6,6 +6,7 @@ pub fn replay(
 ) -> Result<()> {
     let ctx = egui::Context::default();
     crate::theme::fonts(&ctx)?;
+    let (mut width, mut height) = (1200, 800);
     let mut pixels = if render {
         vec![0; 1200 * 800 * 4]
     } else {
@@ -16,11 +17,46 @@ pub fn replay(
     ctx.style_mut(|style| style.animation_time = 0.0);
     for action in std::iter::once("start").chain(actions.iter().map(String::as_str)) {
         let mut input = egui::RawInput {
-            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200., 800.))),
+            screen_rect: Some(Rect::from_min_size(
+                Pos2::ZERO,
+                vec2(width as _, height as _),
+            )),
             ..Default::default()
         };
         let key = match action {
             "start" => None,
+            _ if action.starts_with("viewport=") => {
+                let (w, h) = action[9..].split_once('x').ok_or("viewport=WxH")?;
+                width = w.parse()?;
+                height = h.parse()?;
+                if !(1..=8192).contains(&width) || !(1..=8192).contains(&height) {
+                    return Err("invalid viewport".into());
+                }
+                if render {
+                    pixels.resize(width * height * 4, 0)
+                }
+                input.screen_rect = Some(Rect::from_min_size(
+                    Pos2::ZERO,
+                    vec2(width as _, height as _),
+                ));
+                None
+            }
+            _ if action.starts_with("hover=") => {
+                let (x, y) = action[6..].split_once(',').ok_or("hover=x,y")?;
+                input.events.push(egui::Event::PointerMoved(egui::pos2(
+                    x.parse()?,
+                    y.parse()?,
+                )));
+                None
+            }
+            _ if action.starts_with("scroll=") => {
+                input.events.push(egui::Event::MouseWheel {
+                    unit: egui::MouseWheelUnit::Point,
+                    delta: vec2(0., action[7..].parse()?),
+                    modifiers: Default::default(),
+                });
+                None
+            }
             "open" => Some(Key::Enter),
             "back" => Some(Key::Escape),
             "next" => Some(Key::PageDown),
@@ -78,9 +114,12 @@ pub fn replay(
             let output = ctx.run(input.take(), |ctx| result = gallery.paint(ctx, None));
             result?;
             if render {
-                surface.paint(&ctx, output.clone(), &mut pixels, 1200, 800)?
+                surface.paint(&ctx, output.clone(), &mut pixels, width, height)?
             }
-            if gallery.ready() && gallery.management.ready() {
+            if gallery.ready()
+                && gallery.management.ready()
+                && ctx.input(|i| i.smooth_scroll_delta.y == 0.)
+            {
                 if !settled {
                     settled = true;
                     continue;
@@ -118,8 +157,8 @@ pub fn replay(
         image::write_buffer_with_format(
             &mut file,
             &pixels,
-            1200,
-            800,
+            width as _,
+            height as _,
             image::ExtendedColorType::Rgba8,
             image::ImageFormat::Png,
         )?;

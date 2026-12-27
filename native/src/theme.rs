@@ -2,7 +2,6 @@ use crate::Result;
 use eframe::egui::{self, Color32 as C, CornerRadius, Stroke, vec2};
 use rusqlite::{Connection, OptionalExtension};
 
-pub const ROSE: C = C::from_rgb(255, 117, 140);
 pub const VISITED: C = C::from_rgb(255, 170, 174);
 pub const COLUMNS: [usize; 16] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20];
 
@@ -13,6 +12,7 @@ pub struct Display {
     pub columns: usize,
     pub base: u32,
     pub strict: bool,
+    pub resolution: bool,
     pub keep: usize,
 }
 
@@ -33,6 +33,7 @@ impl Display {
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(340),
             keep: r275_lab::storage::daily_keep(db)?,
+            resolution: get("waterfall_show_reso")?.as_deref() == Some("true"),
             strict: get("waterfall_strict")?.as_deref() == Some("strict"),
         })
     }
@@ -53,6 +54,10 @@ impl Display {
                     "masonry"
                 },
             ),
+            (
+                "waterfall_show_reso",
+                if self.resolution { "true" } else { "false" },
+            ),
             ("waterfall_columns", &self.columns.to_string()),
             ("waterfall_justified_base_width", &self.base.to_string()),
             (
@@ -72,7 +77,7 @@ impl Display {
             egui::Visuals::light()
         };
         let pick = |a, b| if self.dark { a } else { b };
-        v.panel_fill = pick(C::from_rgb(24, 24, 27), C::from_rgb(233, 238, 246));
+        v.panel_fill = pick(C::from_gray(33), C::WHITE);
         v.window_fill = pick(C::from_rgb(36, 36, 41), C::from_rgb(246, 248, 252));
         v.extreme_bg_color = pick(C::from_rgb(19, 19, 22), C::from_rgb(234, 241, 251));
         v.window_stroke = Stroke::new(

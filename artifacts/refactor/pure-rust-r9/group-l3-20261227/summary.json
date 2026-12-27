@@ -1,0 +1,379 @@
+{
+  "gate": "L3",
+  "scope": "pure-rust-r9",
+  "seat": "group/group",
+  "verdict": "PASS",
+  "warning": "All-core Node full suite exited 1; every failing file passed isolated serial recheck.",
+  "verdictBasis": "Scope-only incremental sync, read-only rule inputs, structure/build gates, isolated serial Node rechecks, native-l0 103/103 and Rust full tests all pass; all-core Node failures, if any, are timing/shared-state sensitive and resolve serially.",
+  "candidate": {
+    "head": "71498f95af2eba3c5e44d012d2311c6e53b9ec9c",
+    "worktree": "current uncommitted R9 workspace"
+  },
+  "fixedRunner": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "initializedThisRun": false,
+    "reusedExistingDirectory": true,
+    "checkedFiles": 103,
+    "copiedFiles": 15,
+    "unchangedFiles": 88,
+    "copiedDuringVerificationInvocation": 15,
+    "fullCopyPerformedThisRun": false,
+    "scopeOnly": true,
+    "runnerNativeFilesAfter": 103,
+    "runnerNativeExtrasAfter": [],
+    "runnerNativeMissingAfter": []
+  },
+  "isolation": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "port": 16478,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r9\\group-l3-20261227\\node-data",
+    "rustTargetDir": "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r9-target",
+    "preloadedRuleInputs": [
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\fill.json"
+    ],
+    "ruleChecks": [
+      {
+        "path": "artifacts/B02/rule-table.md",
+        "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\rule-table.md",
+        "runnerPath": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\rule-table.md",
+        "sourceExists": true,
+        "runnerExists": true,
+        "sourceReadOnly": true,
+        "runnerReadOnly": true,
+        "sourceSha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+        "runnerSha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+        "sourceUnchanged": true,
+        "runnerUnchanged": true,
+        "equal": true
+      },
+      {
+        "path": "artifacts/B02/fill.json",
+        "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\fill.json",
+        "runnerPath": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\fill.json",
+        "sourceExists": true,
+        "runnerExists": true,
+        "sourceReadOnly": true,
+        "runnerReadOnly": true,
+        "sourceSha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+        "runnerSha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+        "sourceUnchanged": true,
+        "runnerUnchanged": true,
+        "equal": true
+      },
+      {
+        "path": "artifacts/B04/rule-table.md",
+        "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\rule-table.md",
+        "runnerPath": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\rule-table.md",
+        "sourceExists": true,
+        "runnerExists": true,
+        "sourceReadOnly": true,
+        "runnerReadOnly": true,
+        "sourceSha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+        "runnerSha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+        "sourceUnchanged": true,
+        "runnerUnchanged": true,
+        "equal": true
+      },
+      {
+        "path": "artifacts/B04/fill.json",
+        "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\fill.json",
+        "runnerPath": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\fill.json",
+        "sourceExists": true,
+        "runnerExists": true,
+        "sourceReadOnly": true,
+        "runnerReadOnly": true,
+        "sourceSha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+        "runnerSha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+        "sourceUnchanged": true,
+        "runnerUnchanged": true,
+        "equal": true
+      },
+      {
+        "path": "artifacts/B07/rule-table.md",
+        "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\rule-table.md",
+        "runnerPath": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\rule-table.md",
+        "sourceExists": true,
+        "runnerExists": true,
+        "sourceReadOnly": true,
+        "runnerReadOnly": true,
+        "sourceSha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+        "runnerSha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+        "sourceUnchanged": true,
+        "runnerUnchanged": true,
+        "equal": true
+      },
+      {
+        "path": "artifacts/B07/fill.json",
+        "sourcePath": "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\fill.json",
+        "runnerPath": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\fill.json",
+        "sourceExists": true,
+        "runnerExists": true,
+        "sourceReadOnly": true,
+        "runnerReadOnly": true,
+        "sourceSha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+        "runnerSha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+        "sourceUnchanged": true,
+        "runnerUnchanged": true,
+        "equal": true
+      }
+    ],
+    "rulesAllReadOnly": true,
+    "rulesAllUnchanged": true
+  },
+  "structure": {
+    "exitCode": 0,
+    "checks": 16,
+    "failed": [],
+    "codeSize": {
+      "checked": 2090,
+      "limit": 20000,
+      "violations": [],
+      "nativeChecked": 103,
+      "nativeViolations": 0,
+      "nativeMax": {
+        "rel": "native/tests/download.rs",
+        "expected": 19593,
+        "actual": 19593
+      }
+    },
+    "nativeSize": {
+      "limit": 20000,
+      "files": 103,
+      "exempt": [
+        {
+          "rel": "native/Cargo.lock",
+          "expected": 104558,
+          "actual": 104558
+        }
+      ],
+      "violations": [],
+      "max": {
+        "rel": "native/tests/download.rs",
+        "expected": 19593,
+        "actual": 19593
+      }
+    },
+    "verifyReaders": "PASS ZERO-READER keys=2678",
+    "build": {
+      "exitCode": 0,
+      "durationText": "14.63s"
+    }
+  },
+  "fullNode": {
+    "exitCode": 1,
+    "concurrency": "node-default",
+    "allCore": true,
+    "availableParallelism": 14,
+    "port": 16478,
+    "tests": 4313,
+    "pass": 4307,
+    "fail": 5,
+    "skipped": 1,
+    "cancelled": 0,
+    "todo": 0,
+    "durationMs": 328514.2125,
+    "failures": {
+      "files": [
+        "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "tests/integration/image/80-static-jxl-chain.test.js",
+        "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+        "tests/unit/b12/878-login-fault-vs-network.test.mjs",
+        "tests/unit/crawl/631-rescan-queues.test.mjs"
+      ],
+      "tests": [
+        "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+        "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+        "239 隔离内核按 listeners 绑定的通用组名解析 provider（不限于 PX-*）",
+        "878 真实登录失效／上游 403／连接不可达三类响应标签互异，且都不立主待办",
+        "631 P rescan in flight does not delay a queued Y rescan or a newly submitted D rescan"
+      ]
+    }
+  },
+  "serialRechecks": {
+    "files": 5,
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "passedFiles": [
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+      "tests/unit/b12/878-login-fault-vs-network.test.mjs",
+      "tests/unit/crawl/631-rescan-queues.test.mjs"
+    ],
+    "failedFiles": [],
+    "concurrencyResolvedFiles": [
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+      "tests/unit/b12/878-login-fault-vs-network.test.mjs",
+      "tests/unit/crawl/631-rescan-queues.test.mjs"
+    ],
+    "allCoreFailuresSerialResolved": true,
+    "records": [
+      {
+        "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "exitCode": 0,
+        "port": 16226,
+        "durationMs": 1815,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r9\\group-l3-20261227\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0,
+          "durationMs": 1715.4989
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/image/80-static-jxl-chain.test.js",
+        "exitCode": 0,
+        "port": 16016,
+        "durationMs": 5116,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r9\\group-l3-20261227\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0,
+          "durationMs": 5027.0603
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+        "exitCode": 0,
+        "port": 16041,
+        "durationMs": 1027,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r9\\group-l3-20261227\\serial-recheck\\tests__integration__platform__239-clash-probe-kernel.test.mjs\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0,
+          "durationMs": 940.6124
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/b12/878-login-fault-vs-network.test.mjs",
+        "exitCode": 0,
+        "port": 16425,
+        "durationMs": 2114,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r9\\group-l3-20261227\\serial-recheck\\tests__unit__b12__878-login-fault-vs-network.test.mjs\\test.log",
+        "summary": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0,
+          "durationMs": 2032.0955
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/crawl/631-rescan-queues.test.mjs",
+        "exitCode": 0,
+        "port": 16485,
+        "durationMs": 344,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r9\\group-l3-20261227\\serial-recheck\\tests__unit__crawl__631-rescan-queues.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "todo": 0,
+          "durationMs": 251.1604
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      }
+    ]
+  },
+  "rust": {
+    "toolchain": {
+      "cargo": "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+      "rustc": "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\rustc.exe",
+      "rustcVersion": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cargoVersion": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "cargoHome": "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\cache",
+      "targetDir": "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r9-target",
+      "tempDir": "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-r9-temp",
+      "jobs": 4,
+      "cc": "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigcc.cmd",
+      "encodedRustflags": "-Cdlltool=D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\llvm-dlltool.cmd\u001f-Clinker=rust-lld\u001f-Clinker-flavor=ld.lld"
+    },
+    "fmt": {
+      "exitCode": 0,
+      "durationMs": 1111
+    },
+    "build": {
+      "exitCode": 0,
+      "durationMs": 326822
+    },
+    "test": {
+      "exitCode": 0,
+      "durationMs": 117010,
+      "resultLines": 25,
+      "passed": 116,
+      "failed": 0,
+      "ignored": 0
+    },
+    "nativeL0": {
+      "exitCode": 0,
+      "durationMs": 1053,
+      "lines": 103,
+      "scope": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r9\\scope.txt",
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r9\\group-l3-20261227\\logs\\rust-native-l0.stdout.log"
+    },
+    "pass": true
+  },
+  "e2e": {
+    "status": "not-run",
+    "reason": "This R9 L3 request enumerates full Node tests, structure/build gates, native-l0 103/103 and native Rust full tests; browser E2E and real desktop T+ sampling were not requested."
+  },
+  "production": {
+    "port": 3001,
+    "pidBefore": null,
+    "pidAfter": null,
+    "sameProductionPid": true,
+    "isolatedListenersAfter": [],
+    "isolatedPortsClosed": true,
+    "sourceDistUnchanged": true,
+    "productionDbMetadataChangedByExistingProcess": false
+  },
+  "productPathsUnchanged": true,
+  "candidateFilesUnchanged": true,
+  "runnerFilesUnchanged": true
+}

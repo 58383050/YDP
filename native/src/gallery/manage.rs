@@ -30,6 +30,8 @@ pub(super) struct Management {
     search: String,
     safety: String,
     review: Value,
+    review_panel: Option<Panel>,
+    folder: String,
     reminders: Value,
     due: Option<Instant>,
     owner: Option<(i64, String)>,
@@ -235,7 +237,29 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
     let m = &mut g.management;
     m.downloads.retain(|rx| {
         match rx.try_recv() {
-            Ok(Ok(v)) if v["running"].is_array() => m.board = v,
+            Ok(Ok(v)) if v["running"].is_array() => {
+                if !m.history {
+                    g.data.downloads.clear();
+                    for item in ["history", "running"]
+                        .into_iter()
+                        .flat_map(|k| v[k].as_array().into_iter().flatten())
+                    {
+                        if item["pageIndex"] == 0
+                            && let Some(id) = item["workId"].as_u64()
+                            && let Some(status) = item["status"].as_str()
+                        {
+                            let state = if item["error"] == "waiting_for_source" {
+                                "waiting"
+                            } else {
+                                status
+                            };
+                            g.data.downloads.insert(id as u32, state.into());
+                        }
+                    }
+                    ctx.request_repaint();
+                }
+                m.board = v;
+            }
             Ok(Ok(_)) => m.next = None,
             Ok(Err(e)) => m.error = e.to_string(),
             Err(mpsc::TryRecvError::Empty) => return true,
@@ -243,12 +267,50 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
         }
         false
     });
+    let watching = m.service.is_some()
+        && g.bar.panel.is_none()
+        && (m.history
+            || m.board["running"].as_array().is_some_and(|v| !v.is_empty())
+            || m.board.is_null());
+    let poll = if watching {
+        Some(Panel::Downloads)
+    } else {
+        g.bar.panel
+    };
+    if let Some(panel @ (Panel::Downloads | Panel::Crawl)) = poll {
+        if m.next
+            .is_none_or(|(p, t)| p != panel || t <= Instant::now())
+            && m.ready()
+        {
+            if panel == Panel::Downloads {
+                if watching {
+                    m.history = false;
+                }
+                m.download(
+                    &g.runtime,
+                    vec![if m.history {
+                        "history".into()
+                    } else {
+                        "panel".into()
+                    }],
+                )?
+            } else {
+                m.run(&g.runtime, vec!["monitor".into()])
+            }
+            m.next = Some((panel, Instant::now() + Duration::from_millis(500)));
+        }
+        ctx.request_repaint_after(Duration::from_millis(if watching { 500 } else { 100 }));
+    }
+
     let Some(panel) = g.bar.panel else {
+        m.review_panel = None;
         m.draft = None;
         if !m.ready() {
             ctx.request_repaint_after(Duration::from_millis(50))
         }
-        m.next = None;
+        if !watching {
+            m.next = None;
+        }
         return Ok(());
     };
     if panel == Panel::Artists
@@ -268,44 +330,48 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
             ctx.request_repaint_after(t.saturating_duration_since(Instant::now()));
         }
     }
-    if matches!(panel, Panel::Downloads | Panel::Crawl) {
-        if m.next
-            .is_none_or(|(p, t)| p != panel || t <= Instant::now())
-            && m.ready()
-        {
-            if panel == Panel::Downloads {
-                m.download(
-                    &g.runtime,
-                    vec![if m.history {
-                        "history".into()
-                    } else {
-                        "panel".into()
-                    }],
-                )?
-            } else {
-                m.run(&g.runtime, vec!["monitor".into()])
-            }
-            m.next = Some((panel, Instant::now() + Duration::from_millis(500)));
-        }
-        ctx.request_repaint_after(Duration::from_millis(100));
+    let opening = m.review_panel != Some(panel);
+    if !matches!(panel, Panel::Misc | Panel::Notices) {
+        m.review_panel = None;
+    } else if opening && m.ready() {
+        m.review_panel = Some(panel);
+        m.review = Value::Null;
+        let op = if panel == Panel::Misc {
+            "batches"
+        } else {
+            "feed"
+        };
+        m.run(&g.runtime, vec!["review".into(), op.into()]);
     }
     let title = match panel {
+        Panel::Misc => "杂图反查",
+        Panel::Notices => "通知",
         Panel::Artists => "画师列表",
         Panel::Downloads => "下载任务与进度",
         Panel::Settings => "软件设置",
-        Panel::Crawl => "抓取状态",
+        Panel::Crawl => "仪表盘 · 抓取状态",
         Panel::Exit => "安全退出",
     };
     let mut open = true;
     let mut toggle = None;
     let mut cancel = false;
-    egui::Window::new(title)
+    let notice = panel == Panel::Notices;
+    let height = (ctx.screen_rect().height() - 150.).max(80.);
+    let window = egui::Window::new(title)
         .open(&mut open)
         .resizable(false)
         .collapsible(false)
         .default_width(470.)
-        .max_height((ctx.screen_rect().height() - 150.).max(80.))
-        .anchor(egui::Align2::RIGHT_TOP, vec2(-14., 60.))
+        .default_height(height)
+        .max_height(height)
+        .anchor(
+            egui::Align2::RIGHT_TOP,
+            if notice {
+                vec2(0., navigation::BAR)
+            } else {
+                vec2(-14., navigation::BAR)
+            },
+        )
         .vscroll(true)
         .show(ctx, |ui| {
             if !g.management.error.is_empty() {
@@ -371,6 +437,37 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
                         m.run(&g.runtime, args)
                     }
                 }
+                Panel::Misc | Panel::Notices => {
+                    let m = &mut g.management;
+                    ui.add_enabled_ui(m.job.is_none() && m.review_panel == Some(panel), |ui| {
+                        let mut action = None;
+                        if panel == Panel::Misc {
+                            ui.label("源目录");
+                            ui.text_edit_singleline(&mut m.folder);
+                            if ui
+                                .add_enabled(
+                                    !m.folder.is_empty(),
+                                    egui::Button::new("扫描源目录杂图"),
+                                )
+                                .clicked()
+                            {
+                                action = Some(vec!["scan".into(), m.folder.clone()]);
+                            }
+                        }
+                        if let Some(mut args) = action.or_else(|| {
+                            notices::show(
+                                ui,
+                                &m.review,
+                                panel == Panel::Misc,
+                                &g.data.artists,
+                                &mut m.owner,
+                            )
+                        }) {
+                            args.insert(0, "review".into());
+                            m.run(&g.runtime, args)
+                        }
+                    });
+                }
                 Panel::Crawl => catalog::show(g, ui),
                 Panel::Settings => {
                     ui.add_enabled_ui(g.management.job.is_none(), |ui| settings::show(g, ui));
@@ -385,6 +482,9 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
                 }
             }
         });
+    if notice && !opening && window.is_some_and(|w| w.response.clicked_elsewhere()) {
+        cancel = true;
+    }
     if !g.management.ready() {
         ctx.request_repaint_after(Duration::from_millis(50));
     }

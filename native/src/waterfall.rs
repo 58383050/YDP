@@ -1,21 +1,23 @@
 //! Geometry is shared between the desktop and the off-screen painter.
-use crate::{cache::Cache, theme::Display};
+use crate::sample::Snapshot;
 use eframe::egui::{Rect, pos2, vec2};
 
 const GAP: f32 = 8.;
-pub const RADIUS: f32 = 5.;
+pub const RADIUS: f32 = 4.;
 
-pub fn layout(style: Display, width: f32, ids: &[u32], cache: &Cache) -> (Vec<(u32, Rect)>, f32) {
+pub fn layout(data: &Snapshot, viewport: f32, width: f32, ids: &[u32]) -> (Vec<(u32, Rect)>, f32) {
     let mut cards = Vec::with_capacity(ids.len());
-    let available = ids.iter().filter_map(|&id| {
-        if cache.absent.contains(&id) {
-            return Some((id, 1.));
-        }
-        let size = cache.get(id)?.size_vec2();
-        Some((id, size.x / size.y))
+    let style = data.display;
+    let available = ids.iter().map(|&id| {
+        let ratio = data.cards[&id].resolution.as_deref().and_then(|s| {
+            let (w, h) = s.split_once(['x', 'X'])?;
+            let (w, h) = (w.parse::<u32>().ok()?, h.parse::<u32>().ok()?);
+            (w > 0 && h > 0).then_some(w as f64 / h as f64)
+        });
+        (id, ratio)
     });
     if style.horizontal {
-        let base = (style.base as f32).min(width);
+        let base = style.base as f32;
         let mut top = 0.;
         let mut row = vec![];
         let mut sum = 0.;
@@ -32,7 +34,7 @@ pub fn layout(style: Display, width: f32, ids: &[u32], cache: &Cache) -> (Vec<(u
             top += height + GAP;
         };
         for (id, ratio) in available {
-            let w = base * ratio;
+            let w = base * ratio.map_or(base.min(width) / 240., |r| r as f32);
             if !row.is_empty() && sum + GAP * row.len() as f32 + w > width {
                 flush(&mut row, sum, false);
                 sum = 0.;
@@ -46,9 +48,9 @@ pub fn layout(style: Display, width: f32, ids: &[u32], cache: &Cache) -> (Vec<(u
         return (cards, top);
     }
     let n = match style.columns {
-        0 if width < 300. => 1,
-        0 if width < 1050. => 2,
-        0 if width < 1500. => 3,
+        0 if viewport < 300. => 1,
+        0 if viewport < 1050. => 2,
+        0 if viewport < 1500. => 3,
         0 => 4,
         n => n,
     }
@@ -61,7 +63,7 @@ pub fn layout(style: Display, width: f32, ids: &[u32], cache: &Cache) -> (Vec<(u
             .enumerate()
             .min_by(|a, b| a.1.total_cmp(b.1))
             .unwrap();
-        let h = ((span - GAP) / ratio).ceil();
+        let h = ratio.map_or(240., |r| (((span - GAP) as f64 / r).ceil() as f32).max(1.));
         cards.push((
             id,
             Rect::from_min_size(pos2(col as f32 * span, y), vec2(span - GAP, h)),

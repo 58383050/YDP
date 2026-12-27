@@ -12,7 +12,7 @@ struct Tile {
     source: Arc<egui::ColorImage>,
     visible: bool,
     size: [usize; 2],
-    rim: [u8; 4],
+    rotation: u8,
     inset: Vec<usize>,
     pixels: Vec<u8>,
 }
@@ -65,7 +65,7 @@ impl Raster {
                             source,
                             visible: false,
                             size: [0; 2],
-                            rim: [0; 4],
+                            rotation: 0,
                             inset: Vec::new(),
                             pixels: vec![],
                         },
@@ -74,8 +74,6 @@ impl Raster {
             }
         }
         let scale = out.pixels_per_point;
-        let line = ctx.style().visuals.window_stroke.color;
-        let rim = [line.b(), line.g(), line.r(), 255];
         for tile in self.tiles.values_mut() {
             tile.visible = false;
         }
@@ -101,7 +99,19 @@ impl Raster {
                     continue;
                 }
                 tile.visible = true;
-                if tile.size != [width, height] || tile.rim != rim {
+                let origin = mesh
+                    .vertices
+                    .iter()
+                    .min_by(|a, b| (a.pos.x + a.pos.y).total_cmp(&(b.pos.x + b.pos.y)))
+                    .unwrap()
+                    .uv;
+                let rotation = match (origin.x > 0.5, origin.y > 0.5) {
+                    (false, false) => 0,
+                    (false, true) => 1,
+                    (true, true) => 2,
+                    (true, false) => 3,
+                };
+                if tile.size != [width, height] || tile.rotation != rotation {
                     let src = &tile.source;
                     let raw =
                         image::RgbaImage::from_fn(src.width() as _, src.height() as _, |i, j| {
@@ -109,17 +119,24 @@ impl Raster {
                             let bg = ((255 - c.a()) as u16 * 27 / 255) as u8;
                             image::Rgba([c.b() + bg, c.g() + bg, c.r() + bg, 255])
                         });
+                    let raw = match rotation {
+                        1 => image::imageops::rotate90(&raw),
+                        2 => image::imageops::rotate180(&raw),
+                        3 => image::imageops::rotate270(&raw),
+                        _ => raw,
+                    };
                     let format = PixelType::U8x4;
                     let input =
                         Image::from_vec_u8(raw.width(), raw.height(), raw.into_raw(), format)?;
                     let mut output = Image::new(width as _, height as _, format);
                     let options = ResizeOptions::new()
                         .resize_alg(ResizeAlg::Convolution(FilterType::Bilinear))
+                        .fit_into_destination(None)
                         .use_alpha(false);
                     Resizer::new().resize(&input, &mut output, &options)?;
                     tile.pixels = output.into_vec();
                     tile.size = [width, height];
-                    tile.rim = rim;
+                    tile.rotation = rotation;
                     let radius =
                         (crate::waterfall::RADIUS * scale).min(width.min(height) as f32 * 0.5);
                     tile.inset.clear();
@@ -131,19 +148,6 @@ impl Raster {
                             0
                         };
                         tile.inset.push(x);
-                        let start = (y * width + x) * 4;
-                        let end = ((y + 1) * width - x) * 4;
-                        if start >= end {
-                            continue;
-                        }
-                        if y == 0 || y + 1 == height {
-                            for p in tile.pixels[start..end].chunks_exact_mut(4) {
-                                p.copy_from_slice(&rim)
-                            }
-                        } else {
-                            tile.pixels[start..start + 4].copy_from_slice(&rim);
-                            tile.pixels[end - 4..end].copy_from_slice(&rim);
-                        }
                     }
                 }
                 for row in top..bottom {

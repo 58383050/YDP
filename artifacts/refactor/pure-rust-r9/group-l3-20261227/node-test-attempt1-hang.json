@@ -1,0 +1,9 @@
+﻿{
+    "timestampUtc":  "2026-12-27T01:08:34.4249201Z",
+    "test":  "tests/integration/identity/1098-startup-pixiv-authorization.test.mjs",
+    "logBytes":  105538,
+    "pid":  44704,
+    "action":  "stop-stuck-node-test-child",
+    "parentPid":  35932,
+    "logMtimeUtc":  "2026-12-27T00:58:24.3560939Z"
+}

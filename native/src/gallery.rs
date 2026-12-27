@@ -1,3 +1,5 @@
+mod card;
+mod icons;
 mod manage;
 mod navigation;
 mod notices;
@@ -19,6 +21,7 @@ pub struct Gallery {
     detail: Option<u32>,
     offset: f32,
     visited: HashSet<u32>,
+    turns: std::collections::HashMap<u32, u8>,
     pub visible: usize,
     pub painted: usize,
     pub bar: Bar,
@@ -42,6 +45,7 @@ impl Gallery {
             detail: None,
             offset: 0.,
             visited: HashSet::new(),
+            turns: Default::default(),
             visible: 0,
             painted: 0,
             bar: Bar::default(),
@@ -133,6 +137,7 @@ impl Gallery {
     }
 
     fn reset(&mut self) {
+        self.bar.tiers = None;
         self.page = 0;
         self.detail = None;
         self.offset = 0.;
@@ -145,7 +150,7 @@ impl Gallery {
         let key = |k| ctx.input(|i| i.key_pressed(k));
         if !ctx.wants_keyboard_input() {
             if key(Key::Escape) {
-                if self.bar.panel.take().is_none() {
+                if self.bar.tiers.take().is_none() && self.bar.panel.take().is_none() {
                     if self.detail.take().is_none() {
                         self.bar.fullscreen = false
                     }
@@ -185,7 +190,27 @@ impl Gallery {
                 }
             }
         }
-        navigation::show(self, ctx);
+        let dy = if self.bar.panel.is_none() && self.detail.is_none() {
+            -ctx.input(|i| i.smooth_scroll_delta.y)
+        } else {
+            0.
+        };
+        if self.detail.is_none()
+            && self.bar.panel.is_none()
+            && ctx.input(|i| {
+                i.pointer.hover_pos().is_some_and(|pos| {
+                    pos.x >= i.screen_rect().right() - 4.
+                        && pos.x - i.pointer.delta().x < i.screen_rect().right() - 4.
+                })
+            })
+        {
+            self.bar.panel = Some(Panel::Notices);
+        }
+        if dy != 0. || self.detail.is_some() || self.bar.panel.is_some() {
+            self.bar.tiers = None;
+        }
+        navigation::track(self, ctx, dy);
+        let inset = navigation::show(self, ctx);
         let ids = self
             .data
             .pages
@@ -196,7 +221,10 @@ impl Gallery {
         self.visible = 0;
         let mut download = None;
         egui::CentralPanel::default().show(ctx, |ui| {
-            let area = ui.available_rect_before_wrap();
+            let mut area = ui.available_rect_before_wrap();
+            let top = area.top() + inset;
+            area.min.y = area.top() - 8.;
+            area.max.y += 8.;
             if ids.is_empty() {
                 ui.centered_and_justified(|ui| {
                     ui.label(if self.actions.ready() {
@@ -217,11 +245,20 @@ impl Gallery {
                     .and_then(|d| d.image.as_ref())
                     .or_else(|| self.cache.get(id))
                 {
+                    let turn = self.turns.get(&id).copied().unwrap_or_default();
                     let size = tex.size_vec2();
-                    let scale = (area.width() / size.x).min(area.height() / size.y);
-                    ui.put(
+                    let dims = if turn % 2 == 1 {
+                        vec2(size.y, size.x)
+                    } else {
+                        size
+                    };
+                    let scale = (area.size() / dims).min_elem();
+                    card::image(
+                        ui.painter(),
                         Rect::from_center_size(area.center(), size * scale),
-                        egui::Image::new(tex).fit_to_exact_size(size * scale),
+                        tex,
+                        false,
+                        turn,
                     );
                     self.painted = 1;
                 } else if self.cache.absent.contains(&id) {
@@ -231,48 +268,72 @@ impl Gallery {
                 return;
             }
             let (cards, total) =
-                waterfall::layout(self.data.display, area.width(), ids, &self.cache);
-            let limit = (total - area.height()).max(0.);
+                waterfall::layout(&self.data, ctx.screen_rect().width(), area.width(), ids);
+            let limit = (total + top - area.bottom()).max(0.);
             self.offset = scroll.map_or_else(
-                || (self.offset - ctx.input(|i| i.smooth_scroll_delta.y)).clamp(0., limit),
+                || (self.offset + dy).clamp(0., limit),
                 |fraction| fraction * limit,
             );
             let painter = ui.painter().with_clip_rect(area);
             for (id, rect) in cards {
-                let rect = rect.translate(area.min.to_vec2() - vec2(0., self.offset));
+                let rect = rect.translate(vec2(area.left(), top - self.offset));
                 if !area.intersects(rect) {
                     continue;
                 }
                 self.visible += 1;
 
-                let response =
-                    ui.interact(rect.intersect(area), ui.id().with(id), egui::Sense::click());
-                let accent = ui.visuals().hyperlink_color;
-                if response.hovered() {
+                for (spread, alpha) in [(3., 10), (2., 18), (1., 28)] {
                     painter.rect_stroke(
-                        rect.expand(1.),
-                        6,
-                        egui::Stroke::new(2.0f32, accent),
-                        egui::StrokeKind::Outside,
+                        rect.translate(vec2(0., 1.)).expand(spread),
+                        5,
+                        egui::Stroke::new(1.0f32, Color32::from_black_alpha(alpha)),
+                        egui::StrokeKind::Inside,
                     );
                 }
+                let response =
+                    ui.interact(rect.intersect(area), ui.id().with(id), egui::Sense::click());
+                let p = painter.with_clip_rect(rect.intersect(area));
+                let data = &self.data.cards[&id];
+                let turn = self.turns.get(&id).copied().unwrap_or_default();
                 if let Some(tex) = self.cache.get(id) {
                     self.painted += 1;
-                    painter.image(
-                        tex.id(),
-                        rect,
-                        Rect::from_min_max(Pos2::ZERO, Pos2::new(1., 1.)),
-                        Color32::WHITE,
-                    );
+                    card::image(&p, rect, tex, self.data.display.horizontal, turn);
                 } else {
-                    painter.rect_filled(rect, 5, ui.visuals().faint_bg_color);
-                    painter.text(
-                        rect.center(),
-                        egui::Align2::CENTER_CENTER,
-                        format!("#{id} · 暂无封面"),
-                        egui::FontId::proportional(13.),
-                        ui.visuals().weak_text_color(),
-                    );
+                    p.rect_filled(rect, 4, Color32::from_gray(220));
+                    if self.cache.absent.contains(&id) {
+                        p.text(
+                            rect.center(),
+                            egui::Align2::CENTER_CENTER,
+                            "暂无封面",
+                            egui::FontId::proportional(13.),
+                            Color32::DARK_GRAY,
+                        );
+                    }
+                }
+                card::overlay(
+                    &p,
+                    rect,
+                    data,
+                    self.data.display,
+                    self.data.downloads.get(&id).map(String::as_str),
+                );
+                if self.bar.panel.is_none()
+                    && (response.contains_pointer()
+                        || response.has_focus()
+                        || self.bar.tiers.is_some_and(|t| t.0 == id))
+                {
+                    let angle = self.turns.entry(id).or_default();
+                    if card::actions(
+                        ui,
+                        &p,
+                        rect,
+                        id,
+                        data.link.as_deref(),
+                        angle,
+                        &mut self.bar.tiers,
+                    ) {
+                        download = Some(id);
+                    }
                 }
                 if self.visited.contains(&id) {
                     painter.hline(
@@ -281,7 +342,7 @@ impl Gallery {
                         egui::Stroke::new(2.0f32, crate::theme::VISITED),
                     );
                 }
-                if response.clicked() {
+                if response.clicked() && self.bar.panel.is_none() {
                     self.detail = Some(id)
                 }
                 response.context_menu(|ui| {
@@ -294,29 +355,28 @@ impl Gallery {
             }
         });
         if self.bar.panel.is_none() {
-            egui::Area::new("filter".into())
-                .anchor(egui::Align2::RIGHT_BOTTOM, vec2(-16., -16.))
-                .show(ctx, |ui| {
-                    if self.detail.is_some() {
+            if self.detail.is_none() {
+                card::floating(self, ctx);
+            } else {
+                egui::Area::new("detail-download".into())
+                    .anchor(egui::Align2::RIGHT_BOTTOM, vec2(-16., -16.))
+                    .show(ctx, |ui| {
                         if ui.button("下载原图").clicked() {
-                            download = self.detail
+                            download = self.detail;
                         }
-                    } else if ui
-                        .button(if self.data.display.strict {
-                            "严格"
-                        } else {
-                            "宽松"
-                        })
-                        .clicked()
-                    {
-                        self.data.display.strict = !self.data.display.strict
-                    }
-                });
+                    });
+            }
         }
-        if let Some(id) = download {
+        let chosen = card::tier_menu(self, ctx);
+        if let Some(id) = chosen.map(|t| t.0).or(download) {
+            self.bar.tiers = None;
             self.bar.panel = Some(Panel::Downloads);
-            self.management
-                .download(&self.runtime, vec!["add".into(), id.to_string()])?;
+            let angle = u16::from(self.turns.get(&id).copied().unwrap_or_default()) * 90;
+            let mut args = vec!["add".into(), id.to_string(), format!("angle={angle}")];
+            if let Some((_, tier)) = chosen {
+                args.push(format!("tier={tier}"));
+            }
+            self.management.download(&self.runtime, args)?;
         }
         manage::show(self, ctx)?;
         if old != self.data.display {
