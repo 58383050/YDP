@@ -72,3 +72,53 @@ pub fn layout(data: &Snapshot, viewport: f32, width: f32, ids: &[u32]) -> (Vec<(
     }
     (cards, heights.into_iter().fold(0., f32::max))
 }
+
+// @state-holder The loaded page interval shares one geometry cache. A seek replaces
+// the interval. Appending leaves the document origin and the scroll offset intact.
+#[derive(Default)]
+pub struct Window {
+    pub first: usize,
+    key: Option<(usize, usize, u64, f32, crate::theme::Display)>,
+    cards: Vec<(u32, Rect)>,
+    bottoms: Vec<f32>,
+    total: f32,
+}
+
+impl Window {
+    pub fn position(
+        &mut self,
+        data: &Snapshot,
+        page: usize,
+        revision: u64,
+        width: f32,
+        viewport: f32,
+    ) -> f32 {
+        self.first = self.first.min(page);
+        let key = (self.first, page, revision, width, data.display);
+        if self.key != Some(key) {
+            let ids = data.pages[self.first..=page]
+                .iter()
+                .flatten()
+                .copied()
+                .collect::<Vec<_>>();
+            (self.cards, self.total) = layout(data, viewport, width, &ids);
+            self.bottoms.clear();
+            let mut bottom = 0f32;
+            for (_, rect) in &self.cards {
+                bottom = bottom.max(rect.bottom());
+                self.bottoms.push(bottom);
+            }
+            self.key = Some(key);
+        }
+        self.total
+    }
+
+    pub fn visible(&self, from: f32, to: f32) -> impl Iterator<Item = (u32, Rect)> + '_ {
+        let start = self.bottoms.partition_point(|y| *y < from);
+        self.cards[start..]
+            .iter()
+            .copied()
+            .take_while(move |(_, r)| r.top() <= to)
+            .filter(move |(_, r)| r.bottom() >= from)
+    }
+}

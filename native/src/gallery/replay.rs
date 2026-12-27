@@ -1,4 +1,23 @@
 use super::*;
+// Public replay targets are the actual visible labels in the previous painted frame.
+// They still send physical clicks, so a clipped or covered button cannot run its handler.
+fn collect(shape: &egui::Shape, clip: Rect, labels: &mut Vec<(String, Pos2)>) {
+    match shape {
+        egui::Shape::Text(text) => {
+            let hit = text.visual_bounding_rect().intersect(clip);
+            if hit.is_positive() {
+                labels.push((text.galley.text().to_owned(), hit.center()));
+            }
+        }
+        egui::Shape::Vec(shapes) => {
+            for child in shapes {
+                collect(child, clip, labels);
+            }
+        }
+        _ => {}
+    }
+}
+
 pub fn replay(
     data: (Snapshot, crate::runtime::Runtime),
     actions: &[String],
@@ -15,8 +34,51 @@ pub fn replay(
     let mut surface = crate::raster::Raster::default();
     let mut gallery = Gallery::new(&ctx, data)?;
     ctx.style_mut(|style| style.animation_time = 0.0);
+    let mut labels: Vec<(String, Pos2)> = vec![];
+    let mut links = Vec::new();
     for action in std::iter::once("start").chain(actions.iter().map(String::as_str)) {
+        let locate = |text: &str| {
+            labels
+                .iter()
+                .rev()
+                .find(|(name, _)| name == text)
+                .map(|(_, p)| *p)
+                .ok_or_else(|| format!("没有可见控件 {text}"))
+        };
+        // Probe the last frame without delivering another input or advancing its timers.
+        if let Some(names) = action.strip_prefix("visible=") {
+            let mut previous = f32::NEG_INFINITY;
+            for name in names.split('|') {
+                let y = locate(name)?.y;
+                if y <= previous {
+                    return Err(format!("显示顺序不符 {names}").into());
+                }
+                previous = y;
+            }
+            continue;
+        }
+        if let Some(name) = action.strip_prefix("absent=") {
+            if locate(name).is_ok() {
+                return Err(format!("意外显示 {name}").into());
+            }
+            continue;
+        }
+        // Observe the same outbound commands as the desktop host, without
+        // launching a browser or printing private destinations in replay logs.
+        if let Some(expected) = action.strip_prefix("url=") {
+            let matches = if expected.is_empty() {
+                links.is_empty()
+            } else {
+                links == [expected]
+            };
+            if !matches {
+                return Err(format!("外链目标不符，收到 {} 个打开请求", links.len()).into());
+            }
+            continue;
+        }
+        links.clear();
         let mut input = egui::RawInput {
+            max_texture_side: Some(crate::raster::MAX_SIDE),
             screen_rect: Some(Rect::from_min_size(
                 Pos2::ZERO,
                 vec2(width as _, height as _),
@@ -73,23 +135,49 @@ pub fn replay(
             "down" => Some(Key::ArrowDown),
             "left" => Some(Key::ArrowLeft),
             "right" => Some(Key::ArrowRight),
-            "toggle" => Some(Key::Space),
+            "select-all" => {
+                input.modifiers = egui::Modifiers::CTRL;
+                Some(Key::A)
+            }
+            "toggle" => {
+                if let Some(&(id, _, value)) = gallery.data.artists.first() {
+                    gallery.select(vec![(id, !value)], None)?;
+                }
+                None
+            }
             _ if action.starts_with("paste=") => {
                 input
                     .events
                     .push(egui::Event::Paste(action[6..].to_string()));
                 None
             }
-            _ if action.starts_with("click=") => {
-                let (x, y) = action[6..].split_once(',').ok_or("click=x,y")?;
-                let pos = egui::pos2(x.parse()?, y.parse()?);
+            _ if action.starts_with("click=")
+                || action.starts_with("shift-click=")
+                || action.starts_with("label=") =>
+            {
+                let pos = if let Some(text) = action.strip_prefix("label=") {
+                    locate(text)?
+                } else {
+                    let click = if let Some(click) = action.strip_prefix("shift-") {
+                        input.modifiers = egui::Modifiers::SHIFT;
+                        click
+                    } else {
+                        action
+                    };
+                    let (x, y) = click[6..].split_once(',').ok_or("click=x,y")?;
+                    let y = match y.strip_prefix('@') {
+                        Some(row) => locate(row)?.y,
+                        None => y.parse()?,
+                    };
+                    egui::pos2(x.parse()?, y)
+                };
                 input.events.push(egui::Event::PointerMoved(pos));
                 for pressed in [true, false] {
                     input.events.push(egui::Event::PointerButton {
                         pos,
                         button: egui::PointerButton::Primary,
                         pressed,
-                        modifiers: Default::default(),
+                        modifiers: input.modifiers,
                     });
                 }
                 None
@@ -103,26 +191,39 @@ pub fn replay(
                     physical_key: None,
                     pressed,
                     repeat: false,
-                    modifiers: Default::default(),
+                    modifiers: input.modifiers,
                 });
             }
         }
         let start = std::time::Instant::now();
         let mut settled = false;
         loop {
+            // A detail receipt can land at the end of paint, after the bottom
+            // panel was laid out. Only count frames painted with that detail.
+            let before = gallery.actions.detail.as_ref().map(|d| d.id);
             let mut result = Ok(());
             let output = ctx.run(input.take(), |ctx| result = gallery.paint(ctx, None));
             result?;
+            for command in &output.platform_output.commands {
+                if let egui::OutputCommand::OpenUrl(link) = command {
+                    links.push(link.url.clone());
+                }
+            }
             if render {
                 surface.paint(&ctx, output.clone(), &mut pixels, width, height)?
             }
             if gallery.ready()
                 && gallery.management.ready()
+                && before == gallery.actions.detail.as_ref().map(|d| d.id)
                 && ctx.input(|i| i.smooth_scroll_delta.y == 0.)
             {
                 if !settled {
                     settled = true;
                     continue;
+                }
+                labels.clear();
+                for item in &output.shapes {
+                    collect(&item.shape, item.clip_rect, &mut labels);
                 }
                 let meshes = ctx.tessellate(output.shapes, output.pixels_per_point);
                 let textured = meshes.iter().any(|p| match &p.primitive {
@@ -142,6 +243,9 @@ pub fn replay(
                 );
                 break;
             }
+            // Opening a nested panel can start an async load on the next paint.
+            // Its first ready frame must settle again before we sample controls.
+            settled = false;
             if start.elapsed().as_secs() > 4 {
                 return Err("decode timeout".into());
             }

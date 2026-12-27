@@ -1,0 +1,94 @@
+{
+    "results":  [
+                    {
+                        "id":  "rust-test",
+                        "command":  [
+                                        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                        "test",
+                                        "--release",
+                                        "--locked",
+                                        "--manifest-path",
+                                        "native/Cargo.toml",
+                                        "--no-fail-fast",
+                                        "--",
+                                        "--nocapture"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  101,
+                        "durationMs":  10212,
+                        "stdoutBytes":  0,
+                        "stderrBytes":  1568,
+                        "tail":  [
+                                     "    |                                ^^^^^^^ required by this bound in `Row::\u003c\u0027_\u003e::get`",
+                                     "",
+                                     "error[E0609]: no field `line_scroll_speed` on type `eframe::egui::input_state::InputOptions`",
+                                     "   --\u003e src\\theme.rs:182:41",
+                                     "    |",
+                                     "182 |     ctx.options_mut(|o| o.input_options.line_scroll_speed = 100.);",
+                                     "    |                                         ^^^^^^^^^^^^^^^^^ unknown field",
+                                     "    |",
+                                     "    = note: available fields are: `max_click_dist`, `max_click_duration`, `max_double_click_delay`",
+                                     "",
+                                     "Some errors have detailed explanations: E0277, E0609.",
+                                     "For more information about an error, try `rustc --explain E0277`.",
+                                     "error: could not compile `r275-lab` (bin \"r275-lab\") due to 2 previous errors",
+                                     "warning: build failed, waiting for other jobs to finish..."
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-20261227\\logs\\rust-test.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-20261227\\logs\\rust-test.stderr.log"
+                    },
+                    {
+                        "id":  "rust-native-l0-build",
+                        "command":  [
+                                        "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                                        "build",
+                                        "--release",
+                                        "--locked",
+                                        "--manifest-path",
+                                        "native/Cargo.toml",
+                                        "--bin",
+                                        "native-l0"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  0,
+                        "durationMs":  2071,
+                        "stdoutBytes":  0,
+                        "stderrBytes":  62,
+                        "tail":  [
+                                     "Finished `release` profile [optimized] target(s) in 1.00s"
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-20261227\\logs\\rust-native-l0-build.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-20261227\\logs\\rust-native-l0-build.stderr.log"
+                    },
+                    {
+                        "id":  "rust-native-l0",
+                        "command":  [
+                                        "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe",
+                                        "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope.txt"
+                                    ],
+                        "cwd":  "D:\\tmp\\r275-l2-runner",
+                        "status":  0,
+                        "durationMs":  1467,
+                        "stdoutBytes":  3853,
+                        "stderrBytes":  0,
+                        "tail":  [
+                                     "native/tests/latency.rs 6559 OK",
+                                     "native/tests/login.rs 4686 OK",
+                                     "native/tests/loopback/mod.rs 591 OK",
+                                     "native/tests/matrix.rs 12165 OK",
+                                     "native/tests/pairs_pixels.rs 3317 OK",
+                                     "native/tests/pairs_round.rs 16049 OK",
+                                     "native/tests/projection.rs 5196 OK",
+                                     "native/tests/review.rs 10172 OK",
+                                     "native/tests/review_misc.rs 12321 OK",
+                                     "native/tests/scale.rs 3022 OK",
+                                     "native/tests/static_formats.rs 4772 OK",
+                                     "native/tests/storage.rs 13142 OK",
+                                     "native/tests/storage_full.rs 10570 OK",
+                                     "native/tests/storage_package.rs 18478 OK"
+                                 ],
+                        "log":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-20261227\\logs\\rust-native-l0.stdout.log",
+                        "errLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-20261227\\logs\\rust-native-l0.stderr.log"
+                    }
+                ]
+}

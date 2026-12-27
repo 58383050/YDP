@@ -11,7 +11,8 @@ use std::{
 
 type Frame = std::result::Result<Option<ColorImage>, String>;
 
-fn decode(id: u32) -> Frame {
+const CAP: usize = 10 * 1024 * 1024;
+fn decode(id: u32, edge: u32) -> Frame {
     let path = r275_lab::media::cover_path(id.into(), None).map_err(|e| e.to_string())?;
     let frame = match r275_lab::media::load(path, 2048) {
         Ok(frame) => frame,
@@ -23,8 +24,8 @@ fn decode(id: u32) -> Frame {
         }
         Err(e) => return Err(e.to_string()),
     };
-    let pixels = if frame.width() > 240 || frame.height() > 240 {
-        frame.thumbnail(240, 240)
+    let pixels = if frame.width() > edge || frame.height() > edge {
+        frame.thumbnail(edge, edge)
     } else {
         frame
     }
@@ -39,11 +40,12 @@ fn decode(id: u32) -> Frame {
 // Only sync() mutates it. Dropping the receiver releases the bounded worker.
 pub struct Cache {
     handles: HashMap<u32, (TextureHandle, u64)>,
-    request: mpsc::Sender<(usize, Vec<u32>)>,
+    request: mpsc::Sender<(usize, u32, Vec<u32>)>,
     ready: mpsc::Receiver<(usize, u32, Frame)>,
     generation: Arc<AtomicUsize>,
     pub absent: std::collections::HashSet<u32>,
     wanted: Vec<u32>,
+    edge: u32,
     tick: u64,
     pub bytes: usize,
     pub uploads: usize,
@@ -52,17 +54,17 @@ pub struct Cache {
 
 impl Cache {
     pub fn new(ctx: egui::Context) -> Self {
-        let (request, rx) = mpsc::channel::<(usize, Vec<u32>)>();
+        let (request, rx) = mpsc::channel::<(usize, u32, Vec<u32>)>();
         let (tx, ready) = mpsc::sync_channel(11);
         let generation = Arc::new(AtomicUsize::new(0));
         let latest = generation.clone();
         thread::spawn(move || {
-            for (epoch, ids) in rx {
+            for (epoch, edge, ids) in rx {
                 for id in ids {
                     if latest.load(Ordering::Acquire) != epoch {
                         break;
                     }
-                    if tx.send((epoch, id, decode(id))).is_err() {
+                    if tx.send((epoch, id, decode(id, edge))).is_err() {
                         return;
                     }
                     ctx.request_repaint();
@@ -76,6 +78,7 @@ impl Cache {
             generation,
             absent: Default::default(),
             wanted: vec![],
+            edge: 240,
             tick: 0,
             bytes: 0,
             uploads: 0,
@@ -94,17 +97,29 @@ impl Cache {
         self.bytes = 0;
         self.generation.fetch_add(1, Ordering::AcqRel);
     }
+    pub fn ready(&self) -> bool {
+        self.wanted
+            .iter()
+            .all(|id| self.handles.contains_key(id) || self.absent.contains(id))
+    }
     pub fn request(&mut self, ids: &[u32]) -> crate::Result<()> {
+        if ids.len() * 4 * (self.edge as usize).pow(2) > CAP {
+            self.edge = ((CAP / 4 / ids.len()) as f64).sqrt().floor().max(1.) as u32;
+            self.refresh();
+        } else if self.edge < 240 && ids.len() <= crate::sample::PAGE_SIZE / 2 {
+            self.edge = 240;
+            self.refresh();
+        }
         if ids != self.wanted {
             let epoch = self.generation.fetch_add(1, Ordering::AcqRel) + 1;
             self.wanted = ids.to_vec();
-            self.absent.clear();
+            self.absent.retain(|id| ids.contains(id));
             let missing = ids
                 .iter()
                 .copied()
-                .filter(|id| !self.handles.contains_key(id))
+                .filter(|id| !self.handles.contains_key(id) && !self.absent.contains(id))
                 .collect();
-            self.request.send((epoch, missing))?;
+            self.request.send((epoch, self.edge, missing))?;
         }
         Ok(())
     }
@@ -129,7 +144,6 @@ impl Cache {
                 continue;
             };
             let cost = pixels.pixels.len() * 4;
-            const CAP: usize = 10 * 1024 * 1024;
             while self.bytes + cost > CAP {
                 let victim = *self
                     .handles

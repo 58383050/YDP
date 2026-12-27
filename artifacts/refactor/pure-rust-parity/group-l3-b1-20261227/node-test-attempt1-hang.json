@@ -1,0 +1,13 @@
+﻿{
+    "logMtimeUtc":  "2026-12-27T03:04:44.5468302Z",
+    "observedAt":  "2026-12-27T03:11:09.7175526Z",
+    "processId":  44280,
+    "logBytes":  114488,
+    "cpuSeconds":  2.140625,
+    "listener":  {
+                     "LocalAddress":  "127.0.0.1",
+                     "LocalPort":  2415,
+                     "OwningProcess":  44280
+                 },
+    "file":  "tests/integration/identity/1098-yande-corroboration.test.mjs"
+}

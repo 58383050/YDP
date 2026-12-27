@@ -1,3 +1,4 @@
+pub(crate) mod new_site;
 use crate::Result;
 use image::{Rgb, RgbImage};
 use rusqlite::{Connection, OpenFlags};
@@ -85,10 +86,14 @@ pub struct Card {
     pub source: Option<String>,
     pub resolution: Option<String>,
     pub link: Option<String>,
+    pub pid: Option<String>,
+    pub backlink: Option<String>,
     pub group: usize,
 }
 
 pub struct Snapshot {
+    pub new_site: std::collections::HashMap<i64, new_site::Summary>,
+    pub only: Option<i64>,
     pub downloads: std::collections::HashMap<u32, String>,
     pub cards: std::collections::HashMap<u32, Card>,
     pub converting: bool,
@@ -107,6 +112,9 @@ pub fn reader() -> Result<Connection> {
 
 impl Snapshot {
     pub fn open() -> Result<Self> {
+        Self::scoped(None)
+    }
+    pub(crate) fn scoped(only: Option<i64>) -> Result<Self> {
         let db = reader()?;
         db.execute_batch("PRAGMA cache_size=-4096; BEGIN")?;
         let version: i32 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
@@ -126,8 +134,9 @@ impl Snapshot {
             let (id, selected) = row?;
             artists.push((id, policy.display_name(&db, id)?, selected));
         }
-        let mut query = db.prepare(
-            "WITH current AS (
+        let new_site = new_site::summaries(&db)?;
+        let mut query = db.prepare(&format!(
+            "WITH unread AS ({}), current AS (
                 SELECT s.artist_id,(SELECT id FROM similarity_round r
                 WHERE r.artist_id=s.artist_id AND status='completed'
                 ORDER BY completed_seq DESC LIMIT 1) AS id FROM artist_selection s
@@ -139,6 +148,7 @@ impl Snapshot {
                 FROM artist_selection s JOIN crawl_work w ON w.artist_id=s.artist_id
                 LEFT JOIN members m ON m.work_id=w.work_id AND m.artist_id=w.artist_id
                 WHERE w.release_state IN ('released','partial_released')
+                AND (?5 IS NULL OR w.id IN (SELECT id FROM unread WHERE artist_id=?5))
                 AND (NOT ?3 OR EXISTS(SELECT 1 FROM work_version v WHERE v.work_id=w.work_id AND allowed_size(v.resolution)))
                 AND (NOT ?4 OR NOT EXISTS(SELECT 1 FROM work_meta m WHERE m.work_id=w.work_id AND blocked(m.tags_json)))
                 AND NOT EXISTS(SELECT 1 FROM work_version v JOIN local_file f ON f.version_id=v.id
@@ -146,7 +156,7 @@ impl Snapshot {
                 GROUP BY w.work_id
             ), keys AS (SELECT work_id FROM shown UNION SELECT anchor FROM shown),
             picked AS MATERIALIZED (
-                SELECT k.work_id,src.source,src.source_pid,src.posted_at,site.target_domain,pr.key AS priority
+                SELECT k.work_id,src.source,src.source_pid,src.origin_url,src.posted_at,site.target_domain,pr.key AS priority
                 FROM keys k LEFT JOIN work_source src ON src.id=(
                 SELECT t.id FROM work_source t JOIN json_each(?2) p ON p.value=t.source
                 WHERE t.work_id=k.work_id AND t.status='available'
@@ -156,24 +166,30 @@ impl Snapshot {
             SELECT a.work_id,a.anchor,card.source,card.source_pid,card.target_domain,
                 (SELECT resolution FROM work_version v WHERE v.work_id=a.work_id
                  AND v.source=card.source AND v.source_pid=card.source_pid
-                 AND (NOT ?3 OR allowed_size(v.resolution)) ORDER BY v.id LIMIT 1)
+                 AND (NOT ?3 OR allowed_size(v.resolution)) ORDER BY v.id LIMIT 1),card.origin_url
             FROM shown a JOIN work u ON u.id=a.anchor
             JOIN picked sort ON sort.work_id=a.anchor JOIN picked card ON card.work_id=a.work_id
-            ORDER BY coalesce(sort.posted_at,u.created_at),sort.priority,a.anchor,a.work_id",
-        )?;
+            ORDER BY coalesce(sort.posted_at,u.created_at),sort.priority,
+                CAST(sort.source_pid AS INTEGER),a.anchor,a.work_id",new_site::UNREAD))?;
         let mut cards = std::collections::HashMap::new();
         let mut chunks: Vec<(u32, Vec<u32>)> = vec![];
         for row in query.query_map(
-            rusqlite::params![display.strict, policy.image_order()?, sizes, blocked],
+            rusqlite::params![display.strict, policy.image_order()?, sizes, blocked, only],
             |r| {
                 let source: Option<String> = r.get(2)?;
-                let link = post_url(source.as_deref(), r.get(3)?, r.get(4)?);
+                let pid: Option<String> = r.get(3)?;
+                let link = post_url(source.as_deref(), pid.as_deref(), r.get(4)?);
+                let backlink = r
+                    .get::<_, Option<String>>(6)?
+                    .filter(|s| s.starts_with("https://"));
                 Ok((
                     r.get::<_, u32>(0)?,
                     r.get::<_, u32>(1)?,
                     Card {
                         source,
                         link,
+                        pid,
+                        backlink,
                         resolution: r.get(5)?,
                         group: 1,
                     },
@@ -209,6 +225,8 @@ impl Snapshot {
             |r| r.get(0),
         )?;
         Ok(Self {
+            new_site,
+            only,
             cards,
             downloads,
             pages,
@@ -220,21 +238,29 @@ impl Snapshot {
     }
 }
 
-fn post_url(site: Option<&str>, pid: Option<String>, domain: Option<String>) -> Option<String> {
+fn post_url(site: Option<&str>, pid: Option<&str>, domain: Option<String>) -> Option<String> {
+    let id = pid.filter(|v| !v.is_empty())?;
+    let mut url = url::Url::parse(&domain?).ok()?;
+    if url.scheme() != "https" || !url.username().is_empty() || url.password().is_some() {
+        return None;
+    }
     let path = match site? {
         "Y" | "S" => "post/show",
         "P" => "artworks",
         "D" => "posts",
+        "G" | "R34" => {
+            url.set_path("/index.php");
+            url.query_pairs_mut()
+                .extend_pairs([("page", "post"), ("s", "list")])
+                .append_pair("tags", &format!("id:{id}"));
+            return Some(url.into());
+        }
         _ => return None,
     };
-    let id = pid.filter(|v| !v.is_empty())?;
-    let mut url = url::Url::parse(&domain?).ok()?;
-    if url.scheme() != "https" {
-        return None;
-    }
     url.path_segments_mut()
         .ok()?
+        .clear()
         .extend(path.split('/'))
-        .push(&id);
+        .push(id);
     Some(url.into())
 }

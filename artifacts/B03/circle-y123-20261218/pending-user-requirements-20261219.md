@@ -846,3 +846,41 @@
 - **WARNING**　字体、图标、阴影和顶栏透底仍有差异，未逐像素验收。收窄前中间版 gallery 9/10，新增等高列断言由第 4 列修正为第 6 列，尚未复跑。中间版新构建首启单次 1096.864 ms，进程创建 974.972 ms。短采样未确认回闲。历史屏幕间隔 P99 9.413 ms，本轮无最终版 <8 ms 结论。
 - **Group L3 指定门禁 PASS（2026-12-27）**　[事实报告](../../refactor/pure-rust-r9/group-l3-report.md)。固定复用 `D:\tmp\r275-l2-runner`，scope-only 增量同步 103 项（15 复制、88 一致），B02/B04/B07 规则输入只读且前后哈希未变；结构/构建 16/16，20KB 违规 0，verify-readers PASS，native-l0 103/103，Rust 全量 116/116。全核 Node `4313 tests / 4307 pass / 5 fail / 1 skipped`，仅 5 个计时/共享状态敏感失败文件串行复跑 `10/10` 通过，保留 WARNING；未启动或重启生产服务，未改生产库，未提交、未发布。
 - **WARNING / 未验收**　全核 Node 原始退出码 1，5 个失败文件串行通过；唯一跳过项为未配置真实 X cookie 的 504 用例。浏览器 E2E、真实桌面 T+ 采样、逐像素视觉、最终性能、管理建议、完整仪表盘、多页等价和实站授权链仍未验。
+
+
+### 2026-12-27 · 纯 Rust 原版交互与功能恢复 · 基线 `ece8050`
+
+- **已完成**　[源码范围、缺口和 Group 交接](../../refactor/pure-rust-parity/astra-report.md) · [同步清单](../../refactor/pure-rust-parity/scope.txt)。调整原生瀑布流、画师选择与新站图、快捷键、抽屉焦点、通知跳转、账号状态、详情大图与设置。新增五条行为用例，尚未执行。
+- **本轮实测**　[native-l0 110/110](../../refactor/pure-rust-parity/native-l0.txt)，[仓库 L0 PASS](../../refactor/pure-rust-parity/l0/report.md)，两项退出码均为 0。通用尺寸检查 checked=0，Rust 文件由 native-l0 覆盖。按当前用户限定，Astra 未构建业务 EXE，未跑其他测试及压测。
+- **进行中 / WARNING**　1:1 手感未实测。画师完整搜索与来源、批量写入失败语义、多页和全站高清、恢复审核、完整仪表盘、管理包及并发恢复仍有缺口或待验。全站实测 0/18，目前仅 Bilibili 有原生授权链。
+- **阻塞 / 待裁决**　其余站点需要对应授权交付与登记条件。若外部托管登录需改变单进程边界，待用户裁决。**未验收、未发布、未提交**。下一步由 Group L3 隔离构建、执行行为与回归验证、实机对照并保留失败证据。未改生产服务、数据库和快捷方式。
+- **2026-12-27 · 编译修复完成**　[Group L3 原记录](../../refactor/pure-rust-parity/group-l3-report.md) 中 E0277、E0609 已修复。[本轮报告](../../refactor/pure-rust-parity/astra-fix-report.md)记录 cargo check、native-l0 110/110 和仓库 L0 均通过。按用户限定未跑全量测试或压测。原 L3 失败和 WARNING 保留，未验收、未发布、未提交。后续获准复核时按[修复后清单](../../refactor/pure-rust-parity/astra-fix-20261227/scope.txt)同步，Release 构建和运行行为仍待验证。
+
+
+### 2026-12-27 · 纯 Rust 契约迁移 B1 · 基线 ece8050 加 parity 工作树
+
+- **已完成**　[本批报告](../../refactor/pure-rust-parity/astra-test-migration-b1.md) · [同步清单](../../refactor/pure-rust-parity/scope-b1.txt)。目录表单改用可见文字定位、真实指针事件及跨进程监控回执，保留 6 秒回环期限，新增缺出口负例。新增 29 个画师、通知、账号、详情、相似度、下载及管理包契约。原版测试保留。
+- **本轮实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b1/cargo-check-final.log)、[native-l0 118/118](../../refactor/pure-rust-parity/astra-b1/native-l0.log)、[仓库 L0](../../refactor/pure-rust-parity/astra-b1/l0/report.md) 均退出 0。首次误配链接器退出 101，已按 Group 配置恢复 rust-lld。通用尺寸 checked=0，Rust 文件由 native-l0 覆盖。
+- **进行中 / 阻塞**　[原 L3 120/121](../../refactor/pure-rust-parity/group-l3-recheck-report.md) 仍待 Group 运行复核，保留 Node 并发 WARNING。[逐例映射](../../refactor/pure-rust-parity/astra-b1/contracts.csv)关联[2313 条索引](../../refactor/pure-rust-parity/astra-b1/ea-index.csv)中 53 条的部分行为，2260 条本批未映射。未运行行为测试或压测。下一步由 Group 按新清单隔离同步并复核 combined 和 parity，继续补齐实站授权、审核、多页原图、并发和恢复等缺口。无新增待裁决，未验收、未提交、未发布，未触生产服务和数据库。
+
+
+### 2026-12-27 · 纯 Rust 契约迁移 B2 · ece8050 加 parity / B1 工作树
+
+- **已完成**　[本批报告](../../refactor/pure-rust-parity/astra-test-migration-b2.md) · [同步清单](../../refactor/pure-rust-parity/scope-b2.txt)。修正通知退出后按钮焦点拦截 A 键、详情回放采帧和 EA-521 首启亮色。保留原 A01 流程并加强断言。新增 44 条多页原图、审核杂图、备份导入恢复、并发重扫、设置和快捷键契约。[逐例表](../../refactor/pure-rust-parity/astra-b2/contracts.csv)中 43 条部分关联 60 个 EA，另 1 条原生缩放回归。[两批索引](../../refactor/pure-rust-parity/astra-b2/ea-index.csv)累计关联 110/2313，未计作通过。
+- **本轮实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b2/cargo-check-final.log) 退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b2/native-l0.log) 124/124，[仓库 L0](../../refactor/pure-rust-parity/astra-b2/l0/report.md) PASS。通用尺寸检查 checked=0，Rust 由 native-l0 覆盖。未跑行为测试或压测。
+- **阻塞 / WARNING**　[Group B1 全量 150/151](../../refactor/pure-rust-parity/group-l3-b1-report.md) 的 A01 稳定失败待运行复核，串行“相似 #2”偶发缺失和历史 Node 并发 WARNING 保留。**进行中**　Group 按 B2 清单隔离同步并执行 Rust 全量，本批起不跑 Node 全量。多页独立卡片、全站高清、跨轮自动恢复、导入停发和实站授权仍待补齐。无新增待裁决，未验收、未发布、未提交，未触生产服务和数据库。
+
+
+### 2026-12-27 · 纯 Rust 契约迁移 B3 · ece8050 加 parity / B1 / B2 工作树
+
+- **已完成**　[本批报告](../../refactor/pure-rust-parity/astra-test-migration-b3.md) · [同步清单](../../refactor/pure-rust-parity/scope-b3.txt)。修正审核标题额外显示 JSON 引号的问题，按审核记录 ID 隔离证据展开状态，保留两条原失败用例和精确匹配。新增 50 条审核归档、来源暂缓与导入、通知、瀑布流预览和下载归档契约。[逐例表](../../refactor/pure-rust-parity/astra-b3/contracts.csv)部分关联 62 条 EA，其中新增关联 40 条。[三批索引](../../refactor/pure-rust-parity/astra-b3/ea-index.csv)累计部分关联 150/2313，未计作通过。
+- **本轮实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b3/cargo-check-final.log) 退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b3/native-l0.log) 129/129，[仓库 L0](../../refactor/pure-rust-parity/astra-b3/l0/report.md) PASS。通用尺寸检查 checked=0，Rust 由 native-l0 覆盖。未运行行为测试、全量测试或压测。
+- **阻塞 / 进行中**　[Group B2 全量 193/195](../../refactor/pure-rust-parity/group-rust-b2-report.md) 的两条审核失败待修复后运行复核。下一步由 Group 按 B3 清单隔离同步并执行 Rust 全量。**WARNING**　保留历史相似成员按钮偶发缺失和 Node 并发记录。尚余 2163 条 EA 未映射，多页独立卡片、全站高清、跨轮续扫、导入停发和实站授权仍待补齐。无新增待裁决，未验收、未发布、未提交，未触生产服务和数据库。
+- **Group B3 纯 Rust 门禁 FAIL（2026-12-27）**　[事实报告](../../refactor/pure-rust-parity/group-rust-b3-report.md)。固定复用 `D:\tmp\r275-l2-runner`，按 [scope-b3.txt](../../refactor/pure-rust-parity/scope-b3.txt) 增量同步 129 项（复制 8、不变 121，extras/missing 均 0），门禁前后 129/129 哈希一致；20,000 B 超限 0（最大 `native/tests/download.rs` 19,621 B）；`native-l0` 129/129；Rust release 编译通过；全量 Rust 242/245（`parity` 99/102），3 个 B3 新增用例（feed 2、reader 1）在全量、单线程和精确单测稳定失败；B2 两条原审核失败与新增相近编号 decisions 用例均已通过。未跑 Node 测试，未改生产库、未启停服务、未提交未发布。
+
+
+### 2026-12-27 · 纯 Rust 契约迁移 B4 · ece8050 加 parity / B1–B3 工作树
+
+- **已完成**　[本批报告](../../refactor/pure-rust-parity/astra-test-migration-b4.md) · [同步清单](../../refactor/pure-rust-parity/scope-b4.txt)。B04 返回既有分组原因，页码编辑器 Esc 按释放前焦点处理，保留三条原失败断言。迁移 seq 666/667 时另修正同时间同来源按平台作品 ID 数值打破并列。新增 60 条诊断与通知、页码和预览、原站外链、相似度、来源与筛选契约。[逐例表](../../refactor/pure-rust-parity/astra-b4/contracts.csv)部分关联 89 条 EA，新增关联 63 条。[四批索引](../../refactor/pure-rust-parity/astra-b4/ea-index.csv)累计部分关联 213/2313，未计作通过。
+- **本轮实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b4/cargo-check-final.log)、[native-l0 134/134](../../refactor/pure-rust-parity/astra-b4/native-l0.log)、[仓库 L0](../../refactor/pure-rust-parity/astra-b4/l0/report.md) 均退出 0。通用尺寸 checked=0，Rust 由 native-l0 覆盖。未运行行为测试、全量测试或压测。
+- **进行中**　[Group B4 纯 Rust 门禁 PASS（2026-12-27）](../../refactor/pure-rust-parity/group-rust-b4-report.md)：固定复用 `D:\tmp\r275-l2-runner`，按 [scope-b4.txt](../../refactor/pure-rust-parity/scope-b4.txt) 增量同步 134 项（复制 12、不变 122，extras/missing 均 0），门禁前后 134/134 哈希一致；20,000 B 超限 0（最大 `native/tests/download.rs` 19,621 B）；`native-l0` 134/134；Rust release 编译通过；Rust 全量 305/305（`parity` 162/162），[B3 报告](../../refactor/pure-rust-parity/group-rust-b3-report.md) 中 feed 两条与 reader 一条原失败均已转绿。另有 2100 条 EA 未映射。**WARNING**　保留相似成员按钮偶发缺失与 Node 并发记录。缺日期排序、多页独立卡片、全站高清、跨轮续扫、导入停发、实站授权和视觉仍待核对。无新增待裁决，未验收、未提交、未发布，未触生产服务和数据库。

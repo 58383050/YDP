@@ -11,12 +11,27 @@ pub(super) struct Form {
 
 pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
     let m = &mut g.management;
+    if let Some(task) = m.target.task["task"].as_object() {
+        ui.strong(format!(
+            "任务 #{} · 画师 #{}",
+            m.target.task["id"].as_str().unwrap_or_default(),
+            task["artist"]
+        ));
+        ui.label(format!(
+            "状态 {} · 失败 {} 次",
+            task["state"].as_str().unwrap_or_default(),
+            task["failures"]
+        ));
+        if ui.button("收起详情").clicked() {
+            m.target.task = Value::Null;
+        }
+    }
     let form = &mut m.catalog;
     ui.strong("目录任务");
     ui.weak("使用同一批次、账号和端口继续断点。只处理已纳入抓取范围的画师。");
     ui.horizontal(|ui| {
         ui.label("批次名");
-        ui.text_edit_singleline(&mut form.batch);
+        ui.add(egui::TextEdit::singleline(&mut form.batch).hint_text("输入批次名"));
     });
     ui.horizontal(|ui| {
         ui.label("账号 ID");

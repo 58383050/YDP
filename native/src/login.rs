@@ -28,11 +28,43 @@ fn uid(raw: &str) -> Result<u64> {
         .ok_or("需要有效的数字 UID")?)
 }
 
+fn vault() -> Vault {
+    Vault("r275-authorization.sqlite3".into())
+}
+
+/// Only identifiers are returned. Credentials remain in the per-instance vault.
+pub fn bindings() -> Result<Vec<u64>> {
+    let vault = vault();
+    if !vault.0.try_exists()? {
+        return Ok(Vec::new());
+    }
+    let db =
+        rusqlite::Connection::open_with_flags(vault.0, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let mut q = db.prepare(
+        "SELECT binding FROM simulation WHERE binding LIKE 'BILIBILI:%:0' ORDER BY binding",
+    )?;
+    let mut ids = vec![];
+    for binding in q.query_map([], |r| r.get::<_, String>(0))? {
+        let binding = binding?;
+        if let Some(id) = binding
+            .strip_prefix("BILIBILI:")
+            .and_then(|s| s.strip_suffix(":0"))
+        {
+            ids.push(uid(id)?);
+        }
+    }
+    Ok(ids)
+}
+
 pub fn command(args: &[String]) -> crate::Result<()> {
+    execute(args).map(|_| ())
+}
+
+pub fn execute(args: &[String]) -> Result<Option<u64>> {
     let (site, expected, action) = match args {
         [action, site] if action == "info" => {
             println!("{}", entry(site)?);
-            return Ok(());
+            return Ok(None);
         }
         [site] => (site, None, "scan"),
         [site, id] => (site, Some(uid(id)?), "scan"),
@@ -45,7 +77,7 @@ pub fn command(args: &[String]) -> crate::Result<()> {
     if site != "BILIBILI" {
         return Err(format!("该站暂不支持原生自动授权，限制见 {row}").into());
     }
-    let vault = Vault("r275-authorization.sqlite3".into());
+    let vault = vault();
     if let ("forget", Some(id)) = (action, expected) {
         if !vault
             .forget(&target(id).binding())
@@ -54,7 +86,7 @@ pub fn command(args: &[String]) -> crate::Result<()> {
             return Err("未找到本地授权".into());
         }
         println!("BILIBILI local binding removed");
-        return Ok(());
+        return Ok(None);
     }
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
@@ -67,12 +99,12 @@ pub fn command(args: &[String]) -> crate::Result<()> {
         runtime
             .block_on(async { bilibili::verify(&bilibili::client()?, &saved, Some(id)).await })?;
         println!("BILIBILI verified");
-        return Ok(());
+        return Ok(Some(id));
     }
     let endpoint = row.split('\t').nth(3).ok_or("站点入口缺失")?;
-    runtime.block_on(authorize(&vault, endpoint, expected))?;
+    let id = runtime.block_on(authorize(&vault, endpoint, expected))?;
     println!("BILIBILI verified committed closed");
-    Ok(())
+    Ok(Some(id))
 }
 
 fn entry(site: &str) -> Result<&'static str> {
@@ -118,7 +150,7 @@ async fn cancelled(window: &Window) {
     }
 }
 
-async fn authorize(vault: &Vault, endpoint: &str, expected: Option<u64>) -> Result<()> {
+async fn authorize(vault: &Vault, endpoint: &str, expected: Option<u64>) -> Result<u64> {
     let window = Window::open()?;
     loop {
         let result = tokio::select! {
@@ -145,7 +177,10 @@ async fn authorize(vault: &Vault, endpoint: &str, expected: Option<u64>) -> Resu
                 .map_err(|_| "无法加密或提交授权，原账号未更改".into())
         });
         match result {
-            Ok(_) => return window.close(),
+            Ok(account) => {
+                window.close()?;
+                return Ok(account.uid);
+            }
             Err(error) if window.retry(&error.to_string()) => continue,
             Err(error) => return Err(error),
         }

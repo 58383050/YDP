@@ -84,12 +84,23 @@ async fn fetch(
     mut busy: watch::Receiver<bool>,
 ) -> Result<u64> {
     let mut response = route.send(url, busy.clone()).await?;
+    let mut file = File::create_new(files::part(id))?;
+    let size = receive(&mut response, &mut file, p, &mut busy).await?;
+    file.sync_all()?;
+    Ok(size)
+}
+
+async fn receive(
+    response: &mut reqwest::Response,
+    output: &mut impl Write,
+    p: &Progress,
+    busy: &mut watch::Receiver<bool>,
+) -> Result<u64> {
     let length = response.content_length();
     if length.is_some_and(|n| n > 128 << 20) {
         return Err("original too large for decoder".into());
     }
     p.total.store(length.unwrap_or_default(), Ordering::Relaxed);
-    let mut file = File::create_new(files::part(id))?;
     let mut size = 0;
     loop {
         busy.wait_for(|held| !*held)
@@ -101,15 +112,36 @@ async fn fetch(
         if size + chunk.len() as u64 > 128 << 20 {
             return Err("original too large for decoder".into());
         }
-        file.write_all(&chunk)?;
+        output.write_all(&chunk)?;
         size += chunk.len() as u64;
         p.received.store(size, Ordering::Relaxed);
     }
     if size == 0 || length.is_some_and(|v| v != size) {
         return Err("download_incomplete".into());
     }
-    file.sync_all()?;
     Ok(size)
+}
+
+/// A preview never creates a download task, a library file or a completion receipt.
+pub async fn preview(
+    db: &Connection,
+    work: u32,
+    site: &str,
+) -> Result<Option<image::DynamicImage>> {
+    if let Some(local) = files::original(db, work)? {
+        return Ok(Some(local));
+    }
+    let page = super::naming::Page::read(db, work.into(), 0, Some(site))?;
+    let Some(url) = page.origin.filter(|_| page.available) else {
+        return Ok(None);
+    };
+    let route = Route::read(db, &url, site)?;
+    let format = kind(&route.ext)?;
+    let (_permit, mut active) = watch::channel(false);
+    let mut response = route.send(&url, active.clone()).await?;
+    let mut bytes = Vec::new();
+    receive(&mut response, &mut bytes, &Progress::default(), &mut active).await?;
+    Ok(Some(media::decode(&bytes, 8192, Some(format))?))
 }
 
 // 065 content_key is a legacy MD5 image identifier. Hash in bounded chunks with

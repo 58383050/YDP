@@ -1,11 +1,11 @@
 //! Single-page original downloads for the isolated 065 desktop.
 //! GUI callers share Runtime's writer and poll receipts without blocking a frame.
 mod files;
-pub use files::original;
 mod naming;
 mod queue;
 mod route;
 mod transfer;
+pub use transfer::preview;
 
 use crate::{Result, storage::Writer};
 use rusqlite::{Connection, OpenFlags, params};

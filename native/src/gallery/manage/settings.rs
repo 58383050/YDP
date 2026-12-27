@@ -2,12 +2,55 @@ use super::*;
 pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
     let style = &mut g.data.display;
     let m = &mut g.management;
+    ui.horizontal_wrapped(|ui| {
+        if ui.button("平台账号管理").clicked() {
+            m.accounts.open(None);
+            g.bar.panel = Some(Panel::Accounts);
+        }
+        if ui.button("日志").clicked() {
+            m.run(&g.runtime, vec!["logs".into()]);
+        }
+    });
+    if let Some(log) = m.diagnostics.as_object() {
+        ui.collapsing("运行日志", |ui| {
+            for (section, items) in log {
+                ui.strong(section);
+                for item in items.as_array().into_iter().flatten() {
+                    ui.label(item.to_string());
+                }
+            }
+        });
+    }
     ui.heading("浏览");
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.selectable_value(&mut style.horizontal, false, "纵向瀑布流");
         ui.selectable_value(&mut style.horizontal, true, "横向排列");
         ui.checkbox(&mut style.dark, "深色主题");
         ui.checkbox(&mut style.resolution, "显示图片尺寸");
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.checkbox(&mut style.preload, "详情页预加载");
+        if style.preload {
+            ui.add(
+                egui::DragValue::new(&mut style.ahead)
+                    .range(0..=5)
+                    .suffix(" 张"),
+            );
+        }
+    });
+    ui.horizontal_wrapped(|ui| {
+        ui.label("高清临时预览缓存上限");
+        let mut mib = style.cache_bytes.div_ceil(1 << 20);
+        if ui
+            .add(
+                egui::DragValue::new(&mut mib)
+                    .range(1..=(usize::MAX >> 20))
+                    .suffix(" MiB"),
+            )
+            .changed()
+        {
+            style.cache_bytes = mib << 20;
+        }
     });
     if style.horizontal {
         ui.add(egui::Slider::new(&mut style.base, 100..=1200).text("基准宽度"));
@@ -31,11 +74,14 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
     ui.separator();
     ui.heading("数据管理");
     ui.label("源文件或备份目录");
-    if ui.text_edit_singleline(&mut m.input).changed() {
+    if ui
+        .add(egui::TextEdit::singleline(&mut m.input).hint_text("源路径"))
+        .changed()
+    {
         m.outcome = Value::Null
     }
     ui.label("新文件或目录（不覆盖已有内容）");
-    ui.text_edit_singleline(&mut m.output);
+    ui.add(egui::TextEdit::singleline(&mut m.output).hint_text("输出路径"));
     ui.horizontal_wrapped(|ui| {
         for (op, title) in [
             ("backup", "备份数据库"),
@@ -66,7 +112,7 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
         {
             m.outcome = Value::Null;
         }
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui
                 .add_enabled(!m.input.is_empty(), egui::Button::new("检查第一份"))
                 .clicked()
@@ -99,13 +145,13 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
             }
         }
     });
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label("每日管理备份保留份数");
         ui.add(egui::DragValue::new(&mut style.keep).range(1..=365));
     });
     ui.collapsing("隔离实例迁移", |ui| {
         ui.weak("包含原件、缓存和本机绑定的授权文件。保留原目录，目标必须为空且未创建。");
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui
                 .add_enabled(!m.output.is_empty(), egui::Button::new("复制实例"))
                 .clicked()
@@ -145,7 +191,7 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
             }
         }
         ui.label("导入前安全副本路径");
-        ui.text_edit_singleline(&mut m.safety);
+        ui.add(egui::TextEdit::singleline(&mut m.safety).hint_text("安全副本路径"));
         if ui
             .add_enabled(!m.safety.is_empty(), egui::Button::new("确认合并"))
             .clicked()
@@ -162,10 +208,23 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
         ui.label(msg);
     }
     ui.separator();
-    if ui.button("登录 Bilibili").clicked() {
-        action = Some(vec!["login".into()])
+    ui.label("可将文件拖入窗口填写源路径。导入前先预览并指定安全副本。");
+    if let Some(file) = ui.input(|i| i.raw.dropped_files.first().and_then(|f| f.path.clone())) {
+        m.input = file.to_string_lossy().into_owned();
+        m.outcome = Value::Null;
+        action = None;
     }
     if let Some(args) = action {
         m.run(&g.runtime, args)
     }
+    ui.collapsing("快捷键", |ui| hotkeys::editor(g, ui));
+    let zoom = ui.ctx().zoom_factor();
+    ui.horizontal_wrapped(|ui| {
+        ui.label(format!("缩放 {:.0}%", zoom * 100.));
+        for (label, value) in [("−", zoom - 0.1), ("+", zoom + 0.1), ("重置缩放", 1.)] {
+            if ui.button(label).clicked() {
+                ui.ctx().set_zoom_factor(value.clamp(0.5, 3.));
+            }
+        }
+    });
 }

@@ -1,0 +1,69 @@
+{
+  "sourceRoot": "D:\\program files\\tools\\codeg-YDP",
+  "destination": "D:\\tmp\\r275-l2-runner",
+  "nodeModules": "D:\\tmp\\r275-l2-runner\\node_modules",
+  "port": 16327,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\node-data",
+  "libraryRoot": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\node-data\\library",
+  "screenshots": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\screenshots",
+  "dist": "D:\\tmp\\r275-l2-runner\\dist",
+  "sourceDistMetadata": {
+    "path": "D:\\program files\\tools\\codeg-YDP\\dist",
+    "files": 9,
+    "rows": [
+      {
+        "path": "backend/r275_backend.node",
+        "bytes": 4419584,
+        "mtimeUtc": "2026-12-26T08:11:47.262Z"
+      },
+      {
+        "path": "backend/r275_backend.node.sha256",
+        "bytes": 64,
+        "mtimeUtc": "2026-12-26T08:15:45.295Z"
+      },
+      {
+        "path": "desktop-build.json",
+        "bytes": 324,
+        "mtimeUtc": "2026-12-26T16:17:57.228Z"
+      },
+      {
+        "path": "m4-second-review-r8/assets/index-DP87U7ey.css",
+        "bytes": 770748,
+        "mtimeUtc": "2026-11-17T00:15:21.270Z"
+      },
+      {
+        "path": "m4-second-review-r8/assets/index-Dw9bOO9A.js",
+        "bytes": 406237,
+        "mtimeUtc": "2026-11-17T00:15:21.271Z"
+      },
+      {
+        "path": "m4-second-review-r8/index.html",
+        "bytes": 445,
+        "mtimeUtc": "2026-11-17T00:15:21.270Z"
+      },
+      {
+        "path": "web/assets/index-DIDdOaUQ.css",
+        "bytes": 816155,
+        "mtimeUtc": "2026-12-26T16:17:57.174Z"
+      },
+      {
+        "path": "web/assets/index-Q225RUo9.js",
+        "bytes": 681222,
+        "mtimeUtc": "2026-12-26T16:17:57.173Z"
+      },
+      {
+        "path": "web/index.html",
+        "bytes": 445,
+        "mtimeUtc": "2026-12-26T16:17:57.173Z"
+      }
+    ]
+  },
+  "rustTargetDir": "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+  "rustTempDir": "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-temp",
+  "excludedSensitiveTopLevel": [
+    "config.json",
+    ".data",
+    ".env*",
+    "credential.key"
+  ]
+}

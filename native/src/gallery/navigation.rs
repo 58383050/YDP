@@ -10,6 +10,7 @@ pub enum Panel {
     Downloads,
     Crawl,
     Settings,
+    Accounts,
     Exit,
 }
 
@@ -19,11 +20,32 @@ pub struct Bar {
     pub panel: Option<Panel>,
     pub tiers: Option<(u32, Rect)>,
     draft: String,
+    page_field: Option<egui::Id>,
     hidden: bool,
     travel: f32,
     composing: bool,
     pub fullscreen: bool,
     pub exit: bool,
+    pub opener: Option<egui::Id>,
+}
+
+impl Bar {
+    pub(super) fn typing(&self, ctx: &egui::Context) -> bool {
+        self.page_field
+            .is_some_and(|id| ctx.memory(|m| m.has_focus(id)))
+    }
+
+    pub(super) fn cancel_page_edit(&mut self, ctx: &egui::Context) -> bool {
+        // egui releases focus on Escape before paint. The editor that received
+        // the key owns it, and pager restores the committed page on blur.
+        let editing = self
+            .page_field
+            .is_some_and(|id| ctx.memory(|m| m.had_focus_last_frame(id)));
+        if editing {
+            self.composing = false;
+        }
+        editing
+    }
 }
 
 fn jump(g: &mut Gallery, target: usize) {
@@ -32,7 +54,8 @@ fn jump(g: &mut Gallery, target: usize) {
     }
     let index = target.min(g.data.pages.len() - 1);
     g.bar.draft = (index + 1).to_string();
-    if index != g.page {
+    if index != g.page || g.window.first != index {
+        g.window.first = index;
         g.bar.tiers = None;
         g.page = index;
         g.detail = None;
@@ -42,9 +65,9 @@ fn jump(g: &mut Gallery, target: usize) {
 
 fn pager(g: &mut Gallery, ui: &mut egui::Ui, field: Rect) {
     let ctx = ui.ctx().clone();
-    let key = |k| ctx.input(|i| i.key_pressed(k));
     let current = g.page + 1;
     let id = ui.make_persistent_id("page");
+    g.bar.page_field = Some(id);
     let focused = ui.memory(|m| m.has_focus(id));
     if !focused {
         g.bar.draft = current.to_string()
@@ -59,6 +82,39 @@ fn pager(g: &mut Gallery, ui: &mut egui::Ui, field: Rect) {
             }
         }
     });
+    let action = if focused && !ime {
+        g.keys.pressed(&ctx, "pageInput.")
+    } else {
+        None
+    };
+    if let Some(action) = action {
+        let mapped = match action {
+            "pageInput.caretLeft" => Some((Key::ArrowLeft, egui::Modifiers::NONE)),
+            "pageInput.caretRight" => Some((Key::ArrowRight, egui::Modifiers::NONE)),
+            "pageInput.selectText" => Some((Key::A, egui::Modifiers::COMMAND)),
+            _ => None,
+        };
+        ctx.input_mut(|input| {
+            input.events.retain_mut(|e| match e {
+                egui::Event::Key {
+                    key,
+                    modifiers,
+                    pressed: true,
+                    ..
+                } if g.keys.resolve("pageInput.", *key, *modifiers) == Some(action) => {
+                    if let Some((k, m)) = mapped {
+                        *key = k;
+                        *modifiers = m;
+                        true
+                    } else {
+                        false
+                    }
+                }
+                egui::Event::Text(_) => false,
+                _ => true,
+            })
+        });
+    }
     let field = ui.put(
         field,
         egui::TextEdit::singleline(&mut g.bar.draft)
@@ -73,11 +129,14 @@ fn pager(g: &mut Gallery, ui: &mut egui::Ui, field: Rect) {
     if invalid {
         g.bar.draft = prior
     }
-    if focused && !ime && (key(Key::Enter) || key(Key::ArrowUp) || key(Key::ArrowDown)) {
+    if matches!(
+        action,
+        Some("pageInput.submit" | "pageInput.prev" | "pageInput.next")
+    ) {
         let value = g.bar.draft.bytes().fold(0usize, |n, b| {
             n.saturating_mul(10).saturating_add((b - b'0') as usize)
         });
-        let value = if g.bar.draft.is_empty() && !key(Key::Enter) {
+        let value = if value == 0 && action != Some("pageInput.submit") {
             current
         } else {
             value
@@ -85,9 +144,9 @@ fn pager(g: &mut Gallery, ui: &mut egui::Ui, field: Rect) {
         if value == 0 || invalid {
             g.status = "请输入正整数页码".into();
         } else {
-            let target = if key(Key::ArrowUp) {
+            let target = if action == Some("pageInput.prev") {
                 value.saturating_sub(2)
-            } else if key(Key::ArrowDown) {
+            } else if action == Some("pageInput.next") {
                 value
             } else {
                 value - 1
@@ -111,7 +170,7 @@ pub(super) fn track(g: &mut Gallery, ctx: &egui::Context, delta: f32) {
         || pointer <= 12.
         || bar.panel.is_some()
         || g.detail.is_some()
-        || ctx.wants_keyboard_input()
+        || bar.typing(ctx)
     {
         bar.hidden = false;
         bar.travel = 0.;
@@ -133,13 +192,18 @@ pub(super) fn track(g: &mut Gallery, ctx: &egui::Context, delta: f32) {
 }
 
 pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> f32 {
-    if g.bar.panel.is_none() && g.detail.is_none() && !ctx.wants_keyboard_input() {
+    let typing = g.bar.typing(ctx);
+    if g.bar.panel.is_none() && g.detail.is_none() && !typing && !ctx.memory(|m| m.any_popup_open())
+    {
         if ctx.input(|i| i.key_pressed(Key::PageDown)) {
             jump(g, g.page + 1)
         }
         if ctx.input(|i| i.key_pressed(Key::PageUp)) {
             jump(g, g.page.saturating_sub(1))
         }
+    }
+    if g.detail.is_some() {
+        return 0.;
     }
     if g.bar.hidden && g.offset > 0. {
         return BAR;
@@ -156,7 +220,7 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> f32 {
         Color32::from_rgb(234, 241, 251)
     };
     let bg = if dark {
-        Color32::from_gray(30)
+        Color32::from_gray(37)
     } else {
         Color32::from_rgb(246, 248, 252)
     };
@@ -164,6 +228,12 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> f32 {
         .exact_height(BAR)
         .frame(egui::Frame::new().fill(bg))
         .show(ctx, |ui| {
+            if matches!(
+                g.bar.panel,
+                Some(Panel::Settings | Panel::Exit | Panel::Accounts)
+            ) {
+                ui.disable();
+            }
             let w = ui.max_rect().width();
             let area = |x, y, w, h| Rect::from_min_size(pos2(x, y), vec2(w, h));
             let ink = if dark {
@@ -172,34 +242,7 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> f32 {
                 Color32::from_gray(24)
             };
             let mut left = 16.;
-            if let Some(id) = g.detail {
-                ui.scope_builder(
-                    egui::UiBuilder::new()
-                        .max_rect(area(12., 12., (w - 380.).max(90.), 40.))
-                        .layout(egui::Layout::left_to_right(Align::Center)),
-                    |ui| {
-                        if ui.button("‹  返回").clicked() {
-                            g.detail = None
-                        }
-                        ui.strong(format!("#{id}"));
-                        if let Some(info) = &g.actions.detail
-                            && info.id == id
-                        {
-                            ui.weak(
-                                info.sources
-                                    .replace("image=", "图源 ")
-                                    .replace("tags=", "标签 "),
-                            );
-                            for p in g.peers(id).into_iter().take(5) {
-                                if ui.button(format!("相似  #{p}")).clicked() {
-                                    g.detail = Some(p);
-                                }
-                            }
-                        }
-                    },
-                );
-                left = (w - 364.).max(110.);
-            } else {
+            {
                 if !g.ids().is_empty() {
                     let rect = area(147., 18., 48., 28.);
                     ui.painter().text(
@@ -285,11 +328,13 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> f32 {
                                     );
                                 }
                                 icons::paint(ui.painter(), rect.center(), glyph, icon);
+                                let trigger = response.id;
                                 if response.on_hover_text(label).clicked() {
                                     match glyph {
                                         Icon::Theme => g.data.display.dark = !dark,
                                         Icon::Full(active) => g.bar.fullscreen = !active,
                                         _ => {
+                                            g.bar.opener = Some(trigger);
                                             g.bar.panel =
                                                 if panel == g.bar.panel { None } else { panel }
                                         }
@@ -326,4 +371,55 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> f32 {
             }
         });
     0.
+}
+
+pub(super) fn new_site(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
+    if g.detail.is_some() {
+        return Ok(());
+    }
+    let mut selected = g.data.artists.iter().filter(|r| r.2);
+    let Some(&(id, _, _)) = selected.next() else {
+        return Ok(());
+    };
+    if selected.next().is_some() {
+        return Ok(());
+    }
+    let active = g.data.only == Some(id);
+    let summary = g.data.new_site.get(&id);
+    if !active && (g.page == 0 || summary.is_none()) {
+        return Ok(());
+    }
+    let mut enter = false;
+    let mut leave = false;
+    egui::TopBottomPanel::top("new-site").show(ctx, |ui| {
+        ui.add_enabled_ui(g.bar.panel.is_none() && g.actions.ready(), |ui| {
+            ui.horizontal_wrapped(|ui| {
+                if active {
+                    ui.strong(summary.map_or_else(
+                        || "仅看新站".into(),
+                        |s| format!("仅看新站（{}）", s.sources),
+                    ));
+                    leave = ui.button("返回全部").clicked();
+                } else if let Some(info) = summary {
+                    ui.label(format!(
+                        "新站（{}）刚入流 {} 张作品",
+                        info.sources, info.count
+                    ));
+                    enter = ui.button("只看新站").clicked();
+                    leave = ui.button("显示全部").clicked();
+                }
+            });
+        });
+    });
+    if enter {
+        g.return_page = g.page;
+        g.reset();
+        g.actions.queue(Request::Select(vec![], Some(id)))?;
+    } else if leave {
+        g.actions.queue(match summary {
+            Some(info) => Request::Ack(id, info.watermark),
+            None => Request::Select(vec![], None),
+        })?;
+    }
+    Ok(())
 }

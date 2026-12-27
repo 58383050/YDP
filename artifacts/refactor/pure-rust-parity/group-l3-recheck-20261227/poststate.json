@@ -1,0 +1,73 @@
+{
+  "timestampUtc": "2026-12-27T02:45:21.447Z",
+  "production": {
+    "process": null,
+    "listener": {}
+  },
+  "productionDbMetadata": {
+    "path": "D:\\program files\\tools\\codeg-YDP\\.data\\r275.db",
+    "bytes": 8773267456,
+    "mtimeUtc": "2026-12-26T08:08:23.138Z",
+    "isDirectory": false
+  },
+  "sourceDistMetadata": {
+    "path": "D:\\program files\\tools\\codeg-YDP\\dist",
+    "files": 9,
+    "rows": [
+      {
+        "path": "backend/r275_backend.node",
+        "bytes": 4419584,
+        "mtimeUtc": "2026-12-26T08:11:47.262Z"
+      },
+      {
+        "path": "backend/r275_backend.node.sha256",
+        "bytes": 64,
+        "mtimeUtc": "2026-12-26T08:15:45.295Z"
+      },
+      {
+        "path": "desktop-build.json",
+        "bytes": 324,
+        "mtimeUtc": "2026-12-26T16:17:57.228Z"
+      },
+      {
+        "path": "m4-second-review-r8/assets/index-DP87U7ey.css",
+        "bytes": 770748,
+        "mtimeUtc": "2026-11-17T00:15:21.270Z"
+      },
+      {
+        "path": "m4-second-review-r8/assets/index-Dw9bOO9A.js",
+        "bytes": 406237,
+        "mtimeUtc": "2026-11-17T00:15:21.271Z"
+      },
+      {
+        "path": "m4-second-review-r8/index.html",
+        "bytes": 445,
+        "mtimeUtc": "2026-11-17T00:15:21.270Z"
+      },
+      {
+        "path": "web/assets/index-DIDdOaUQ.css",
+        "bytes": 816155,
+        "mtimeUtc": "2026-12-26T16:17:57.174Z"
+      },
+      {
+        "path": "web/assets/index-Q225RUo9.js",
+        "bytes": 681222,
+        "mtimeUtc": "2026-12-26T16:17:57.173Z"
+      },
+      {
+        "path": "web/index.html",
+        "bytes": 445,
+        "mtimeUtc": "2026-12-26T16:17:57.173Z"
+      }
+    ]
+  },
+  "isolatedPortsChecked": [
+    16017,
+    16058,
+    16262,
+    16304,
+    16327,
+    16464
+  ],
+  "isolatedListenersAfter": []
+}

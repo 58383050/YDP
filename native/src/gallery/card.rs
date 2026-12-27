@@ -82,6 +82,10 @@ pub(super) fn image(
     if !exact || turn % 2 == 1 {
         p.rect_filled(rect, 4, Color32::from_gray(220));
     }
+    draw_rotated(p, bounds, tex, turn);
+}
+
+pub(super) fn draw_rotated(p: &egui::Painter, bounds: Rect, tex: &TextureHandle, turn: u8) {
     let mut mesh = egui::Mesh::with_texture(tex.id());
     mesh.add_rect_with_uv(
         bounds,
@@ -89,8 +93,8 @@ pub(super) fn image(
         Color32::WHITE,
     );
     for v in &mut mesh.vertices {
-        let d = v.pos - rect.center();
-        v.pos = rect.center()
+        let d = v.pos - bounds.center();
+        v.pos = bounds.center()
             + match turn {
                 1 => vec2(-d.y, d.x),
                 2 => -d,
@@ -265,6 +269,13 @@ pub(super) fn floating(g: &mut Gallery, ctx: &egui::Context) {
             .show(ctx, |ui| {
                 let (r, response) = ui.allocate_exact_size(rect.size(), egui::Sense::click());
                 ui.painter().rect_filled(r, radius, fill);
+                if id == "notices" && g.management.unread > 0 {
+                    ui.painter().circle_filled(
+                        r.left_top() + vec2(6., 6.),
+                        4.,
+                        Color32::from_rgb(198, 40, 40),
+                    );
+                }
                 ui.painter().text(
                     r.center(),
                     Align2::CENTER_CENTER,
@@ -280,6 +291,7 @@ pub(super) fn floating(g: &mut Gallery, ctx: &egui::Context) {
                     if id == "filter" {
                         g.data.display.strict = !strict
                     } else {
+                        g.bar.opener = Some(response.id);
                         g.bar.panel = Some(Panel::Notices)
                     }
                 }

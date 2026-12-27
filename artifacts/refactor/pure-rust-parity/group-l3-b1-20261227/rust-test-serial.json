@@ -1,0 +1,21 @@
+{
+    "id":  "rust-test-serial-parity",
+    "command":  [
+                    "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                    "test",
+                    "--release",
+                    "--locked",
+                    "--manifest-path",
+                    "native/Cargo.toml",
+                    "--test",
+                    "parity",
+                    "--",
+                    "--test-threads=1",
+                    "--nocapture"
+                ],
+    "cwd":  "D:\\tmp\\r275-l2-runner",
+    "exitCode":  101,
+    "durationMs":  30428,
+    "stdout":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\logs\\rust-test-serial.stdout.log",
+    "stderr":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\logs\\rust-test-serial.stderr.log"
+}

@@ -1,30 +1,11 @@
+mod desktop_fixture;
 mod loopback;
+use desktop_fixture::{command, run, sample};
 use rusqlite::Connection;
 use std::{
     io::{BufRead, BufReader, Write},
-    path::Path,
-    process::Command,
     thread,
 };
-
-fn command(root: &Path, args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_r275-lab"))
-        .current_dir(root)
-        .args(args)
-        .output()
-        .unwrap()
-}
-fn run(root: &Path, args: &[&str]) -> String {
-    let r = command(root, args);
-    assert!(r.status.success(), "{}", String::from_utf8_lossy(&r.stderr));
-    String::from_utf8(r.stdout).unwrap()
-}
-fn sample() -> tempfile::TempDir {
-    let root = tempfile::tempdir().unwrap();
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/server/db/migrations");
-    run(root.path(), &["seed", dir.to_str().unwrap()]);
-    root
-}
 
 #[test]
 fn cross_database_merge_remaps_names_societies_and_manual_accounts_atomically() {
@@ -128,6 +109,29 @@ fn same_session_navigates_commits_selection_resumes_conversion_and_drains_crawl(
 }
 
 #[test]
+fn incomplete_catalog_form_does_not_create_a_batch() {
+    let dir = sample();
+    let root = dir.path();
+    run(
+        root,
+        &[
+            "headless",
+            "viewport=960x720",
+            "crawl",
+            "label=输入批次名",
+            "paste=incomplete",
+            "label=多个编号用空格分开",
+            "paste=1",
+            "label=抓取 / 继续",
+            "visible=暂无抓取任务",
+        ],
+    );
+    let result = run(root, &["crawl", "monitor", "incomplete"]);
+    let batch: serde_json::Value = serde_json::from_str(&result).unwrap();
+    assert_eq!(batch["tasks"], serde_json::json!([]));
+}
+
+#[test]
 fn crawl_form_commits_only_a_real_loopback_catalog_reply() {
     let dir = sample();
     let root = dir.path();
@@ -151,7 +155,10 @@ fn crawl_form_commits_only_a_real_loopback_catalog_reply() {
                 {
                     thread::sleep(std::time::Duration::from_millis(5))
                 }
-                Err(e) => panic!("no catalog request: {e}"),
+                Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    panic!("no catalog request within 6 seconds")
+                }
+                Err(e) => panic!("catalog listener failed: {e}"),
             }
         };
         socket.set_nonblocking(false).unwrap();
@@ -169,22 +176,40 @@ fn crawl_form_commits_only_a_real_loopback_catalog_reply() {
             .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n[]")
             .unwrap();
     });
-    let out = run(
+    let out = command(
         root,
         &[
             "headless",
             "crawl",
-            "click=770,192",
+            "label=输入批次名",
             "paste=panel",
-            "click=771,231",
+            "visible=panel",
+            "label=多个编号用空格分开",
             "paste=1",
-            "click=768,267",
+            "label=public:代理端口 或 local:测试端口",
             &format!("paste=local:{port}"),
-            "click=741,306",
+            &format!("visible=panel|1|local:{port}|抓取 / 继续"),
+            "label=抓取 / 继续",
         ],
     );
-    server.join().unwrap();
-    assert!(out.contains("panel=Some(Crawl)"), "{out}");
-    let count:i64=db.query_row("SELECT count(*) FROM crawl_round r JOIN crawl_task t ON t.round_id=r.id WHERE r.batch_id='native/panel' AND t.status='done'",[],|r|r.get(0)).unwrap();
-    assert_eq!(count, 1, "{out}");
+    let reply = server.join();
+    let frames = String::from_utf8(out.stdout).unwrap();
+    assert!(
+        out.status.success(),
+        "{frames}\n{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    reply.unwrap();
+    assert!(
+        frames.lines().last().unwrap().contains("panel=Some(Crawl)"),
+        "{frames}"
+    );
+    let monitor = run(root, &["crawl", "monitor", "panel"]);
+    let batch: serde_json::Value = serde_json::from_str(&monitor).unwrap();
+    assert_eq!(batch["batch"], "native/panel");
+    let tasks = batch["tasks"].as_array().unwrap();
+    assert_eq!(tasks.len(), 1, "{monitor}");
+    assert_eq!(tasks[0]["artist"], 1);
+    assert_eq!(tasks[0]["status"], "done");
+    assert_eq!(tasks[0]["requests"], 1);
 }

@@ -1,8 +1,10 @@
 mod card;
+mod hotkeys;
 mod icons;
 mod manage;
 mod navigation;
 mod notices;
+mod preview;
 mod replay;
 use crate::{Result, cache::Cache, interaction::Request, sample::Snapshot, waterfall};
 use eframe::egui::{self, Color32, Key, Pos2, Rect, vec2};
@@ -18,7 +20,11 @@ pub struct Gallery {
     status: String,
     runtime: crate::runtime::Runtime,
     page: usize,
+    return_page: usize,
+    window: waterfall::Window,
     detail: Option<u32>,
+    viewer: preview::Viewer,
+    keys: hotkeys::Bindings,
     offset: f32,
     visited: HashSet<u32>,
     turns: std::collections::HashMap<u32, u8>,
@@ -42,7 +48,11 @@ impl Gallery {
             status: String::new(),
             cache,
             page: 0,
+            return_page: 0,
+            window: Default::default(),
             detail: None,
+            viewer: Default::default(),
+            keys: hotkeys::Bindings::load()?,
             offset: 0.,
             visited: HashSet::new(),
             turns: Default::default(),
@@ -63,11 +73,17 @@ impl Gallery {
         self.data.pages.get(self.page).map_or(&[], Vec::as_slice)
     }
     pub fn ready(&self) -> bool {
-        self.actions.ready()
-            && self
-                .ids()
-                .iter()
-                .all(|&id| self.cache.get(id).is_some() || self.cache.absent.contains(&id))
+        self.actions.ready() && self.cache.ready()
+    }
+    fn sequence(&self) -> Vec<u32> {
+        self.data
+            .pages
+            .iter()
+            .take(self.page + 1)
+            .skip(self.window.first)
+            .flatten()
+            .copied()
+            .collect()
     }
     fn peers(&self, id: u32) -> Vec<u32> {
         self.actions
@@ -78,7 +94,7 @@ impl Gallery {
             .into_iter()
             .flatten()
             .copied()
-            .filter(|p| self.ids().contains(p))
+            .filter(|p| self.viewer.contains(*p))
             .collect()
     }
     pub fn description(&self) -> String {
@@ -105,7 +121,11 @@ impl Gallery {
             );
         }
         if let Some(detail) = &self.actions.detail {
-            line += &format!(" {} original={}", detail.sources, detail.image.is_some())
+            line += &format!(
+                " {} original={}",
+                detail.sources,
+                self.actions.hd.image.is_some()
+            )
         }
         let name = self
             .data
@@ -136,37 +156,89 @@ impl Gallery {
         line
     }
 
+    fn select(&mut self, changes: Vec<(i64, bool)>, only: Option<i64>) -> Result<()> {
+        self.return_page = 0;
+        self.reset();
+        if changes.is_empty() && self.data.only == only {
+            return Ok(());
+        }
+        let values = changes
+            .iter()
+            .copied()
+            .collect::<std::collections::HashMap<_, _>>();
+        self.actions.queue(Request::Select(changes, only))?;
+        for (id, _, selected) in &mut self.data.artists {
+            if let Some(value) = values.get(id) {
+                *selected = *value;
+            }
+        }
+        Ok(())
+    }
+
     fn reset(&mut self) {
         self.bar.tiers = None;
+        self.window.first = 0;
         self.page = 0;
         self.detail = None;
         self.offset = 0.;
     }
 
+    fn sync_view(&mut self) -> Result<()> {
+        if self.detail.is_some() && self.viewer.sequence.is_empty() {
+            self.viewer.sequence = self.sequence();
+        }
+        let following = self.viewer.following(self.detail, self.data.display);
+        let prior = self.data.only;
+        self.actions
+            .update(&mut self.data, self.detail, following, &mut self.status)?;
+        if prior.is_some() && self.data.only.is_none() {
+            self.page =
+                std::mem::take(&mut self.return_page).min(self.data.pages.len().saturating_sub(1));
+            self.window.first = self.page;
+            self.offset = 0.;
+        }
+        Ok(())
+    }
+
     pub fn paint(&mut self, ctx: &egui::Context, scroll: Option<f32>) -> Result<()> {
-        self.actions.update(&mut self.data, self.detail)?;
+        self.sync_view()?;
         self.page = self.page.min(self.data.pages.len().saturating_sub(1));
         let old = self.data.display;
         let key = |k| ctx.input(|i| i.key_pressed(k));
-        if !ctx.wants_keyboard_input() {
-            if key(Key::Escape) {
-                if self.bar.tiers.take().is_none() && self.bar.panel.take().is_none() {
-                    if self.detail.take().is_none() {
-                        self.bar.fullscreen = false
-                    }
+        let recording = self.bar.panel == Some(Panel::Settings) && self.keys.capture(ctx);
+        let escape = !recording && key(Key::Escape);
+        if escape && self.detail.is_some() && (self.bar.panel.is_some() || self.bar.tiers.is_some())
+        {
+            preview::consume_escape(self);
+        }
+        let popup = ctx.memory(|m| m.any_popup_open());
+        if escape && !popup && self.bar.tiers.take().is_none() {
+            if self.bar.panel.is_some() {
+                manage::dismiss(self, ctx);
+            } else if self.detail.is_none() {
+                if self.bar.cancel_page_edit(ctx) {
+                    self.status.clear();
+                } else {
+                    self.bar.fullscreen = false;
                 }
-            } else if key(Key::F11) {
+            }
+        }
+        if !recording
+            && !escape
+            && !popup
+            && !self.bar.typing(ctx)
+            && self.detail.is_none()
+            && !ctx.input(|i| i.modifiers.any())
+        {
+            if key(Key::F11) {
                 self.bar.fullscreen = !self.bar.fullscreen
-            } else if self.bar.panel.is_none() {
-                if key(Key::Space)
-                    && let Some((id, _, value)) = self.data.artists.first_mut()
-                {
-                    *value = !*value;
-                    self.actions.queue(Request::Select(*id, *value))?;
-                    self.reset();
-                }
-                if key(Key::Enter) {
-                    self.detail = self.ids().first().copied()
+            } else if self.bar.panel.is_none() && self.bar.tiers.is_none() {
+                // A dismissed drawer restores button focus. Enter belongs to that
+                // button, but letter shortcuts still work outside the page editor.
+                if key(Key::Enter) && !ctx.wants_keyboard_input() {
+                    self.detail = self.ids().first().copied();
+                    self.viewer.sequence = self.sequence();
+                    self.viewer.opened_by_enter = true;
                 }
                 if key(Key::F5) && self.detail.is_none() {
                     self.cache.refresh();
@@ -190,7 +262,15 @@ impl Gallery {
                 }
             }
         }
-        let dy = if self.bar.panel.is_none() && self.detail.is_none() {
+        let zoom = ctx.input(|i| i.zoom_delta());
+        if zoom != 1. && self.detail.is_none() {
+            ctx.set_zoom_factor((ctx.zoom_factor() * zoom).clamp(0.5, 3.));
+        }
+        let dy = if self.bar.panel.is_none()
+            && self.detail.is_none()
+            && !popup
+            && !ctx.input(|i| i.modifiers.ctrl)
+        {
             -ctx.input(|i| i.smooth_scroll_delta.y)
         } else {
             0.
@@ -206,166 +286,173 @@ impl Gallery {
         {
             self.bar.panel = Some(Panel::Notices);
         }
-        if dy != 0. || self.detail.is_some() || self.bar.panel.is_some() {
+        if dy != 0. || self.bar.panel.is_some() {
             self.bar.tiers = None;
         }
         navigation::track(self, ctx, dy);
         let inset = navigation::show(self, ctx);
-        let ids = self
-            .data
-            .pages
-            .get(self.page)
-            .map_or(&[][..], Vec::as_slice);
-        self.cache.sync(ctx, ids)?;
+        navigation::new_site(self, ctx)?;
+        if self.detail.is_none() {
+            self.viewer = Default::default();
+        }
         self.painted = 0;
         self.visible = 0;
         let mut download = None;
-        egui::CentralPanel::default().show(ctx, |ui| {
-            let mut area = ui.available_rect_before_wrap();
-            let top = area.top() + inset;
-            area.min.y = area.top() - 8.;
-            area.max.y += 8.;
-            if ids.is_empty() {
-                ui.centered_and_justified(|ui| {
-                    ui.label(if self.actions.ready() {
-                        "暂无作品 · 打开画师列表调整选择"
+        egui::CentralPanel::default()
+            .show(ctx, |ui| -> Result<()> {
+                if let Some(id) = self.detail {
+                    self.cache.sync(ctx, &[id])?;
+                    self.visited.insert(id);
+                    self.visible = 1;
+                    ui.set_clip_rect(ctx.screen_rect());
+                    download = preview::show(self, ui);
+                    return Ok(());
+                }
+                let ids = self
+                    .data
+                    .pages
+                    .get(self.page)
+                    .map_or(&[][..], Vec::as_slice);
+                if self.bar.panel.is_some() {
+                    ui.disable();
+                }
+                let mut area = ui.available_rect_before_wrap();
+                let top = area.top() + inset;
+                area.min.y = area.top() - 8.;
+                area.max.y += 8.;
+                if ids.is_empty() {
+                    self.cache.sync(ctx, &[])?;
+                    ui.centered_and_justified(|ui| {
+                        ui.label(if self.actions.ready() {
+                            "暂无作品 · 打开画师列表调整选择"
+                        } else {
+                            "正在准备作品…"
+                        })
+                    });
+                    return Ok(());
+                }
+                let total = self.window.position(
+                    &self.data,
+                    self.page,
+                    self.actions.revision,
+                    area.width(),
+                    ctx.screen_rect().width(),
+                );
+                let more = self.page + 1 < self.data.pages.len();
+                let limit = (total + top - area.bottom() + if more { 52. } else { 0. }).max(0.);
+                self.offset = scroll.map_or_else(
+                    || (self.offset + dy).clamp(0., limit),
+                    |fraction| fraction * limit,
+                );
+                let from = self.offset + area.top() - top;
+                let to = from + area.height();
+                let cards = self.window.visible(from, to);
+                let wanted =
+                    if self.page == self.window.first && ids.len() <= crate::sample::PAGE_SIZE {
+                        ids.to_vec()
                     } else {
-                        "正在准备作品…"
-                    })
-                });
-                return;
-            }
-            if let Some(id) = self.detail {
-                self.visited.insert(id);
-                if let Some(tex) = self
-                    .actions
-                    .detail
-                    .as_ref()
-                    .filter(|d| d.id == id)
-                    .and_then(|d| d.image.as_ref())
-                    .or_else(|| self.cache.get(id))
-                {
-                    let turn = self.turns.get(&id).copied().unwrap_or_default();
-                    let size = tex.size_vec2();
-                    let dims = if turn % 2 == 1 {
-                        vec2(size.y, size.x)
-                    } else {
-                        size
+                        self.window
+                            .visible(from - 96., to + 96.)
+                            .map(|(id, _)| id)
+                            .collect()
                     };
-                    let scale = (area.size() / dims).min_elem();
-                    card::image(
-                        ui.painter(),
-                        Rect::from_center_size(area.center(), size * scale),
-                        tex,
-                        false,
-                        turn,
+                self.cache.sync(ctx, &wanted)?;
+                if more {
+                    let button = Rect::from_center_size(
+                        egui::pos2(area.center().x, total + top - self.offset + 20.),
+                        vec2(112., 34.),
                     );
-                    self.painted = 1;
-                } else if self.cache.absent.contains(&id) {
-                    ui.centered_and_justified(|ui| ui.label("暂无封面或本地原图"));
+                    let clicked = area.intersects(button)
+                        && ui.put(button, egui::Button::new("加载更多")).clicked();
+                    if clicked || (scroll.is_none() && dy > 0. && total - to <= 640.) {
+                        self.page += 1;
+                        ctx.request_repaint();
+                    }
                 }
-                self.visible = 1;
-                return;
-            }
-            let (cards, total) =
-                waterfall::layout(&self.data, ctx.screen_rect().width(), area.width(), ids);
-            let limit = (total + top - area.bottom()).max(0.);
-            self.offset = scroll.map_or_else(
-                || (self.offset + dy).clamp(0., limit),
-                |fraction| fraction * limit,
-            );
-            let painter = ui.painter().with_clip_rect(area);
-            for (id, rect) in cards {
-                let rect = rect.translate(vec2(area.left(), top - self.offset));
-                if !area.intersects(rect) {
-                    continue;
-                }
-                self.visible += 1;
+                let painter = ui.painter().with_clip_rect(area);
+                for (id, rect) in cards {
+                    let rect = rect.translate(vec2(area.left(), top - self.offset));
+                    if !area.intersects(rect) {
+                        continue;
+                    }
+                    self.visible += 1;
 
-                for (spread, alpha) in [(3., 10), (2., 18), (1., 28)] {
-                    painter.rect_stroke(
-                        rect.translate(vec2(0., 1.)).expand(spread),
-                        5,
-                        egui::Stroke::new(1.0f32, Color32::from_black_alpha(alpha)),
-                        egui::StrokeKind::Inside,
-                    );
-                }
-                let response =
-                    ui.interact(rect.intersect(area), ui.id().with(id), egui::Sense::click());
-                let p = painter.with_clip_rect(rect.intersect(area));
-                let data = &self.data.cards[&id];
-                let turn = self.turns.get(&id).copied().unwrap_or_default();
-                if let Some(tex) = self.cache.get(id) {
-                    self.painted += 1;
-                    card::image(&p, rect, tex, self.data.display.horizontal, turn);
-                } else {
-                    p.rect_filled(rect, 4, Color32::from_gray(220));
-                    if self.cache.absent.contains(&id) {
-                        p.text(
-                            rect.center(),
-                            egui::Align2::CENTER_CENTER,
-                            "暂无封面",
-                            egui::FontId::proportional(13.),
-                            Color32::DARK_GRAY,
+                    for (spread, alpha) in [(3., 10), (2., 18), (1., 28)] {
+                        painter.rect_stroke(
+                            rect.translate(vec2(0., 1.)).expand(spread),
+                            5,
+                            egui::Stroke::new(1.0f32, Color32::from_black_alpha(alpha)),
+                            egui::StrokeKind::Inside,
                         );
                     }
-                }
-                card::overlay(
-                    &p,
-                    rect,
-                    data,
-                    self.data.display,
-                    self.data.downloads.get(&id).map(String::as_str),
-                );
-                if self.bar.panel.is_none()
-                    && (response.contains_pointer()
-                        || response.has_focus()
-                        || self.bar.tiers.is_some_and(|t| t.0 == id))
-                {
-                    let angle = self.turns.entry(id).or_default();
-                    if card::actions(
-                        ui,
+                    let response =
+                        ui.interact(rect.intersect(area), ui.id().with(id), egui::Sense::click());
+                    let p = painter.with_clip_rect(rect.intersect(area));
+                    let data = &self.data.cards[&id];
+                    let turn = self.turns.get(&id).copied().unwrap_or_default();
+                    if let Some(tex) = self.cache.get(id) {
+                        self.painted += 1;
+                        card::image(&p, rect, tex, self.data.display.horizontal, turn);
+                    } else {
+                        p.rect_filled(rect, 4, Color32::from_gray(220));
+                        if self.cache.absent.contains(&id) {
+                            p.text(
+                                rect.center(),
+                                egui::Align2::CENTER_CENTER,
+                                "暂无封面",
+                                egui::FontId::proportional(13.),
+                                Color32::DARK_GRAY,
+                            );
+                        }
+                    }
+                    card::overlay(
                         &p,
                         rect,
-                        id,
-                        data.link.as_deref(),
-                        angle,
-                        &mut self.bar.tiers,
-                    ) {
-                        download = Some(id);
-                    }
-                }
-                if self.visited.contains(&id) {
-                    painter.hline(
-                        rect.shrink(5.).x_range(),
-                        rect.bottom() + 2.,
-                        egui::Stroke::new(2.0f32, crate::theme::VISITED),
+                        data,
+                        self.data.display,
+                        self.data.downloads.get(&id).map(String::as_str),
                     );
-                }
-                if response.clicked() && self.bar.panel.is_none() {
-                    self.detail = Some(id)
-                }
-                response.context_menu(|ui| {
-                    ui.label(format!("作品 #{id}"));
-                    if ui.button("下载原图").clicked() {
-                        download = Some(id);
-                        ui.close_menu()
+                    if self.bar.panel.is_none()
+                        && (response.contains_pointer()
+                            || response.has_focus()
+                            || self.bar.tiers.is_some_and(|t| t.0 == id))
+                    {
+                        let angle = self.turns.entry(id).or_default();
+                        if card::actions(
+                            ui,
+                            &p,
+                            rect,
+                            id,
+                            data.link.as_deref(),
+                            angle,
+                            &mut self.bar.tiers,
+                        ) {
+                            download = Some(id);
+                        }
                     }
-                });
-            }
-        });
-        if self.bar.panel.is_none() {
-            if self.detail.is_none() {
-                card::floating(self, ctx);
-            } else {
-                egui::Area::new("detail-download".into())
-                    .anchor(egui::Align2::RIGHT_BOTTOM, vec2(-16., -16.))
-                    .show(ctx, |ui| {
+                    if self.visited.contains(&id) {
+                        painter.hline(
+                            rect.shrink(5.).x_range(),
+                            rect.bottom() + 2.,
+                            egui::Stroke::new(2.0f32, crate::theme::VISITED),
+                        );
+                    }
+                    if response.clicked() && self.bar.panel.is_none() {
+                        self.detail = Some(id)
+                    }
+                    response.context_menu(|ui| {
+                        ui.label(format!("作品 #{id}"));
                         if ui.button("下载原图").clicked() {
-                            download = self.detail;
+                            download = Some(id);
+                            ui.close_menu()
                         }
                     });
-            }
+                }
+                Ok(())
+            })
+            .inner?;
+        if self.detail.is_none() && self.bar.panel.is_none() {
+            card::floating(self, ctx);
         }
         let chosen = card::tier_menu(self, ctx);
         if let Some(id) = chosen.map(|t| t.0).or(download) {
@@ -389,7 +476,7 @@ impl Gallery {
                 .queue(Request::Display(self.data.display, reload))?;
             ctx.request_repaint();
         }
-        self.actions.update(&mut self.data, self.detail)?;
+        self.sync_view()?;
         let busy =
             !self.ready() || scroll.is_some() || ctx.input(|i| i.smooth_scroll_delta.y.abs() > 0.);
         self.runtime.busy.send_if_modified(|v| {

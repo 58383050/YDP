@@ -113,7 +113,7 @@ fn selection_changes_published_scope_without_losing_other_artists() {
 fn stored_theme_and_justified_layout_change_output_and_preserve_page_capacity() {
     let dir = fixture();
     let frame = dir.path().join("view.png");
-    run(dir.path(), &["render"]);
+    run(dir.path(), &["render", "theme"]);
     let dark = image::open(&frame).unwrap().into_rgb8();
     std::fs::rename(&frame, dir.path().join("dark.png")).unwrap();
     let log = run(dir.path(), &["render", "theme", "layout"]);
@@ -152,7 +152,7 @@ fn detail_enqueues_once_and_stopping_from_board_persists_across_restart() {
     assert_eq!(queued["running"][0]["error"], "waiting_for_source");
     run(dir.path(), &["headless", "open", "click=1140,765"]);
     assert_eq!(panel()["badge"]["running"], 1);
-    run(dir.path(), &["headless", "downloads", "click=804,201"]);
+    run(dir.path(), &["headless", "downloads", "label=停止"]);
     assert_eq!(panel()["running"], serde_json::json!([]));
 }
 
@@ -163,9 +163,9 @@ fn export_from_settings_produces_previewable_package_and_never_overwrites() {
     let command = [
         "headless",
         "settings",
-        "click=756,402",
+        "label=输出路径",
         "paste=pack.db",
-        "click=834,432",
+        "label=导出管理包",
     ];
     run(root, &command);
     let path = root.join("pack.db");
@@ -194,7 +194,7 @@ fn artist_panel_snoozes_only_the_chosen_source_across_restart() {
     let root = dir.path();
     run(
         root,
-        &["headless", "artists", "click=820,180", "click=805,250"],
+        &["headless", "artists", "label=缺失来源", "label=暂缓 P 提醒"],
     );
     let view: serde_json::Value =
         serde_json::from_str(&run(root, &["review", "reminders", "1"])).unwrap();
@@ -222,7 +222,7 @@ fn six_columns_and_justified_use_original_sizes_even_for_square_thumbnails() {
             .unwrap();
     }
     let frame = root.join("view.png");
-    run(root, &["render", "viewport=1280x720", "theme"]);
+    run(root, &["render", "viewport=1280x720"]);
     let vertical = image::open(&frame).unwrap().into_rgb8();
     assert_eq!(vertical.dimensions(), (1280, 720));
     let red = |x, y| vertical.get_pixel(x, y)[1] < 80;
@@ -249,4 +249,145 @@ fn six_columns_and_justified_use_original_sizes_even_for_square_thumbnails() {
     ] {
         assert_eq!(horizontal.get_pixel(x, y)[1] < 80, inside, "{x},{y}");
     }
+}
+
+#[test]
+fn preview_wheel_and_keyboard_have_separate_gates_and_zoom_blocks_wheel() {
+    let dir = fixture();
+    let log = run(
+        dir.path(),
+        &[
+            "headless",
+            "click=110,155",
+            "right",
+            "scroll=-100",
+            "label=查看大图",
+            "scroll=-100",
+            "label=缩小",
+            "back",
+        ],
+    );
+    let rows = log.lines().collect::<Vec<_>>();
+    assert!(rows[2].contains("detail=2 "), "{log}");
+    assert!(rows[3].contains("detail=3 "), "{log}");
+    assert!(rows[5].contains("detail=3 "), "{log}");
+    assert!(!rows[7].contains("detail="), "{log}");
+}
+
+#[test]
+fn artist_solo_reset_and_filtered_select_all_are_persisted() {
+    let dir = fixture();
+    let root = dir.path();
+    Connection::open(root.join("sample.db"))
+        .unwrap()
+        .execute_batch(
+            "INSERT INTO artist(id,status) VALUES(2,'confirmed');
+        INSERT INTO artist_name(artist_id,name,kind) VALUES(2,'Second','current');
+        UPDATE crawl_work SET artist_id=2 WHERE work_id=41;",
+        )
+        .unwrap();
+    let log = run(
+        root,
+        &[
+            "headless",
+            "artists",
+            "label=Second",
+            "label=重置勾选",
+            "label=画师名 / 别名 / UID",
+            "paste=Studio",
+            "label=全选",
+            "back",
+        ],
+    );
+    let rows = log.lines().collect::<Vec<_>>();
+    assert!(
+        rows[2].contains("artist=Second ") && rows[2].contains("count=1 "),
+        "{log}"
+    );
+    assert!(rows[3].contains("page=0/0"), "{log}");
+    assert!(run(root, &["headless"]).contains("artist=Studio 01 "));
+}
+
+#[test]
+fn account_overlay_returns_to_settings_before_gallery() {
+    let dir = fixture();
+    let log = run(
+        dir.path(),
+        &["headless", "settings", "label=平台账号管理", "back", "back"],
+    );
+    let rows = log.lines().collect::<Vec<_>>();
+    assert!(rows[2].contains("panel=Some(Accounts)"), "{log}");
+    assert!(rows[3].contains("panel=Some(Settings)"), "{log}");
+    assert!(rows[4].contains("panel=None"), "{log}");
+}
+
+#[test]
+fn first_release_scope_returns_to_requested_page_and_only_acknowledges_seen_batch() {
+    let dir = fixture();
+    let root = dir.path();
+    let db = Connection::open(root.join("sample.db")).unwrap();
+    db.execute_batch("UPDATE crawl_work SET initial_site=1,released_at=91 WHERE work_id=45;
+        INSERT INTO crawl_work(round_id,source,work_id,artist_id,created_at,release_state,initial_site,released_at)
+        VALUES(1,'D',46,1,1,'released',1,95);").unwrap();
+    let log = run(
+        root,
+        &["headless", "next", "label=只看新站", "label=返回全部"],
+    );
+    let rows = log.lines().collect::<Vec<_>>();
+    assert!(rows[2].contains("page=1/1 count=1 first=45"), "{log}");
+    assert!(rows[3].contains("page=2/4 count=40 first=41"), "{log}");
+    assert_eq!(
+        db.query_row(
+            "SELECT ack_released_at FROM artist_new_site_ack WHERE artist_id=1",
+            [],
+            |r| r.get::<_, i64>(0)
+        )
+        .unwrap(),
+        91
+    );
+    db.execute(
+        "UPDATE crawl_work SET initial_site=1,released_at=98 WHERE work_id=48",
+        [],
+    )
+    .unwrap();
+    let next = run(root, &["headless", "next", "label=只看新站"]);
+    assert!(
+        next.lines().last().unwrap().contains("count=1 first=48"),
+        "{next}"
+    );
+}
+
+#[test]
+fn notification_targets_the_lapsed_account_and_returns_to_the_feed() {
+    let dir = fixture();
+    let root = dir.path();
+    let db = Connection::open(root.join("sample.db")).unwrap();
+    db.execute_batch(
+        "INSERT INTO platform_account(id,platform,account_uid,platform_username,created_at)
+        VALUES(10,'P','10','Fixture',1);
+        INSERT INTO gallery_account_health(account_id,login_state) VALUES(10,'lapsed');",
+    )
+    .unwrap();
+    let log = run(
+        root,
+        &[
+            "headless",
+            "click=1170,415",
+            "label=前往账号管理",
+            "label=停用",
+            "back",
+            "label=清除全部已解决",
+            "back",
+        ],
+    );
+    let rows = log.lines().collect::<Vec<_>>();
+    assert!(rows[2].contains("panel=Some(Accounts)"), "{log}");
+    assert!(rows[4].contains("panel=Some(Notices)"), "{log}");
+    assert!(rows[6].contains("panel=None"), "{log}");
+    assert_eq!(
+        db.query_row("SELECT status FROM platform_account WHERE id=10", [], |r| r
+            .get::<_, String>(0))
+            .unwrap(),
+        "disabled"
+    );
 }

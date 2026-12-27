@@ -1,0 +1,656 @@
+{
+  "checkedScopeRows": 129,
+  "checkedNonLockFiles": 128,
+  "limitBytes": 20000,
+  "exempt": [
+    "native/Cargo.lock"
+  ],
+  "overLimit": [],
+  "largest": {
+    "path": "native/tests/download.rs",
+    "bytes": 19621,
+    "over20000": false
+  },
+  "rows": [
+    {
+      "path": "native/tests/download.rs",
+      "bytes": 19621,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/crawl_catalog.rs",
+      "bytes": 19138,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/storage_package.rs",
+      "bytes": 18478,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery.rs",
+      "bytes": 18100,
+      "over20000": false
+    },
+    {
+      "path": "native/src/crawl/feeds.rs",
+      "bytes": 17937,
+      "over20000": false
+    },
+    {
+      "path": "native/src/download/queue.rs",
+      "bytes": 16701,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/manage/artists.rs",
+      "bytes": 16334,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/pairs_round.rs",
+      "bytes": 16049,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/navigation.rs",
+      "bytes": 14906,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/crawl.rs",
+      "bytes": 14844,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/manage.rs",
+      "bytes": 14284,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/gallery.rs",
+      "bytes": 13763,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/notices.rs",
+      "bytes": 13414,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/storage.rs",
+      "bytes": 13142,
+      "over20000": false
+    },
+    {
+      "path": "native/src/review/feed.rs",
+      "bytes": 13047,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/preview.rs",
+      "bytes": 12582,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/review_misc.rs",
+      "bytes": 12342,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/matrix.rs",
+      "bytes": 12165,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/manage/drawer.rs",
+      "bytes": 11972,
+      "over20000": false
+    },
+    {
+      "path": "native/src/raster.rs",
+      "bytes": 11796,
+      "over20000": false
+    },
+    {
+      "path": "native/src/download/files.rs",
+      "bytes": 11547,
+      "over20000": false
+    },
+    {
+      "path": "native/src/sample.rs",
+      "bytes": 11477,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/card.rs",
+      "bytes": 11239,
+      "over20000": false
+    },
+    {
+      "path": "native/src/matrix/write.rs",
+      "bytes": 11233,
+      "over20000": false
+    },
+    {
+      "path": "native/src/matrix/admit.rs",
+      "bytes": 11098,
+      "over20000": false
+    },
+    {
+      "path": "native/src/storage/records.rs",
+      "bytes": 11095,
+      "over20000": false
+    },
+    {
+      "path": "native/src/interaction.rs",
+      "bytes": 10938,
+      "over20000": false
+    },
+    {
+      "path": "native/src/review/moderation.rs",
+      "bytes": 10739,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/storage_full.rs",
+      "bytes": 10570,
+      "over20000": false
+    },
+    {
+      "path": "native/src/surface.rs",
+      "bytes": 10479,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/feed.rs",
+      "bytes": 10454,
+      "over20000": false
+    },
+    {
+      "path": "native/src/crawl/store.rs",
+      "bytes": 10369,
+      "over20000": false
+    },
+    {
+      "path": "native/src/storage/full.rs",
+      "bytes": 10229,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/review.rs",
+      "bytes": 10172,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/catalog.rs",
+      "bytes": 10090,
+      "over20000": false
+    },
+    {
+      "path": "native/src/matrix/clusters.rs",
+      "bytes": 10056,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/archive/mod.rs",
+      "bytes": 9941,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/replay.rs",
+      "bytes": 9647,
+      "over20000": false
+    },
+    {
+      "path": "native/src/crawl.rs",
+      "bytes": 9615,
+      "over20000": false
+    },
+    {
+      "path": "native/src/storage.rs",
+      "bytes": 9549,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/reader.rs",
+      "bytes": 9482,
+      "over20000": false
+    },
+    {
+      "path": "native/src/crawl/protocol.rs",
+      "bytes": 9198,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/packages.rs",
+      "bytes": 9028,
+      "over20000": false
+    },
+    {
+      "path": "native/src/review/misc.rs",
+      "bytes": 8979,
+      "over20000": false
+    },
+    {
+      "path": "native/src/storage/package.rs",
+      "bytes": 8758,
+      "over20000": false
+    },
+    {
+      "path": "native/src/matrix/round.rs",
+      "bytes": 8574,
+      "over20000": false
+    },
+    {
+      "path": "native/src/review/search.rs",
+      "bytes": 8571,
+      "over20000": false
+    },
+    {
+      "path": "native/examples/observe.rs",
+      "bytes": 8465,
+      "over20000": false
+    },
+    {
+      "path": "native/src/download.rs",
+      "bytes": 8453,
+      "over20000": false
+    },
+    {
+      "path": "native/src/storage/merge.rs",
+      "bytes": 8371,
+      "over20000": false
+    },
+    {
+      "path": "native/src/crawl/feeds/galleries.rs",
+      "bytes": 8180,
+      "over20000": false
+    },
+    {
+      "path": "native/src/matrix/view.rs",
+      "bytes": 8133,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/decisions.rs",
+      "bytes": 8081,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/manage/settings.rs",
+      "bytes": 8080,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/combined.rs",
+      "bytes": 8074,
+      "over20000": false
+    },
+    {
+      "path": "native/src/identities.rs",
+      "bytes": 8065,
+      "over20000": false
+    },
+    {
+      "path": "native/src/storage/relations.rs",
+      "bytes": 8056,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/backup.rs",
+      "bytes": 7914,
+      "over20000": false
+    },
+    {
+      "path": "native/src/matrix/strong.rs",
+      "bytes": 7757,
+      "over20000": false
+    },
+    {
+      "path": "native/src/storage/schema.rs",
+      "bytes": 7661,
+      "over20000": false
+    },
+    {
+      "path": "native/src/download/naming.rs",
+      "bytes": 7540,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/manage/accounts.rs",
+      "bytes": 7531,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/artists.rs",
+      "bytes": 7211,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/hotkeys.rs",
+      "bytes": 7147,
+      "over20000": false
+    },
+    {
+      "path": "native/src/theme.rs",
+      "bytes": 7088,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/settings.rs",
+      "bytes": 7009,
+      "over20000": false
+    },
+    {
+      "path": "native/src/review/files.rs",
+      "bytes": 6892,
+      "over20000": false
+    },
+    {
+      "path": "native/src/matrix.rs",
+      "bytes": 6849,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/originals/mod.rs",
+      "bytes": 6576,
+      "over20000": false
+    },
+    {
+      "path": "native/src/interaction/hd.rs",
+      "bytes": 6572,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/latency.rs",
+      "bytes": 6559,
+      "over20000": false
+    },
+    {
+      "path": "native/src/crawl/feeds/social.rs",
+      "bytes": 6526,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/reviews.rs",
+      "bytes": 6475,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/desktop.rs",
+      "bytes": 6434,
+      "over20000": false
+    },
+    {
+      "path": "native/src/matrix/dedup.rs",
+      "bytes": 6362,
+      "over20000": false
+    },
+    {
+      "path": "native/src/media.rs",
+      "bytes": 6359,
+      "over20000": false
+    },
+    {
+      "path": "native/src/login.rs",
+      "bytes": 6334,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/accounts.rs",
+      "bytes": 6334,
+      "over20000": false
+    },
+    {
+      "path": "native/src/login/window.rs",
+      "bytes": 6295,
+      "over20000": false
+    },
+    {
+      "path": "native/src/windows.rs",
+      "bytes": 6277,
+      "over20000": false
+    },
+    {
+      "path": "native/src/storage/snapshot.rs",
+      "bytes": 6187,
+      "over20000": false
+    },
+    {
+      "path": "native/src/storage/credentials.rs",
+      "bytes": 6124,
+      "over20000": false
+    },
+    {
+      "path": "native/src/download/transfer.rs",
+      "bytes": 6018,
+      "over20000": false
+    },
+    {
+      "path": "native/src/login/bilibili.rs",
+      "bytes": 5930,
+      "over20000": false
+    },
+    {
+      "path": "native/src/matrix/fingerprint.rs",
+      "bytes": 5872,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/notices.rs",
+      "bytes": 5750,
+      "over20000": false
+    },
+    {
+      "path": "native/src/desktop.rs",
+      "bytes": 5737,
+      "over20000": false
+    },
+    {
+      "path": "native/src/review/protocol.rs",
+      "bytes": 5571,
+      "over20000": false
+    },
+    {
+      "path": "native/src/crawl/clock.rs",
+      "bytes": 5446,
+      "over20000": false
+    },
+    {
+      "path": "native/src/cache.rs",
+      "bytes": 5437,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/reminders.rs",
+      "bytes": 5317,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/authorization.rs",
+      "bytes": 5295,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/projection.rs",
+      "bytes": 5196,
+      "over20000": false
+    },
+    {
+      "path": "native/src/catalog.rs",
+      "bytes": 5099,
+      "over20000": false
+    },
+    {
+      "path": "native/src/filters.rs",
+      "bytes": 4938,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/icons.rs",
+      "bytes": 4864,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/static_formats.rs",
+      "bytes": 4772,
+      "over20000": false
+    },
+    {
+      "path": "native/examples/capture/mod.rs",
+      "bytes": 4759,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/login.rs",
+      "bytes": 4686,
+      "over20000": false
+    },
+    {
+      "path": "native/src/matrix/tile.rs",
+      "bytes": 4671,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/preview.rs",
+      "bytes": 4668,
+      "over20000": false
+    },
+    {
+      "path": "native/src/review.rs",
+      "bytes": 4537,
+      "over20000": false
+    },
+    {
+      "path": "native/src/download/route.rs",
+      "bytes": 4307,
+      "over20000": false
+    },
+    {
+      "path": "native/src/waterfall.rs",
+      "bytes": 4240,
+      "over20000": false
+    },
+    {
+      "path": "native/src/lib.rs",
+      "bytes": 4153,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/reverse_search/mod.rs",
+      "bytes": 4028,
+      "over20000": false
+    },
+    {
+      "path": "native/src/present.rs",
+      "bytes": 3842,
+      "over20000": false
+    },
+    {
+      "path": "native/src/bin/native-l0.rs",
+      "bytes": 3738,
+      "over20000": false
+    },
+    {
+      "path": "native/src/storage/inspect.rs",
+      "bytes": 3553,
+      "over20000": false
+    },
+    {
+      "path": "native/src/storage/worker.rs",
+      "bytes": 3341,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/pairs_pixels.rs",
+      "bytes": 3317,
+      "over20000": false
+    },
+    {
+      "path": "native/src/dib.rs",
+      "bytes": 3310,
+      "over20000": false
+    },
+    {
+      "path": "native/src/vault.rs",
+      "bytes": 3200,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/manage/filters.rs",
+      "bytes": 3111,
+      "over20000": false
+    },
+    {
+      "path": "native/src/runtime.rs",
+      "bytes": 3075,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/scale.rs",
+      "bytes": 3022,
+      "over20000": false
+    },
+    {
+      "path": "native/src/storage/daily.rs",
+      "bytes": 2978,
+      "over20000": false
+    },
+    {
+      "path": "native/src/gallery/manage/catalog.rs",
+      "bytes": 2889,
+      "over20000": false
+    },
+    {
+      "path": "native/src/main.rs",
+      "bytes": 2499,
+      "over20000": false
+    },
+    {
+      "path": "native/src/simulation.rs",
+      "bytes": 2088,
+      "over20000": false
+    },
+    {
+      "path": "native/src/sample/new_site.rs",
+      "bytes": 1765,
+      "over20000": false
+    },
+    {
+      "path": "native/Cargo.toml",
+      "bytes": 1581,
+      "over20000": false
+    },
+    {
+      "path": "native/sites.tsv",
+      "bytes": 1428,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/gate.rs",
+      "bytes": 1226,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/contracts/mod.rs",
+      "bytes": 1218,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/desktop_fixture/mod.rs",
+      "bytes": 765,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/loopback/mod.rs",
+      "bytes": 591,
+      "over20000": false
+    },
+    {
+      "path": "native/tests/parity.rs",
+      "bytes": 218,
+      "over20000": false
+    }
+  ]
+}

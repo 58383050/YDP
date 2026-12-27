@@ -1,0 +1,74 @@
+[
+  {
+    "file": "tests/integration/b03/perf-step25-red.test.js",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/b03/perf-step25-red.test.js",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16000,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\serial-recheck\\tests__integration__b03__perf-step25-red.test.js\\data",
+    "durationMs": 6728,
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\serial-recheck\\tests__integration__b03__perf-step25-red.test.js\\test.log"
+  },
+  {
+    "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/b12/862-no-daily-global-round.test.mjs",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16097,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\data",
+    "durationMs": 1795,
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log"
+  },
+  {
+    "file": "tests/integration/backup/762-manual-export-excludes.test.js",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/backup/762-manual-export-excludes.test.js",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16194,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\serial-recheck\\tests__integration__backup__762-manual-export-excludes.test.js\\data",
+    "durationMs": 1927,
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\serial-recheck\\tests__integration__backup__762-manual-export-excludes.test.js\\test.log"
+  },
+  {
+    "file": "tests/integration/image/80-static-jxl-chain.test.js",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/image/80-static-jxl-chain.test.js",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16291,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\data",
+    "durationMs": 5260,
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\test.log"
+  },
+  {
+    "file": "tests/unit/crawl/631-rescan-queues.test.mjs",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/unit/crawl/631-rescan-queues.test.mjs",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16388,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\serial-recheck\\tests__unit__crawl__631-rescan-queues.test.mjs\\data",
+    "durationMs": 327,
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\serial-recheck\\tests__unit__crawl__631-rescan-queues.test.mjs\\test.log"
+  },
+  {
+    "file": "tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16485,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\serial-recheck\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\data",
+    "durationMs": 1602,
+    "exitCode": 0,
+    "signal": null,
+    "timedOut": false,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-l3-b1-20261227\\serial-recheck\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\test.log"
+  }
+]

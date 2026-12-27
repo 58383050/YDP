@@ -1,5 +1,7 @@
 //! A synthetic folder, a real schema, and an isolated high loopback port.
 //! The recorder captures actual request order and bytes, including extra POSTs.
+mod reverse_search;
+
 use rusqlite::Connection;
 use serde_json::{Value, json};
 use std::{

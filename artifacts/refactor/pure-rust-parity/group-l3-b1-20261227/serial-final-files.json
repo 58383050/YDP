@@ -1,0 +1,8 @@
+[
+  "tests/integration/b03/perf-step25-red.test.js",
+  "tests/integration/b12/862-no-daily-global-round.test.mjs",
+  "tests/integration/backup/762-manual-export-excludes.test.js",
+  "tests/integration/image/80-static-jxl-chain.test.js",
+  "tests/unit/crawl/631-rescan-queues.test.mjs",
+  "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+]

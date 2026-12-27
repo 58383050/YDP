@@ -7,7 +7,10 @@ use std::{
     time::{Duration, Instant},
 };
 
+mod accounts;
+mod artists;
 mod catalog;
+mod drawer;
 mod filters;
 mod settings;
 type Reply = mpsc::Receiver<Result<Value>>;
@@ -27,7 +30,13 @@ pub(super) struct Management {
     output: String,
     comparison: String,
     draft: Option<r275_lab::filters::Filters>,
-    search: String,
+    artists: artists::List,
+    accounts: accounts::Accounts,
+    drawer: drawer::State,
+    target: notices::Target,
+    notices_due: Option<Instant>,
+    pub(super) unread: u64,
+    diagnostics: Value,
     safety: String,
     review: Value,
     review_panel: Option<Panel>,
@@ -70,7 +79,7 @@ impl Management {
         if args[0] == "preview" || args[0] == "import" || args[0] == "inspect" {
             self.outcome = Value::Null;
         }
-        if args[0] != "monitor" {
+        if args[0] != "monitor" && args.get(1).is_none_or(|op| op != "feed") {
             self.error.clear();
         }
         self.job = Some(thread::spawn(move || {
@@ -84,9 +93,21 @@ impl Management {
                     storage::import_package(&writer, source.as_ref(), token, safety.as_ref())?;
                     Ok(json!({"saved":"管理包已导入，作品已刷新","refresh":true}))
                 }
-                ["login"] => {
-                    r275_lab::login::command(&["BILIBILI".into()])?;
-                    Ok(json!({"saved":"账号已验证"}))
+                ["badge"] => {
+                    let feed = r275_lab::review::run(&writer, &["feed".into()])?;
+                    Ok(json!({"badge_only":true,"unread":feed["unread"]}))
+                }
+                ["find", term] => artists::find(term),
+                ["accounts", ..] => accounts::read(&writer, &args[1..]),
+                ["logs"] => Ok(
+                    json!({"diagnostics":r275_lab::review::run(&writer,&["diagnostics".into()])?}),
+                ),
+                ["task", id] => {
+                    let db = crate::sample::reader()?;
+                    let row=db.query_row("SELECT artist_id,status,fail_count,updated_at FROM crawl_task WHERE id=?",[id],|r|Ok(json!({
+                        "artist":r.get::<_,Option<i64>>(0)?,"state":r.get::<_,String>(1)?,"failures":r.get::<_,i64>(2)?,"updated":r.get::<_,i64>(3)?
+                    })))?;
+                    Ok(json!({"task":row,"id":id}))
                 }
                 ["catalog", ..] => {
                     r275_lab::crawl::run(&writer, &args[1..], foreground)?;
@@ -108,10 +129,17 @@ impl Management {
                         }
                         return Ok(json!({"reminders":view,"artist":args[2]}));
                     }
+                    if matches!(*op, "resolve" | "close") {
+                        view = invoke(&["batches".into()])?;
+                    }
                     if *op == "decide" {
                         view = invoke(&["pending".into()])?;
                     }
-                    Ok(json!({"review":view}))
+                    let changed = matches!(*op, "archive" | "binding" | "decide");
+                    if matches!(*op, "archive" | "binding") {
+                        view = invoke(&["feed".into()])?;
+                    }
+                    Ok(json!({"review":view,"refresh":changed}))
                 }
                 _ => {
                     storage::command(&args)?;
@@ -146,7 +174,15 @@ fn board(g: &mut Gallery, ui: &mut egui::Ui) {
         .flat_map(|k| m.board[k].as_array().into_iter().flatten())
     {
         count += 1;
-        ui.separator();
+        let top = ui.separator();
+        if m.target
+            .download
+            .as_ref()
+            .is_some_and(|key| key == &format!("{}:{}", task["workId"], task["pageIndex"]))
+        {
+            top.scroll_to_me(Some(egui::Align::Center));
+            m.target.download = None;
+        }
         ui.horizontal_wrapped(|ui| {
             ui.strong(format!(
                 "#{} · {}",
@@ -212,6 +248,11 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
             .map_err(|_| "management failed")?
         {
             Err(e) => m.error = e.to_string(),
+            Ok(v) if v["found"].is_array() => m.artists.found(v)?,
+            Ok(mut v) if v["directory"].is_object() => m.artists.load(v["directory"].take())?,
+            Ok(v) if v["accounts"].is_array() => m.accounts.loaded(v),
+            Ok(v) if v["diagnostics"].is_object() => m.diagnostics = v["diagnostics"].clone(),
+            Ok(v) if v["task"].is_object() => m.target.task = v,
             Ok(v) if v["reminders"].is_object() => {
                 m.due = v["reminders"]["nextDueInMs"]
                     .as_u64()
@@ -219,8 +260,18 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
                 m.reminders = v
             }
             Ok(v) if v["catalog"] == true => m.next = None,
+            Ok(v) if v["badge_only"] == true => {
+                m.unread = v["unread"].as_u64().unwrap_or(0);
+            }
             Ok(v) if v["crawl"].is_array() => m.crawl = v["crawl"].clone(),
-            Ok(v) if !v["review"].is_null() => m.review = v["review"].clone(),
+            Ok(mut v) if !v["review"].is_null() => {
+                refresh = v["refresh"] == true;
+                if let Some(n) = v["review"]["unread"].as_u64() {
+                    m.unread = n;
+                    m.notices_due = Some(Instant::now() + Duration::from_millis(500));
+                }
+                m.review = v["review"].take();
+            }
             Ok(v) => {
                 if v["refresh"] == true {
                     refresh = true;
@@ -302,201 +353,20 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
         ctx.request_repaint_after(Duration::from_millis(if watching { 500 } else { 100 }));
     }
 
-    let Some(panel) = g.bar.panel else {
-        m.review_panel = None;
-        m.draft = None;
-        if !m.ready() {
-            ctx.request_repaint_after(Duration::from_millis(50))
-        }
-        if !watching {
-            m.next = None;
-        }
-        return Ok(());
-    };
-    if panel == Panel::Artists
-        && let Some(t) = m.due
-    {
-        if t <= Instant::now() && m.ready() {
-            m.due = Some(Instant::now() + Duration::from_secs(60));
-            m.run(
-                &g.runtime,
-                vec![
-                    "review".into(),
-                    "reminders".into(),
-                    m.reminders["artist"].as_str().unwrap().into(),
-                ],
-            );
-        } else if t > Instant::now() {
-            ctx.request_repaint_after(t.saturating_duration_since(Instant::now()));
-        }
-    }
-    let opening = m.review_panel != Some(panel);
-    if !matches!(panel, Panel::Misc | Panel::Notices) {
-        m.review_panel = None;
-    } else if opening && m.ready() {
-        m.review_panel = Some(panel);
-        m.review = Value::Null;
-        let op = if panel == Panel::Misc {
-            "batches"
+    if g.bar.panel.is_none() && g.detail.is_none() && g.actions.ready() && m.ready() {
+        let now = Instant::now();
+        let due = *m.notices_due.get_or_insert(now + Duration::from_secs(2));
+        if due <= now && !ctx.input(|i| i.pointer.any_down() || i.smooth_scroll_delta.y != 0.) {
+            m.notices_due = Some(now + Duration::from_secs(3));
+            m.run(&g.runtime, vec!["badge".into()]);
         } else {
-            "feed"
-        };
-        m.run(&g.runtime, vec!["review".into(), op.into()]);
+            ctx.request_repaint_after(
+                due.saturating_duration_since(now)
+                    .max(Duration::from_millis(100)),
+            );
+        }
     }
-    let title = match panel {
-        Panel::Misc => "杂图反查",
-        Panel::Notices => "通知",
-        Panel::Artists => "画师列表",
-        Panel::Downloads => "下载任务与进度",
-        Panel::Settings => "软件设置",
-        Panel::Crawl => "仪表盘 · 抓取状态",
-        Panel::Exit => "安全退出",
-    };
-    let mut open = true;
-    let mut toggle = None;
-    let mut cancel = false;
-    let notice = panel == Panel::Notices;
-    let height = (ctx.screen_rect().height() - 150.).max(80.);
-    let window = egui::Window::new(title)
-        .open(&mut open)
-        .resizable(false)
-        .collapsible(false)
-        .default_width(470.)
-        .default_height(height)
-        .max_height(height)
-        .anchor(
-            egui::Align2::RIGHT_TOP,
-            if notice {
-                vec2(0., navigation::BAR)
-            } else {
-                vec2(-14., navigation::BAR)
-            },
-        )
-        .vscroll(true)
-        .show(ctx, |ui| {
-            if !g.management.error.is_empty() {
-                ui.colored_label(ui.visuals().hyperlink_color, &g.management.error);
-            }
-            if g.management.job.is_some() {
-                ui.label("处理中…");
-            }
-            match panel {
-                Panel::Artists => {
-                    ui.add(
-                        egui::TextEdit::singleline(&mut g.management.search).hint_text("搜索画师"),
-                    );
-                    let m = &mut g.management;
-                    let word = m.search.to_lowercase();
-                    let mut action = None;
-                    for (id, name, value) in &mut g.data.artists {
-                        if !name.to_lowercase().contains(&word) {
-                            continue;
-                        }
-                        ui.horizontal(|ui| {
-                            if ui.checkbox(value, name.as_str()).changed() {
-                                toggle = Some((*id, *value))
-                            }
-                            if ui
-                                .add_enabled(m.job.is_none(), egui::Button::new("缺失来源"))
-                                .clicked()
-                            {
-                                action =
-                                    Some(vec!["review".into(), "reminders".into(), id.to_string()])
-                            }
-                        });
-                        if m.reminders["artist"] == id.to_string()
-                            && let Some(rows) = m.reminders["reminders"]["items"].as_array()
-                        {
-                            if rows.is_empty() {
-                                ui.weak("暂无到期提醒");
-                            }
-                            for row in rows {
-                                if let Some(source) = row["platform"].as_str() {
-                                    ui.horizontal(|ui| {
-                                        ui.label(format!("{source} · 暂无来源"));
-                                        if ui
-                                            .add_enabled(
-                                                m.job.is_none(),
-                                                egui::Button::new("暂缓提醒"),
-                                            )
-                                            .clicked()
-                                        {
-                                            action = Some(vec![
-                                                "review".into(),
-                                                "snooze".into(),
-                                                id.to_string(),
-                                                source.into(),
-                                            ])
-                                        }
-                                    });
-                                }
-                            }
-                        }
-                    }
-                    if let Some(args) = action {
-                        m.run(&g.runtime, args)
-                    }
-                }
-                Panel::Misc | Panel::Notices => {
-                    let m = &mut g.management;
-                    ui.add_enabled_ui(m.job.is_none() && m.review_panel == Some(panel), |ui| {
-                        let mut action = None;
-                        if panel == Panel::Misc {
-                            ui.label("源目录");
-                            ui.text_edit_singleline(&mut m.folder);
-                            if ui
-                                .add_enabled(
-                                    !m.folder.is_empty(),
-                                    egui::Button::new("扫描源目录杂图"),
-                                )
-                                .clicked()
-                            {
-                                action = Some(vec!["scan".into(), m.folder.clone()]);
-                            }
-                        }
-                        if let Some(mut args) = action.or_else(|| {
-                            notices::show(
-                                ui,
-                                &m.review,
-                                panel == Panel::Misc,
-                                &g.data.artists,
-                                &mut m.owner,
-                            )
-                        }) {
-                            args.insert(0, "review".into());
-                            m.run(&g.runtime, args)
-                        }
-                    });
-                }
-                Panel::Crawl => catalog::show(g, ui),
-                Panel::Settings => {
-                    ui.add_enabled_ui(g.management.job.is_none(), |ui| settings::show(g, ui));
-                }
-                Panel::Downloads => board(g, ui),
-                Panel::Exit => {
-                    ui.label("等待写入结束并退出程序？");
-                    ui.horizontal(|ui| {
-                        cancel = ui.button("继续浏览").clicked();
-                        g.bar.exit = ui.button("安全退出").clicked();
-                    });
-                }
-            }
-        });
-    if notice && !opening && window.is_some_and(|w| w.response.clicked_elsewhere()) {
-        cancel = true;
-    }
-    if !g.management.ready() {
-        ctx.request_repaint_after(Duration::from_millis(50));
-    }
-    if panel == Panel::Settings && g.bar.panel.is_none() {
-        g.reset();
-    }
-    if !open || cancel {
-        g.bar.panel = None
-    }
-    if let Some((id, selected)) = toggle {
-        g.actions.queue(Request::Select(id, selected))?;
-        g.reset();
-    }
-    Ok(())
+    drawer::show(g, ctx)
 }
+
+pub(super) use drawer::dismiss;

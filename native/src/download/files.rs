@@ -301,7 +301,7 @@ pub(super) fn sync(m: &Manager) -> Result<Value> {
 
 /// Resolve only a completed local download. A URL or an arbitrary relative
 /// path supplied by the view is never a valid source for the detail viewer.
-pub fn original(db: &Connection, work: u32) -> Result<Option<image::DynamicImage>> {
+pub(super) fn original(db: &Connection, work: u32) -> Result<Option<image::DynamicImage>> {
     let path: Option<String> = db
         .query_row(
             "SELECT t.target_rel_path FROM download_task t
@@ -317,10 +317,5 @@ pub fn original(db: &Connection, work: u32) -> Result<Option<image::DynamicImage
     if !absolute.try_exists()? {
         return Ok(None);
     }
-    let im = crate::media::load(&absolute, 8192)?;
-    Ok(Some(if im.width() > 2048 || im.height() > 2048 {
-        im.thumbnail(2048, 2048)
-    } else {
-        im
-    }))
+    Ok(Some(crate::media::load(&absolute, 8192)?))
 }

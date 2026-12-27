@@ -195,7 +195,7 @@ impl ApplicationHandler for Surface {
             &*win,
             Some(win.scale_factor() as _),
             win.theme(),
-            None,
+            Some(crate::raster::MAX_SIDE),
         ));
         let weak = Arc::downgrade(&win);
         self.ctx.set_request_repaint_callback(move |r| {

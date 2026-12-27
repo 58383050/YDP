@@ -116,8 +116,9 @@ fn snapshot(db: &Connection, previous: &[Value]) -> Result<(Vec<Value>, &'static
         "SELECT json_object('id',id,'workId',work_id,'artistId',artist_id,'page',page_key,'reason',reason)
         FROM restore_pending WHERE status='pending'",[])?);
     group(&mut out,"G174","账号主页故障待处理",rows(db,
-        "SELECT json_object('id',f.id,'accountId',account_id,'kind',kind,'occurrences',count(e.id),
-        'lastAt',max(at)) FROM account_fault f LEFT JOIN fault_event e
+        "SELECT json_object('id',f.id,'accountId',f.account_id,'artistId',a.artist_id,'uid',a.account_uid,'platform',a.platform,
+        'kind',f.kind,'occurrences',count(e.id),
+        'lastAt',max(at)) FROM account_fault f LEFT JOIN account a ON a.id=f.account_id LEFT JOIN fault_event e
         ON f.id=e.account_fault_id AND voided=0 AND event_type='404' WHERE state='open' GROUP BY f.id",[])?);
     let (important, normal) = super::moderation::pending(db)?.into_iter().partition(|v| {
         matches!(
@@ -137,7 +138,7 @@ fn snapshot(db: &Connection, previous: &[Value]) -> Result<(Vec<Value>, &'static
         ), ranked AS (SELECT *,count(*) OVER(PARTITION BY artist,reason) n,
           row_number() OVER(PARTITION BY artist,reason ORDER BY ts DESC,task DESC) rn FROM failures)
         SELECT json_object('id',artist||':'||reason,'taskId',task,'artistId',artist,'state',state,
-            'occurrences',n,'lastAt',ts) FROM ranked WHERE rn=1
+            'reason',reason,'occurrences',n,'lastAt',ts) FROM ranked WHERE rn=1
         UNION ALL SELECT json_object('id','task:'||id,'taskId',id,'artistId',artist_id,
             'state',status,'occurrences',fail_count,'lastAt',updated_at) FROM crawl_task t
         WHERE status IN ('failed_retryable','failed_terminal') AND NOT EXISTS(

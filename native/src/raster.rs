@@ -8,6 +8,10 @@ use eframe::egui::{
 use fast_image_resize::{FilterType, PixelType, ResizeAlg, ResizeOptions, Resizer, images::Image};
 use std::{collections::HashMap, sync::Arc};
 
+// Match the native media limit. This CPU renderer does not inherit a browser's
+// conservative default texture size.
+pub const MAX_SIDE: usize = 8192;
+
 struct Tile {
     source: Arc<egui::ColorImage>,
     visible: bool,
