@@ -1,0 +1,5 @@
+﻿Source,TestId,Location,Observed,Remaining,Status
+tests/e2e/dashboard/654-dashboard-exit.spec.js,contracts::inventory::dashboard::scrolled_covers_survive_both_dashboard_exits_without_reupload,native/tests/contracts/inventory/dashboard.rs#L20,两种退出、第二页、偏移差小于80、已绘制、纹理上传数不增加,HTTP次数、原地址、完整解码次数、WAL、真实耗时和端口事件容量未测,仅部分映射，未运行
+tests/e2e/waterfall/dashboard-switch-cover-keepalive.spec.js,contracts::inventory::dashboard::scrolled_covers_survive_both_dashboard_exits_without_reupload,native/tests/contracts/inventory/dashboard.rs#L20,两种退出、第二页、偏移差小于80、已绘制、纹理上传数不增加,HTTP次数、原地址、完整解码次数、WAL、真实耗时和端口事件容量未测,仅部分映射，未运行
+tests/integration/cover/dashboard-switch-cover-perf.test.mjs,contracts::inventory::dashboard::scrolled_covers_survive_both_dashboard_exits_without_reupload,native/tests/contracts/inventory/dashboard.rs#L20,两种退出、第二页、偏移差小于80、已绘制、纹理上传数不增加,HTTP次数、原地址、完整解码次数、WAL、真实耗时和端口事件容量未测,仅部分映射，未运行
+docs/dashboard-switch-cover-slowdown-diagnostics.md,contracts::inventory::dashboard::scrolled_covers_survive_both_dashboard_exits_without_reupload,native/tests/contracts/inventory/dashboard.rs#L20,两种退出、第二页、偏移差小于80、已绘制、纹理上传数不增加,HTTP次数、原地址、完整解码次数、WAL、真实耗时和端口事件容量未测,仅部分映射，未运行

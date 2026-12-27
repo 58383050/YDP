@@ -1,0 +1,2108 @@
+{
+    "associationRowCount":  109,
+    "associationRowsPassed":  108,
+    "associationRowsFailed":  1,
+    "uniqueTotal":  109,
+    "passed":  108,
+    "failed":  1,
+    "missing":  0,
+    "failedIds":  [
+                      "contracts::inventory::dashboard::dashboard_returns_to_detail"
+                  ],
+    "missingIds":  [
+
+                   ],
+    "passedIds":  [
+                      "contracts::catalog::admissions::independent_pid_totals",
+                      "contracts::catalog::batch_evidence::complete_records",
+                      "contracts::catalog::batch_evidence::example_not_a_default",
+                      "contracts::catalog::batch_evidence::integer_storage",
+                      "contracts::catalog::batch_evidence::keep_retry_steps",
+                      "contracts::catalog::batch_evidence::long_exact_count",
+                      "contracts::catalog::batch_evidence::missing_time_keeps_data",
+                      "contracts::catalog::batch_evidence::no_extra_request",
+                      "contracts::catalog::batch_evidence::no_fake_clock",
+                      "contracts::catalog::batch_evidence::no_inferred_zero",
+                      "contracts::catalog::batch_evidence::no_inferred_zone",
+                      "contracts::catalog::batch_evidence::no_placeholder_timestamp",
+                      "contracts::catalog::batch_evidence::no_polling",
+                      "contracts::catalog::batch_evidence::no_refresh_writes",
+                      "contracts::catalog::batch_evidence::no_rounded_candidate",
+                      "contracts::catalog::batch_evidence::no_verification_from_end",
+                      "contracts::catalog::batch_evidence::only_known_pages",
+                      "contracts::catalog::batch_evidence::preserve_recovery",
+                      "contracts::catalog::batch_evidence::raw_round_details",
+                      "contracts::catalog::batch_evidence::remaining_detail",
+                      "contracts::catalog::batch_evidence::retained_unknown",
+                      "contracts::catalog::batch_evidence::round_inputs",
+                      "contracts::catalog::batch_evidence::verified_counts_only",
+                      "contracts::catalog::checkpoints::detail_timeline",
+                      "contracts::catalog::checkpoints::distinct_scope",
+                      "contracts::catalog::checkpoints::existing_values",
+                      "contracts::catalog::checkpoints::history_after_switch",
+                      "contracts::catalog::checkpoints::inspected_not_retained",
+                      "contracts::catalog::checkpoints::linked_recovery",
+                      "contracts::catalog::checkpoints::no_overwrite_by_retry",
+                      "contracts::catalog::checkpoints::older_round_intact",
+                      "contracts::catalog::checkpoints::preserve_failure_chain",
+                      "contracts::catalog::checkpoints::recovery_without_recount",
+                      "contracts::catalog::checkpoints::replay_evidence",
+                      "contracts::catalog::checkpoints::separate_histories",
+                      "contracts::catalog::endpoints::current_evidence",
+                      "contracts::catalog::endpoints::independent_cooldown",
+                      "contracts::catalog::endpoints::list_missing_is_not_deletion",
+                      "contracts::catalog::endpoints::more_than_two_routes",
+                      "contracts::catalog::endpoints::no_fictitious_peer",
+                      "contracts::catalog::endpoints::third_keeps_history",
+                      "contracts::catalog::ownership::available_records",
+                      "contracts::catalog::ownership::concurrent_source_scope",
+                      "contracts::catalog::ownership::distinct_account_owners",
+                      "contracts::catalog::ownership::extensible_catalog",
+                      "contracts::catalog::ownership::forbidden_filter_source",
+                      "contracts::catalog::ownership::grouped_source_scope",
+                      "contracts::catalog::ownership::independent_details",
+                      "contracts::catalog::ownership::independent_guest_results",
+                      "contracts::catalog::ownership::legal_supplement",
+                      "contracts::catalog::ownership::missing_supplement",
+                      "contracts::catalog::ownership::no_batch_substitution",
+                      "contracts::catalog::ownership::no_empty_owner",
+                      "contracts::catalog::ownership::no_foreign_detail",
+                      "contracts::catalog::ownership::no_inherited_data",
+                      "contracts::catalog::ownership::progress_is_not_history",
+                      "contracts::catalog::ownership::registered_only",
+                      "contracts::catalog::ownership::separate_source_scope",
+                      "contracts::catalog::ownership::summary_source_scope",
+                      "contracts::catalog::ownership::unapproved_search_source",
+                      "contracts::inventory::dashboard::concise_state",
+                      "contracts::inventory::dashboard::dark_global_targets",
+                      "contracts::inventory::dashboard::exit_remains_last",
+                      "contracts::inventory::dashboard::global_order_after_close",
+                      "contracts::inventory::dashboard::health_is_separate",
+                      "contracts::inventory::dashboard::history_is_not_global",
+                      "contracts::inventory::dashboard::jobs_not_port_cards",
+                      "contracts::inventory::dashboard::local_switches_only",
+                      "contracts::inventory::dashboard::no_cover_summary",
+                      "contracts::inventory::dashboard::no_left_rail_on_reopen",
+                      "contracts::inventory::dashboard::no_mixed_statistics",
+                      "contracts::inventory::dashboard::no_renamed_tabs",
+                      "contracts::inventory::dashboard::scoped_on_reentry",
+                      "contracts::inventory::dashboard::settings_not_status",
+                      "contracts::inventory::dashboard::seven_targets",
+                      "contracts::inventory::dashboard::split_from_top",
+                      "contracts::inventory::dashboard::unchanged_global_entry",
+                      "contracts::inventory::selected_task::compact_recovery",
+                      "contracts::inventory::selected_task::compact_return",
+                      "contracts::inventory::selected_task::compact_selection",
+                      "contracts::inventory::selected_task::controls_reachable",
+                      "contracts::inventory::selected_task::current_and_recent",
+                      "contracts::inventory::selected_task::exact_round",
+                      "contracts::inventory::selected_task::height_change",
+                      "contracts::inventory::selected_task::independent_summary",
+                      "contracts::inventory::selected_task::legal_task_identity",
+                      "contracts::inventory::selected_task::narrower_summary",
+                      "contracts::inventory::selected_task::no_automatic_event",
+                      "contracts::inventory::selected_task::no_automatic_takeover",
+                      "contracts::inventory::selected_task::no_extra_tabs",
+                      "contracts::inventory::selected_task::no_global_rounds",
+                      "contracts::inventory::selected_task::no_restart_target",
+                      "contracts::inventory::selected_task::no_stale_owner",
+                      "contracts::inventory::selected_task::parent_not_forced",
+                      "contracts::inventory::selected_task::reachable_actions",
+                      "contracts::inventory::selected_task::readable_controls",
+                      "contracts::inventory::selected_task::reopened_identity",
+                      "contracts::inventory::selected_task::resize_identity",
+                      "contracts::inventory::selected_task::return_after_wheel",
+                      "contracts::inventory::selected_task::same_link_resized",
+                      "contracts::inventory::selected_task::scroll_target",
+                      "contracts::inventory::selected_task::session_boundary",
+                      "contracts::inventory::selected_task::source_identity",
+                      "contracts::inventory::selected_task::unrelated_event",
+                      "contracts::inventory::selected_task::user_collapse",
+                      "contracts::inventory::selected_task::wheel_and_back",
+                      "contracts::inventory::selected_task::wide_summary",
+                      "contracts::inventory::selected_task::width_and_selection"
+                  ],
+    "failedDetails":  [
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::inventory::dashboard::dashboard_returns_to_detail",
+                              "path":  "native/tests/contracts/inventory/dashboard.rs#L67",
+                              "ea":  "EA-277-06",
+                              "reference":  "dashboard_returns_to_detail, \"EA-277-06\", \"\", [\"next\",\"click=900,32\",LIST,\"back\",\"click=944,32\",EMPTY,\"back\",DASH,JOB,DASH,PAGE,\"open\",\"visible=Y 41\",\"back\",DASH,RUN,\"back\",\"open\",\"visible=Y 41\"], \"detail=41 \";",
+                              "boundary":  "前三个快捷入口与两种仪表盘退出后第 41 项仍可阅读。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  1,
+                              "passed":  false,
+                              "failed":  true
+                          }
+                      ],
+    "missingDetails":  [
+
+                       ],
+    "uniqueRows":  [
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::admissions::independent_pid_totals",
+                           "path":  "native/tests/contracts/catalog/admissions.rs#L251",
+                           "ea":  "EA-317-03",
+                           "reference":  "independent_pid_totals, \"EA-317-03\", Some(7), true, true, \"viewport=1500x960\";",
+                           "boundary":  "同号 Y/P/D/G 保留各自作品和 P 页数。仅四站同号不误合并及分来源计数。未测唯一作品数汇总、卡片和通栏详情。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::complete_records",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L106",
+                           "ea":  "EA-325-01",
+                           "reference":  "complete_records, \"EA-325-01\", Some(8), 3, true, \"userId\";",
+                           "boundary":  "真实详情与失败回执分别保留，不将记录数当作页数。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::example_not_a_default",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L104",
+                           "ea":  "EA-324-02",
+                           "reference":  "example_not_a_default, \"EA-324-02\", None, 42, false, \"userId\";",
+                           "boundary":  "窄窗口输入一项 42 页与一项未知，不以样例替代输入。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::integer_storage",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L112",
+                           "ea":  "EA-443-02",
+                           "reference":  "integer_storage, \"EA-443-02\", Some(12345), 1000, true, \"userId\";",
+                           "boundary":  "大整数逐位原值回读，未验证视觉千分位和字号。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::keep_retry_steps",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L105",
+                           "ea":  "EA-324-05",
+                           "reference":  "keep_retry_steps, \"EA-324-05\", None, 8, false, \"tags\";",
+                           "boundary":  "三次回执按真实任务与时刻保留。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::long_exact_count",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L120",
+                           "ea":  "EA-449-02",
+                           "reference":  "long_exact_count, \"EA-449-02\", Some(123456789), 1001, false, \"userId\";",
+                           "boundary":  "大整数逐位原值回读，未验证视觉千分位和字号。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::missing_time_keeps_data",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L117",
+                           "ea":  "EA-447-03",
+                           "reference":  "missing_time_keeps_data, \"EA-447-03\", Some(3), 2, false, \"tags\";",
+                           "boundary":  "无核实时间不删除已知明细。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::no_extra_request",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L119",
+                           "ea":  "EA-448-03",
+                           "reference":  "no_extra_request, \"EA-448-03\", Some(5), 11, false, \"tags\";",
+                           "boundary":  "浏览及重复提交无额外 HTTP 请求与事件写入。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::no_fake_clock",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L116",
+                           "ea":  "EA-447-01",
+                           "reference":  "no_fake_clock, \"EA-447-01\", None, 3, false, \"userId\";",
+                           "boundary":  "任务起止时刻不得冒充最近核实，未验证辅助行占位或分隔线。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::no_inferred_zero",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L110",
+                           "ea":  "EA-438-02",
+                           "reference":  "no_inferred_zero, \"EA-438-02\", None, 11, false, \"userId\";",
+                           "boundary":  "失败和未知均不得被写入为可信零。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::no_inferred_zone",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L118",
+                           "ea":  "EA-448-02",
+                           "reference":  "no_inferred_zone, \"EA-448-02\", None, 12, true, \"userId\";",
+                           "boundary":  "任务起止时刻不得冒充最近核实，未验证辅助行占位或分隔线。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::no_placeholder_timestamp",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L121",
+                           "ea":  "EA-451-02",
+                           "reference":  "no_placeholder_timestamp, \"EA-451-02\", None, 14, false, \"tags\";",
+                           "boundary":  "任务起止时刻不得冒充最近核实，未验证辅助行占位或分隔线。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::no_polling",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L114",
+                           "ea":  "EA-445-03",
+                           "reference":  "no_polling, \"EA-445-03\", None, 7, true, \"userId\";",
+                           "boundary":  "浏览及重复提交无额外 HTTP 请求与事件写入。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::no_refresh_writes",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L115",
+                           "ea":  "EA-446-03",
+                           "reference":  "no_refresh_writes, \"EA-446-03\", Some(6), 2, true, \"tags\";",
+                           "boundary":  "浏览及重复提交无额外 HTTP 请求与事件写入。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::no_rounded_candidate",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L109",
+                           "ea":  "EA-432-04",
+                           "reference":  "no_rounded_candidate, \"EA-432-04\", None, 19, true, \"tags\";",
+                           "boundary":  "真实来源明细与缺失值不因任务面板读取被删除。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::no_verification_from_end",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L113",
+                           "ea":  "EA-445-02",
+                           "reference":  "no_verification_from_end, \"EA-445-02\", Some(2), 11, false, \"tags\";",
+                           "boundary":  "任务起止时刻不得冒充最近核实，未验证辅助行占位或分隔线。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::only_known_pages",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L111",
+                           "ea":  "EA-442-02",
+                           "reference":  "only_known_pages, \"EA-442-02\", None, 1, true, \"tags\";",
+                           "boundary":  "失败和未知均不得被写入为可信零。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::preserve_recovery",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L108",
+                           "ea":  "EA-335-04",
+                           "reference":  "preserve_recovery, \"EA-335-04\", Some(4), 2, true, \"userId\";",
+                           "boundary":  "保留旧失败与修复证据。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::raw_round_details",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L103",
+                           "ea":  "EA-323-04",
+                           "reference":  "raw_round_details, \"EA-323-04\", Some(10), 2, false, \"tags\";",
+                           "boundary":  "两个已知页数逐作品完整保留。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::remaining_detail",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L107",
+                           "ea":  "EA-325-03",
+                           "reference":  "remaining_detail, \"EA-325-03\", Some(12), 4, false, \"tags\";",
+                           "boundary":  "真实详情与失败回执分别保留，不将记录数当作页数。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::retained_unknown",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L102",
+                           "ea":  "EA-322-03",
+                           "reference":  "retained_unknown, \"EA-322-03\", None, 6, true, \"tags\";",
+                           "boundary":  "固定一条缺页数并保留另一条实值，不把未知写成零。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::round_inputs",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L100",
+                           "ea":  "EA-321-01",
+                           "reference":  "round_inputs, \"EA-321-01\", Some(2), 4, true, \"tags\";",
+                           "boundary":  "两个 PID 的明细与请求数独立。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::batch_evidence::verified_counts_only",
+                           "path":  "native/tests/contracts/catalog/batch_evidence.rs#L101",
+                           "ea":  "EA-322-01",
+                           "reference":  "verified_counts_only, \"EA-322-01\", None, 5, false, \"userId\";",
+                           "boundary":  "固定一条缺页数并保留另一条实值，不把未知写成零。仅列表待核、错误详情回滚、重试、PID 和可空页数、任务面板未伪造核实时间。未验证整轮与整批 KPI 计算、核实时间正例、成果页布局及动画。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::checkpoints::detail_timeline",
+                           "path":  "native/tests/contracts/catalog/checkpoints.rs#L114",
+                           "ea":  "EA-317-06",
+                           "reference":  "detail_timeline, \"EA-317-06\", \"3\",2,\"D\",9301,200;",
+                           "boundary":  "历史失败与重试按任务和时间关联，较新轮不被修改。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::checkpoints::distinct_scope",
+                           "path":  "native/tests/contracts/catalog/checkpoints.rs#L122",
+                           "ea":  "EA-436-03",
+                           "reference":  "distinct_scope, \"EA-436-03\", \"3\",2,\"D\",1081,200;",
+                           "boundary":  "跨画师、跨轮次的参与记录与候选集合互不替代。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。 仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::checkpoints::existing_values",
+                           "path":  "native/tests/contracts/catalog/checkpoints.rs#L123",
+                           "ea":  "EA-450-03",
+                           "reference":  "existing_values, \"EA-450-03\", \"1\",1,\"Y\",1091,200;",
+                           "boundary":  "较晚重试不改当前批次可信记录且不产生下载历史。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::checkpoints::history_after_switch",
+                           "path":  "native/tests/contracts/catalog/checkpoints.rs#L120",
+                           "ea":  "EA-345-05",
+                           "reference":  "history_after_switch, \"EA-345-05\", \"8\",2,\"G\",1051,200;",
+                           "boundary":  "继承的合法来源与失败恢复证据分别验证。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。 仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::checkpoints::inspected_not_retained",
+                           "path":  "native/tests/contracts/catalog/checkpoints.rs#L112",
+                           "ea":  "EA-136",
+                           "reference":  "inspected_not_retained, \"EA-136\", \"1\",1,\"Y\",9101,200;",
+                           "boundary":  "Y 返回两条中一条已检查、一条新候选，不能按请求数填入。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::checkpoints::linked_recovery",
+                           "path":  "native/tests/contracts/catalog/checkpoints.rs#L113",
+                           "ea":  "EA-316-07",
+                           "reference":  "linked_recovery, \"EA-316-07\", \"2\",2,\"Y\",9201,503;",
+                           "boundary":  "历史失败与重试按任务和时间关联，较新轮不被修改。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::checkpoints::no_overwrite_by_retry",
+                           "path":  "native/tests/contracts/catalog/checkpoints.rs#L119",
+                           "ea":  "EA-344-05",
+                           "reference":  "no_overwrite_by_retry, \"EA-344-05\", \"3\",2,\"D\",9901,200;",
+                           "boundary":  "继承的合法来源与失败恢复证据分别验证。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。 仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::checkpoints::older_round_intact",
+                           "path":  "native/tests/contracts/catalog/checkpoints.rs#L117",
+                           "ea":  "EA-328-03",
+                           "reference":  "older_round_intact, \"EA-328-03\", \"3\",2,\"D\",9601,503;",
+                           "boundary":  "最新轮与两个旧轮可独立重复读取，重试后互不覆盖。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::checkpoints::preserve_failure_chain",
+                           "path":  "native/tests/contracts/catalog/checkpoints.rs#L118",
+                           "ea":  "EA-343-04",
+                           "reference":  "preserve_failure_chain, \"EA-343-04\", \"2\",2,\"Y\",9801,200;",
+                           "boundary":  "继承的合法来源与失败恢复证据分别验证。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。 仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::checkpoints::recovery_without_recount",
+                           "path":  "native/tests/contracts/catalog/checkpoints.rs#L121",
+                           "ea":  "EA-346-05",
+                           "reference":  "recovery_without_recount, \"EA-346-05\", \"1\",1,\"Y\",1061,503;",
+                           "boundary":  "继承的合法来源与失败恢复证据分别验证。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。 仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::checkpoints::replay_evidence",
+                           "path":  "native/tests/contracts/catalog/checkpoints.rs#L115",
+                           "ea":  "EA-318-06",
+                           "reference":  "replay_evidence, \"EA-318-06\", \"8\",2,\"G\",9401,503;",
+                           "boundary":  "历史失败与重试按任务和时间关联，较新轮不被修改。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::checkpoints::separate_histories",
+                           "path":  "native/tests/contracts/catalog/checkpoints.rs#L116",
+                           "ea":  "EA-328-01",
+                           "reference":  "separate_histories, \"EA-328-01\", \"1\",1,\"Y\",9501,503;",
+                           "boundary":  "最新轮与两个旧轮可独立重复读取，重试后互不覆盖。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::current_evidence",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L221",
+                           "ea":  "EA-273-02",
+                           "reference":  "current_evidence, \"EA-273-02\", 7918, 504, \"viewport=1200x900\", \"absent=已恢复\";",
+                           "boundary":  "重开时保留 504，不误报恢复。仅八口时钟、HTTP 回执、面板重开及禁止误报。未验真实代理、账号主页、节点切换、监控卡展开与实时刷新。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::independent_cooldown",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L222",
+                           "ea":  "EA-434-03",
+                           "reference":  "independent_cooldown, \"EA-434-03\", 7914, 429, \"viewport=850x900\", \"absent=全部端口冷却\";",
+                           "boundary":  "429 冷却不能缩短或跨口传播。仅八口时钟、HTTP 回执、面板重开及禁止误报。未验真实代理、账号主页、节点切换、监控卡展开与实时刷新。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::list_missing_is_not_deletion",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L217",
+                           "ea":  "EA-141",
+                           "reference":  "list_missing_is_not_deletion, \"EA-141\", 7911, 404, \"viewport=1200x900\", \"absent=账号已注销\";",
+                           "boundary":  "列表 404 留事件，面板不声称账号注销。仅八口时钟、HTTP 回执、面板重开及禁止误报。未验真实代理、账号主页、节点切换、监控卡展开与实时刷新。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::more_than_two_routes",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L218",
+                           "ea":  "EA-223",
+                           "reference":  "more_than_two_routes, \"EA-223\", 7913, 429, \"viewport=1500x960\", \"absent=最多只能使用两个端口\";",
+                           "boundary":  "八口独立启动，不把两卡上限用于调度。仅八口时钟、HTTP 回执、面板重开及禁止误报。未验真实代理、账号主页、节点切换、监控卡展开与实时刷新。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::no_fictitious_peer",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L220",
+                           "ea":  "EA-242",
+                           "reference":  "no_fictitious_peer, \"EA-242\", 7917, 502, \"viewport=1500x960\", \"absent=其他来源全部在线\";",
+                           "boundary":  "P 502 不为其他来源推断全在线。仅八口时钟、HTTP 回执、面板重开及禁止误报。未验真实代理、账号主页、节点切换、监控卡展开与实时刷新。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::endpoints::third_keeps_history",
+                           "path":  "native/tests/contracts/catalog/endpoints.rs#L219",
+                           "ea":  "EA-231",
+                           "reference":  "third_keeps_history, \"EA-231\", 7911, 503, \"viewport=850x900\", \"absent=已停止监控\";",
+                           "boundary":  "第三口仍调度，重开不丢 503。仅八口时钟、HTTP 回执、面板重开及禁止误报。未验真实代理、账号主页、节点切换、监控卡展开与实时刷新。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::available_records",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L121",
+                           "ea":  "EA-333-02",
+                           "reference":  "available_records, \"EA-333-02\", \"5\",\"3\",1,\"K\",\"run\";",
+                           "boundary":  "真实 G 保留访问，含 K 请求回滚。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::concurrent_source_scope",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L129",
+                           "ea":  "EA-344-05",
+                           "reference":  "concurrent_source_scope, \"EA-344-05\", \"2\",\"5\",1,\"K\",\"rescan\";",
+                           "boundary":  "继承的合法来源与失败恢复证据分别验证。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。 仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::distinct_account_owners",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L133",
+                           "ea":  "EA-350-02",
+                           "reference":  "distinct_account_owners, \"EA-350-02\", \"2\",\"1\",1,\"K\",\"rescan\";",
+                           "boundary":  "同站不同账号各归其主，禁止虚构来源。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::extensible_catalog",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L120",
+                           "ea":  "EA-331-04",
+                           "reference":  "extensible_catalog, \"EA-331-04\", \"6\",\"7\",2,\"unregistered\",\"rescan\";",
+                           "boundary":  "补充来源有独立请求和参与记录，未登记源不能混入。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::forbidden_filter_source",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L134",
+                           "ea":  "EA-368-04",
+                           "reference":  "forbidden_filter_source, \"EA-368-04\", \"3\",\"6\",2,\"K\",\"rescan\";",
+                           "boundary":  "非法 K 请求不得产生抓取或参与记录。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::grouped_source_scope",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L131",
+                           "ea":  "EA-346-05",
+                           "reference":  "grouped_source_scope, \"EA-346-05\", \"7\",\"1\",1,\"K\",\"run\";",
+                           "boundary":  "继承的合法来源与失败恢复证据分别验证。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。 仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::independent_details",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L118",
+                           "ea":  "EA-319-01",
+                           "reference":  "independent_details, \"EA-319-01\", \"5\",\"7\",1,\"K\",\"rescan\";",
+                           "boundary":  "同站不同画师的批次只返回自身数据。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::independent_guest_results",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L135",
+                           "ea":  "EA-433-02",
+                           "reference":  "independent_guest_results, \"EA-433-02\", \"5\",\"3\",2,\"unregistered\",\"rescan\";",
+                           "boundary":  "额外合法来源仍有可读的独立任务状态。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::legal_supplement",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L127",
+                           "ea":  "EA-340-03",
+                           "reference":  "legal_supplement, \"EA-340-03\", \"7\",\"6\",2,\"K\",\"run\";",
+                           "boundary":  "已登记来源记录不因额外非法请求而改变，未测登记顺序。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::missing_supplement",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L124",
+                           "ea":  "EA-338-02",
+                           "reference":  "missing_supplement, \"EA-338-02\", \"1\",\"7\",1,\"K\",\"rescan\";",
+                           "boundary":  "另一画师没有低频来源参与时不得沿用前一画师记录。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::no_batch_substitution",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L136",
+                           "ea":  "EA-436-03",
+                           "reference":  "no_batch_substitution, \"EA-436-03\", \"1\",\"6\",2,\"K\",\"run\";",
+                           "boundary":  "跨画师、跨轮次的参与记录与候选集合互不替代。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。 仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::no_empty_owner",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L125",
+                           "ea":  "EA-338-03",
+                           "reference":  "no_empty_owner, \"EA-338-03\", \"5\",\"2\",2,\"K\",\"run\";",
+                           "boundary":  "另一画师没有低频来源参与时不得沿用前一画师记录。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::no_foreign_detail",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L123",
+                           "ea":  "EA-338-01",
+                           "reference":  "no_foreign_detail, \"EA-338-01\", \"6\",\"3\",1,\"unregistered\",\"run\";",
+                           "boundary":  "另一画师没有低频来源参与时不得沿用前一画师记录。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::no_inherited_data",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L126",
+                           "ea":  "EA-339-03",
+                           "reference":  "no_inherited_data, \"EA-339-03\", \"3\",\"1\",2,\"unregistered\",\"rescan\";",
+                           "boundary":  "不为无记录画师伪造低频来源或发请求。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::progress_is_not_history",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L119",
+                           "ea":  "EA-319-03",
+                           "reference":  "progress_is_not_history, \"EA-319-03\", \"1\",\"2\",2,\"unregistered\",\"run\";",
+                           "boundary":  "同站任务与历史按不同画师和批次读取。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::registered_only",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L122",
+                           "ea":  "EA-335-03",
+                           "reference":  "registered_only, \"EA-335-03\", \"1\",\"3\",1,\"K\",\"rescan\";",
+                           "boundary":  "真实 G 保留访问，含 K 请求回滚。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::separate_source_scope",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L130",
+                           "ea":  "EA-345-05",
+                           "reference":  "separate_source_scope, \"EA-345-05\", \"6\",\"2\",2,\"K\",\"rescan\";",
+                           "boundary":  "继承的合法来源与失败恢复证据分别验证。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。 仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::summary_source_scope",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L128",
+                           "ea":  "EA-343-04",
+                           "reference":  "summary_source_scope, \"EA-343-04\", \"1\",\"7\",2,\"K\",\"run\";",
+                           "boundary":  "继承的合法来源与失败恢复证据分别验证。仅三轮快照、迟到重试、逐任务事件、已检查与新候选区分。未测最终收录量、历史开合和分页、关联时间线呈现、实时渲染和自动调度。 仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::ownership::unapproved_search_source",
+                           "path":  "native/tests/contracts/catalog/ownership.rs#L132",
+                           "ea":  "EA-348-05",
+                           "reference":  "unapproved_search_source, \"EA-348-05\", \"5\",\"7\",2,\"K\",\"run\";",
+                           "boundary":  "非法 K 请求不得产生抓取或参与记录。仅独立批次账号归属、零新增参与、真实请求和非法来源回滚。未测成果页搜索筛选、低频来源父子分组交互、排序及跨页状态。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::concise_state",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L85",
+                           "ea":  "EA-264-01",
+                           "reference":  "concise_state, \"EA-264-01\", TASK, [DASH,JOB,RUN,SCAN,ATTENTION,\"absent=detail_json\",\"absent=progress_json\",\"absent=last_error\"], \"panel=Some(Crawl)\";",
+                           "boundary":  "展示任务失败次数且不暴露内部字段名。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::dark_global_targets",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L55",
+                           "ea":  "EA-269-06",
+                           "reference":  "dark_global_targets, \"EA-269-06\", \"\", [\"theme\",\"next\",DASH,JOB,\"back\",\"click=1120,32\",DATA,\"back\",\"click=1164,32\",STAY], \"page=2/4 count=40 first=41 \";",
+                           "boundary":  "暗色第二页命中仪表盘、设置与退出。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::dashboard_returns_to_detail",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L67",
+                           "ea":  "EA-277-06",
+                           "reference":  "dashboard_returns_to_detail, \"EA-277-06\", \"\", [\"next\",\"click=900,32\",LIST,\"back\",\"click=944,32\",EMPTY,\"back\",DASH,JOB,DASH,PAGE,\"open\",\"visible=Y 41\",\"back\",DASH,RUN,\"back\",\"open\",\"visible=Y 41\"], \"detail=41 \";",
+                           "boundary":  "前三个快捷入口与两种仪表盘退出后第 41 项仍可阅读。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::exit_remains_last",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L59",
+                           "ea":  "EA-270-06",
+                           "reference":  "exit_remains_last, \"EA-270-06\", \"\", [\"click=900,32\",LIST,\"back\",\"click=944,32\",EMPTY,\"back\",DASH,RUN,\"back\",\"click=1164,32\",STAY,PAGE], \"panel=None\";",
+                           "boundary":  "画师、下载、仪表盘切换后最后一项仍可取消退出。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::global_order_after_close",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L53",
+                           "ea":  "EA-269-04",
+                           "reference":  "global_order_after_close, \"EA-269-04\", \"\", [DASH,SCAN,\"back\",PAGE,\"absent=抓取任务\",\"absent=运行状态\",\"click=900,32\",LIST,\"back\",\"click=944,32\",EMPTY,\"back\",DASH,RUN], \"panel=Some(Crawl)\";",
+                           "boundary":  "退出仪表盘后仍能进入画师、下载和抓取。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::health_is_separate",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L73",
+                           "ea":  "EA-269-03",
+                           "reference":  "health_is_separate, \"EA-269-03\", TASK, [\"crawl\",ATTENTION,\"absent=本地存储\",\"absent=后台运行健康\",\"absent=封面缓存容量\",NO_BATCH], \"panel=Some(Crawl)\";",
+                           "boundary":  "任务摘要与本地存储、健康、缓存和整批信息分离。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::history_is_not_global",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L75",
+                           "ea":  "EA-270-02",
+                           "reference":  "history_is_not_global, \"EA-270-02\", TASK, [\"theme\",\"crawl\",ATTENTION,\"absent=全局抓取历史\",NO_BATCH,\"absent=当前批次成果\"], \"theme=dark \";",
+                           "boundary":  "暗色任务面板不展示全局历史或整批成果。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::jobs_not_port_cards",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L77",
+                           "ea":  "EA-266-02",
+                           "reference":  "jobs_not_port_cards, \"EA-266-02\", TASK, [\"next\",\"crawl\",ATTENTION,\"absent=Pixiv 端口监控\",\"absent=整批次成果\",\"absent=后台运行健康\",\"back\"], \"page=2/4 count=40 first=41 \";",
+                           "boundary":  "任务面板不混入端口、整批和健康标题。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::local_switches_only",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L63",
+                           "ea":  "EA-275-02",
+                           "reference":  "local_switches_only, \"EA-275-02\", \"\", [\"hover=1,245\",\"idle\",NO_MENU,PAGE,\"absent=端口监控\",\"absent=运行状态\",DASH,JOB,NO_MENU,\"back\",PAGE], \"panel=None\";",
+                           "boundary":  "左边缘不出现主导航，全局不放内部入口。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::no_cover_summary",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L79",
+                           "ea":  "EA-268-04",
+                           "reference":  "no_cover_summary, \"EA-268-04\", TASK, [\"crawl\",ATTENTION,\"absent=封面缓存\",\"absent=Pixiv 信息缓存\",\"absent=缓存命中率\"], \"panel=Some(Crawl)\";",
+                           "boundary":  "任务失败不附带封面与信息缓存指标。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::no_left_rail_on_reopen",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L65",
+                           "ea":  "EA-276-03",
+                           "reference":  "no_left_rail_on_reopen, \"EA-276-03\", \"\", [DASH,RUN,\"back\",\"next\",\"hover=1,200\",\"idle\",NO_MENU,DASH,SCAN,NO_MENU,\"back\",\"absent=抓取成果\"], \"page=2/4 count=40 first=41 \";",
+                           "boundary":  "重开不复活左导航或全局成果页签。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::no_mixed_statistics",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L81",
+                           "ea":  "EA-274-05",
+                           "reference":  "no_mixed_statistics, \"EA-274-05\", TASK, [DASH,ATTENTION,NO_BATCH,\"absent=完整收录作品\",\"absent=缓存容量\",\"back\",PAGE], \"panel=None\";",
+                           "boundary":  "进入仪表盘后任务摘要不混入收录与缓存总量。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::no_renamed_tabs",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L71",
+                           "ea":  "EA-269-01",
+                           "reference":  "no_renamed_tabs, \"EA-269-01\", TASK, [\"crawl\",ATTENTION,\"absent=网络监控\",\"absent=任务进度\",\"absent=收录成果\",\"absent=程序状态\"], \"panel=Some(Crawl)\";",
+                           "boundary":  "排除四个被禁止的替代页名，正向页名未测。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::scoped_on_reentry",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L83",
+                           "ea":  "EA-275-06",
+                           "reference":  "scoped_on_reentry, \"EA-275-06\", TASK, [\"crawl\",ATTENTION,\"back\",\"downloads\",EMPTY,\"back\",DASH,ATTENTION,NO_BATCH,\"absent=全局抓取历史\"], \"panel=Some(Crawl)\";",
+                           "boundary":  "从下载页再入抓取无整批成果或全局历史。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::settings_not_status",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L61",
+                           "ea":  "EA-271-05",
+                           "reference":  "settings_not_status, \"EA-271-05\", \"\", [\"theme\",DASH,JOB,\"back\",\"click=1120,32\",DATA,\"absent=抓取成果\",\"back\",\"click=1164,32\",STAY], \"theme=dark \";",
+                           "boundary":  "设置与抓取入口独立，维持主题。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::seven_targets",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L51",
+                           "ea":  "EA-266-05",
+                           "reference":  "seven_targets, \"EA-266-05\", \"\", [PAGE,\"click=900,32\",LIST,\"back\",\"click=944,32\",EMPTY,\"back\",DASH,JOB,\"back\",\"click=1032,32\",\"click=1076,32\",\"click=1120,32\",DATA,\"back\",\"click=1164,32\",STAY], \"panel=None fullscreen=true\";",
+                           "boundary":  "依次命中七个全局入口并观察各自效果。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::split_from_top",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L57",
+                           "ea":  "EA-270-03",
+                           "reference":  "split_from_top, \"EA-270-03\", \"\", [\"next\",PAGE,\"absent=端口监控\",\"absent=抓取成果\",DASH,SCAN,\"back\",\"click=1032,32\",\"click=1076,32\",\"click=1120,32\",DATA,\"back\",\"click=1164,32\",STAY], \"theme=dark \";",
+                           "boundary":  "端口与成果页签不侵占全局快捷入口。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::dashboard::unchanged_global_entry",
+                           "path":  "native/tests/contracts/inventory/dashboard.rs#L69",
+                           "ea":  "EA-289-06",
+                           "reference":  "unchanged_global_entry, \"EA-289-06\", \"\", [\"next\",\"click=900,32\",LIST,\"back\",DASH,JOB,\"back\",\"absent=抓取任务\",\"absent=抓取成果\",\"click=944,32\",EMPTY], \"panel=Some(Downloads)\";",
+                           "boundary":  "翻页后画师、仪表盘、下载仍可分别进入。仅顶栏实际命中、目录任务文字、退出或跨区域排除。未测四独立内页、默认端口页和完整样式。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::compact_recovery",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L87",
+                           "ea":  "EA-286-05",
+                           "reference":  "compact_recovery, \"EA-286-05\", [SMALL,STATE,\"absent=手动重试\",NO_PANEL,HIDE,CLOSED,SUMMARY];",
+                           "boundary":  "紧凑任务不增加手动重试与全局历史。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::compact_return",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L78",
+                           "ea":  "EA-283-01",
+                           "reference":  "compact_return, \"EA-283-01\", [SMALL,TITLE,STATE,HIDE,CLOSED,SUMMARY,RECENT];",
+                           "boundary":  "紧凑窗口从详情收回后任务状态仍可读。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::compact_selection",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L79",
+                           "ea":  "EA-283-03",
+                           "reference":  "compact_selection, \"EA-283-03\", [SMALL,\"back\",RETURN,A,TITLE,STATE,HIDE,CLOSED];",
+                           "boundary":  "紧凑窗口经通知再次选择原任务再收起。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::controls_reachable",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L73",
+                           "ea":  "EA-279-03",
+                           "reference":  "controls_reachable, \"EA-279-03\", [SMALL,TITLE,STATE,HIDE,CLOSED,SUMMARY,\"visible=完整重扫\"];",
+                           "boundary":  "缩窄后仍能主动收起并访问重扫入口。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::current_and_recent",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L67",
+                           "ea":  "EA-1015",
+                           "reference":  "current_and_recent, \"EA-1015\", [RECENT,\"visible=P   failed_retryable   1 项   失败 5 次\",HIDE,SUMMARY,RECENT];",
+                           "boundary":  "默认摘要同时显示失败与最近完成。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::exact_round",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L71",
+                           "ea":  "EA-278-04",
+                           "reference":  "exact_round, \"EA-278-04\", [RECENT,\"absent=任务 #93 · 画师 #1\",\"back\",B,OTHER,TOGGLE,\"absent=?? #82 ? ?? #2\",TOGGLE,OTHER];",
+                           "boundary":  "排除同画师的另一轮，切至第二画师再关开。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::height_change",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L83",
+                           "ea":  "EA-285-01",
+                           "reference":  "height_change, \"EA-285-01\", [WIDE,RECENT,RESET,TITLE,STATE,HIDE,SUMMARY];",
+                           "boundary":  "改变高度仍可读且可收起。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::independent_summary",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L86",
+                           "ea":  "EA-285-04",
+                           "reference":  "independent_summary, \"EA-285-04\", [SMALL,STATE,WIDE,RECENT,HIDE,CLOSED,SUMMARY];",
+                           "boundary":  "放宽后收起不丢当前来源摘要。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::legal_task_identity",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L97",
+                           "ea":  "EA-444-03",
+                           "reference":  "legal_task_identity, \"EA-444-03\", [RECENT,TITLE,STATE,\"absent=本批次成果\",\"absent=任务 #93 · 画师 #1\"];",
+                           "boundary":  "任务管理区保留真实任务号，不套用整批标题限制。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::narrower_summary",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L82",
+                           "ea":  "EA-284-03",
+                           "reference":  "narrower_summary, \"EA-284-03\", [SMALL,STATE,HIDE,CLOSED,RECENT,\"back\",B,OTHER];",
+                           "boundary":  "缩窄后从第一项收起再选第二项。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::no_automatic_event",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L94",
+                           "ea":  "EA-302-02",
+                           "reference":  "no_automatic_event, \"EA-302-02\", [TITLE,STATE,\"absent=http_503\",\"absent=http_429\",HIDE,CLOSED,\"idle\",SUMMARY];",
+                           "boundary":  "不自动暴露原始错误事件或重开已收起详情。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::no_automatic_takeover",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L92",
+                           "ea":  "EA-295-04",
+                           "reference":  "no_automatic_takeover, \"EA-295-04\", [HIDE,CLOSED,SCROLL,\"scroll=80\",\"idle\",CLOSED,\"visible=P   failed_retryable   1 项   失败 5 次\"];",
+                           "boundary":  "多个已有故障并存，滚轮和空闲不强开，未注入新增异常。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::no_extra_tabs",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L88",
+                           "ea":  "EA-287-01",
+                           "reference":  "no_extra_tabs, \"EA-287-01\", [TITLE,\"absent=任务子页\",\"absent=历史子页\",HIDE,CLOSED,SUMMARY];",
+                           "boundary":  "排除额外任务与历史子页标签。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::no_global_rounds",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L96",
+                           "ea":  "EA-327-05",
+                           "reference":  "no_global_rounds, \"EA-327-05\", [NO_PANEL,RECENT,\"back\",B,OTHER,CLOSED,NO_PANEL,\"absent=任务 #93 · 画师 #1\"];",
+                           "boundary":  "排除全局历史和另一轮任务详情。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::no_restart_target",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L68",
+                           "ea":  "EA-276-05",
+                           "reference":  "no_restart_target, \"EA-276-05\", [\"idle\",TITLE,STATE,RECENT];",
+                           "boundary":  "新进程保留真实任务数据而不恢复上次具体选择。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::no_stale_owner",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L89",
+                           "ea":  "EA-288-03",
+                           "reference":  "no_stale_owner, \"EA-288-03\", [\"back\",B,OTHER,CLOSED,\"absent=状态 failed_retryable · 失败 3 次\",\"visible=状态 failed_retryable · 失败 5 次\"];",
+                           "boundary":  "换人后仅保留新任务的详情与失败数。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::parent_not_forced",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L91",
+                           "ea":  "EA-290-04",
+                           "reference":  "parent_not_forced, \"EA-290-04\", [HIDE,CLOSED,\"idle\",\"absent=收起详情\",SUMMARY];",
+                           "boundary":  "手动收起后已有异常不强开。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::reachable_actions",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L84",
+                           "ea":  "EA-285-02",
+                           "reference":  "reachable_actions, \"EA-285-02\", [RESET,TITLE,\"visible=抓取 / 继续\",\"visible=完整重扫\",HIDE,CLOSED,RECENT];",
+                           "boundary":  "详情、继续与重扫入口同屏可达。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::readable_controls",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L80",
+                           "ea":  "EA-284-01",
+                           "reference":  "readable_controls, \"EA-284-01\", [WIDE,STATE,SMALL,TITLE,SUMMARY,STATE,HIDE,CLOSED,RECENT];",
+                           "boundary":  "切至较窄窗口后详情和操作可达。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::reopened_identity",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L69",
+                           "ea":  "EA-277-01",
+                           "reference":  "reopened_identity, \"EA-277-01\", [TOGGLE,CLOSED,TOGGLE,TITLE,STATE,\"absent=任务 #93 · 画师 #1\"];",
+                           "boundary":  "同进程顶栏关开后核对原任务号、画师及失败次数。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::resize_identity",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L72",
+                           "ea":  "EA-279-01",
+                           "reference":  "resize_identity, \"EA-279-01\", [WIDE,TITLE,STATE,SUMMARY,SMALL,TITLE,STATE,RESET,RECENT];",
+                           "boundary":  "宽窄切换后并存任务摘要与正确详情。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::return_after_wheel",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L76",
+                           "ea":  "EA-280-03",
+                           "reference":  "return_after_wheel, \"EA-280-03\", [SCROLL,\"scroll=120\",TOGGLE,CLOSED,TOGGLE,TITLE,STATE];",
+                           "boundary":  "反向滚轮后重开仍保留任务。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::same_link_resized",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L77",
+                           "ea":  "EA-281-03",
+                           "reference":  "same_link_resized, \"EA-281-03\", [WIDE,\"back\",RETURN,A,TITLE,SMALL,STATE];",
+                           "boundary":  "宽屏重新定位后缩窄，摘要不串位。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::scroll_target",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L75",
+                           "ea":  "EA-280-01",
+                           "reference":  "scroll_target, \"EA-280-01\", [WIDE,SCROLL,\"scroll=-140\",TITLE,STATE,SUMMARY];",
+                           "boundary":  "宽屏滚轮输入不改变任务及来源摘要，未证明独立滚动距离。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::session_boundary",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L70",
+                           "ea":  "EA-277-05",
+                           "reference":  "session_boundary, \"EA-277-05\", [WIDE,\"idle\",TITLE,RESET,TOGGLE,CLOSED,TOGGLE,STATE];",
+                           "boundary":  "调整窗口再关开与跨进程重开的选择不同。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::source_identity",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L93",
+                           "ea":  "EA-298-04",
+                           "reference":  "source_identity, \"EA-298-04\", [\"back\",B,OTHER,CLOSED,\"visible=状态 failed_retryable · 失败 5 次\",\"back\",A,TITLE,STATE,\"absent=任务 #82 · 画师 #2\"];",
+                           "boundary":  "跨画师往返核对状态与轮次，排除前一任务标题。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::unrelated_event",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L95",
+                           "ea":  "EA-303-03",
+                           "reference":  "unrelated_event, \"EA-303-03\", [\"back\",B,OTHER,\"absent=http_429\",CLOSED,HIDE,\"absent=任务 #82 · 画师 #2\",RECENT];",
+                           "boundary":  "切换任务不带入前一任务的 429 或标题。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::user_collapse",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L90",
+                           "ea":  "EA-289-04",
+                           "reference":  "user_collapse, \"EA-289-04\", [HIDE,CLOSED,TOGGLE,\"absent=目录任务\",TOGGLE,CLOSED,SUMMARY,RECENT];",
+                           "boundary":  "手动收起再关闭重开，摘要不自动打开。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::wheel_and_back",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L85",
+                           "ea":  "EA-285-03",
+                           "reference":  "wheel_and_back, \"EA-285-03\", [SMALL,SCROLL,\"scroll=160\",STATE,\"back\",A,TITLE];",
+                           "boundary":  "紧凑窗口滚轮后返回再定位。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::wide_summary",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L81",
+                           "ea":  "EA-284-02",
+                           "reference":  "wide_summary, \"EA-284-02\", [WIDE,SUMMARY,RECENT,TITLE,STATE,HIDE,CLOSED,SUMMARY];",
+                           "boundary":  "宽屏同时可读来源、选中任务和最近完成。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::selected_task::width_and_selection",
+                           "path":  "native/tests/contracts/inventory/selected_task.rs#L74",
+                           "ea":  "EA-279-04",
+                           "reference":  "width_and_selection, \"EA-279-04\", [SMALL,TITLE,WIDE,STATE,RESET,TOGGLE,CLOSED,TOGGLE,TITLE];",
+                           "boundary":  "切换宽度和关开后仍是原任务。仅通知定位、任务摘要和表中列出的交互及进程重开。未测真实分栏、拖动持久化、分组与子级开合、筛选、内页滚动恢复或实时抢占。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       }
+                   ],
+    "eaRows":  [
+                   {
+                       "testId":  "contracts::catalog::checkpoints::inspected_not_retained",
+                       "ea":  "EA-136",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::list_missing_is_not_deletion",
+                       "ea":  "EA-141",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::more_than_two_routes",
+                       "ea":  "EA-223",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::third_keeps_history",
+                       "ea":  "EA-231",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::no_fictitious_peer",
+                       "ea":  "EA-242",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::concise_state",
+                       "ea":  "EA-264-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::jobs_not_port_cards",
+                       "ea":  "EA-266-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::seven_targets",
+                       "ea":  "EA-266-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::no_cover_summary",
+                       "ea":  "EA-268-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::no_renamed_tabs",
+                       "ea":  "EA-269-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::health_is_separate",
+                       "ea":  "EA-269-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::global_order_after_close",
+                       "ea":  "EA-269-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::dark_global_targets",
+                       "ea":  "EA-269-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::history_is_not_global",
+                       "ea":  "EA-270-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::split_from_top",
+                       "ea":  "EA-270-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::exit_remains_last",
+                       "ea":  "EA-270-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::settings_not_status",
+                       "ea":  "EA-271-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::current_evidence",
+                       "ea":  "EA-273-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::no_mixed_statistics",
+                       "ea":  "EA-274-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::local_switches_only",
+                       "ea":  "EA-275-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::scoped_on_reentry",
+                       "ea":  "EA-275-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::no_left_rail_on_reopen",
+                       "ea":  "EA-276-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::no_restart_target",
+                       "ea":  "EA-276-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::reopened_identity",
+                       "ea":  "EA-277-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::session_boundary",
+                       "ea":  "EA-277-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::dashboard_returns_to_detail",
+                       "ea":  "EA-277-06",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::exact_round",
+                       "ea":  "EA-278-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::resize_identity",
+                       "ea":  "EA-279-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::controls_reachable",
+                       "ea":  "EA-279-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::width_and_selection",
+                       "ea":  "EA-279-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::scroll_target",
+                       "ea":  "EA-280-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::return_after_wheel",
+                       "ea":  "EA-280-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::same_link_resized",
+                       "ea":  "EA-281-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::compact_return",
+                       "ea":  "EA-283-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::compact_selection",
+                       "ea":  "EA-283-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::readable_controls",
+                       "ea":  "EA-284-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::wide_summary",
+                       "ea":  "EA-284-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::narrower_summary",
+                       "ea":  "EA-284-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::height_change",
+                       "ea":  "EA-285-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::reachable_actions",
+                       "ea":  "EA-285-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::wheel_and_back",
+                       "ea":  "EA-285-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::independent_summary",
+                       "ea":  "EA-285-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::compact_recovery",
+                       "ea":  "EA-286-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::no_extra_tabs",
+                       "ea":  "EA-287-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::no_stale_owner",
+                       "ea":  "EA-288-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::user_collapse",
+                       "ea":  "EA-289-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::dashboard::unchanged_global_entry",
+                       "ea":  "EA-289-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::parent_not_forced",
+                       "ea":  "EA-290-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::no_automatic_takeover",
+                       "ea":  "EA-295-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::source_identity",
+                       "ea":  "EA-298-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::no_automatic_event",
+                       "ea":  "EA-302-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::unrelated_event",
+                       "ea":  "EA-303-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::checkpoints::linked_recovery",
+                       "ea":  "EA-316-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::admissions::independent_pid_totals",
+                       "ea":  "EA-317-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::checkpoints::detail_timeline",
+                       "ea":  "EA-317-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::checkpoints::replay_evidence",
+                       "ea":  "EA-318-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::independent_details",
+                       "ea":  "EA-319-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::progress_is_not_history",
+                       "ea":  "EA-319-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::round_inputs",
+                       "ea":  "EA-321-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::verified_counts_only",
+                       "ea":  "EA-322-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::retained_unknown",
+                       "ea":  "EA-322-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::raw_round_details",
+                       "ea":  "EA-323-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::example_not_a_default",
+                       "ea":  "EA-324-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::keep_retry_steps",
+                       "ea":  "EA-324-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::complete_records",
+                       "ea":  "EA-325-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::remaining_detail",
+                       "ea":  "EA-325-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::no_global_rounds",
+                       "ea":  "EA-327-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::checkpoints::separate_histories",
+                       "ea":  "EA-328-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::checkpoints::older_round_intact",
+                       "ea":  "EA-328-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::extensible_catalog",
+                       "ea":  "EA-331-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::available_records",
+                       "ea":  "EA-333-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::registered_only",
+                       "ea":  "EA-335-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::preserve_recovery",
+                       "ea":  "EA-335-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::no_foreign_detail",
+                       "ea":  "EA-338-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::missing_supplement",
+                       "ea":  "EA-338-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::no_empty_owner",
+                       "ea":  "EA-338-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::no_inherited_data",
+                       "ea":  "EA-339-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::legal_supplement",
+                       "ea":  "EA-340-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::checkpoints::preserve_failure_chain",
+                       "ea":  "EA-343-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::summary_source_scope",
+                       "ea":  "EA-343-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::checkpoints::no_overwrite_by_retry",
+                       "ea":  "EA-344-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::concurrent_source_scope",
+                       "ea":  "EA-344-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::checkpoints::history_after_switch",
+                       "ea":  "EA-345-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::separate_source_scope",
+                       "ea":  "EA-345-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::checkpoints::recovery_without_recount",
+                       "ea":  "EA-346-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::grouped_source_scope",
+                       "ea":  "EA-346-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::unapproved_search_source",
+                       "ea":  "EA-348-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::distinct_account_owners",
+                       "ea":  "EA-350-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::forbidden_filter_source",
+                       "ea":  "EA-368-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::no_rounded_candidate",
+                       "ea":  "EA-432-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::independent_guest_results",
+                       "ea":  "EA-433-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::endpoints::independent_cooldown",
+                       "ea":  "EA-434-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::checkpoints::distinct_scope",
+                       "ea":  "EA-436-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::ownership::no_batch_substitution",
+                       "ea":  "EA-436-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::no_inferred_zero",
+                       "ea":  "EA-438-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::only_known_pages",
+                       "ea":  "EA-442-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::integer_storage",
+                       "ea":  "EA-443-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::legal_task_identity",
+                       "ea":  "EA-444-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::no_verification_from_end",
+                       "ea":  "EA-445-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::no_polling",
+                       "ea":  "EA-445-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::no_refresh_writes",
+                       "ea":  "EA-446-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::no_fake_clock",
+                       "ea":  "EA-447-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::missing_time_keeps_data",
+                       "ea":  "EA-447-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::no_inferred_zone",
+                       "ea":  "EA-448-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::no_extra_request",
+                       "ea":  "EA-448-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::long_exact_count",
+                       "ea":  "EA-449-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::checkpoints::existing_values",
+                       "ea":  "EA-450-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::batch_evidence::no_placeholder_timestamp",
+                       "ea":  "EA-451-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::selected_task::current_and_recent",
+                       "ea":  "EA-1015",
+                       "passed":  true,
+                       "failed":  false
+                   }
+               ]
+}

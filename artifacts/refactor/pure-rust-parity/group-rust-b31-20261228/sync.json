@@ -1,0 +1,63 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b31.txt",
+    "scopeSha256":  "4C5A0CD2B0FB365DAF40580E4181AC797FE985E8BE613F324E0F11793AF33DEB",
+    "scopeCount":  258,
+    "copiedCount":  9,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/catalog/admissions.rs",
+                       "reason":  "hash",
+                       "before":  "AA3EA081AF48397945BF228F8120C59FA35ECF4EA440D34B2D84E3F6E9E79004",
+                       "after":  "B9F9F4C5A64177D49768D70107D2384EB330DC67650D14958756CA91019A3A81"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/batch_evidence.rs",
+                       "reason":  "missing",
+                       "sha256":  "24ECB88B14D1507AAAD4F38F29DC3D48C575C3E51A13608A671D496BB23BFA1A"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/checkpoints.rs",
+                       "reason":  "missing",
+                       "sha256":  "263DE3854206D6D4F2C230040EC9B75C5A718EF53A7E061E6212236C6EB893B7"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/endpoints.rs",
+                       "reason":  "hash",
+                       "before":  "A95EE19D37F9BA961BDCFBF02387B31B7D07E009A25C094C28A1C87FD2212B53",
+                       "after":  "495A8B674F5DEC2CC2EACF4C116046E36CEA9364F53B7E5B9B3A99625E91F37B"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/ownership.rs",
+                       "reason":  "missing",
+                       "sha256":  "FE38C2AA9366AFF6A911339DBB04F089CBBC49E55362C3296F07FD058A7DAA32"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog.rs",
+                       "reason":  "hash",
+                       "before":  "EA8A25CBD32F8EED74B2AFF2E9F62CE09FA1386AA4E77F9888D3A700F2BD5A6B",
+                       "after":  "EB608BBDE487BAE5C64F4428B60071093B27341C96B32D60B76593D002C50DA1"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/dashboard.rs",
+                       "reason":  "missing",
+                       "sha256":  "B95477ABE1F74E7B763A8C771D8C55D3AF90333D1C249EF525C84DC3EEC7CA9B"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/selected_task.rs",
+                       "reason":  "missing",
+                       "sha256":  "8BA0F2329F83D6D4EA0C017C7CA80F9D770B450E3AFB049F8987B19A230C252F"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory.rs",
+                       "reason":  "hash",
+                       "before":  "2C72654810AF9409F714EBAFF4A6934CA69734A0404E1D99933BF56480531294",
+                       "after":  "A68D4907E40077908803A4EC01D57BAE9316D27D1483E302F36F23C704CB5DE5"
+                   }
+               ],
+    "unchangedCount":  249,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

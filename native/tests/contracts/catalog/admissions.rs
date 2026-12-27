@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 type Admission = (String, i64, i64, Option<i64>, String);
 
-fn records(root: &Path, batch: &str) -> Vec<Admission> {
+pub(super) fn records(root: &Path, batch: &str) -> Vec<Admission> {
     let db = Connection::open(root.join("sample.db")).unwrap();
     let mut q = db
         .prepare(
@@ -248,4 +248,5 @@ admissions! {
     failure_recovery, "EA-1017", Some(18), false, false, "viewport=1200x900";
     current_participation, "EA-SUP-04", Some(19), true, false, "viewport=850x900";
     preserved_history, "EA-SUP-14", Some(20), true, true, "viewport=1200x900";
+    independent_pid_totals, "EA-317-03", Some(7), true, true, "viewport=1500x960";
 }

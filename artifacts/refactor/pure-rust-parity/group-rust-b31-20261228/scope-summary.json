@@ -1,0 +1,47 @@
+{
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b31.txt",
+    "scopeSha256":  "4C5A0CD2B0FB365DAF40580E4181AC797FE985E8BE613F324E0F11793AF33DEB",
+    "scopeCount":  258,
+    "uniqueCount":  258,
+    "duplicateCount":  0,
+    "duplicates":  [
+
+                   ],
+    "previousScope":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b30.txt",
+    "previousCount":  253,
+    "addedCount":  5,
+    "addedPaths":  [
+                       "native/tests/contracts/catalog/batch_evidence.rs",
+                       "native/tests/contracts/catalog/checkpoints.rs",
+                       "native/tests/contracts/catalog/ownership.rs",
+                       "native/tests/contracts/inventory/dashboard.rs",
+                       "native/tests/contracts/inventory/selected_task.rs"
+                   ],
+    "removedCount":  0,
+    "removedPaths":  [
+
+                     ],
+    "changedCount":  4,
+    "changedEntries":  [
+                           {
+                               "path":  "native/tests/contracts/catalog/admissions.rs",
+                               "before":  11228,
+                               "after":  11322
+                           },
+                           {
+                               "path":  "native/tests/contracts/catalog/endpoints.rs",
+                               "before":  9328,
+                               "after":  9918
+                           },
+                           {
+                               "path":  "native/tests/contracts/catalog.rs",
+                               "before":  10211,
+                               "after":  10263
+                           },
+                           {
+                               "path":  "native/tests/contracts/inventory.rs",
+                               "before":  7756,
+                               "after":  7790
+                           }
+                       ]
+}

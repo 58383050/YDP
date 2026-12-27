@@ -1110,3 +1110,18 @@
 - **测试已修正**　issue_boundaries 共享断言仅排除随勾选变化的 A01，核对 A03 初始计数与明细均为 3，继续比较其余全部卡片并检查最终勾选。产品未改。[同步清单](../../refactor/pure-rust-parity/scope-b30.txt)已更新为 6,139 字节（issue_boundaries.rs）。
 - **静态通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b30-issue-fix/check.txt)退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b30-issue-fix/native-l0.txt) 253/253，[仓库 L0](../../refactor/pure-rust-parity/astra-b30-issue-fix/l0/validation.json)通过，通用尺寸 checked=0。
 - **待 Group 隔离复跑**　本轮未运行行为、全量或 release 测试，11 项尚未复验。原 B30 WARNING 保留，未验收、未提交、未发布。
+
+### 2026-12-28 · B31 纯 Rust 契约迁移 · Astra
+
+- **B30 已复验**　[Group 复跑](../../refactor/pure-rust-parity/group-rust-b30-report.md)通过 2,053/2,053，原 11 项失败均转绿，已提交 main `44046a3`。
+- **B31 已完成静态迁移**　[报告](../../refactor/pure-rust-parity/astra-test-migration-b31.md)与[清单](../../refactor/pure-rust-parity/scope-b31.txt)。109 个表驱动入口首次部分关联 104 条 B04 义务，另 1 项覆盖仪表盘退出与封面复用。[累计索引](../../refactor/pure-rust-parity/astra-b31/ea-index.csv)关联 1,419/2,313，未映射 894。六条原文差异按 LAT-NO-KONA 处理。
+- **静态通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b31/check-handoff.txt)无警告，[native-l0](../../refactor/pure-rust-parity/astra-b31/native-l0-handoff.txt) 258/258，Rust 最大 19,804 字节。[仓库 L0](../../refactor/pure-rust-parity/astra-b31/l0-handoff/validation.json)通过，通用尺寸 checked=0。
+- **WARNING**　[逐条缺口](../../refactor/pure-rust-parity/astra-b31/coverage.csv)和[后续契约](../../refactor/pure-rust-parity/astra-b31/supplemental.csv)保留。任务摘要、HTTP 回执和候选明细仅部分覆盖。四独立内页、卡片开合、分栏、来源筛选、历史分页、整批与整轮统计、实时刷新、真实封面性能等未验。继承 B30 其余 WARNING。
+- **待 Group**　按 258 项清单隔离复跑，预计 2,163 项，含 parity 1,929 项。Astra 未执行行为、全量或 release 测试。无新增环境阻塞或待裁决项。B31 未验收、未暂存、未提交、未发布。
+
+### 2026-12-28 · B31 仪表盘退出契约修正 · Astra
+
+- **首次门禁 FAIL**　[Group 报告](../../refactor/pure-rust-parity/group-rust-b31-report.md)记录 2,162/2,163 通过。唯一失败 EA-277-06 首次打开第 41 项成功，第二次 Esc 关闭面板后焦点回到仪表盘按钮，open 模拟的 Enter 再次打开面板。
+- **测试已修正**　保留首次 Enter，第二次退出后检查列表页标识并点击首张封面，仍逐次断言可见 Y 41 和末帧 detail=41。产品未改。[清单](../../refactor/pure-rust-parity/scope-b31.txt)中 dashboard.rs 已同步为 5,480 字节。
+- **静态通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b31-dashboard-fix/check.txt)退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b31-dashboard-fix/native-l0.txt) 258/258，[仓库 L0](../../refactor/pure-rust-parity/astra-b31-dashboard-fix/l0/validation.json)通过，通用尺寸 checked=0。
+- **待 Group 隔离复验**　本轮未运行行为、全量或 release 测试。保留 B31 WARNING，未验收、未暂存、未提交、未发布。

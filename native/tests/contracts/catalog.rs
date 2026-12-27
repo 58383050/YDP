@@ -6,6 +6,9 @@ mod pid_receipts;
 mod participants;
 mod snapshots;
 mod admissions;
+mod batch_evidence;
+mod ownership;
+mod checkpoints;
 use std::{
     io::{BufRead, BufReader, Write},
     net::{TcpListener, TcpStream},

@@ -1,0 +1,89 @@
+use super::*;
+
+const DASH: &str = "click=988,32";
+const RUN: &str = "visible=抓取 / 继续";
+const SCAN: &str = "visible=完整重扫";
+const JOB: &str = "visible=目录任务";
+const PAGE: &str = "visible=40 Posts - Page [";
+const LIST: &str = "visible=异常筛选";
+const EMPTY: &str = "visible=暂无下载任务";
+const NO_MENU: &str = "absent=主导航";
+const STAY: &str = "label=继续浏览";
+const DATA: &str = "visible=数据管理";
+const TASK: &str = operations::TASK;
+const ATTENTION: &str = "visible=-   failed_retryable   1 项   失败 3 次";
+const NO_BATCH: &str = "absent=本批次成果";
+
+// The later dashboard cover-retention contract has no separate matrix row.
+// Compare settled frames in one process, after the top strip has returned.
+#[test]
+fn scrolled_covers_survive_both_dashboard_exits_without_reupload() {
+    use super::super::live_view::offset;
+
+    let dir = sample();
+    let log = run(dir.path(), &[
+        "headless", "viewport=1200x440", "next", "hover=500,300", "scroll=-600",
+        "hover=988,4", "idle", PAGE, DASH, JOB, DASH, PAGE, DASH, JOB, "back", PAGE,
+    ]);
+    let frames: Vec<_> = log.lines().filter(|line| line.starts_with("peak=")).collect();
+    let uploads = |line: &str| {
+        line.split_whitespace().find_map(|s| s.strip_prefix("uploads="))
+            .unwrap().parse::<usize>().unwrap()
+    };
+    let before = frames.windows(2)
+        .find(|pair| pair[0].contains("panel=None") && pair[1].contains("panel=Some(Crawl)"))
+        .unwrap_or_else(|| panic!("no dashboard entry: {log}"))[0];
+    assert!(offset(before) > 500. && uploads(before) > 0, "{log}");
+    let mut returns = 0;
+    for pair in frames.windows(2) {
+        if pair[0].contains("panel=Some(Crawl)") && pair[1].contains("panel=None") {
+            let after = pair[1];
+            assert!(after.contains("page=2/4 count=40 first=41 painted=true"), "{log}");
+            assert!((offset(after) - offset(before)).abs() < 80., "{log}");
+            assert_eq!(uploads(after), uploads(before), "{log}");
+            returns += 1;
+        }
+    }
+    assert_eq!(returns, 2, "{log}");
+}
+
+screens! {
+    seven_targets, "EA-266-05", "",
+    [PAGE,"click=900,32",LIST,"back","click=944,32",EMPTY,"back",DASH,JOB,"back","click=1032,32","click=1076,32","click=1120,32",DATA,"back","click=1164,32",STAY], "panel=None fullscreen=true";
+    global_order_after_close, "EA-269-04", "",
+    [DASH,SCAN,"back",PAGE,"absent=抓取任务","absent=运行状态","click=900,32",LIST,"back","click=944,32",EMPTY,"back",DASH,RUN], "panel=Some(Crawl)";
+    dark_global_targets, "EA-269-06", "",
+    ["theme","next",DASH,JOB,"back","click=1120,32",DATA,"back","click=1164,32",STAY], "page=2/4 count=40 first=41 ";
+    split_from_top, "EA-270-03", "",
+    ["next",PAGE,"absent=端口监控","absent=抓取成果",DASH,SCAN,"back","click=1032,32","click=1076,32","click=1120,32",DATA,"back","click=1164,32",STAY], "theme=dark ";
+    exit_remains_last, "EA-270-06", "",
+    ["click=900,32",LIST,"back","click=944,32",EMPTY,"back",DASH,RUN,"back","click=1164,32",STAY,PAGE], "panel=None";
+    settings_not_status, "EA-271-05", "",
+    ["theme",DASH,JOB,"back","click=1120,32",DATA,"absent=抓取成果","back","click=1164,32",STAY], "theme=dark ";
+    local_switches_only, "EA-275-02", "",
+    ["hover=1,245","idle",NO_MENU,PAGE,"absent=端口监控","absent=运行状态",DASH,JOB,NO_MENU,"back",PAGE], "panel=None";
+    no_left_rail_on_reopen, "EA-276-03", "",
+    [DASH,RUN,"back","next","hover=1,200","idle",NO_MENU,DASH,SCAN,NO_MENU,"back","absent=抓取成果"], "page=2/4 count=40 first=41 ";
+    dashboard_returns_to_detail, "EA-277-06", "",
+    ["next","click=900,32",LIST,"back","click=944,32",EMPTY,"back",DASH,JOB,DASH,PAGE,"open","visible=Y 41","back",DASH,RUN,"back",PAGE,
+     // Escape restores focus to the dashboard button. Click the first cover on page two.
+     "click=110,155","visible=Y 41"], "detail=41 ";
+    unchanged_global_entry, "EA-289-06", "",
+    ["next","click=900,32",LIST,"back",DASH,JOB,"back","absent=抓取任务","absent=抓取成果","click=944,32",EMPTY], "panel=Some(Downloads)";
+    no_renamed_tabs, "EA-269-01", TASK,
+    ["crawl",ATTENTION,"absent=网络监控","absent=任务进度","absent=收录成果","absent=程序状态"], "panel=Some(Crawl)";
+    health_is_separate, "EA-269-03", TASK,
+    ["crawl",ATTENTION,"absent=本地存储","absent=后台运行健康","absent=封面缓存容量",NO_BATCH], "panel=Some(Crawl)";
+    history_is_not_global, "EA-270-02", TASK,
+    ["theme","crawl",ATTENTION,"absent=全局抓取历史",NO_BATCH,"absent=当前批次成果"], "theme=dark ";
+    jobs_not_port_cards, "EA-266-02", TASK,
+    ["next","crawl",ATTENTION,"absent=Pixiv 端口监控","absent=整批次成果","absent=后台运行健康","back"], "page=2/4 count=40 first=41 ";
+    no_cover_summary, "EA-268-04", TASK,
+    ["crawl",ATTENTION,"absent=封面缓存","absent=Pixiv 信息缓存","absent=缓存命中率"], "panel=Some(Crawl)";
+    no_mixed_statistics, "EA-274-05", TASK,
+    [DASH,ATTENTION,NO_BATCH,"absent=完整收录作品","absent=缓存容量","back",PAGE], "panel=None";
+    scoped_on_reentry, "EA-275-06", TASK,
+    ["crawl",ATTENTION,"back","downloads",EMPTY,"back",DASH,ATTENTION,NO_BATCH,"absent=全局抓取历史"], "panel=Some(Crawl)";
+    concise_state, "EA-264-01", TASK,
+    [DASH,JOB,RUN,SCAN,ATTENTION,"absent=detail_json","absent=progress_json","absent=last_error"], "panel=Some(Crawl)";
+}

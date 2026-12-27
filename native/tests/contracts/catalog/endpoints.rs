@@ -214,4 +214,10 @@ ports! {
     no_bottom_button, "EA-255", 7913, 502, "viewport=1500x960", "absent=展开本端口详情";
     unchanged_route, "EA-261-06", 7911, 429, "viewport=1200x900", "absent=已切换节点";
     no_false_login, "EA-878", 7916, 503, "viewport=1200x900", "absent=登录已失效";
+    list_missing_is_not_deletion, "EA-141", 7911, 404, "viewport=1200x900", "absent=账号已注销";
+    more_than_two_routes, "EA-223", 7913, 429, "viewport=1500x960", "absent=最多只能使用两个端口";
+    third_keeps_history, "EA-231", 7911, 503, "viewport=850x900", "absent=已停止监控";
+    no_fictitious_peer, "EA-242", 7917, 502, "viewport=1500x960", "absent=其他来源全部在线";
+    current_evidence, "EA-273-02", 7918, 504, "viewport=1200x900", "absent=已恢复";
+    independent_cooldown, "EA-434-03", 7914, 429, "viewport=850x900", "absent=全部端口冷却";
 }
