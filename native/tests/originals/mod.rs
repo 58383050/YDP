@@ -188,3 +188,58 @@ fn deleting_one_saved_page_only_marks_that_history_entry_missing() {
     }
     app.close();
 }
+
+// F127:52,171. Fixed 6x3 PNG with an independently computed content identifier.
+fn digest_download(page: usize, alternate: bool) {
+    let dir = pixiv();
+    let png = vec![
+        137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,6,0,0,0,3,8,2,0,0,0,
+        63,99,233,172,0,0,0,17,73,68,65,84,120,156,99,96,100,98,70,67,12,68,9,1,0,
+        12,27,0,109,12,164,149,198,0,0,0,0,73,69,78,68,174,66,96,130,
+    ];
+    db(&dir).execute_batch("INSERT INTO work_version(work_id,source,source_pid,page_key,created_at)
+        VALUES(1,'P','1','p0',1),(1,'P','1','p1',1),(1,'P','1','p2',1),
+              (1,'P','1','p1',2)").unwrap();
+    let bytes = if alternate { image_bytes(image::ImageFormat::Jpeg) } else { png };
+    let (host, server) = serve(vec![bytes.clone()]);
+    let mut app = Session::open(&dir);
+    let mut args = vec!["add".to_string(), "1".into(), format!("{host}/full.png"), format!("page={page}")];
+    if alternate {
+        let versions = json!({"width":6,"height":3,"size":33554433,"alternatives":[
+            {"width":6,"height":3,"size":bytes.len(),"type":"static","url":format!("{host}/full.jpg")}
+        ]});
+        args.push(format!("versions={versions}"));
+    }
+    assert_eq!(app.send(json!(args))["status"], "pending");
+    let panel = app.until(|v| v["badge"]["completed"] == 1);
+    let row = &panel["history"][0];
+    assert_eq!(row["lossy"], alternate);
+    assert_eq!(row["pageIndex"], page);
+    let file = dir.path().join("originals").join(row["fileRelPath"].as_str().unwrap());
+    assert_eq!(fs::read(file).unwrap(), bytes);
+    app.close();
+    server.join().unwrap();
+    let con = db(&dir);
+    let mut rows = con.prepare("SELECT page_key,created_at,content_key FROM work_version
+        WHERE work_id=1 AND source='P' AND content_key IS NOT NULL").unwrap();
+    let keys = rows.query_map([], |r| Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?,
+        r.get::<_,String>(2)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    if alternate {
+        assert!(keys.is_empty(), "{keys:?}");
+    } else {
+        assert_eq!(keys, [(format!("p{page}"), if page == 1 { 2 } else { 1 },
+            "719f717b398c03cce5c9fce90024b92e".to_owned())]);
+    }
+}
+
+#[test]
+fn original_digest_belongs_only_to_the_latest_clicked_page_version() {
+    for page in 0..3 {
+        digest_download(page, false);
+    }
+}
+
+#[test]
+fn a_completed_lossy_download_cannot_supply_an_original_digest() {
+    digest_download(1, true);
+}

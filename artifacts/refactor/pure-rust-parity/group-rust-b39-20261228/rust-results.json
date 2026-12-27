@@ -1,0 +1,350 @@
+{
+    "exitCode":  0,
+    "durationMs":  515714,
+    "summaryCount":  27,
+    "suiteLineCount":  27,
+    "passed":  3230,
+    "failed":  0,
+    "ignored":  0,
+    "measured":  0,
+    "filtered":  0,
+    "total":  3230,
+    "namedPassLines":  3230,
+    "namedFailLines":  0,
+    "namedIgnoredLines":  0,
+    "paritySuite":  {
+                        "suite":  "tests\\parity.rs",
+                        "status":  "ok",
+                        "passed":  2119,
+                        "failed":  0,
+                        "ignored":  0,
+                        "measured":  0,
+                        "filtered":  0,
+                        "seconds":  374.11
+                    },
+    "ledgerSuite":  {
+                        "suite":  "tests\\ledger.rs",
+                        "status":  "ok",
+                        "passed":  855,
+                        "failed":  0,
+                        "ignored":  0,
+                        "measured":  0,
+                        "filtered":  0,
+                        "seconds":  0.94
+                    },
+    "otherPassed":  256,
+    "failedNames":  [
+
+                    ],
+    "ignoredNames":  [
+
+                     ],
+    "b39Test":  {
+                    "contractRowCount":  22,
+                    "uniqueTestNameCount":  22,
+                    "newTestCount":  22,
+                    "newTestsPassed":  22,
+                    "newTestsMissing":  [
+
+                                        ],
+                    "failed":  [
+
+                               ],
+                    "matchedNames":  [
+                                         "contracts::album_sources::historical_gallery_links_fold_only_the_linked_pixiv_page_and_keep_manual_exceptions",
+                                         "contracts::catalog::pixiv_profile_uses_the_response_deadline_without_replaying_a_limited_lookup",
+                                         "contracts::catalog::a_forty_artist_rescan_rechecks_selection_before_claiming_the_next_slot",
+                                         "contracts::dimensions::editor::cancelling_a_dirty_filter_does_not_overwrite_the_external_replacement",
+                                         "contracts::dimensions::editor::applying_after_an_external_change_uses_the_entire_local_draft",
+                                         "contracts::dimensions::editor::a_hidden_dirty_exclusion_survives_reactivation_before_apply",
+                                         "contracts::foreground_catalog::cached_detail_and_its_neighbor_paint_before_the_catalog_response",
+                                         "contracts::foreground_catalog::cached_page_survives_selection_and_detail_round_trips_while_rescan_is_held",
+                                         "contracts::identity::existing_owner_bindings_are_not_detached_when_the_candidate_is_already_linked",
+                                         "contracts::identity::a_new_person_leaves_the_original_catalog_social_and_pixiv_accounts_in_place",
+                                         "contracts::identity::unresolved_personal_name_blocks_separation_without_consuming_the_candidate",
+                                         "contracts::identity::a_fileless_catalog_split_initializes_the_name_and_leaves_the_next_candidate_pending",
+                                         "contracts::route_limits::consecutive_transport_faults_isolate_only_the_affected_proxy",
+                                         "contracts::route_limits::a_success_or_origin_refusal_interrupts_the_proxy_fault_streak",
+                                         "contracts::route_limits::overlapping_gateway_and_rate_limits_keep_the_later_deadline_on_each_port",
+                                         "originals::original_digest_belongs_only_to_the_latest_clicked_page_version",
+                                         "originals::a_completed_lossy_download_cannot_supply_an_original_digest",
+                                         "history::a_visual_rejection_is_final_even_when_the_historical_match_remains_related",
+                                         "history::a_corrupt_history_cover_can_be_replaced_without_losing_the_match",
+                                         "history::overlapping_secondary_sources_disqualify_a_historical_cross_site_hit",
+                                         "reconciliation::incomplete_credit_preserves_the_multi_account_owner_and_tier_three_package",
+                                         "reconciliation::a_missing_historical_original_cannot_supply_a_version_digest_on_rescan"
+                                     ]
+                },
+    "suites":  [
+                   {
+                       "suite":  "src\\lib.rs",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   },
+                   {
+                       "suite":  "src\\bin\\native-l0.rs",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   },
+                   {
+                       "suite":  "src\\main.rs",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   },
+                   {
+                       "suite":  "tests\\authorization.rs",
+                       "status":  "ok",
+                       "passed":  3,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.21
+                   },
+                   {
+                       "suite":  "tests\\combined.rs",
+                       "status":  "ok",
+                       "passed":  4,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.37
+                   },
+                   {
+                       "suite":  "tests\\crawl.rs",
+                       "status":  "ok",
+                       "passed":  10,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  4.59
+                   },
+                   {
+                       "suite":  "tests\\crawl_catalog.rs",
+                       "status":  "ok",
+                       "passed":  6,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  7.26
+                   },
+                   {
+                       "suite":  "tests\\desktop.rs",
+                       "status":  "ok",
+                       "passed":  6,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.56
+                   },
+                   {
+                       "suite":  "tests\\download.rs",
+                       "status":  "ok",
+                       "passed":  96,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  13.07
+                   },
+                   {
+                       "suite":  "tests\\gallery.rs",
+                       "status":  "ok",
+                       "passed":  15,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.18
+                   },
+                   {
+                       "suite":  "tests\\gate.rs",
+                       "status":  "ok",
+                       "passed":  1,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.1
+                   },
+                   {
+                       "suite":  "tests\\latency.rs",
+                       "status":  "ok",
+                       "passed":  1,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  18.77
+                   },
+                   {
+                       "suite":  "tests\\ledger.rs",
+                       "status":  "ok",
+                       "passed":  855,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.94
+                   },
+                   {
+                       "suite":  "tests\\login.rs",
+                       "status":  "ok",
+                       "passed":  3,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.46
+                   },
+                   {
+                       "suite":  "tests\\matrix.rs",
+                       "status":  "ok",
+                       "passed":  9,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.06
+                   },
+                   {
+                       "suite":  "tests\\pairs_pixels.rs",
+                       "status":  "ok",
+                       "passed":  8,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.43
+                   },
+                   {
+                       "suite":  "tests\\pairs_round.rs",
+                       "status":  "ok",
+                       "passed":  16,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  4.77
+                   },
+                   {
+                       "suite":  "tests\\parity.rs",
+                       "status":  "ok",
+                       "passed":  2119,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  374.11
+                   },
+                   {
+                       "suite":  "tests\\projection.rs",
+                       "status":  "ok",
+                       "passed":  4,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.61
+                   },
+                   {
+                       "suite":  "tests\\review.rs",
+                       "status":  "ok",
+                       "passed":  6,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.29
+                   },
+                   {
+                       "suite":  "tests\\review_misc.rs",
+                       "status":  "ok",
+                       "passed":  34,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  18.36
+                   },
+                   {
+                       "suite":  "tests\\scale.rs",
+                       "status":  "ok",
+                       "passed":  1,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.82
+                   },
+                   {
+                       "suite":  "tests\\static_formats.rs",
+                       "status":  "ok",
+                       "passed":  2,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.58
+                   },
+                   {
+                       "suite":  "tests\\storage.rs",
+                       "status":  "ok",
+                       "passed":  13,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.25
+                   },
+                   {
+                       "suite":  "tests\\storage_full.rs",
+                       "status":  "ok",
+                       "passed":  5,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.8
+                   },
+                   {
+                       "suite":  "tests\\storage_package.rs",
+                       "status":  "ok",
+                       "passed":  13,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.61
+                   },
+                   {
+                       "suite":  "doctests:r275_lab",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   }
+               ]
+}

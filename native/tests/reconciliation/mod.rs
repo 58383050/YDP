@@ -296,3 +296,60 @@ fn retry_rejects_wrong_version_and_keeps_the_requested_file() {
     app.close();
     server.join().unwrap();
 }
+
+// F180:34,143,185. Reopening and reconciling a library with incomplete credit
+// must not detach accounts or move the paired package based on names alone.
+#[test]
+fn incomplete_credit_preserves_the_multi_account_owner_and_tier_three_package() {
+    let dir = seed();
+    let (mut app, png) = published(&dir);
+    let moved = app.send(json!(["add","1","tier=3"]));
+    let rel = moved["fileRelPath"].as_str().unwrap();
+    assert_eq!(rel, INITIAL.replace('/', "/3/"));
+    app.close();
+    let package = dir.path().join("packages").join(rel).with_extension("mpkg");
+    fs::create_dir_all(package.parent().unwrap()).unwrap();
+    fs::write(&package, b"catalog package").unwrap();
+    let con = db(&dir);
+    con.execute_batch(r#"INSERT INTO account(artist_id,platform,account_uid,display_name,
+        binding_origin,binding_evidence) VALUES
+        (1,'Y','27459','Studio 01','manual','[]'),
+        (1,'Y','43532','Guest','auto','[{"kind":"catalog_tag","tag":"Guest"}]'),
+        (1,'Y','33499','Other','manual','[]'),
+        (1,'TWITTER','shared','Studio 01','auto','[{"kind":"cross_link","url":"https://x.com/shared"}]'),
+        (1,'P','12345','Studio 01','manual','[]')"#).unwrap();
+    for _ in 0..2 {
+        let mut reopened = Session::open(&dir);
+        assert_eq!(reopened.send(json!(["sync"])), json!({"missing":0,"renamed":0}));
+        assert_eq!(reopened.send(json!(["history"]))["history"][0]["fileRelPath"], rel);
+        reopened.close();
+        assert_eq!(fs::read(dir.path().join("originals").join(rel)).unwrap(), png);
+        assert_eq!(fs::read(&package).unwrap(), b"catalog package");
+        assert!(!dir.path().join("originals/Guest").exists());
+        let count = |query| con.query_row(query, [], |r| r.get::<_,i64>(0)).unwrap();
+        assert_eq!(count("SELECT count(*) FROM artist"), 1);
+        assert_eq!(count("SELECT count(*) FROM account WHERE artist_id=1 AND status='active'"), 5);
+        assert_eq!(count("SELECT count(*) FROM binding_candidate WHERE status='pending'"), 0);
+    }
+}
+
+// F331:68. The old receipt still contains a digest but the actual file is gone.
+#[test]
+fn a_missing_historical_original_cannot_supply_a_version_digest_on_rescan() {
+    let dir = seed();
+    let con = db(&dir);
+    con.execute_batch("INSERT INTO work_version(work_id,source,source_pid,created_at)
+        VALUES(1,'Y','1',1)").unwrap();
+    let (app, _) = published(&dir);
+    app.close();
+    let has_key = || con.query_row("SELECT content_key IS NOT NULL FROM work_version
+        WHERE work_id=1", [], |r| r.get::<_,bool>(0)).unwrap();
+    assert!(has_key());
+    con.execute_batch("UPDATE work_version SET content_key=NULL WHERE work_id=1").unwrap();
+    fs::rename(dir.path().join("originals").join(INITIAL), dir.path().join("outside.png")).unwrap();
+    let mut reopened = Session::open(&dir);
+    assert_eq!(reopened.send(json!(["sync"]))["missing"], 1);
+    assert_eq!(reopened.send(json!(["history"]))["history"][0]["present"], false);
+    reopened.close();
+    assert!(!has_key());
+}

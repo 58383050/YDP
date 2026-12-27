@@ -299,3 +299,42 @@ fn missing_retry_after_blocks_only_the_originating_route() {
         &[false, true, true, false, true],
     );
 }
+
+// F303:140. Observable route eligibility, independent of the external controller.
+#[test]
+fn consecutive_transport_faults_isolate_only_the_affected_proxy() {
+    for (a,b) in [("timeout","connection"), ("http_503","timeout"), ("connection","http_504")] {
+        timeline(json!([
+            response("WEIBO",8800,0,a), response("WEIBO",8800,1,b),
+            start("WEIBO",8801,2), start("D",8800,2), start("WEIBO",0,2),
+            start("WEIBO",8800,15000), start("WEIBO",8800,15001),
+            start("WEIBO",8800,17000), start("WEIBO",8800,17001)
+        ]), &[false,false,true,true,true,false,true,false,true]);
+    }
+}
+
+#[test]
+fn a_success_or_origin_refusal_interrupts_the_proxy_fault_streak() {
+    for code in ["ok","http_401","http_403","http_404"] {
+        timeline(json!([
+            response("WEIBO",8800,0,"timeout"), response("WEIBO",8800,1,code),
+            response("WEIBO",8800,2,"connection"), start("WEIBO",8800,3),
+            response("WEIBO",0,4,"timeout"), response("WEIBO",0,5,"connection"),
+            start("WEIBO",0,6)
+        ]), &[false,false,false,true,false,false,true]);
+    }
+}
+
+// F256:273,305,371 and F480:36. A late proxy error cannot shorten a rate limit.
+#[test]
+fn overlapping_gateway_and_rate_limits_keep_the_later_deadline_on_each_port() {
+    for port in [7911,7912] {
+        for (seconds, end) in [("9",15010), ("30",30000)] {
+            timeline(json!([
+                limited("P",port,0,seconds),response("P",port,10,"http_502"),
+                start("P",7913,11), start("Y",port,11),
+                start("P",port,end-1), start("P",port,end)
+            ]), &[false,false,true,true,false,true]);
+        }
+    }
+}

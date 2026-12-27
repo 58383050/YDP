@@ -324,3 +324,69 @@ fn a_source_conflict_blocks_ownership_even_after_the_person_is_separated() {
     assert_eq!(json(root, &["review", "pending"]), pending);
     assert_eq!(json(root, &["download", "panel"])["running"], json!([]));
 }
+
+// F180:143,185 (551). Explicit review boundary only.
+#[test]
+fn existing_owner_bindings_are_not_detached_when_the_candidate_is_already_linked() {
+    for origin in ["manual", "auto"] {
+        let d = seeded(BINDING);
+        inject(d.path(), LOCAL);
+        inject(d.path(), &format!("INSERT INTO account(artist_id,platform,account_uid,binding_origin)
+            VALUES(1,'P','812','{origin}'),(1,'BILIBILI','902','auto')"));
+        reject_split(d.path());
+    }
+}
+
+#[test]
+fn a_new_person_leaves_the_original_catalog_social_and_pixiv_accounts_in_place() {
+    for site in ["Y", "D", "P"] {
+        let d = seeded(BINDING);
+        let root = d.path();
+        inject(root, LOCAL);
+        inject(root, &format!("UPDATE binding_candidate SET platform='{site}';
+            INSERT INTO account(artist_id,platform,account_uid,binding_origin)
+            VALUES(1,'P','710','manual'),(1,'BILIBILI','902','auto'),(1,'D','710','manual')"));
+        run(root, &["storage", "export", "before.db"]);
+        json(root, &["review", "binding", "17", "split"]);
+        let delta = diff(root);
+        assert_eq!(delta["account"], json!({"added":1,"removed":0,"changed":0}));
+        assert_eq!(delta["artist"]["added"], 1);
+        assert!(delta["artist_folder"].is_null() && delta["local_file"].is_null());
+        for query in ["Y/home", "P/710", "D/710", "BILIBILI/902"] {
+            frame(root, &["artists", "label=画师名 / 别名 / UID", &format!("paste={query}"),
+                "visible=已选总数 1 · 当前筛选内已选 1"], &["artist=Studio 01 "]);
+        }
+    }
+}
+
+#[test]
+fn unresolved_personal_name_blocks_separation_without_consuming_the_candidate() {
+    let d = seeded(BINDING);
+    inject(d.path(), LOCAL);
+    inject(d.path(), "UPDATE binding_candidate SET display_name='   '");
+    reject_split(d.path());
+    inject(d.path(), "UPDATE binding_candidate SET display_name='Recovered'");
+    assert!(json(d.path(), &["review","binding","17","split"])["accountId"].is_number());
+}
+
+// F179:34,41. A second, unrelated candidate must not be consumed by the split.
+#[test]
+fn a_fileless_catalog_split_initializes_the_name_and_leaves_the_next_candidate_pending() {
+    let d = seeded("INSERT INTO binding_candidate(id,artist_id,platform,account_uid,display_name,evidence)
+        VALUES(17,1,'Y','41950','sarena','[]'),(18,1,'Y','42000','unrelated','[]')");
+    let root = d.path();
+    let decision = json(root, &["review","binding","17","split"]);
+    let owner = decision["artistId"].as_i64().unwrap();
+    assert_ne!(owner, 1);
+    frame(root, &["artists","label=画师名 / 别名 / UID","paste=Y/41950",
+        "visible=sarena","absent=unrelated"], &["panel=Some(Artists)"]);
+    run(root, &["storage","backup","observed.db"]);
+    let db = Connection::open(root.join("observed.db")).unwrap();
+    let count = |query| db.query_row(query, [owner], |r| r.get::<_,i64>(0)).unwrap();
+    assert_eq!(count("SELECT count(*) FROM artist_name WHERE artist_id=? AND kind='current'
+        AND name='sarena'"), 1);
+    assert_eq!(count("SELECT count(*) FROM account WHERE artist_id=? AND platform='Y'
+        AND account_uid='41950' AND display_name='sarena'"), 1);
+    assert_eq!(count("SELECT count(*) FROM artist_folder WHERE artist_id=?"), 0);
+    assert_eq!(json(root, &["review","binding","18","reject"])["status"], "denied");
+}

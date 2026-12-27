@@ -1,0 +1,68 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b39.txt",
+    "scopeSha256":  "2A3397D8D175EEB5A0FC547F734D047446B073F425C08A4AE10C5FE17C24360F",
+    "scopeCount":  288,
+    "copiedCount":  9,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/album_sources.rs",
+                       "reason":  "hash",
+                       "before":  "00F5F0EE9E7059D807DC93872C88583FCD577D9BFE8367EA85AB100D64B2BF4A",
+                       "after":  "E26ECC9A60BD18C0E45C273D3BDA24283C4275C0CA271518EE3402ADCFE73BD2"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog.rs",
+                       "reason":  "hash",
+                       "before":  "D6CDF449DEBDABC9C64AA4FFC930672E22DBC4179B125659E72AEB43378791D8",
+                       "after":  "6969B3AC6676B4F94E21469C72A5E6323397963FF73BA84444C385252D06FF39"
+                   },
+                   {
+                       "path":  "native/tests/contracts/dimensions/editor.rs",
+                       "reason":  "hash",
+                       "before":  "0099D08813E097A80B076CEE1E8F066F798EF1DAC8D05FC75D8D0A18E9703BE4",
+                       "after":  "D58D4ADEED949BE8EDA9BE3DA80466C0CEFD5016C9342EDF127C20E04F266F1D"
+                   },
+                   {
+                       "path":  "native/tests/contracts/foreground_catalog.rs",
+                       "reason":  "hash",
+                       "before":  "8E904F295C16BFCFB7B72C0A3D5FE66969D6BAB62D14FB1DC803EAE1563A36C4",
+                       "after":  "B060EAE6F6B8FA8AFD516FEFFE1BF8020D3F042E580DAC6F4018305698CB8743"
+                   },
+                   {
+                       "path":  "native/tests/contracts/identity.rs",
+                       "reason":  "hash",
+                       "before":  "02675ACA068EF1B611A5933631D39C070646CDFE7BA38B9F703ECB3DB7EDB7E9",
+                       "after":  "DA00A54D878F660C7A60240E304DF959A63132665D2532EE7CA8B560FD2B8429"
+                   },
+                   {
+                       "path":  "native/tests/contracts/route_limits.rs",
+                       "reason":  "hash",
+                       "before":  "0F626376FBA88EC3BAD715A630056513D3AEBE1D33523023A0D5A2972C4BC674",
+                       "after":  "B3FDA223F735C2E5D9DDDCDD21990429C2EAD261DA6413A2B6C64747D90D90D9"
+                   },
+                   {
+                       "path":  "native/tests/originals/mod.rs",
+                       "reason":  "hash",
+                       "before":  "AA94A401E3E2A50745F9279F1A656425B02241A796046AA5EE2C07DA504AB522",
+                       "after":  "B8CC0BCF28AA3BD3C7C1B504E3B10C2538B2080F96217F04CBD3DF3AFB027404"
+                   },
+                   {
+                       "path":  "native/tests/pairs_round/history.rs",
+                       "reason":  "hash",
+                       "before":  "EE824792C488050D58EA366FE1BA95376C1202C3E873A35A0C4515A966F33602",
+                       "after":  "63B191CF619BCCB117A3D6A5E934A07D5D05A1EB9638C6FD4BEC5024EFDED806"
+                   },
+                   {
+                       "path":  "native/tests/reconciliation/mod.rs",
+                       "reason":  "hash",
+                       "before":  "4C47B82D231911D52603C02429455A459652EA3DC6D4BA88DAB607129F4EFBF4",
+                       "after":  "C1FD32135FE2720407ECCF7F2E89D0A93BAA479BB4EC6268BC6C5B0C1DF9B60E"
+                   }
+               ],
+    "unchangedCount":  279,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

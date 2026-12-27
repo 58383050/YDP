@@ -265,3 +265,61 @@ fn rate_limited_startup_keeps_cached_detail_and_other_site_available() {
     assert_eq!(v["tasks"][1]["requests"], 1, "EA-LAT-M06-01");
     assert_eq!(v["tasks"][1]["status"], "done", "EA-LAT-M06-01");
 }
+
+// F039:51,103 / F099:148 / F462:7. Do not release the GET until the
+// foreground has reported a painted frame at the second checkpoint.
+fn during_request(operation: &str, actions: &[&str], expected: &[&str]) {
+    use std::io::{BufRead, BufReader, Write};
+    use std::process::{Command, Stdio};
+    let d = library();
+    let listener = crate::loopback::listen().unwrap();
+    let endpoint = format!("local:{}", listener.local_addr().unwrap().port());
+    let mut child = Command::new(env!("CARGO_BIN_EXE_r275-lab"))
+        .current_dir(d.path())
+        .args(["headless","idle","checkpoint"])
+        .args(actions)
+        .args(["checkpoint","--crawl",operation,"held",&endpoint,"1","11"])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    let mut frames = BufReader::new(child.stdout.take().unwrap()).lines().map(Result::unwrap);
+    assert!(frames.any(|line| line == "checkpoint"));
+    let (request, socket) = super::catalog::accept(&listener);
+    assert!(request.contains("tags=alice"));
+    writeln!(child.stdin.as_mut().unwrap(), "continue").unwrap();
+    let mut last = String::new();
+    loop {
+        let line = frames.next().expect("no foreground checkpoint");
+        if line == "checkpoint" {
+            break;
+        }
+        if line.starts_with("peak=") {
+            last = line;
+        }
+    }
+    for fact in expected.iter().copied().chain(["painted=true"]) {
+        assert!(last.contains(fact), "{fact} missing in {last}");
+    }
+    let monitor = || json(d.path(), &["crawl","monitor","held"]);
+    let pending = monitor();
+    assert_eq!(pending["tasks"][0]["status"], "running");
+    assert_eq!(pending["tasks"][0]["requests"], 0);
+    super::catalog::reply(socket,"200 OK","[]");
+    writeln!(child.stdin.take().unwrap(), "continue").unwrap();
+    frames.for_each(drop);
+    assert!(child.wait().unwrap().success());
+    let done = monitor();
+    assert_eq!(done["tasks"][0]["requests"], 1);
+    assert_eq!(done["tasks"][0]["status"], "done");
+}
+
+#[test]
+fn cached_detail_and_its_neighbor_paint_before_the_catalog_response() {
+    during_request("run", &["next","open","visible=Y 41","right","visible=Y 42"],
+        &["detail=42 "]);
+}
+
+#[test]
+fn cached_page_survives_selection_and_detail_round_trips_while_rescan_is_held() {
+    during_request("rescan", &["toggle","toggle","next","open","visible=Y 41",
+        "right","visible=Y 42","back","previous","next"],
+        &["page=2/4 count=40 first=41 ", "panel=None"]);
+}

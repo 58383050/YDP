@@ -303,3 +303,59 @@ fn mismatched_pixiv_owner_retries_the_same_deduplicated_pid_instead_of_skipping_
     assert_eq!(done["tasks"][0]["failures"], 0);
     assert_eq!(done["tasks"][0]["status"], "done");
 }
+
+// F276:21,33. Observe an actual Pixiv 429, the persisted deadline and retry suppression.
+#[test]
+fn pixiv_profile_uses_the_response_deadline_without_replaying_a_limited_lookup() {
+    for (status, wait) in [
+        ("429 Too Many Requests", 60000),
+        ("429 Too Many Requests\r\nRetry-After: 9", 9000),
+    ] {
+        let dir = library();
+        let listener = loopback::listen().unwrap();
+        let endpoint = route(&listener);
+        let drain = || json(dir.path(), &["crawl","rescan","history",&endpoint,"3","5"]);
+        let batch = thread::scope(|s| {
+            let task = s.spawn(&drain);
+            let (request, socket) = accept(&listener);
+            assert!(request.contains("/ajax/user/77/profile/all"));
+            reply(socket, status, "{}");
+            task.join().unwrap()
+        });
+        let row = &batch["tasks"][0];
+        assert_eq!(row["requests"], 1);
+        assert_eq!(row["last"]["result"], "http_429");
+        let last = &row["last"];
+        assert_eq!(last["clock"]["cool"].as_i64().unwrap() - last["end"].as_i64().unwrap(), wait);
+        assert_eq!(drain(), batch);
+        assert_eq!(listener.accept().unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
+    }
+}
+
+// F462:90 / F099:148. Use a request budget as a deterministic yield point.
+#[test]
+fn a_forty_artist_rescan_rechecks_selection_before_claiming_the_next_slot() {
+    let dir = library();
+    let root = dir.path();
+    inject(root, "WITH RECURSIVE ids(n) AS (VALUES(4) UNION ALL SELECT n+1 FROM ids WHERE n<40)
+        INSERT INTO artist(id,status) SELECT n,'confirmed' FROM ids;
+        INSERT INTO artist_fetch_scope SELECT id FROM artist WHERE id BETWEEN 3 AND 40;
+        INSERT INTO account(id,artist_id,platform,account_uid)
+        SELECT 100+id,id,'Y','guest'||id FROM artist WHERE id BETWEEN 3 AND 40");
+    let mut accounts = vec!["1".to_string(), "2".to_string()];
+    accounts.extend((103..=140).map(|id| id.to_string()));
+    let ids = accounts.iter().map(String::as_str).collect::<Vec<_>>();
+    let listener = loopback::listen().unwrap();
+    for (index, (owner, tag)) in [(1,"picked"),(40,"guest40"),(2,"second")].into_iter().enumerate() {
+        inject(root, &format!("BEGIN; DELETE FROM artist_selection;
+            INSERT INTO artist_selection VALUES({owner}); COMMIT"));
+        let (line, batch) = once(root, &listener, &ids, "[]");
+        assert!(line.contains(&format!("tags={tag}")), "{line}");
+        let tasks = batch["tasks"].as_array().unwrap();
+        assert_eq!(tasks.len(), 40);
+        assert_eq!(tasks.iter().filter(|t| t["status"] == "done").count(), index+1);
+        assert_eq!(tasks.iter().map(|t| t["requests"].as_u64().unwrap()).sum::<u64>(),
+            (index+1) as u64);
+        assert!(tasks.iter().any(|t| t["artist"] == owner && t["requests"] == 1));
+    }
+}

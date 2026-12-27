@@ -1,0 +1,67 @@
+File,Source,Line,B38Partial,B39Related,Remaining
+F024,tests/e2e/settings/resolution-filter.spec.js,17,B38-01 B38-02,B39-06,全树原操作序列
+F024,tests/e2e/settings/resolution-filter.spec.js,80,,B39-04 B39-05,偏好包导入、保留提示及撤销
+F024,tests/e2e/settings/resolution-filter.spec.js,102,,B39-05,关窗后异步回执时序
+F024,tests/e2e/settings/resolution-filter.spec.js,128,,,读取重试、非法像素及保存失败
+F039,tests/integration/b03/perf-step25-red.test.js,29,,,快捷方式到首图预算
+F039,tests/integration/b03/perf-step25-red.test.js,51,,B39-07 B39-08,同一预览队列的抢占顺序
+F039,tests/integration/b03/perf-step25-red.test.js,71,,,20 个请求一次取图
+F039,tests/integration/b03/perf-step25-red.test.js,84,,,HTTP p95 和事件循环上限
+F039,tests/integration/b03/perf-step25-red.test.js,103,,,当前与废弃详情排队顺序
+F039,tests/integration/b03/perf-step25-red.test.js,132,,,空闲进程复用
+F039,tests/integration/b03/perf-step25-red.test.js,153,,,512 对批写让行
+F039,tests/integration/b03/perf-step25-red.test.js,171,,B39-19,批处理封面错误上报
+F099,tests/integration/crawl/rescan-sweep-perf.test.mjs,6,,,事务内扫描成本
+F099,tests/integration/crawl/rescan-sweep-perf.test.mjs,93,,,连续通知唤醒合并
+F099,tests/integration/crawl/rescan-sweep-perf.test.mjs,148,,B39-03 B39-08,同进程扫描中改变选中及延后唤醒
+F127,tests/integration/download/work-dedup-md5-backfill.test.mjs,52,,B39-16,一手站跨作品碰撞、待定页自动解开
+F127,tests/integration/download/work-dedup-md5-backfill.test.mjs,171,,B39-17,异画师隔离及同画师跨源合并
+F179,tests/integration/identity/549-split-discovery.test.mjs,34,,B39-11 B39-12,无图 Y 名称与账号已写断言，待执行
+F179,tests/integration/identity/549-split-discovery.test.mjs,41,,B39-12,仅发现新人、竞争 UID 均待定
+F179,tests/integration/identity/549-split-discovery.test.mjs,51,,,唯一核实 P 自动绑定
+F180,tests/integration/identity/551-catalog-multi-account-split.test.mjs,34,,B39-21,自动按署名分离、旧目录及包迁移、零图解绑和发现
+F180,tests/integration/identity/551-catalog-multi-account-split.test.mjs,143,,B39-09 B39-10 B39-11 B39-21,完整扫描后解绑、共享链接保留
+F180,tests/integration/identity/551-catalog-multi-account-split.test.mjs,185,,B39-09 B39-10 B39-21,独有 P 随迁或解绑，手工及共享 P 留原主
+F256,tests/integration/platform/239-node-429-failover.test.mjs,184,,,按优先级切换空闲节点
+F256,tests/integration/platform/239-node-429-failover.test.mjs,224,B38-14,,全冷却免写与到期唤醒
+F256,tests/integration/platform/239-node-429-failover.test.mjs,273,,B39-15,固定节点禁止自动切换
+F256,tests/integration/platform/239-node-429-failover.test.mjs,291,B38-15,B39-14,控制器零切换
+F256,tests/integration/platform/239-node-429-failover.test.mjs,305,,B39-15,候选核验与并发合并
+F256,tests/integration/platform/239-node-429-failover.test.mjs,339,,,外部手改及取消
+F256,tests/integration/platform/239-node-429-failover.test.mjs,371,B38-14,B39-15,真实端口池选择及节点状态
+F260,tests/integration/platform/239-startup-port-fast-retry.test.mjs,67,,,固定口短重试
+F260,tests/integration/platform/239-startup-port-fast-retry.test.mjs,125,,,次数上限及十分钟稳态
+F260,tests/integration/platform/239-startup-port-fast-retry.test.mjs,189,,,候选与健康口并存
+F260,tests/integration/platform/239-startup-port-fast-retry.test.mjs,223,,,429、地址冲突等禁止重试
+F260,tests/integration/platform/239-startup-port-fast-retry.test.mjs,263,,,重试中 429 停止
+F260,tests/integration/platform/239-startup-port-fast-retry.test.mjs,304,,,手动核验和取消
+F276,tests/integration/platform/821-pixiv-user-cooldown.test.mjs,9,,,末口消失释放封面
+F276,tests/integration/platform/821-pixiv-user-cooldown.test.mjs,21,,B39-02,同账号跨口联冷及异账号隔离
+F276,tests/integration/platform/821-pixiv-user-cooldown.test.mjs,33,,B39-02,账号池跨口禁止重放
+F289,tests/integration/platform/clash-listener-sync-mihomo.test.mjs,35,,,隔离内核真实监听及二次幂等
+F303,tests/integration/platform/weibo-deviantart-verify-and-failover.test.mjs,25,,,微博 AJAX 登录探活
+F303,tests/integration/platform/weibo-deviantart-verify-and-failover.test.mjs,72,,,DA 会话页和 403
+F303,tests/integration/platform/weibo-deviantart-verify-and-failover.test.mjs,118,,,失效与连接失败分类
+F303,tests/integration/platform/weibo-deviantart-verify-and-failover.test.mjs,140,,B39-13 B39-14,切换节点、出口缓存和旧代理回收
+F303,tests/integration/platform/weibo-deviantart-verify-and-failover.test.mjs,273,,,非 P 实际接线
+F331,tests/integration/similarity/work-dedup-backfill-meta.test.mjs,68,,B39-17 B39-22,在盘历史摘要、转无损、跨源及异画师
+F331,tests/integration/similarity/work-dedup-backfill-meta.test.mjs,172,,B39-01,从回链推导页号、无 P 归并、一手站回链及免重下
+F332,tests/integration/similarity/work-dedup-backfill-strong.test.mjs,89,B38-23,B39-18 B39-20,选中优先、同站零解码、常数时间跳过
+F332,tests/integration/similarity/work-dedup-backfill-strong.test.mjs,205,B38-23,B39-19,同轮取图次数及自动重启补算
+F462,tests/unit/perf/r6-startup.test.mjs,7,,B39-07,慢封面与废弃读取回收
+F462,tests/unit/perf/r6-startup.test.mjs,34,,,身份枚举与派发让行
+F462,tests/unit/perf/r6-startup.test.mjs,68,,,回执预热和回滚隔离
+F462,tests/unit/perf/r6-startup.test.mjs,90,,B39-03,同轮实时切换及全队列去重
+F480,tests/unit/platform/239-node-429-cooldown.test.mjs,36,B38-14,B39-15,IP 别名
+F480,tests/unit/platform/239-node-429-cooldown.test.mjs,77,,,节点重排
+F480,tests/unit/platform/239-node-429-cooldown.test.mjs,144,,,探测跳过
+F480,tests/unit/platform/239-node-429-cooldown.test.mjs,206,,,站点启动器共享
+F499,tests/unit/platform/clash-listener-recovery.test.mjs,101,,,异常降级与脱敏
+F499,tests/unit/platform/clash-listener-recovery.test.mjs,174,,,在途合并及复用监听
+F499,tests/unit/platform/clash-listener-recovery.test.mjs,236,,,恢复节流
+F499,tests/unit/platform/clash-listener-recovery.test.mjs,272,,,等待同步及失败再试
+F500,tests/unit/platform/clash-listener-sync.test.mjs,96,,,配置解析
+F500,tests/unit/platform/clash-listener-sync.test.mjs,124,,,无损合并
+F500,tests/unit/platform/clash-listener-sync.test.mjs,155,,,授权重载与幂等
+F500,tests/unit/platform/clash-listener-sync.test.mjs,208,,,重启补齐
+F500,tests/unit/platform/clash-listener-sync.test.mjs,263,,,新增启用触发及并发合并

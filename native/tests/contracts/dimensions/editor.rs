@@ -116,3 +116,46 @@ fn closing_after_axis_and_operator_edits_discards_both_changes() {
     frame(d.path(), &steps, &["panel=None", "count=2 first=3 "]);
     order(&d, &[3, 7]);
 }
+
+// F024:80,102. A second window reads the committed rule while the first edits.
+fn competing_edit(save: bool) -> TempDir {
+    let d = filtered(cmp("width", "eq", 1700));
+    let mut before = PANEL.to_vec();
+    before.push("label=高");
+    let replacement = json!({"enabled":true,"root":cmp("width","eq",1699)});
+    let sql = format!("UPDATE ui_pref SET value='{replacement}'
+        WHERE key='waterfall_resolution_filter'");
+    let close = if save { APPLY } else { "back" };
+    let log = crate::contracts::seeking::checkpoint(
+        &d, &before, &sql, Some(&["open","visible=1699x1699","back"]), &[close],
+    );
+    let (second, first) = log.split_once("checkpoint").unwrap();
+    assert!(second.lines().filter(|s| s.starts_with("peak=")).next_back()
+        .unwrap().contains("count=1 first=6 "), "{log}");
+    assert!(first.contains("panel=None"), "{log}");
+    d
+}
+
+#[test]
+fn cancelling_a_dirty_filter_does_not_overwrite_the_external_replacement() {
+    let d = competing_edit(false);
+    order(&d, &[6]);
+    edit(&d, &[], &[6]);
+}
+
+#[test]
+fn applying_after_an_external_change_uses_the_entire_local_draft() {
+    let d = competing_edit(true);
+    order(&d, &[4]);
+    edit(&d, &["label=宽"], &[3, 7]);
+}
+
+#[test]
+fn a_hidden_dirty_exclusion_survives_reactivation_before_apply() {
+    for (axis, expected) in [("label=高", &[3,5,6,7][..]), ("label=宽", &[4,5,6][..])] {
+        let d = filtered(cmp("width", "eq", 1700));
+        edit(&d, &[axis, "label=反选", "label=按来源版本筛选分辨率",
+            "absent=排除以下条件", "label=按来源版本筛选分辨率", "visible=排除以下条件"], expected);
+        edit(&d, &["visible=排除以下条件"], expected);
+    }
+}

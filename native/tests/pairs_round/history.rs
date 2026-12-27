@@ -6,12 +6,7 @@ use super::*;
 #[test]
 fn historical_matches_wait_for_both_covers_and_verify_only_cross_site_once() {
     for (site, expected) in [("Y", 0), ("D", 1)] {
-        let lab = Lab::new();
-        lab.add(1, 1, "Y");
-        lab.add(1, 2, site);
-        lab.sql("UPDATE crawl_work SET release_state='released';
-            INSERT INTO similarity_pair(artist_id,work_id,peer_work_id,pair_result,
-                pair_state,pair_origin,created_at) VALUES(1,1,2,'match','completed','new',1)");
+        let lab = historical_pair(site);
         lab.cover("1", false);
         let first = lab.call("settle 1 1");
         assert_eq!(first["verified"], 0);
@@ -73,4 +68,66 @@ fn reversed_history_leaves_only_word_boundary_holes_and_retries_the_missing_page
         assert_eq!(lab.command(&get), "completed no_match new", "{get}");
     }
     assert_eq!(lab.call("resume"), json!([]));
+}
+
+// F332:89,205. Reconcile existing positive evidence without changing its verdict.
+fn historical_pair(site: &str) -> Lab {
+    let lab = Lab::new();
+    lab.add(1, 1, "Y");
+    lab.add(1, 2, site);
+    lab.sql("UPDATE crawl_work SET release_state='released';
+        INSERT INTO similarity_pair(artist_id,work_id,peer_work_id,pair_result,
+            pair_state,pair_origin,created_at) VALUES(1,1,2,'match','completed','new',1)");
+    lab
+}
+
+#[test]
+fn a_visual_rejection_is_final_even_when_the_historical_match_remains_related() {
+    for (invert, decision) in [(true, "not_dup"), (false, "strong_dup")] {
+        let lab = historical_pair("D");
+        lab.cover("1", false);
+        lab.cover("2", invert);
+        let batch = lab.call("settle 1 1");
+        assert_eq!(batch["verified"], 1);
+        assert_eq!(batch["compared"], 0);
+        let expected = format!("SELECT count(*) FROM work_dedup_pair WHERE artist_id=1
+            AND work_id=1 AND peer_work_id=2 AND decision='{decision}'");
+        assert_eq!(lab.number(&expected), 1);
+        lab.cover("2", !invert);
+        lab.next(2);
+        assert_eq!(lab.call("settle 1 2")["verified"], 0);
+        assert_eq!(lab.number(&expected), 1);
+        assert_eq!(lab.command("related 1 1"), "[2]");
+    }
+}
+
+#[test]
+fn a_corrupt_history_cover_can_be_replaced_without_losing_the_match() {
+    for bad in ["1", "2"] {
+        let lab = historical_pair("D");
+        lab.cover("1", false);
+        lab.cover("2", false);
+        fs::write(lab.dir.path().join(format!("covers/{bad}.webp")), b"truncated").unwrap();
+        assert_eq!(lab.call("settle 1 1")["verified"], 0);
+        assert_eq!(lab.number("SELECT count(*) FROM work_dedup_pair"), 0);
+        lab.cover(bad, false);
+        lab.next(2);
+        assert_eq!(lab.call("settle 1 2")["verified"], 1);
+        assert_eq!(lab.number("SELECT count(*) FROM work_dedup_pair WHERE decision='strong_dup'"), 1);
+        lab.next(3);
+        assert_eq!(lab.call("settle 1 3")["verified"], 0);
+    }
+}
+
+#[test]
+fn overlapping_secondary_sources_disqualify_a_historical_cross_site_hit() {
+    for (status, count) in [("available", 0), ("unavailable_confirmed", 1)] {
+        let lab = historical_pair("D");
+        lab.sql(&format!("INSERT INTO work_source(work_id,source,source_pid,status)
+            VALUES(2,'Y','other','{status}')"));
+        lab.cover("1", false);
+        lab.cover("2", false);
+        assert_eq!(lab.call("settle 1 1")["verified"], count);
+        assert_eq!(lab.number("SELECT count(*) FROM work_dedup_pair"), count);
+    }
 }

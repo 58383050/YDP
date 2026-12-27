@@ -1205,3 +1205,11 @@
 - **已修正夹具**　decoding.rs 改用无压缩、无滤波 PNG，共用中央四行，显式断言编码后等长且中点字节相同。保留同路径替换后 dHash 改变、还原后完整指纹一致的断言。[同步清单](../../refactor/pure-rust-parity/scope-b38.txt) 已更新为 3,569 B。未改产品。
 - **静态实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b38-12-fix/check.txt) 退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b38-12-fix/native-l0.txt) 288/288，[仓库 L0](../../refactor/pure-rust-parity/astra-b38-12-fix/l0/validation.json) PASS。
 - **待验证**　Astra 未运行行为测试。下一步由 Group 按清单同步后隔离复跑 B38-12，确认 B38 门禁结果。原 WARNING 保留，未验收、未提交、未发布。
+
+
+### 2026-12-28 B39 后续业务及 UI 契约迁移
+
+- **已完成**　B38 已由 Group 复跑 3,208/3,208 并提交 main 513e2823。B39 [复核 17 份文件的 66 个声明](../../refactor/pure-rust-parity/astra-b39/review.csv)，新增 [22 个黑盒测试](../../refactor/pure-rust-parity/astra-b39/contracts.csv)，关联 13 份文件的 27 个声明，未改产品。
+- **静态实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b39/check-handoff.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b39/native-l0-handoff.txt) 288/288，[仓库 L0](../../refactor/pure-rust-parity/astra-b39/l0-handoff/validation.json) 14 条路径 PASS，通用尺寸 checked=0。9 个变动 Rust 文件最大 14,580 B。
+- **进行中 / WARNING**　[报告](../../refactor/pure-rust-parity/astra-test-migration-b39.md)区分部分迁移和剩余条件。551 按署名自动拆分与解绑、真实节点及登录治理、历史摘要及回链自动对页、偏好包回执和同轮抢占仍待核。原速率与实机 WARNING 保留。未完成全部语义等价核验。
+- **待验证**　Astra 未跑行为或全量测试。下一步由 Group 按[同步清单](../../refactor/pure-rust-parity/scope-b39.txt)隔离验证，预计 3,230 项。B39 未验收、未提交、未发布。
