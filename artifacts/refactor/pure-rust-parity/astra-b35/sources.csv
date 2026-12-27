@@ -1,0 +1,6 @@
+Path,SHA256
+artifacts\acceptance\effective-acceptance.csv,fadb1c1c6b1699827a0bd61e595b88d5f4d71a93d8b7015b3e5173c1f708b204
+artifacts\refactor\pure-rust-parity\astra-b34\ea-index.csv,69e8c3b4a0e8d5c070636d2785a42630e077b704da617875ed21d6d824a17abb
+tests\e2e\dashboard\654-dashboard-exit.spec.js,6930e27676260bbbdd7856b29dcf7784668c6c4d954dae91898551e2be2de76f
+tests\e2e\waterfall\dashboard-switch-cover-keepalive.spec.js,ad0095d95ce1ae2dfa6a56033354930c9e5b01b4a43343f3fbd5fc4fa396d922
+docs\dashboard-switch-cover-slowdown-diagnostics.md,549648965026aa5d2880911fe2fc8dffc85e7a26ba5224e154bc673f3e28a87d

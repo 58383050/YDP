@@ -53,24 +53,7 @@ fn retained_covers(log: &str, expected_returns: usize) {
 
 #[test]
 fn scrolled_page_keeps_textures_during_two_site_rescan() {
-    use super::super::{catalog_restart::library, transport};
-
-    let dir = library();
-    let paths = transport::observe(
-        |_, _| (200, b"[]".to_vec()),
-        |port| {
-            let log = run(dir.path(), &[
-                "headless", "viewport=1200x440", "next", "hover=500,300", "scroll=-600",
-                "hover=988,4", "idle", PAGE, DASH, JOB, "back", PAGE, DASH, JOB, DASH, PAGE,
-                "--crawl", "rescan", "textures", &format!("local:{port}"), "4", "11", "12",
-            ]);
-            retained_covers(&log, 2);
-        },
-    );
-    assert_eq!(paths.len(), 2);
-    for prefix in ["/post.json?", "/posts.json?"] {
-        assert_eq!(paths.iter().filter(|p| p.starts_with(prefix)).count(), 1);
-    }
+    rescan_returns(&["back", DASH]);
 }
 
 screens! {
@@ -130,4 +113,34 @@ fn alternating_exits_keep_the_scrolled_gallery_and_request_history() {
     let log = run(root, &actions);
     retained_covers(&log, 6);
     assert_eq!(json(root, &["review", "diagnostics"]), before);
+}
+
+#[test]
+fn repeated_dashboard_returns_during_rescan_keep_covers_and_single_requests() {
+    rescan_returns(&["back", DASH, "back", DASH, "back", DASH]);
+}
+
+fn rescan_returns(exits: &[&str]) {
+    use super::super::{catalog_restart::library, transport};
+
+    let dir = library();
+    let paths = transport::observe(
+        |_, _| (200, b"[]".to_vec()),
+        |port| {
+            let route = format!("local:{port}");
+            let mut actions = vec![
+                "headless", "viewport=1200x440", "next", "hover=500,300", "scroll=-600",
+                "hover=988,4", "idle", PAGE,
+            ];
+            for &exit in exits {
+                actions.extend([DASH, JOB, exit, PAGE]);
+            }
+            actions.extend(["--crawl", "rescan", "textures", &route, "4", "11", "12"]);
+            retained_covers(&run(dir.path(), &actions), exits.len());
+        },
+    );
+    assert_eq!(paths.len(), 2);
+    for prefix in ["/post.json?", "/posts.json?"] {
+        assert_eq!(paths.iter().filter(|p| p.starts_with(prefix)).count(), 1);
+    }
 }

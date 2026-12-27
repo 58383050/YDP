@@ -1,0 +1,21 @@
+{
+    "capturedAtUtc":  "2026-12-27T19:39:37.8993149Z",
+    "scopeCount":  266,
+    "runnerFileCount":  266,
+    "missingCount":  0,
+    "missing":  [
+
+                ],
+    "extraCount":  0,
+    "extras":  [
+
+               ],
+    "hashMismatchCount":  0,
+    "hashMismatches":  [
+
+                       ],
+    "sizeLimitBytes":  20000,
+    "sizeNonExemptCount":  265,
+    "sizeOverLimitCount":  0,
+    "sizeDeclaredMismatchCount":  0
+}

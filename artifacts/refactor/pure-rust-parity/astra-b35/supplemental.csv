@@ -1,0 +1,4 @@
+Source,TestId,Location,Observed,Remaining,Status
+tests/e2e/dashboard/654-dashboard-exit.spec.js,contracts::inventory::dashboard::repeated_dashboard_returns_during_rescan_keep_covers_and_single_requests,native/tests/contracts/inventory/dashboard.rs#L119,Y/D 重扫、六次交替退出、页码、偏移、纹理上传和请求次数,浏览器、blob、长期 WAL 和延迟待测,未运行
+tests/e2e/waterfall/dashboard-switch-cover-keepalive.spec.js,contracts::inventory::dashboard::repeated_dashboard_returns_during_rescan_keep_covers_and_single_requests,native/tests/contracts/inventory/dashboard.rs#L119,Y/D 重扫、六次交替退出、页码、偏移、纹理上传和请求次数,浏览器、blob、长期 WAL 和延迟待测,未运行
+docs/dashboard-switch-cover-slowdown-diagnostics.md,contracts::inventory::dashboard::repeated_dashboard_returns_during_rescan_keep_covers_and_single_requests,native/tests/contracts/inventory/dashboard.rs#L119,Y/D 重扫、六次交替退出、页码、偏移、纹理上传和请求次数,浏览器、blob、长期 WAL 和延迟待测,未运行

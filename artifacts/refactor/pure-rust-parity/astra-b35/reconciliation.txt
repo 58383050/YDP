@@ -1,0 +1,5 @@
+scope=266 native-l0=OK L0=pass max_rs=19804
+previous=1900 new=153 total=2053 remaining=260
+Counter({'rules': 145, 'partial': 8}) Counter({'ledger': 155, 'parity': 8})
+36 read-only input hashes verified in workspace and runner
+seq 385-419: 205 obligations = 52 previously associated + 153 new, full clause text and order compared against G_CURRENT_EFFECTIVE_CLEAN and ledger/rules.jsonl

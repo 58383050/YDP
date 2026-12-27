@@ -1,0 +1,2975 @@
+{
+    "associationRowCount":  163,
+    "associationRowsPassed":  163,
+    "associationRowsFailed":  0,
+    "uniqueTotal":  163,
+    "passed":  163,
+    "failed":  0,
+    "missing":  0,
+    "failedIds":  [
+
+                  ],
+    "missingIds":  [
+
+                   ],
+    "supplementalRowCount":  3,
+    "supplementalTotal":  1,
+    "supplementalPassed":  1,
+    "supplementalFailed":  0,
+    "supplementalMissing":  0,
+    "supplementalFailedIds":  [
+
+                              ],
+    "supplementalMissingIds":  [
+
+                               ],
+    "newEntryTotal":  164,
+    "uniqueRows":  [
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::away_participants",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L226",
+                           "ea":  "EA-412-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::away_peer_two_sites",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L227",
+                           "ea":  "EA-412-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::one_owner_three_sites",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L221",
+                           "ea":  "EA-387-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::pixiv_only_peer",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L222",
+                           "ea":  "EA-392-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::retained_pixiv",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L224",
+                           "ea":  "EA-394-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::stable_after_poll",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L223",
+                           "ea":  "EA-392-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::two_new_owners",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L220",
+                           "ea":  "EA-387-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::catalog::participants::unchanged_membership",
+                           "path":  "native/tests/contracts/catalog/participants.rs#L225",
+                           "ea":  "EA-395-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::always_if_overflow",
+                           "path":  "native/tests/notice_rules/mod.rs#L105",
+                           "ea":  "EA-406-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::anchor_removed",
+                           "path":  "native/tests/notice_rules/mod.rs#L112",
+                           "ea":  "EA-407-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::append_distinction",
+                           "path":  "native/tests/notice_rules/mod.rs#L113",
+                           "ea":  "EA-407-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::append_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L81",
+                           "ea":  "EA-400-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::append_order",
+                           "path":  "native/tests/notice_rules/mod.rs#L66",
+                           "ea":  "EA-397-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::append_preserves_position",
+                           "path":  "native/tests/notice_rules/mod.rs#L79",
+                           "ea":  "EA-400-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::artist_width_unchanged",
+                           "path":  "native/tests/notice_rules/mod.rs#L175",
+                           "ea":  "EA-417-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::away_scope",
+                           "path":  "native/tests/notice_rules/mod.rs#L139",
+                           "ea":  "EA-411-06",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::basic_duration",
+                           "path":  "native/tests/notice_rules/mod.rs#L126",
+                           "ea":  "EA-409-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::bottom_chain",
+                           "path":  "native/tests/notice_rules/mod.rs#L159",
+                           "ea":  "EA-415-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::bounded_height",
+                           "path":  "native/tests/notice_rules/mod.rs#L71",
+                           "ea":  "EA-398-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::cap_preserved",
+                           "path":  "native/tests/notice_rules/mod.rs#L161",
+                           "ea":  "EA-415-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::change_source",
+                           "path":  "native/tests/notice_rules/mod.rs#L56",
+                           "ea":  "EA-395-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::chronological",
+                           "path":  "native/tests/notice_rules/mod.rs#L67",
+                           "ea":  "EA-397-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::click_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L8",
+                           "ea":  "EA-386-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::clock_scope",
+                           "path":  "native/tests/notice_rules/mod.rs#L47",
+                           "ea":  "EA-393-06",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::combined_filters",
+                           "path":  "native/tests/notice_rules/mod.rs#L38",
+                           "ea":  "EA-392-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::compact_width",
+                           "path":  "native/tests/notice_rules/mod.rs#L171",
+                           "ea":  "EA-417-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::consume_one",
+                           "path":  "native/tests/notice_rules/mod.rs#L30",
+                           "ea":  "EA-391-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::consumed_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L162",
+                           "ea":  "EA-415-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::controls",
+                           "path":  "native/tests/notice_rules/mod.rs#L64",
+                           "ea":  "EA-396-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::current_filters",
+                           "path":  "native/tests/notice_rules/mod.rs#L46",
+                           "ea":  "EA-393-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::custom_thumb",
+                           "path":  "native/tests/notice_rules/mod.rs#L164",
+                           "ea":  "EA-416-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::debounce_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L132",
+                           "ea":  "EA-410-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::delayed_paint",
+                           "path":  "native/tests/notice_rules/mod.rs#L44",
+                           "ea":  "EA-393-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::delete_before_anchor",
+                           "path":  "native/tests/notice_rules/mod.rs#L110",
+                           "ea":  "EA-407-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::deletion_scope",
+                           "path":  "native/tests/notice_rules/mod.rs#L119",
+                           "ea":  "EA-408-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::drag_release",
+                           "path":  "native/tests/notice_rules/mod.rs#L130",
+                           "ea":  "EA-410-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::duration_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L24",
+                           "ea":  "EA-389-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::duration_preserved",
+                           "path":  "native/tests/notice_rules/mod.rs#L190",
+                           "ea":  "EA-419-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::ease_out",
+                           "path":  "native/tests/notice_rules/mod.rs#L100",
+                           "ea":  "EA-405-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::enter_and_exit",
+                           "path":  "native/tests/notice_rules/mod.rs#L92",
+                           "ea":  "EA-403-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::entity_not_task",
+                           "path":  "native/tests/notice_rules/mod.rs#L15",
+                           "ea":  "EA-387-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::excluded_source",
+                           "path":  "native/tests/notice_rules/mod.rs#L37",
+                           "ea":  "EA-392-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::excluded_track",
+                           "path":  "native/tests/notice_rules/mod.rs#L166",
+                           "ea":  "EA-416-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::expiry_scope",
+                           "path":  "native/tests/notice_rules/mod.rs#L20",
+                           "ea":  "EA-388-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::filter_removal",
+                           "path":  "native/tests/notice_rules/mod.rs#L55",
+                           "ea":  "EA-395-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::first_paint",
+                           "path":  "native/tests/notice_rules/mod.rs#L43",
+                           "ea":  "EA-393-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::five_seconds",
+                           "path":  "native/tests/notice_rules/mod.rs#L22",
+                           "ea":  "EA-389-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::full_on_hover",
+                           "path":  "native/tests/notice_rules/mod.rs#L149",
+                           "ea":  "EA-413-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::future_default",
+                           "path":  "native/tests/notice_rules/mod.rs#L101",
+                           "ea":  "EA-405-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::hidden_then_visible",
+                           "path":  "native/tests/notice_rules/mod.rs#L50",
+                           "ea":  "EA-394-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::hidden_view",
+                           "path":  "native/tests/notice_rules/mod.rs#L134",
+                           "ea":  "EA-411-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::hide_if_short",
+                           "path":  "native/tests/notice_rules/mod.rs#L106",
+                           "ea":  "EA-406-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::hierarchy",
+                           "path":  "native/tests/notice_rules/mod.rs#L62",
+                           "ea":  "EA-396-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::hit_record",
+                           "path":  "native/tests/notice_rules/mod.rs#L184",
+                           "ea":  "EA-418-07",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::hit_vs_length",
+                           "path":  "native/tests/notice_rules/mod.rs#L173",
+                           "ea":  "EA-417-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::hit_width",
+                           "path":  "native/tests/notice_rules/mod.rs#L178",
+                           "ea":  "EA-418-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::hover_pause",
+                           "path":  "native/tests/notice_rules/mod.rs#L26",
+                           "ea":  "EA-390-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::hover_scope",
+                           "path":  "native/tests/notice_rules/mod.rs#L28",
+                           "ea":  "EA-390-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::hover_still_applies",
+                           "path":  "native/tests/notice_rules/mod.rs#L125",
+                           "ea":  "EA-409-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::immediate_start",
+                           "path":  "native/tests/notice_rules/mod.rs#L93",
+                           "ea":  "EA-403-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::independent_clicks",
+                           "path":  "native/tests/notice_rules/mod.rs#L68",
+                           "ea":  "EA-397-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::independent_clock",
+                           "path":  "native/tests/notice_rules/mod.rs#L18",
+                           "ea":  "EA-388-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::independent_visibility",
+                           "path":  "native/tests/notice_rules/mod.rs#L154",
+                           "ea":  "EA-414-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::individual_match",
+                           "path":  "native/tests/notice_rules/mod.rs#L40",
+                           "ea":  "EA-392-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::inline",
+                           "path":  "native/tests/notice_rules/mod.rs#L61",
+                           "ea":  "EA-396-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::inline_name",
+                           "path":  "native/tests/notice_rules/mod.rs#L151",
+                           "ea":  "EA-413-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::internal_limit",
+                           "path":  "native/tests/notice_rules/mod.rs#L189",
+                           "ea":  "EA-419-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::joined_away",
+                           "path":  "native/tests/notice_rules/mod.rs#L142",
+                           "ea":  "EA-412-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::keep_position",
+                           "path":  "native/tests/notice_rules/mod.rs#L98",
+                           "ea":  "EA-404-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::keep_small",
+                           "path":  "native/tests/notice_rules/mod.rs#L90",
+                           "ea":  "EA-402-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::keep_timers",
+                           "path":  "native/tests/notice_rules/mod.rs#L114",
+                           "ea":  "EA-407-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::leave_page",
+                           "path":  "native/tests/notice_rules/mod.rs#L135",
+                           "ea":  "EA-411-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::lifecycle",
+                           "path":  "native/tests/notice_rules/mod.rs#L157",
+                           "ea":  "EA-414-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::linked_owner",
+                           "path":  "native/tests/notice_rules/mod.rs#L14",
+                           "ea":  "EA-387-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::locate_precedence",
+                           "path":  "native/tests/notice_rules/mod.rs#L59",
+                           "ea":  "EA-395-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::locate_scope",
+                           "path":  "native/tests/notice_rules/mod.rs#L11",
+                           "ea":  "EA-386-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::long_example",
+                           "path":  "native/tests/notice_rules/mod.rs#L148",
+                           "ea":  "EA-413-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::minimum_length",
+                           "path":  "native/tests/notice_rules/mod.rs#L186",
+                           "ea":  "EA-419-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::missing_target",
+                           "path":  "native/tests/notice_rules/mod.rs#L32",
+                           "ea":  "EA-391-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::name_click",
+                           "path":  "native/tests/notice_rules/mod.rs#L150",
+                           "ea":  "EA-413-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::nested_pause",
+                           "path":  "native/tests/notice_rules/mod.rs#L131",
+                           "ea":  "EA-410-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::never_emitted",
+                           "path":  "native/tests/notice_rules/mod.rs#L51",
+                           "ea":  "EA-394-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::next_anchor",
+                           "path":  "native/tests/notice_rules/mod.rs#L116",
+                           "ea":  "EA-408-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::no_accidental_click",
+                           "path":  "native/tests/notice_rules/mod.rs#L181",
+                           "ea":  "EA-418-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::no_alphabet",
+                           "path":  "native/tests/notice_rules/mod.rs#L167",
+                           "ea":  "EA-416-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::no_backfill",
+                           "path":  "native/tests/notice_rules/mod.rs#L49",
+                           "ea":  "EA-394-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::no_close",
+                           "path":  "native/tests/notice_rules/mod.rs#L191",
+                           "ea":  "EA-419-06",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::no_delivery_claim",
+                           "path":  "native/tests/notice_rules/mod.rs#L6",
+                           "ea":  "EA-385-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::no_forced_scroll",
+                           "path":  "native/tests/notice_rules/mod.rs#L19",
+                           "ea":  "EA-388-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::no_jump",
+                           "path":  "native/tests/notice_rules/mod.rs#L23",
+                           "ea":  "EA-389-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::no_match_total",
+                           "path":  "native/tests/notice_rules/mod.rs#L5",
+                           "ea":  "EA-385-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::no_replay",
+                           "path":  "native/tests/notice_rules/mod.rs#L141",
+                           "ea":  "EA-412-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::no_resume",
+                           "path":  "native/tests/notice_rules/mod.rs#L136",
+                           "ea":  "EA-411-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::no_track_jump",
+                           "path":  "native/tests/notice_rules/mod.rs#L174",
+                           "ea":  "EA-417-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::nonempty_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L85",
+                           "ea":  "EA-401-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::offscreen_clock",
+                           "path":  "native/tests/notice_rules/mod.rs#L73",
+                           "ea":  "EA-398-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::older_expiry",
+                           "path":  "native/tests/notice_rules/mod.rs#L111",
+                           "ea":  "EA-407-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::older_reading",
+                           "path":  "native/tests/notice_rules/mod.rs#L80",
+                           "ea":  "EA-400-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::organization",
+                           "path":  "native/tests/notice_rules/mod.rs#L16",
+                           "ea":  "EA-387-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::other_pages_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L145",
+                           "ea":  "EA-412-06",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::overflow_example",
+                           "path":  "native/tests/notice_rules/mod.rs#L72",
+                           "ea":  "EA-398-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::overflow_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L182",
+                           "ea":  "EA-418-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::overflow_scope",
+                           "path":  "native/tests/notice_rules/mod.rs#L168",
+                           "ea":  "EA-416-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::override_scroll",
+                           "path":  "native/tests/notice_rules/mod.rs#L124",
+                           "ea":  "EA-409-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::past_events",
+                           "path":  "native/tests/notice_rules/mod.rs#L53",
+                           "ea":  "EA-394-07",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::pause_group",
+                           "path":  "native/tests/notice_rules/mod.rs#L122",
+                           "ea":  "EA-409-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::paused_exit",
+                           "path":  "native/tests/notice_rules/mod.rs#L137",
+                           "ea":  "EA-411-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::placement",
+                           "path":  "native/tests/notice_rules/mod.rs#L155",
+                           "ea":  "EA-414-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::position_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L118",
+                           "ea":  "EA-408-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::preserve_batch",
+                           "path":  "native/tests/notice_rules/mod.rs#L39",
+                           "ea":  "EA-392-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::preserve_lifecycle",
+                           "path":  "native/tests/notice_rules/mod.rs#L52",
+                           "ea":  "EA-394-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::preserve_reading",
+                           "path":  "native/tests/notice_rules/mod.rs#L103",
+                           "ea":  "EA-405-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::preserve_records",
+                           "path":  "native/tests/notice_rules/mod.rs#L58",
+                           "ea":  "EA-395-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::preserve_search",
+                           "path":  "native/tests/notice_rules/mod.rs#L144",
+                           "ea":  "EA-412-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::preserve_terms",
+                           "path":  "native/tests/notice_rules/mod.rs#L10",
+                           "ea":  "EA-386-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::prior_exceptions",
+                           "path":  "native/tests/notice_rules/mod.rs#L102",
+                           "ea":  "EA-405-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::prior_vs_away",
+                           "path":  "native/tests/notice_rules/mod.rs#L143",
+                           "ea":  "EA-412-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::quiet_period",
+                           "path":  "native/tests/notice_rules/mod.rs#L128",
+                           "ea":  "EA-410-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::reading_anchor",
+                           "path":  "native/tests/notice_rules/mod.rs#L94",
+                           "ea":  "EA-403-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::reclaim_space",
+                           "path":  "native/tests/notice_rules/mod.rs#L88",
+                           "ea":  "EA-402-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::region_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L97",
+                           "ea":  "EA-404-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::remaining_seconds",
+                           "path":  "native/tests/notice_rules/mod.rs#L27",
+                           "ea":  "EA-390-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::renewed_input",
+                           "path":  "native/tests/notice_rules/mod.rs#L129",
+                           "ea":  "EA-410-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::retain_independence",
+                           "path":  "native/tests/notice_rules/mod.rs#L120",
+                           "ea":  "EA-408-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::retain_order",
+                           "path":  "native/tests/notice_rules/mod.rs#L107",
+                           "ea":  "EA-406-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::retain_width",
+                           "path":  "native/tests/notice_rules/mod.rs#L188",
+                           "ea":  "EA-419-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::retained_limits",
+                           "path":  "native/tests/notice_rules/mod.rs#L86",
+                           "ea":  "EA-401-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::retained_state",
+                           "path":  "native/tests/notice_rules/mod.rs#L138",
+                           "ea":  "EA-411-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::scrolling_supersedes_only_the_conflicting_timer_clause",
+                           "path":  "native/tests/notice_rules/mod.rs#L196",
+                           "ea":  "EA-398-03 EA-409-03 EA-410-01 EA-410-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::separate_hit",
+                           "path":  "native/tests/notice_rules/mod.rs#L180",
+                           "ea":  "EA-418-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::separate_notices",
+                           "path":  "native/tests/notice_rules/mod.rs#L13",
+                           "ea":  "EA-387-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::separate_remainders",
+                           "path":  "native/tests/notice_rules/mod.rs#L123",
+                           "ea":  "EA-409-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::separate_starts",
+                           "path":  "native/tests/notice_rules/mod.rs#L45",
+                           "ea":  "EA-393-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::shared_palette",
+                           "path":  "native/tests/notice_rules/mod.rs#L172",
+                           "ea":  "EA-417-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::shared_style",
+                           "path":  "native/tests/notice_rules/mod.rs#L165",
+                           "ea":  "EA-416-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::short_track",
+                           "path":  "native/tests/notice_rules/mod.rs#L187",
+                           "ea":  "EA-419-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::shrink_to_content",
+                           "path":  "native/tests/notice_rules/mod.rs#L83",
+                           "ea":  "EA-401-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::siblings_survive",
+                           "path":  "native/tests/notice_rules/mod.rs#L31",
+                           "ea":  "EA-391-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::single_line",
+                           "path":  "native/tests/notice_rules/mod.rs#L147",
+                           "ea":  "EA-413-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::six_entries",
+                           "path":  "native/tests/notice_rules/mod.rs#L76",
+                           "ea":  "EA-399-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::success_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L34",
+                           "ea":  "EA-391-06",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::success_scope",
+                           "path":  "native/tests/notice_rules/mod.rs#L33",
+                           "ea":  "EA-391-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::successor_example",
+                           "path":  "native/tests/notice_rules/mod.rs#L117",
+                           "ea":  "EA-408-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::synchronized_controls",
+                           "path":  "native/tests/notice_rules/mod.rs#L156",
+                           "ea":  "EA-414-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::three_rows",
+                           "path":  "native/tests/notice_rules/mod.rs#L75",
+                           "ea":  "EA-399-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::tie_unresolved",
+                           "path":  "native/tests/notice_rules/mod.rs#L69",
+                           "ea":  "EA-397-05",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::timer_scope",
+                           "path":  "native/tests/notice_rules/mod.rs#L77",
+                           "ea":  "EA-399-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::top_chain",
+                           "path":  "native/tests/notice_rules/mod.rs#L160",
+                           "ea":  "EA-415-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::touch_open",
+                           "path":  "native/tests/notice_rules/mod.rs#L183",
+                           "ea":  "EA-418-06",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::transition_duration",
+                           "path":  "native/tests/notice_rules/mod.rs#L96",
+                           "ea":  "EA-404-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::transition_scope",
+                           "path":  "native/tests/notice_rules/mod.rs#L169",
+                           "ea":  "EA-416-06",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::truncation_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L152",
+                           "ea":  "EA-413-07",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::two_left",
+                           "path":  "native/tests/notice_rules/mod.rs#L84",
+                           "ea":  "EA-401-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::two_visible",
+                           "path":  "native/tests/notice_rules/mod.rs#L63",
+                           "ea":  "EA-396-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::user_filter_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L57",
+                           "ea":  "EA-395-03",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::visibility_correction_and_away_events_are_distinct",
+                           "path":  "native/tests/notice_rules/mod.rs#L210",
+                           "ea":  "EA-411-01 EA-412-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::visibility_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L108",
+                           "ea":  "EA-406-04",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::visibility_scope",
+                           "path":  "native/tests/notice_rules/mod.rs#L41",
+                           "ea":  "EA-392-07",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::visible_at_join",
+                           "path":  "native/tests/notice_rules/mod.rs#L36",
+                           "ea":  "EA-392-01",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::visual_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L179",
+                           "ea":  "EA-418-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::width_record",
+                           "path":  "native/tests/notice_rules/mod.rs#L176",
+                           "ea":  "EA-417-06",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::within_results",
+                           "path":  "native/tests/notice_rules/mod.rs#L9",
+                           "ea":  "EA-386-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "ledger",
+                           "testId":  "notice_rules::zero_only",
+                           "path":  "native/tests/notice_rules/mod.rs#L89",
+                           "ea":  "EA-402-02",
+                           "reference":  null,
+                           "boundary":  null,
+                           "status":  null,
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       }
+                   ],
+    "supplementalDetails":  [
+                                {
+                                    "source":  "tests/e2e/dashboard/654-dashboard-exit.spec.js",
+                                    "testId":  "contracts::inventory::dashboard::repeated_dashboard_returns_during_rescan_keep_covers_and_single_requests",
+                                    "location":  "native/tests/contracts/inventory/dashboard.rs#L119",
+                                    "associationRows":  3,
+                                    "passed":  true,
+                                    "failed":  false
+                                }
+                            ],
+    "eaRows":  [
+                   {
+                       "testId":  "notice_rules::no_match_total",
+                       "ea":  "EA-385-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::no_delivery_claim",
+                       "ea":  "EA-385-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::click_only",
+                       "ea":  "EA-386-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::within_results",
+                       "ea":  "EA-386-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::preserve_terms",
+                       "ea":  "EA-386-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::locate_scope",
+                       "ea":  "EA-386-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::separate_notices",
+                       "ea":  "EA-387-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::linked_owner",
+                       "ea":  "EA-387-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::entity_not_task",
+                       "ea":  "EA-387-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::organization",
+                       "ea":  "EA-387-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::independent_clock",
+                       "ea":  "EA-388-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::no_forced_scroll",
+                       "ea":  "EA-388-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::expiry_scope",
+                       "ea":  "EA-388-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::five_seconds",
+                       "ea":  "EA-389-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::no_jump",
+                       "ea":  "EA-389-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::duration_only",
+                       "ea":  "EA-389-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::hover_pause",
+                       "ea":  "EA-390-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::remaining_seconds",
+                       "ea":  "EA-390-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::hover_scope",
+                       "ea":  "EA-390-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::consume_one",
+                       "ea":  "EA-391-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::siblings_survive",
+                       "ea":  "EA-391-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::missing_target",
+                       "ea":  "EA-391-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::success_scope",
+                       "ea":  "EA-391-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::success_only",
+                       "ea":  "EA-391-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::visible_at_join",
+                       "ea":  "EA-392-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::excluded_source",
+                       "ea":  "EA-392-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::combined_filters",
+                       "ea":  "EA-392-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::preserve_batch",
+                       "ea":  "EA-392-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::individual_match",
+                       "ea":  "EA-392-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::visibility_scope",
+                       "ea":  "EA-392-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::first_paint",
+                       "ea":  "EA-393-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::delayed_paint",
+                       "ea":  "EA-393-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::separate_starts",
+                       "ea":  "EA-393-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::current_filters",
+                       "ea":  "EA-393-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::clock_scope",
+                       "ea":  "EA-393-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::no_backfill",
+                       "ea":  "EA-394-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::hidden_then_visible",
+                       "ea":  "EA-394-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::never_emitted",
+                       "ea":  "EA-394-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::preserve_lifecycle",
+                       "ea":  "EA-394-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::past_events",
+                       "ea":  "EA-394-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::filter_removal",
+                       "ea":  "EA-395-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::change_source",
+                       "ea":  "EA-395-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::user_filter_only",
+                       "ea":  "EA-395-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::preserve_records",
+                       "ea":  "EA-395-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::locate_precedence",
+                       "ea":  "EA-395-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::inline",
+                       "ea":  "EA-396-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::hierarchy",
+                       "ea":  "EA-396-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::two_visible",
+                       "ea":  "EA-396-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::controls",
+                       "ea":  "EA-396-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::append_order",
+                       "ea":  "EA-397-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::chronological",
+                       "ea":  "EA-397-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::independent_clicks",
+                       "ea":  "EA-397-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::tie_unresolved",
+                       "ea":  "EA-397-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::bounded_height",
+                       "ea":  "EA-398-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::overflow_example",
+                       "ea":  "EA-398-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::offscreen_clock",
+                       "ea":  "EA-398-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::three_rows",
+                       "ea":  "EA-399-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::six_entries",
+                       "ea":  "EA-399-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::timer_scope",
+                       "ea":  "EA-399-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::append_preserves_position",
+                       "ea":  "EA-400-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::older_reading",
+                       "ea":  "EA-400-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::append_only",
+                       "ea":  "EA-400-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::shrink_to_content",
+                       "ea":  "EA-401-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::two_left",
+                       "ea":  "EA-401-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::nonempty_only",
+                       "ea":  "EA-401-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::retained_limits",
+                       "ea":  "EA-401-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::reclaim_space",
+                       "ea":  "EA-402-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::zero_only",
+                       "ea":  "EA-402-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::keep_small",
+                       "ea":  "EA-402-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::enter_and_exit",
+                       "ea":  "EA-403-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::immediate_start",
+                       "ea":  "EA-403-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::reading_anchor",
+                       "ea":  "EA-403-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::transition_duration",
+                       "ea":  "EA-404-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::region_only",
+                       "ea":  "EA-404-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::keep_position",
+                       "ea":  "EA-404-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::ease_out",
+                       "ea":  "EA-405-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::future_default",
+                       "ea":  "EA-405-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::prior_exceptions",
+                       "ea":  "EA-405-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::preserve_reading",
+                       "ea":  "EA-405-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::always_if_overflow",
+                       "ea":  "EA-406-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::hide_if_short",
+                       "ea":  "EA-406-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::retain_order",
+                       "ea":  "EA-406-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::visibility_only",
+                       "ea":  "EA-406-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::delete_before_anchor",
+                       "ea":  "EA-407-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::older_expiry",
+                       "ea":  "EA-407-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::anchor_removed",
+                       "ea":  "EA-407-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::append_distinction",
+                       "ea":  "EA-407-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::keep_timers",
+                       "ea":  "EA-407-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::next_anchor",
+                       "ea":  "EA-408-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::successor_example",
+                       "ea":  "EA-408-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::position_only",
+                       "ea":  "EA-408-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::deletion_scope",
+                       "ea":  "EA-408-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::retain_independence",
+                       "ea":  "EA-408-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::pause_group",
+                       "ea":  "EA-409-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::separate_remainders",
+                       "ea":  "EA-409-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::override_scroll",
+                       "ea":  "EA-409-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::hover_still_applies",
+                       "ea":  "EA-409-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::basic_duration",
+                       "ea":  "EA-409-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::quiet_period",
+                       "ea":  "EA-410-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::renewed_input",
+                       "ea":  "EA-410-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::drag_release",
+                       "ea":  "EA-410-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::nested_pause",
+                       "ea":  "EA-410-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::debounce_only",
+                       "ea":  "EA-410-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::hidden_view",
+                       "ea":  "EA-411-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::leave_page",
+                       "ea":  "EA-411-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::no_resume",
+                       "ea":  "EA-411-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::paused_exit",
+                       "ea":  "EA-411-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::retained_state",
+                       "ea":  "EA-411-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::away_scope",
+                       "ea":  "EA-411-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::no_replay",
+                       "ea":  "EA-412-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::joined_away",
+                       "ea":  "EA-412-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::prior_vs_away",
+                       "ea":  "EA-412-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::preserve_search",
+                       "ea":  "EA-412-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::other_pages_only",
+                       "ea":  "EA-412-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::single_line",
+                       "ea":  "EA-413-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::long_example",
+                       "ea":  "EA-413-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::full_on_hover",
+                       "ea":  "EA-413-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::name_click",
+                       "ea":  "EA-413-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::inline_name",
+                       "ea":  "EA-413-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::truncation_only",
+                       "ea":  "EA-413-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::independent_visibility",
+                       "ea":  "EA-414-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::placement",
+                       "ea":  "EA-414-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::synchronized_controls",
+                       "ea":  "EA-414-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::lifecycle",
+                       "ea":  "EA-414-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::bottom_chain",
+                       "ea":  "EA-415-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::top_chain",
+                       "ea":  "EA-415-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::cap_preserved",
+                       "ea":  "EA-415-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::consumed_only",
+                       "ea":  "EA-415-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::custom_thumb",
+                       "ea":  "EA-416-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::shared_style",
+                       "ea":  "EA-416-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::excluded_track",
+                       "ea":  "EA-416-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::no_alphabet",
+                       "ea":  "EA-416-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::overflow_scope",
+                       "ea":  "EA-416-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::transition_scope",
+                       "ea":  "EA-416-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::compact_width",
+                       "ea":  "EA-417-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::shared_palette",
+                       "ea":  "EA-417-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::hit_vs_length",
+                       "ea":  "EA-417-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::no_track_jump",
+                       "ea":  "EA-417-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::artist_width_unchanged",
+                       "ea":  "EA-417-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::width_record",
+                       "ea":  "EA-417-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::hit_width",
+                       "ea":  "EA-418-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::visual_only",
+                       "ea":  "EA-418-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::separate_hit",
+                       "ea":  "EA-418-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::no_accidental_click",
+                       "ea":  "EA-418-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::overflow_only",
+                       "ea":  "EA-418-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::touch_open",
+                       "ea":  "EA-418-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::hit_record",
+                       "ea":  "EA-418-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::minimum_length",
+                       "ea":  "EA-419-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::short_track",
+                       "ea":  "EA-419-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::retain_width",
+                       "ea":  "EA-419-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::internal_limit",
+                       "ea":  "EA-419-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::duration_preserved",
+                       "ea":  "EA-419-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::no_close",
+                       "ea":  "EA-419-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::scrolling_supersedes_only_the_conflicting_timer_clause",
+                       "ea":  "EA-398-03 EA-409-03 EA-410-01 EA-410-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "notice_rules::visibility_correction_and_away_events_are_distinct",
+                       "ea":  "EA-411-01 EA-412-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::two_new_owners",
+                       "ea":  "EA-387-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::one_owner_three_sites",
+                       "ea":  "EA-387-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::pixiv_only_peer",
+                       "ea":  "EA-392-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::stable_after_poll",
+                       "ea":  "EA-392-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::retained_pixiv",
+                       "ea":  "EA-394-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::unchanged_membership",
+                       "ea":  "EA-395-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::away_participants",
+                       "ea":  "EA-412-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::catalog::participants::away_peer_two_sites",
+                       "ea":  "EA-412-02",
+                       "passed":  true,
+                       "failed":  false
+                   }
+               ]
+}

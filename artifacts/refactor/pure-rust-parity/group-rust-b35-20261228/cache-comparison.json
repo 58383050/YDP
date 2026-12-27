@@ -1,0 +1,14 @@
+{
+    "targetFilesBefore":  2115,
+    "targetFilesAfter":  2115,
+    "targetBytesBefore":  634911180,
+    "targetBytesAfter":  634911180,
+    "targetFilesUnchanged":  true,
+    "targetBytesUnchanged":  true,
+    "parityTargetFilesBefore":  6232,
+    "parityTargetFilesAfter":  6232,
+    "parityTargetFilesDelta":  0,
+    "parityTargetBytesBefore":  3096404293,
+    "parityTargetBytesAfter":  3096452531,
+    "parityTargetBytesDelta":  48238
+}

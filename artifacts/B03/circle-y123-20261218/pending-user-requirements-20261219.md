@@ -1156,3 +1156,10 @@
 - **已修测试契约**　工具栏关闭仪表盘会清除通知父页。重新打开仍显示 #82，但返回后已在瀑布流。用例现在重开通知并确认 #73 入口可见后再选择，保留任务与画师身份、状态、轮次快照、诊断事件及页码断言。产品未改。[清单](../../refactor/pure-rust-parity/scope-b34.txt)中 selected_task.rs 为 9,116 字节。
 - **静态通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b34-history/check.txt) 退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b34-history/native-l0.txt) 265/265，[仓库 L0](../../refactor/pure-rust-parity/astra-b34-history/l0/validation.json) PASS，通用尺寸 checked=0。
 - **待 Group 隔离复跑**　按新清单同步后复核 history_identity 与 B34 门禁。本轮未运行行为、全量或 release 测试，未验收、未发布。B34 历史翻页等覆盖缺口仍保留。
+
+### 2026-12-28 · B35 纯 Rust 契约迁移 · B04 seq 385–419
+
+- **B34 已复跑通过**　[Group 报告](../../refactor/pure-rust-parity/group-rust-b34-report.md) 2,718/2,718，history_identity 已通过，main cc0d7cec。历史覆盖缺口保留。
+- **B35 静态完成**　[报告](../../refactor/pure-rust-parity/astra-test-migration-b35.md)和[增量索引](../../refactor/pure-rust-parity/astra-b35/ea-index.csv)新增 153 条，结合 B34 累计表共关联 2,053/2,313，[剩余 260 条](../../refactor/pure-rust-parity/astra-b35/unmapped.csv)。[cargo check --tests](../../refactor/pure-rust-parity/astra-b35/check.txt) 最终退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b35/native-l0.txt) 266/266，[仓库 L0](../../refactor/pure-rust-parity/astra-b35/l0/validation.json) PASS。
+- **WARNING**　145 条仅核规则，8 条另有部分参与者行为断言。新增双来源重扫与仪表盘反复退出场景。独立成果页新增提示、定位、筛选、倒计时、滚动及布局未实测，长时性能及 tests/docs 余项待核。
+- **待 Group 复跑**　按[清单](../../refactor/pure-rust-parity/scope-b35.txt)隔离同步，预计 2,882 项，新增 164 项。后续 seq 420–430。无新增阻塞或待裁决。Astra 未运行行为、全量或 release 测试，未验收、未提交、未发布。

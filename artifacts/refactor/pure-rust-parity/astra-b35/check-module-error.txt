@@ -1,0 +1,28 @@
+﻿    Checking r275-lab v0.1.0 (D:\program files\tools\codeg-YDP\native)
+error[E0433]: too many leading `super` keywords within `crate`
+ --> tests\notice_rules.rs:2:5
+  |
+2 | use super::inherited;
+  |     ^^^^^ this `super` would go above the crate root
+System.Management.Automation.RemoteException
+error: cannot find macro `inherited_rules` in this scope
+ --> tests\notice_rules.rs:4:1
+  |
+4 | inherited_rules! {
+  | ^^^^^^^^^^^^^^^
+System.Management.Automation.RemoteException
+error[E0433]: too many leading `super` keywords within `crate`
+   --> tests\notice_rules.rs:197:16
+    |
+197 |     let rows = super::delivery();
+    |                ^^^^^ this `super` would go above the crate root
+System.Management.Automation.RemoteException
+error[E0433]: too many leading `super` keywords within `crate`
+   --> tests\notice_rules.rs:211:16
+    |
+211 |     let rows = super::delivery();
+    |                ^^^^^ this `super` would go above the crate root
+System.Management.Automation.RemoteException
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `r275-lab` (test "notice_rules") due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...

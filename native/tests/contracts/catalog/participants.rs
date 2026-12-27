@@ -213,3 +213,16 @@ cohorts! {
     multiple_valid_sites, "EA-336-01", ["8","5","7","6"], "5", "viewport=1500x960";
     no_invented_site, "EA-340-02", ["3","1","8","5"], "1", "viewport=1200x900";
 }
+
+// Inputs for join notices. Replaying the scan and opening the dashboard must
+// preserve task and artist identities, including a participant with zero works.
+cohorts! {
+    two_new_owners, "EA-387-01", ["1","2"], "1", "viewport=1200x900";
+    one_owner_three_sites, "EA-387-03", ["1","6","5"], "1", "viewport=1500x960";
+    pixiv_only_peer, "EA-392-02", ["1","7"], "1", "viewport=850x900";
+    stable_after_poll, "EA-392-04", ["2","1","6"], "1", "viewport=1200x900";
+    retained_pixiv, "EA-394-02", ["7","1"], "1", "viewport=1200x900";
+    unchanged_membership, "EA-395-04", ["1","3","7"], "1", "viewport=1500x960";
+    away_participants, "EA-412-01", ["2","5"], "5", "viewport=850x900";
+    away_peer_two_sites, "EA-412-02", ["2","7","1"], "1", "viewport=1500x960";
+}
