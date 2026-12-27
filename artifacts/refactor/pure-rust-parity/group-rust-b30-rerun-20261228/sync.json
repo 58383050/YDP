@@ -1,0 +1,20 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b30.txt",
+    "scopeSha256":  "6FA03C20A0AD1F573B2DCC75AB2B1074F4412DCDE58F0D6B90BED5805DE0E342",
+    "scopeCount":  253,
+    "copiedCount":  1,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/issue_boundaries.rs",
+                       "reason":  "hash",
+                       "before":  "C46D6CB34D1756D92AB3283C1F6825B7C3CE0AD876E20301A9DCE9915A6D942B",
+                       "after":  "0309B86906B06E8D6E8FF480C060F52DE730C93552CBFAD607C47A8F69D3FA1B"
+                   }
+               ],
+    "unchangedCount":  252,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

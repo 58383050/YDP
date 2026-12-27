@@ -115,6 +115,7 @@ mod original_files;
 mod ownership;
 mod reading;
 mod toolbar;
+mod surface_boundaries;
 mod preferences;
 mod task_history;
 mod adjudication;

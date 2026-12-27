@@ -1,0 +1,2507 @@
+{
+    "associationRowCount":  136,
+    "associationRowsPassed":  125,
+    "associationRowsFailed":  11,
+    "uniqueTotal":  118,
+    "passed":  107,
+    "failed":  11,
+    "missing":  0,
+    "failedIds":  [
+                      "contracts::issue_boundaries::distinct_owners",
+                      "contracts::issue_boundaries::five_seconds_not_a_deadline",
+                      "contracts::issue_boundaries::immediate_interaction",
+                      "contracts::issue_boundaries::keyboard_after_edit",
+                      "contracts::issue_boundaries::keyboard_retained",
+                      "contracts::issue_boundaries::no_destructive_press",
+                      "contracts::issue_boundaries::no_drawer_redirect",
+                      "contracts::issue_boundaries::no_scroll_lock",
+                      "contracts::issue_boundaries::reopen_without_delay",
+                      "contracts::issue_boundaries::select_without_join",
+                      "contracts::issue_boundaries::wheel_below_rows"
+                  ],
+    "missingIds":  [
+
+                   ],
+    "passedIds":  [
+                      "contracts::artist_boundaries::alias_history",
+                      "contracts::artist_boundaries::archived_not_addressable",
+                      "contracts::artist_boundaries::clear_hidden_owner",
+                      "contracts::artist_boundaries::consecutive_same_name_additions_follow_the_saved_import_preference",
+                      "contracts::artist_boundaries::core_sites_only",
+                      "contracts::artist_boundaries::dark_candidates",
+                      "contracts::artist_boundaries::exclude_falsified",
+                      "contracts::artist_boundaries::hover_not_solo",
+                      "contracts::artist_boundaries::hover_without_open",
+                      "contracts::artist_boundaries::issue_owner_reachable",
+                      "contracts::artist_boundaries::multiple_sites_one_issue",
+                      "contracts::artist_boundaries::no_background_fetch",
+                      "contracts::artist_boundaries::no_fake_optional_site",
+                      "contracts::artist_boundaries::no_guessed_home",
+                      "contracts::artist_boundaries::no_implicit_localization",
+                      "contracts::artist_boundaries::no_shortlink_impersonation",
+                      "contracts::artist_boundaries::platform_scoped",
+                      "contracts::artist_boundaries::reserved_society_uid_rejects_creation_before_exclusive_selection",
+                      "contracts::artist_boundaries::same_site_distinct_ids",
+                      "contracts::artist_boundaries::shared_alias_keeps_both",
+                      "contracts::artist_boundaries::sort_preserves_selection",
+                      "contracts::artist_boundaries::toolbar_returns",
+                      "contracts::artist_boundaries::verified_lookup_read_only",
+                      "contracts::inventory::surface_boundaries::account_section",
+                      "contracts::inventory::surface_boundaries::artist_not_task_sidebar",
+                      "contracts::inventory::surface_boundaries::both_transfer_modes",
+                      "contracts::inventory::surface_boundaries::compact_row",
+                      "contracts::inventory::surface_boundaries::compact_settings",
+                      "contracts::inventory::surface_boundaries::dark_preserves_selection",
+                      "contracts::inventory::surface_boundaries::dashboard_dark",
+                      "contracts::inventory::surface_boundaries::data_and_accounts",
+                      "contracts::inventory::surface_boundaries::data_location",
+                      "contracts::inventory::surface_boundaries::delay_and_backlink",
+                      "contracts::inventory::surface_boundaries::direct_account_intent",
+                      "contracts::inventory::surface_boundaries::drawer_routes",
+                      "contracts::inventory::surface_boundaries::explicit_target",
+                      "contracts::inventory::surface_boundaries::global_order",
+                      "contracts::inventory::surface_boundaries::independent_pager",
+                      "contracts::inventory::surface_boundaries::inherited_theme",
+                      "contracts::inventory::surface_boundaries::inspect_without_merge",
+                      "contracts::inventory::surface_boundaries::keep_layout_without_legacy",
+                      "contracts::inventory::surface_boundaries::last_hit",
+                      "contracts::inventory::surface_boundaries::leading_order",
+                      "contracts::inventory::surface_boundaries::local_controls",
+                      "contracts::inventory::surface_boundaries::no_coverage_dashboard",
+                      "contracts::inventory::surface_boundaries::no_empty_copy",
+                      "contracts::inventory::surface_boundaries::no_favorite_write",
+                      "contracts::inventory::surface_boundaries::no_health_mixed",
+                      "contracts::inventory::surface_boundaries::no_implicit_transfer",
+                      "contracts::inventory::surface_boundaries::no_invented_title",
+                      "contracts::inventory::surface_boundaries::no_left_menu_after_return",
+                      "contracts::inventory::surface_boundaries::no_left_navigation",
+                      "contracts::inventory::surface_boundaries::no_pool_browser",
+                      "contracts::inventory::surface_boundaries::no_pool_jobs",
+                      "contracts::inventory::surface_boundaries::no_spurious_motion",
+                      "contracts::inventory::surface_boundaries::overlay_return",
+                      "contracts::inventory::surface_boundaries::preserve_account_route",
+                      "contracts::inventory::surface_boundaries::read_only_post",
+                      "contracts::inventory::surface_boundaries::reader_independence",
+                      "contracts::inventory::surface_boundaries::reenter_strip",
+                      "contracts::inventory::surface_boundaries::review_in_notices",
+                      "contracts::inventory::surface_boundaries::same_data_entry",
+                      "contracts::inventory::surface_boundaries::separate_search",
+                      "contracts::inventory::surface_boundaries::separate_targets",
+                      "contracts::inventory::surface_boundaries::settings_sixth",
+                      "contracts::inventory::surface_boundaries::shared_review",
+                      "contracts::inventory::surface_boundaries::stable_hover",
+                      "contracts::inventory::surface_boundaries::tabs_not_global",
+                      "contracts::inventory::surface_boundaries::task_not_history_snapshot",
+                      "contracts::inventory::surface_boundaries::task_not_results",
+                      "contracts::issue_boundaries::alias_is_not_display_name",
+                      "contracts::issue_boundaries::editor_owns_shortcut",
+                      "contracts::issue_boundaries::explicit_count",
+                      "contracts::issue_boundaries::focus_survives",
+                      "contracts::issue_boundaries::hidden_does_not_expire",
+                      "contracts::issue_boundaries::hidden_session",
+                      "contracts::issue_boundaries::hover_is_not_selection",
+                      "contracts::issue_boundaries::independent_lifetime",
+                      "contracts::issue_boundaries::late_entry",
+                      "contracts::issue_boundaries::manual_click_is_not_consumption",
+                      "contracts::issue_boundaries::manual_order",
+                      "contracts::issue_boundaries::no_auto_dismiss",
+                      "contracts::issue_boundaries::no_expiry_after_theme",
+                      "contracts::issue_boundaries::no_filter_coupling",
+                      "contracts::issue_boundaries::no_global_message",
+                      "contracts::issue_boundaries::no_result_filters",
+                      "contracts::issue_boundaries::no_source_gate",
+                      "contracts::issue_boundaries::pointer_exit",
+                      "contracts::issue_boundaries::port_alerts_separate",
+                      "contracts::issue_boundaries::reader_navigation",
+                      "contracts::issue_boundaries::reading_preserved",
+                      "contracts::issue_boundaries::repeat_after_reset",
+                      "contracts::issue_boundaries::return_from_empty",
+                      "contracts::issue_boundaries::scroll_keeps_members",
+                      "contracts::issue_boundaries::separate_badges",
+                      "contracts::issue_boundaries::still_dismissible",
+                      "contracts::issue_boundaries::switch_away",
+                      "contracts::priority_boundaries::classified_loss",
+                      "contracts::priority_boundaries::core_first",
+                      "contracts::priority_boundaries::disabled_site",
+                      "contracts::priority_boundaries::name_fallback",
+                      "contracts::priority_boundaries::name_is_not_image",
+                      "contracts::priority_boundaries::new_site_acknowledgement_is_not_a_sort_or_selection_change",
+                      "contracts::priority_boundaries::new_site_unverified",
+                      "contracts::priority_boundaries::reviewed_archive_exit_does_not_rewrite_other_persistent_records",
+                      "contracts::priority_boundaries::theme_independent",
+                      "contracts::priority_boundaries::verified_slot"
+                  ],
+    "failedDetails":  [
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::issue_boundaries::distinct_owners",
+                              "path":  "native/tests/contracts/issue_boundaries.rs#L51",
+                              "ea":  "EA-385-04",
+                              "reference":  "distinct_owners, \"EA-385-04\", [ZERO, ALL, TWO, \"visible=已选总数 3 · 当前筛选内已选 2\"], [1,2,3];",
+                              "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  1,
+                              "passed":  false,
+                              "failed":  true
+                          },
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::issue_boundaries::five_seconds_not_a_deadline",
+                              "path":  "native/tests/contracts/issue_boundaries.rs#L56",
+                              "ea":  "EA-389-04",
+                              "reference":  "five_seconds_not_a_deadline, \"EA-389-04\", [\"idle\",CHECK,\"idle\",TWO,ORDER], [1,3];",
+                              "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  1,
+                              "passed":  false,
+                              "failed":  true
+                          },
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::issue_boundaries::immediate_interaction",
+                              "path":  "native/tests/contracts/issue_boundaries.rs#L70",
+                              "ea":  "EA-403-04",
+                              "reference":  "immediate_interaction, \"EA-403-04\", [ALL,CLEAR,CHECK,TWO], [1,3];",
+                              "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  1,
+                              "passed":  false,
+                              "failed":  true
+                          },
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::issue_boundaries::keyboard_after_edit",
+                              "path":  "native/tests/contracts/issue_boundaries.rs#L88",
+                              "ea":  "EA-427-06",
+                              "reference":  "keyboard_after_edit, \"EA-427-06\", [SEARCH,\"paste=MyAlias\",\"label=用户名\",\"select-all\",\"visible=已选总数 2 · 当前筛选内已选 1\"], [1,3];",
+                              "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  1,
+                              "passed":  false,
+                              "failed":  true
+                          },
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::issue_boundaries::keyboard_retained",
+                              "path":  "native/tests/contracts/issue_boundaries.rs#L85",
+                              "ea":  "EA-425-05",
+                              "reference":  "keyboard_retained, \"EA-425-05\", [\"select-all\",TWO,\"visible=已选总数 3 · 当前筛选内已选 2\"], [1,2,3];",
+                              "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  1,
+                              "passed":  false,
+                              "failed":  true
+                          },
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::issue_boundaries::no_destructive_press",
+                              "path":  "native/tests/contracts/issue_boundaries.rs#L86",
+                              "ea":  "EA-426-05",
+                              "reference":  "no_destructive_press, \"EA-426-05\", [CHECK,\"idle\",\"visible=已选总数 2 · 当前筛选内已选 1\",TWO], [1,3];",
+                              "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  1,
+                              "passed":  false,
+                              "failed":  true
+                          },
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::issue_boundaries::no_drawer_redirect",
+                              "path":  "native/tests/contracts/issue_boundaries.rs#L52",
+                              "ea":  "EA-386-04",
+                              "reference":  "no_drawer_redirect, \"EA-386-04\", [CHECK, \"absent=保留账号\", TWO, ORDER], [1,3];",
+                              "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  1,
+                              "passed":  false,
+                              "failed":  true
+                          },
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::issue_boundaries::no_scroll_lock",
+                              "path":  "native/tests/contracts/issue_boundaries.rs#L75",
+                              "ea":  "EA-410-06",
+                              "reference":  "no_scroll_lock, \"EA-410-06\", [\"hover=150,260\",\"scroll=90\",ALL,TWO], [1,2,3];",
+                              "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  1,
+                              "passed":  false,
+                              "failed":  true
+                          },
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::issue_boundaries::reopen_without_delay",
+                              "path":  "native/tests/contracts/issue_boundaries.rs#L71",
+                              "ea":  "EA-404-04",
+                              "reference":  "reopen_without_delay, \"EA-404-04\", [ISSUE,ISSUE,CHECK,ORDER], [1,3];",
+                              "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  1,
+                              "passed":  false,
+                              "failed":  true
+                          },
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::issue_boundaries::select_without_join",
+                              "path":  "native/tests/contracts/issue_boundaries.rs#L83",
+                              "ea":  "EA-423-07",
+                              "reference":  "select_without_join, \"EA-423-07\", [\"click=20,@Artist 10\",NO_JOIN,TWO], [1,2];",
+                              "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  1,
+                              "passed":  false,
+                              "failed":  true
+                          },
+                          {
+                              "suite":  "parity",
+                              "testId":  "contracts::issue_boundaries::wheel_below_rows",
+                              "path":  "native/tests/contracts/issue_boundaries.rs#L80",
+                              "ea":  "EA-415-05",
+                              "reference":  "wheel_below_rows, \"EA-415-05\", [\"hover=420,650\",\"scroll=-70\",TWO,ORDER,CHECK], [1,3];",
+                              "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                              "status":  "仅部分映射，未运行",
+                              "associationRows":  1,
+                              "passed":  false,
+                              "failed":  true
+                          }
+                      ],
+    "missingDetails":  [
+
+                       ],
+    "uniqueRows":  [
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::alias_history",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L67",
+                           "ea":  "EA-564",
+                           "reference":  "alias_history, \"EA-564\", [SEARCH,\"paste=nOrThErN\",\"visible=Artist 2|Artist 10\",RESET,SEARCH,\"paste=Disproved\",EMPTY];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::archived_not_addressable",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L55",
+                           "ea":  "EA-500-02",
+                           "reference":  "archived_not_addressable, \"EA-500-02\", [SEARCH,\"paste=P/7000\",EMPTY,RESET,SEARCH,\"paste=P/73012\",SOUTH];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::clear_hidden_owner",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L56",
+                           "ea":  "EA-501-02",
+                           "reference":  "clear_hidden_owner, \"EA-501-02\", [SEARCH,UID,NORTH,RESET,SEARCH,\"paste=MyAlias\",SOUTH,\"absent=Artist 10\",OTHER];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::consecutive_same_name_additions_follow_the_saved_import_preference",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L163",
+                           "ea":  "EA-477-04",
+                           "reference":  "assert_eq!( db.query_row(\"SELECT count(*) FROM society_relation\", [], |r| r .get::\u003c_, i64\u003e(0)) .unwrap(), 1, \"EA-477-04\"",
+                           "boundary":  "仅同名拆分、归属、勾选或跨域状态。未测完整添加流程、千人定位、自动跳转、全部导入入口和回执。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  9,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::core_sites_only",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L52",
+                           "ea":  "EA-465-01",
+                           "reference":  "core_sites_only, \"EA-465-01\", [SEARCH,UID,NORTH,OTHER];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::dark_candidates",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L59",
+                           "ea":  "EA-505-04",
+                           "reference":  "dark_candidates, \"EA-505-04\", [SEARCH,\"paste=Northern\",\"visible=Artist 2|Artist 10\",ZERO,\"absent=自动合并\"];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::exclude_falsified",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L58",
+                           "ea":  "EA-505-02",
+                           "reference":  "exclude_falsified, \"EA-505-02\", [SEARCH,\"paste=Disproved\",EMPTY,RESET,SEARCH,\"paste=MyAlias\",SOUTH];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::hover_not_solo",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L66",
+                           "ea":  "EA-511-04",
+                           "reference":  "hover_not_solo, \"EA-511-04\", [SEARCH,UID,NORTH,\"hover=170,205\",\"idle\",ZERO,RESET,\"visible=已选 1\"];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::hover_without_open",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L54",
+                           "ea":  "EA-465-03",
+                           "reference":  "hover_without_open, \"EA-465-03\", [SEARCH,UID,NORTH,\"hover=180,210\",\"idle\",OTHER,ZERO];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::issue_owner_reachable",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L61",
+                           "ea":  "EA-507-03",
+                           "reference":  "issue_owner_reachable, \"EA-507-03\", [ISSUES,NORTH,\"visible=待人工确认 1 位画师\",\"label=缺失来源\",\"visible=暂无到期提醒\"];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::multiple_sites_one_issue",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L63",
+                           "ea":  "EA-508-03",
+                           "reference":  "multiple_sites_one_issue, \"EA-508-03\", [SEARCH,\"paste=D/7301\",NORTH,ISSUES,NORTH,\"visible=待人工确认 1 位画师\"];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::no_background_fetch",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L50",
+                           "ea":  "EA-3-04",
+                           "reference":  "no_background_fetch, \"EA-3-04\", [SEARCH,UID,NORTH,\"label=缺失来源\",\"visible=暂无到期提醒\"];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::no_fake_optional_site",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L53",
+                           "ea":  "EA-465-02",
+                           "reference":  "no_fake_optional_site, \"EA-465-02\", [SEARCH,\"paste=P/73012\",SOUTH,OTHER,\"absent=G\"];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::no_guessed_home",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L48",
+                           "ea":  "EA-3-02",
+                           "reference":  "no_guessed_home, \"EA-3-02\", [SEARCH,\"paste=https://example.invalid/users/7301\",\"label=搜索\",EMPTY];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::no_implicit_localization",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L51",
+                           "ea":  "EA-195",
+                           "reference":  "no_implicit_localization, \"EA-195\", [ISSUES,\"visible=待人工确认 1 位画师\",NORTH,ZERO,\"absent=保留账号\"];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::no_shortlink_impersonation",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L68",
+                           "ea":  "EA-LAT-SHORTLINK",
+                           "reference":  "no_shortlink_impersonation, \"EA-LAT-SHORTLINK\", [SEARCH,\"paste=https://pixiv.me.example.invalid/users/7301\",\"label=搜索\",EMPTY];",
+                           "boundary":  "仅仿冒主机拒绝。未测可信短链跳转、网络失败、循环及最终UID核验。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::platform_scoped",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L64",
+                           "ea":  "EA-508-04",
+                           "reference":  "platform_scoped, \"EA-508-04\", [SEARCH,\"paste=Y/73012\",NORTH,\"absent=Artist 2\",RESET,SEARCH,\"paste=P/73012\",SOUTH,\"absent=Artist 10\"];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::reserved_society_uid_rejects_creation_before_exclusive_selection",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L182",
+                           "ea":  "EA-512-03",
+                           "reference":  "assert!( !command(d.path(), \u0026[\"review\", \"binding\", \"17\", \"split\"]) .status .success(), \"EA-512-03\"",
+                           "boundary":  "仅同名拆分、归属、勾选或跨域状态。未测完整添加流程、千人定位、自动跳转、全部导入入口和回执。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  2,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::same_site_distinct_ids",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L62",
+                           "ea":  "EA-508-01",
+                           "reference":  "same_site_distinct_ids, \"EA-508-01\", [SEARCH,UID,NORTH,RESET,SEARCH,\"paste=P/7333\",NORTH,\"absent=Artist 2\"];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::shared_alias_keeps_both",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L57",
+                           "ea":  "EA-505-01",
+                           "reference":  "shared_alias_keeps_both, \"EA-505-01\", [SEARCH,\"paste=Northern\",\"visible=Artist 2|Artist 10\",ZERO];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::sort_preserves_selection",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L65",
+                           "ea":  "EA-508-05",
+                           "reference":  "sort_preserves_selection, \"EA-508-05\", [SEARCH,\"paste=Northern\",\"label=文件夹修改日期\",ZERO,\"label=用户名\",\"visible=Artist 2|Artist 10\"];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::toolbar_returns",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L60",
+                           "ea":  "EA-506-01",
+                           "reference":  "toolbar_returns, \"EA-506-01\", [\"hover=180,210\",\"scroll=120\",\"visible=画师名 / 别名 / UID\",\"visible=文件夹修改日期\"];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::artist_boundaries::verified_lookup_read_only",
+                           "path":  "native/tests/contracts/artist_boundaries.rs#L49",
+                           "ea":  "EA-3-03",
+                           "reference":  "verified_lookup_read_only, \"EA-3-03\", [SEARCH,\"paste=https://www.pixiv.net/users/7301\",\"label=搜索\",NORTH,\"absent=Artist 2\"];",
+                           "boundary":  "仅本地搜索、筛选、保存身份与无副作用。未测真实主页、增量浮层、状态配色、触控、候选网络核验及全部排版。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::account_section",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L71",
+                           "ea":  "EA-533-01",
+                           "reference":  "account_section, \"EA-533-01\", D, [TALL,\"settings\",BROWSE,DATA,MANAGE,\"visible=全平台账号\",USER], \"panel=Some(Accounts)\";",
+                           "boundary":  "仅可见控件、导航和阅读状态。未覆盖全部字段、扩展标签布局、草稿及颜色。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::artist_not_task_sidebar",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L59",
+                           "ea":  "EA-278-05",
+                           "reference":  "artist_not_task_sidebar, \"EA-278-05\", \"\", [\"artists\",LIST,\"absent=目录任务\",\"back\",\"crawl\",JOB,\"absent=画师名 / 别名 / UID\"], \"panel=Some(Crawl)\";",
+                           "boundary":  "仅目录任务面板与全局、画师和阅读入口。缺独立四页、真实端口卡片、分栏和内页滚动记忆。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::both_transfer_modes",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L97",
+                           "ea":  "EA-520-05",
+                           "reference":  "both_transfer_modes, \"EA-520-05\", \"\", [TALL,\"settings\",MIGRATE,\"idle\",COPY,VERIFY,\"visible=新文件或目录（不覆盖已有内容）\"], \"panel=Some(Settings)\";",
+                           "boundary":  "仅设置内实例复制、验证和备份入口。未测双库切换、中断恢复和下载暂停。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::compact_row",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L23",
+                           "ea":  "EA-457-01",
+                           "reference":  "compact_row, \"EA-457-01\", \"\", [COMPACT,PAGE,\"click=272,32\",LIST,\"back\",\"click=316,32\",EMPTY,\"back\",\"click=360,32\",SCAN], \"panel=Some(Crawl)\";",
+                           "boundary":  "仅命中与页面状态。未测实际横拖后位置、渐隐绘制、吸附与触控。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::compact_settings",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L29",
+                           "ea":  "EA-459-03",
+                           "reference":  "compact_settings, \"EA-459-03\", \"\", [COMPACT,\"click=404,32\",\"click=448,32\",\"click=492,32\",BROWSE,\"back\",PAGE], \"theme=dark \";",
+                           "boundary":  "仅命中与页面状态。未测实际横拖后位置、渐隐绘制、吸附与触控。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::dark_preserves_selection",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L63",
+                           "ea":  "EA-521-04",
+                           "reference":  "dark_preserves_selection, \"EA-521-04\", \"\", [\"next\",\"theme\",\"artists\",\"visible=已选 1\",\"back\",\"settings\",\"visible=深色主题\",\"back\"], \"page=2/4 count=40 first=41 \";",
+                           "boundary":  "仅可见控件、导航和阅读状态。未覆盖全部字段、扩展标签布局、草稿及颜色。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::dashboard_dark",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L39",
+                           "ea":  "EA-251",
+                           "reference":  "dashboard_dark, \"EA-251\", \"\", [\"theme\",\"crawl\",SCAN,\"visible=抓取 / 继续\",\"back\",PAGE], \"theme=dark \";",
+                           "boundary":  "仅目录任务面板与全局、画师和阅读入口。缺独立四页、真实端口卡片、分栏和内页滚动记忆。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::data_and_accounts",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L85",
+                           "ea":  "EA-535-04",
+                           "reference":  "data_and_accounts, \"EA-535-04\", D, [TALL,\"settings\",MIGRATE,\"idle\",VERIFY,COPY,MANAGE,USER], \"panel=Some(Accounts)\";",
+                           "boundary":  "仅可见控件、导航和阅读状态。未覆盖全部字段、扩展标签布局、草稿及颜色。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::data_location",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L87",
+                           "ea":  "EA-517-01",
+                           "reference":  "data_location, \"EA-517-01\", \"\", [TALL,\"settings\",DATA,\"visible=备份数据库\",MIGRATE,\"idle\",COPY,VERIFY], \"panel=Some(Settings)\";",
+                           "boundary":  "仅设置内实例复制、验证和备份入口。未测双库切换、中断恢复和下载暂停。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::delay_and_backlink",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L105",
+                           "ea":  "EA-1075",
+                           "reference":  "delay_and_backlink, \"EA-1075\", \"\", [\"artists\",\"label=缺失来源\",\"label=暂缓 P 提醒\",\"absent=P · 暂无来源\",\"back\",\"open\",\"label=Y 1\",\"url=https://yande.re/post/show/1\"], \"detail=1 \";",
+                           "boundary":  "仅合成详情、目录或审核抽屉交互。未验站点实际读写、全部业务入口及历史审计。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::direct_account_intent",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L77",
+                           "ea":  "EA-534-02",
+                           "reference":  "direct_account_intent, \"EA-534-02\", D, [BELL,\"label=前往账号管理\",USER,\"visible=登录已失效\"], \"panel=Some(Accounts)\";",
+                           "boundary":  "仅可见控件、导航和阅读状态。未覆盖全部字段、扩展标签布局、草稿及颜色。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::drawer_routes",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L83",
+                           "ea":  "EA-535-02",
+                           "reference":  "drawer_routes, \"EA-535-02\", D, [TALL,\"settings\",DATA,MANAGE,USER,\"back\",\"visible=备份数据库\",\"back\",PAGE], \"panel=None\";",
+                           "boundary":  "仅可见控件、导航和阅读状态。未覆盖全部字段、扩展标签布局、草稿及颜色。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::explicit_target",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L75",
+                           "ea":  "EA-533-05",
+                           "reference":  "explicit_target, \"EA-533-05\", P, [TALL,\"settings\",DATA,MANAGE,\"visible=100  Valid|200  Expired\",\"back\",BROWSE,MANAGE,\"visible=全平台账号\"], \"panel=Some(Accounts)\";",
+                           "boundary":  "仅可见控件、导航和阅读状态。未覆盖全部字段、扩展标签布局、草稿及颜色。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::global_order",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L41",
+                           "ea":  "EA-267-06",
+                           "reference":  "global_order, \"EA-267-06\", \"\", [\"click=900,32\",LIST,\"back\",\"click=944,32\",EMPTY,\"back\",\"click=988,32\",SCAN,\"back\",\"click=1032,32\",\"click=1076,32\",\"click=1120,32\",BROWSE,\"back\",\"click=1164,32\",\"label=继续浏览\"], \"panel=None fullscreen=true\";",
+                           "boundary":  "仅目录任务面板与全局、画师和阅读入口。缺独立四页、真实端口卡片、分栏和内页滚动记忆。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::independent_pager",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L25",
+                           "ea":  "EA-457-02",
+                           "reference":  "independent_pager, \"EA-457-02\", \"\", [NARROW,PAGE,\"click=162,25\",\"select-all\",\"paste=2\",\"open\",PAGE,\"click=272,32\",LIST,\"back\"], \"page=2/4 count=40 first=41 \";",
+                           "boundary":  "仅命中与页面状态。未测实际横拖后位置、渐隐绘制、吸附与触控。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::inherited_theme",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L51",
+                           "ea":  "EA-271-02",
+                           "reference":  "inherited_theme, \"EA-271-02\", \"\", [\"theme\",\"next\",\"click=988,32\",JOB,\"back\",\"theme\",\"crawl\",SCAN], \"theme=light \";",
+                           "boundary":  "仅目录任务面板与全局、画师和阅读入口。缺独立四页、真实端口卡片、分栏和内页滚动记忆。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::inspect_without_merge",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L79",
+                           "ea":  "EA-534-04",
+                           "reference":  "inspect_without_merge, \"EA-534-04\", \"\", [TALL,\"settings\",DATA,\"label=预览导入\",\"absent=确认合并\",\"back\",\"settings\",DATA,\"absent=确认合并\"], \"panel=Some(Settings)\";",
+                           "boundary":  "仅可见控件、导航和阅读状态。未覆盖全部字段、扩展标签布局、草稿及颜色。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::keep_layout_without_legacy",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L67",
+                           "ea":  "EA-531-02",
+                           "reference":  "keep_layout_without_legacy, \"EA-531-02\", \"\", [TALL,\"settings\",\"absent=兼容模式\",\"absent=旧版设置\",\"label=横向排列\",\"visible=基准宽度\",\"back\"], \"layout=justified\";",
+                           "boundary":  "仅可见控件、导航和阅读状态。未覆盖全部字段、扩展标签布局、草稿及颜色。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::last_hit",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L27",
+                           "ea":  "EA-459-02",
+                           "reference":  "last_hit, \"EA-459-02\", \"\", [COMPACT,\"next\",\"click=536,32\",\"visible=继续浏览\",\"label=继续浏览\",PAGE], \"page=2/4 count=40 first=41 \";",
+                           "boundary":  "仅命中与页面状态。未测实际横拖后位置、渐隐绘制、吸附与触控。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::leading_order",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L37",
+                           "ea":  "EA-462-03",
+                           "reference":  "leading_order, \"EA-462-03\", \"\", [NARROW,\"click=272,32\",LIST,\"back\",\"click=316,32\",EMPTY,\"back\",\"click=360,32\",JOB], \"panel=Some(Crawl)\";",
+                           "boundary":  "仅命中与页面状态。未测实际横拖后位置、渐隐绘制、吸附与触控。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::local_controls",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L81",
+                           "ea":  "EA-535-01",
+                           "reference":  "local_controls, \"EA-535-01\", \"\", [TALL,\"settings\",BROWSE,\"visible=详情页预加载\",\"visible=显示图片尺寸\",DATA,\"visible=快捷键\"], \"panel=Some(Settings)\";",
+                           "boundary":  "仅可见控件、导航和阅读状态。未覆盖全部字段、扩展标签布局、草稿及颜色。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::no_coverage_dashboard",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L103",
+                           "ea":  "EA-1101",
+                           "reference":  "no_coverage_dashboard, \"EA-1101\", CANDIDATE, [BELL,\"visible=确认关联\",\"visible=拒绝关联\",\"absent=覆盖统计\",\"absent=核对进度\"], \"panel=Some(Notices)\";",
+                           "boundary":  "仅合成详情、目录或审核抽屉交互。未验站点实际读写、全部业务入口及历史审计。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::no_empty_copy",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L91",
+                           "ea":  "EA-517-03",
+                           "reference":  "no_empty_copy, \"EA-517-03\", \"\", [TALL,\"settings\",MIGRATE,\"idle\",\"label=复制实例\",\"absent=操作完成\",\"back\",\"open\",\"visible=Y 1\"], \"detail=1 \";",
+                           "boundary":  "仅设置内实例复制、验证和备份入口。未测双库切换、中断恢复和下载暂停。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::no_favorite_write",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L107",
+                           "ea":  "EA-7-04",
+                           "reference":  "no_favorite_write, \"EA-7-04\", \"\", [\"open\",\"visible=Y 1\",\"absent=加入源站收藏\",\"absent=取消源站收藏\",\"url=\"], \"detail=1 \";",
+                           "boundary":  "仅合成详情、目录或审核抽屉交互。未验站点实际读写、全部业务入口及历史审计。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::no_health_mixed",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L45",
+                           "ea":  "EA-268-01",
+                           "reference":  "no_health_mixed, \"EA-268-01\", \"\", [\"crawl\",JOB,\"visible=抓取 / 继续\",\"absent=封面缓存容量\",\"absent=P AJAX 缓存\",\"absent=调度器健康\"], \"panel=Some(Crawl)\";",
+                           "boundary":  "仅目录任务面板与全局、画师和阅读入口。缺独立四页、真实端口卡片、分栏和内页滚动记忆。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::no_implicit_transfer",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L93",
+                           "ea":  "EA-517-04",
+                           "reference":  "no_implicit_transfer, \"EA-517-04\", \"\", [TALL,\"settings\",\"visible=导出管理包\",\"absent=复制实例\",MIGRATE,\"idle\",COPY,\"absent=操作完成\"], \"panel=Some(Settings)\";",
+                           "boundary":  "仅设置内实例复制、验证和备份入口。未测双库切换、中断恢复和下载暂停。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::no_invented_title",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L115",
+                           "ea":  "EA-1039",
+                           "reference":  "no_invented_title, \"EA-1039\", \"\", [\"open\",\"visible=Y 1\",\"absent=作品标题\",\"absent=未命名作品\",\"label=›\",\"visible=Y 2\",\"absent=标题\"], \"detail=2 \";",
+                           "boundary":  "仅合成详情、目录或审核抽屉交互。未验站点实际读写、全部业务入口及历史审计。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::no_left_menu_after_return",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L55",
+                           "ea":  "EA-272-04",
+                           "reference":  "no_left_menu_after_return, \"EA-272-04\", \"\", [\"next\",\"crawl\",JOB,\"back\",\"downloads\",EMPTY,\"back\",\"crawl\",SCAN,NO_NAV,\"back\"], \"page=2/4 count=40 first=41 \";",
+                           "boundary":  "仅目录任务面板与全局、画师和阅读入口。缺独立四页、真实端口卡片、分栏和内页滚动记忆。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::no_left_navigation",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L53",
+                           "ea":  "EA-271-03",
+                           "reference":  "no_left_navigation, \"EA-271-03\", \"\", [\"hover=1,250\",\"idle\",NO_NAV,\"crawl\",SCAN,NO_NAV,\"back\",\"hover=1,180\",\"idle\",NO_NAV,PAGE], \"panel=None\";",
+                           "boundary":  "仅目录任务面板与全局、画师和阅读入口。缺独立四页、真实端口卡片、分栏和内页滚动记忆。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::no_pool_browser",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L113",
+                           "ea":  "EA-8-05",
+                           "reference":  "no_pool_browser, \"EA-8-05\", \"\", [\"open\",\"visible=1 / 40\",\"absent=作品池\",\"absent=热门\",\"absent=pool\",\"label=›\",\"visible=Y 2\"], \"detail=2 \";",
+                           "boundary":  "仅合成详情、目录或审核抽屉交互。未验站点实际读写、全部业务入口及历史审计。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::no_pool_jobs",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L111",
+                           "ea":  "EA-8-04",
+                           "reference":  "no_pool_jobs, \"EA-8-04\", \"\", [\"crawl\",SCAN,\"absent=抓取热门\",\"absent=抓取作品池\",\"back\",\"open\",\"visible=Y 1\"], \"detail=1 \";",
+                           "boundary":  "仅合成详情、目录或审核抽屉交互。未验站点实际读写、全部业务入口及历史审计。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::no_spurious_motion",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L31",
+                           "ea":  "EA-460-02",
+                           "reference":  "no_spurious_motion, \"EA-460-02\", \"\", [\"hover=1150,32\",\"idle\",\"click=1120,32\",DATA,\"back\",\"click=1164,32\",\"label=继续浏览\"], \"panel=None\";",
+                           "boundary":  "仅命中与页面状态。未测实际横拖后位置、渐隐绘制、吸附与触控。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::overlay_return",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L73",
+                           "ea":  "EA-533-04",
+                           "reference":  "overlay_return, \"EA-533-04\", D, [TALL,\"next\",\"theme\",\"settings\",MANAGE,USER,\"back\",DATA,\"back\"], \"page=2/4 count=40 first=41 \";",
+                           "boundary":  "仅可见控件、导航和阅读状态。未覆盖全部字段、扩展标签布局、草稿及颜色。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::preserve_account_route",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L69",
+                           "ea":  "EA-531-04",
+                           "reference":  "preserve_account_route, \"EA-531-04\", D, [TALL,\"settings\",\"absent=旧版兼容\",MANAGE,USER,\"visible=登录已失效\",\"back\",DATA], \"panel=Some(Settings)\";",
+                           "boundary":  "仅可见控件、导航和阅读状态。未覆盖全部字段、扩展标签布局、草稿及颜色。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::read_only_post",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L109",
+                           "ea":  "EA-7-03",
+                           "reference":  "read_only_post, \"EA-7-03\", \"\", [\"open\",\"label=Y 1\",\"url=https://yande.re/post/show/1\",\"visible=下载原图\",\"absent=同步收藏\"], \"detail=1 \";",
+                           "boundary":  "仅合成详情、目录或审核抽屉交互。未验站点实际读写、全部业务入口及历史审计。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::reader_independence",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L57",
+                           "ea":  "EA-274-02",
+                           "reference":  "reader_independence, \"EA-274-02\", \"\", [\"next\",\"next\",\"crawl\",JOB,\"hover=900,300\",\"scroll=-100\",\"back\",\"open\",\"visible=Y 81\"], \"detail=81 \";",
+                           "boundary":  "仅目录任务面板与全局、画师和阅读入口。缺独立四页、真实端口卡片、分栏和内页滚动记忆。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::reenter_strip",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L33",
+                           "ea":  "EA-462-01",
+                           "reference":  "reenter_strip, \"EA-462-01\", \"\", [NARROW,\"click=272,32\",LIST,\"back\",\"viewport=1200x800\",\"next\",NARROW,\"click=272,32\",LIST,\"back\"], \"page=2/4 count=40 first=41 \";",
+                           "boundary":  "仅命中与页面状态。未测实际横拖后位置、渐隐绘制、吸附与触控。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::review_in_notices",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L101",
+                           "ea":  "EA-499-04",
+                           "reference":  "review_in_notices, \"EA-499-04\", ISSUE, [BELL,\"visible=重要通知\",OPEN,\"visible=确认\",\"visible=暂缓\"], \"panel=Some(Notices)\";",
+                           "boundary":  "仅合成详情、目录或审核抽屉交互。未验站点实际读写、全部业务入口及历史审计。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::same_data_entry",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L95",
+                           "ea":  "EA-517-05",
+                           "reference":  "same_data_entry, \"EA-517-05\", \"\", [TALL,\"theme\",\"settings\",DATA,MIGRATE,\"idle\",\"visible=还原到新库\",VERIFY], \"theme=dark \";",
+                           "boundary":  "仅设置内实例复制、验证和备份入口。未测双库切换、中断恢复和下载暂停。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::separate_search",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L61",
+                           "ea":  "EA-279-05",
+                           "reference":  "separate_search, \"EA-279-05\", \"\", [\"next\",\"crawl\",JOB,\"back\",\"artists\",LIST,\"visible=画师名 / 别名 / UID\",NO_NAV,\"back\"], \"page=2/4 count=40 first=41 \";",
+                           "boundary":  "仅目录任务面板与全局、画师和阅读入口。缺独立四页、真实端口卡片、分栏和内页滚动记忆。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::separate_targets",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L89",
+                           "ea":  "EA-517-02",
+                           "reference":  "separate_targets, \"EA-517-02\", \"\", [TALL,\"settings\",MIGRATE,\"idle\",\"visible=输出路径\",\"visible=预览导入\",VERIFY,\"absent=确认合并\"], \"panel=Some(Settings)\";",
+                           "boundary":  "仅设置内实例复制、验证和备份入口。未测双库切换、中断恢复和下载暂停。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::settings_sixth",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L65",
+                           "ea":  "EA-530-05",
+                           "reference":  "settings_sixth, \"EA-530-05\", \"\", [\"click=1076,32\",\"click=1120,32\",DATA,NO_NAV,\"back\",\"click=1164,32\",\"label=继续浏览\"], \"panel=None fullscreen=true\";",
+                           "boundary":  "仅可见控件、导航和阅读状态。未覆盖全部字段、扩展标签布局、草稿及颜色。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::shared_review",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L99",
+                           "ea":  "EA-493-01",
+                           "reference":  "shared_review, \"EA-493-01\", ISSUE, [\"next\",BELL,OPEN,\"visible=source_conflict · 22\",\"label=查看依据\",\"visible=暂缓\",\"back\"], \"page=2/4 count=40 first=41 \";",
+                           "boundary":  "仅合成详情、目录或审核抽屉交互。未验站点实际读写、全部业务入口及历史审计。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::stable_hover",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L35",
+                           "ea":  "EA-462-02",
+                           "reference":  "stable_hover, \"EA-462-02\", \"\", [COMPACT,\"click=404,32\",\"hover=525,32\",\"idle\",\"click=492,32\",BROWSE], \"theme=dark \";",
+                           "boundary":  "仅命中与页面状态。未测实际横拖后位置、渐隐绘制、吸附与触控。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::tabs_not_global",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L49",
+                           "ea":  "EA-271-01",
+                           "reference":  "tabs_not_global, \"EA-271-01\", \"\", [PAGE,\"absent=端口监控\",\"absent=抓取任务\",\"absent=抓取成果\",\"absent=运行状态\",\"click=988,32\",JOB], \"panel=Some(Crawl)\";",
+                           "boundary":  "仅目录任务面板与全局、画师和阅读入口。缺独立四页、真实端口卡片、分栏和内页滚动记忆。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::task_not_history_snapshot",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L47",
+                           "ea":  "EA-268-02",
+                           "reference":  "task_not_history_snapshot, \"EA-268-02\", \"\", [\"next\",\"crawl\",JOB,\"absent=画师历史成果\",\"absent=整批成果\",\"back\"], \"page=2/4 count=40 first=41 \";",
+                           "boundary":  "仅目录任务面板与全局、画师和阅读入口。缺独立四页、真实端口卡片、分栏和内页滚动记忆。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::inventory::surface_boundaries::task_not_results",
+                           "path":  "native/tests/contracts/inventory/surface_boundaries.rs#L43",
+                           "ea":  "EA-267-01",
+                           "reference":  "task_not_results, \"EA-267-01\", \"\", [\"crawl\",JOB,SCAN,\"absent=新增 PID\",\"absent=本批次成果\",\"absent=新增图片\"], \"panel=Some(Crawl)\";",
+                           "boundary":  "仅目录任务面板与全局、画师和阅读入口。缺独立四页、真实端口卡片、分栏和内页滚动记忆。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::alias_is_not_display_name",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L78",
+                           "ea":  "EA-413-06",
+                           "reference":  "alias_is_not_display_name, \"EA-413-06\", [SEARCH,\"paste=myalias\",\"visible=Artist 2\",\"absent=Artist 10\",ISSUE,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::distinct_owners",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L51",
+                           "ea":  "EA-385-04",
+                           "reference":  "distinct_owners, \"EA-385-04\", [ZERO, ALL, TWO, \"visible=已选总数 3 · 当前筛选内已选 2\"], [1,2,3];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::editor_owns_shortcut",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L87",
+                           "ea":  "EA-426-06",
+                           "reference":  "editor_owns_shortcut, \"EA-426-06\", [SEARCH,\"paste=MyAlias\",\"select-all\",ZERO,\"absent=Artist 10\"], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::explicit_count",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L66",
+                           "ea":  "EA-399-04",
+                           "reference":  "explicit_count, \"EA-399-04\", [ALL,TWO,CLEAR,TWO,ZERO], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::five_seconds_not_a_deadline",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L56",
+                           "ea":  "EA-389-04",
+                           "reference":  "five_seconds_not_a_deadline, \"EA-389-04\", [\"idle\",CHECK,\"idle\",TWO,ORDER], [1,3];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::focus_survives",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L65",
+                           "ea":  "EA-398-04",
+                           "reference":  "focus_survives, \"EA-398-04\", [SEARCH,\"paste=My\",\"idle\",\"paste=Alias\",\"visible=Artist 2\",\"absent=Artist 10\",ISSUE,TWO], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::hidden_does_not_expire",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L62",
+                           "ea":  "EA-395-06",
+                           "reference":  "hidden_does_not_expire, \"EA-395-06\", [SEARCH,\"paste=MyAlias\",\"absent=Artist 10\",\"idle\",\"idle\",ISSUE,TWO,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::hidden_session",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L77",
+                           "ea":  "EA-412-05",
+                           "reference":  "hidden_session, \"EA-412-05\", [\"back\",\"settings\",\"idle\",\"idle\",\"back\",\"artists\",RESET,ISSUE,TWO,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::hover_is_not_selection",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L82",
+                           "ea":  "EA-421-06",
+                           "reference":  "hover_is_not_selection, \"EA-421-06\", [\"hover=190,220\",\"idle\",ZERO,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::immediate_interaction",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L70",
+                           "ea":  "EA-403-04",
+                           "reference":  "immediate_interaction, \"EA-403-04\", [ALL,CLEAR,CHECK,TWO], [1,3];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::independent_lifetime",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L67",
+                           "ea":  "EA-400-04",
+                           "reference":  "independent_lifetime, \"EA-400-04\", [\"idle\",RESET,\"idle\",ISSUE,ORDER,TWO], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::keyboard_after_edit",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L88",
+                           "ea":  "EA-427-06",
+                           "reference":  "keyboard_after_edit, \"EA-427-06\", [SEARCH,\"paste=MyAlias\",\"label=用户名\",\"select-all\",\"visible=已选总数 2 · 当前筛选内已选 1\"], [1,3];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::keyboard_retained",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L85",
+                           "ea":  "EA-425-05",
+                           "reference":  "keyboard_retained, \"EA-425-05\", [\"select-all\",TWO,\"visible=已选总数 3 · 当前筛选内已选 2\"], [1,2,3];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::late_entry",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L60",
+                           "ea":  "EA-393-05",
+                           "reference":  "late_entry, \"EA-393-05\", [ISSUE,\"idle\",\"idle\",ISSUE,TWO,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::manual_click_is_not_consumption",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L58",
+                           "ea":  "EA-391-05",
+                           "reference":  "manual_click_is_not_consumption, \"EA-391-05\", [CHECK,CHECK,TWO,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::manual_order",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L53",
+                           "ea":  "EA-387-04",
+                           "reference":  "manual_order, \"EA-387-04\", [\"label=文件夹修改日期\", TWO, ORDER, NO_JOIN], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::no_auto_dismiss",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L55",
+                           "ea":  "EA-388-04",
+                           "reference":  "no_auto_dismiss, \"EA-388-04\", [\"idle\",\"idle\",TWO,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::no_destructive_press",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L86",
+                           "ea":  "EA-426-05",
+                           "reference":  "no_destructive_press, \"EA-426-05\", [CHECK,\"idle\",\"visible=已选总数 2 · 当前筛选内已选 1\",TWO], [1,3];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::no_drawer_redirect",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L52",
+                           "ea":  "EA-386-04",
+                           "reference":  "no_drawer_redirect, \"EA-386-04\", [CHECK, \"absent=保留账号\", TWO, ORDER], [1,3];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::no_expiry_after_theme",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L72",
+                           "ea":  "EA-405-05",
+                           "reference":  "no_expiry_after_theme, \"EA-405-05\", [\"back\",\"theme\",\"idle\",\"idle\",\"artists\",RESET,ISSUE,TWO], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::no_filter_coupling",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L79",
+                           "ea":  "EA-414-05",
+                           "reference":  "no_filter_coupling, \"EA-414-05\", [RESET,\"absent=待人工确认 2 位画师\",\"visible=Artist 5\",ISSUE,TWO], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::no_global_message",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L63",
+                           "ea":  "EA-396-05",
+                           "reference":  "no_global_message, \"EA-396-05\", [\"back\",NO_JOIN,\"artists\",\"visible=画师名 / 别名 / UID\"], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::no_result_filters",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L64",
+                           "ea":  "EA-397-04",
+                           "reference":  "no_result_filters, \"EA-397-04\", [\"absent=抓取来源\",\"absent=本批次可信总览\",TWO,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::no_scroll_lock",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L75",
+                           "ea":  "EA-410-06",
+                           "reference":  "no_scroll_lock, \"EA-410-06\", [\"hover=150,260\",\"scroll=90\",ALL,TWO], [1,2,3];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::no_source_gate",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L59",
+                           "ea":  "EA-392-06",
+                           "reference":  "no_source_gate, \"EA-392-06\", [ISSUE,SEARCH,\"paste=D/921\",\"visible=Artist 10\",\"absent=Artist 2\",ISSUE,TWO,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::pointer_exit",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L57",
+                           "ea":  "EA-390-04",
+                           "reference":  "pointer_exit, \"EA-390-04\", [\"hover=100,240\",\"idle\",\"hover=450,600\",\"idle\",\"idle\",TWO], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::port_alerts_separate",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L69",
+                           "ea":  "EA-402-04",
+                           "reference":  "port_alerts_separate, \"EA-402-04\", [\"absent=抓取频率异常\",\"back\",\"crawl\",\"visible=完整重扫\",\"absent=待人工确认 2 位画师\",\"back\",\"artists\",RESET,ISSUE,TWO], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::reader_navigation",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L74",
+                           "ea":  "EA-409-06",
+                           "reference":  "reader_navigation, \"EA-409-06\", [\"back\",\"next\",\"previous\",\"artists\",RESET,ISSUE,TWO,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::reading_preserved",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L68",
+                           "ea":  "EA-401-05",
+                           "reference":  "reading_preserved, \"EA-401-05\", [\"back\",\"next\",\"artists\",RESET,ISSUE,TWO,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::reopen_without_delay",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L71",
+                           "ea":  "EA-404-04",
+                           "reference":  "reopen_without_delay, \"EA-404-04\", [ISSUE,ISSUE,CHECK,ORDER], [1,3];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::repeat_after_reset",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L84",
+                           "ea":  "EA-424-07",
+                           "reference":  "repeat_after_reset, \"EA-424-07\", [CHECK,RESET,ISSUE,CHECK,ORDER,ZERO], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::return_from_empty",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L61",
+                           "ea":  "EA-394-06",
+                           "reference":  "return_from_empty, \"EA-394-06\", [SEARCH,\"paste=nobody\",NO_MATCH,ISSUE,TWO,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::scroll_keeps_members",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L73",
+                           "ea":  "EA-406-05",
+                           "reference":  "scroll_keeps_members, \"EA-406-05\", [\"hover=140,240\",\"scroll=-120\",\"idle\",\"idle\",TWO,ORDER], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::select_without_join",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L83",
+                           "ea":  "EA-423-07",
+                           "reference":  "select_without_join, \"EA-423-07\", [\"click=20,@Artist 10\",NO_JOIN,TWO], [1,2];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::separate_badges",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L54",
+                           "ea":  "EA-388-01",
+                           "reference":  "separate_badges, \"EA-388-01\", [\"label=有新站图\",\"visible=Artist 5\",\"absent=Artist 10\",ISSUE,TWO], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::still_dismissible",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L81",
+                           "ea":  "EA-420-05",
+                           "reference":  "still_dismissible, \"EA-420-05\", [\"back\",\"absent=待人工确认 2 位画师\",\"artists\",RESET,ISSUE,TWO], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::switch_away",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L76",
+                           "ea":  "EA-411-07",
+                           "reference":  "switch_away, \"EA-411-07\", [\"back\",\"crawl\",\"visible=目录任务\",\"back\",\"artists\",RESET,ISSUE,ORDER,TWO], [1];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::issue_boundaries::wheel_below_rows",
+                           "path":  "native/tests/contracts/issue_boundaries.rs#L80",
+                           "ea":  "EA-415-05",
+                           "reference":  "wheel_below_rows, \"EA-415-05\", [\"hover=420,650\",\"scroll=-70\",TWO,ORDER,CHECK], [1,3];",
+                           "boundary":  "仅F17待办、勾选和通知记录的隔离侧。未触发S04新增事件或F17增量提示，未测真实提示寿命、定位、动画、滚动条及端口告警。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  false,
+                           "failed":  true
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::priority_boundaries::classified_loss",
+                           "path":  "native/tests/contracts/priority_boundaries.rs#L50",
+                           "ea":  "EA-514-03",
+                           "reference":  "classified_loss, \"EA-514-03\", \"disabled\",\"YD\",\"1\",\"P 101\",\"S 103\",\"image=P tags=P\",\"Dan\";",
+                           "boundary":  "仅已落库顺序的三维消费。未测主名写回、草稿保存、失败回滚、键盘重排、拖放。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::priority_boundaries::core_first",
+                           "path":  "native/tests/contracts/priority_boundaries.rs#L43",
+                           "ea":  "EA-514-01",
+                           "reference":  "core_first, \"EA-514-01\", \"active\",\"\",\"\",\"Y 1\",\"S 103\",\"image=Y tags=Y\",\"Studio 01\";",
+                           "boundary":  "仅已落库顺序的三维消费。未测主名写回、草稿保存、失败回滚、键盘重排、拖放。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::priority_boundaries::disabled_site",
+                           "path":  "native/tests/contracts/priority_boundaries.rs#L46",
+                           "ea":  "EA-516-04",
+                           "reference":  "disabled_site, \"EA-516-04\", \"disabled\",\"Y\",\"12\",\"P 101\",\"S 103\",\"image=P tags=D\",\"Pix\";",
+                           "boundary":  "仅已落库顺序的三维消费。未测主名写回、草稿保存、失败回滚、键盘重排、拖放。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::priority_boundaries::name_fallback",
+                           "path":  "native/tests/contracts/priority_boundaries.rs#L49",
+                           "ea":  "EA-LAT-ACCT-01",
+                           "reference":  "name_fallback, \"EA-LAT-ACCT-01\", \"active\",\"\",\"12\",\"Y 1\",\"P 101\",\"image=Y tags=Y\",\"Pix\";",
+                           "boundary":  "仅已落库顺序的三维消费。未测主名写回、草稿保存、失败回滚、键盘重排、拖放。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::priority_boundaries::name_is_not_image",
+                           "path":  "native/tests/contracts/priority_boundaries.rs#L48",
+                           "ea":  "EA-LAT-ACCT-01",
+                           "reference":  "name_is_not_image, \"EA-LAT-ACCT-01\", \"disabled\",\"YP\",\"\",\"D 102\",\"P 101\",\"image=D tags=D\",\"Studio 01\";",
+                           "boundary":  "仅已落库顺序的三维消费。未测主名写回、草稿保存、失败回滚、键盘重排、拖放。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::priority_boundaries::new_site_acknowledgement_is_not_a_sort_or_selection_change",
+                           "path":  "native/tests/contracts/priority_boundaries.rs#L128",
+                           "ea":  "EA-513-04",
+                           "reference":  "assert!( reopened.contains(\"page=2/4 count=40 first=41 \"), \"EA-513-04 {reopened}\"",
+                           "boundary":  "仅同名拆分、归属、勾选或跨域状态。未测完整添加流程、千人定位、自动跳转、全部导入入口和回执。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  5,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::priority_boundaries::new_site_unverified",
+                           "path":  "native/tests/contracts/priority_boundaries.rs#L44",
+                           "ea":  "EA-516-02",
+                           "reference":  "new_site_unverified, \"EA-516-02\", \"pending_verification\",\"Y\",\"1\",\"P 101\",\"S 103\",\"image=P tags=D\",\"Dan\";",
+                           "boundary":  "仅已落库顺序的三维消费。未测主名写回、草稿保存、失败回滚、键盘重排、拖放。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::priority_boundaries::reviewed_archive_exit_does_not_rewrite_other_persistent_records",
+                           "path":  "native/tests/contracts/priority_boundaries.rs#L213",
+                           "ea":  "EA-513-04",
+                           "reference":  "assert!(last.contains(\"artist=Studio 01 \"), \"EA-513-04 {last}\");",
+                           "boundary":  "仅同名拆分、归属、勾选或跨域状态。未测完整添加流程、千人定位、自动跳转、全部导入入口和回执。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  6,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::priority_boundaries::theme_independent",
+                           "path":  "native/tests/contracts/priority_boundaries.rs#L47",
+                           "ea":  "EA-515-04",
+                           "reference":  "theme_independent, \"EA-515-04\", \"active\",\"YS\",\"1\",\"P 101\",\"D 102\",\"image=P tags=D\",\"Dan\";",
+                           "boundary":  "仅已落库顺序的三维消费。未测主名写回、草稿保存、失败回滚、键盘重排、拖放。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       },
+                       {
+                           "suite":  "parity",
+                           "testId":  "contracts::priority_boundaries::verified_slot",
+                           "path":  "native/tests/contracts/priority_boundaries.rs#L45",
+                           "ea":  "EA-516-01",
+                           "reference":  "verified_slot, \"EA-516-01\", \"active\",\"Y\",\"1\",\"S 103\",\"D 102\",\"image=S tags=S\",\"Dan\";",
+                           "boundary":  "仅已落库顺序的三维消费。未测主名写回、草稿保存、失败回滚、键盘重排、拖放。",
+                           "status":  "仅部分映射，未运行",
+                           "associationRows":  1,
+                           "passed":  true,
+                           "failed":  false
+                       }
+                   ],
+    "eaRows":  [
+                   {
+                       "testId":  "contracts::artist_boundaries::no_guessed_home",
+                       "ea":  "EA-3-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::verified_lookup_read_only",
+                       "ea":  "EA-3-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::no_background_fetch",
+                       "ea":  "EA-3-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::read_only_post",
+                       "ea":  "EA-7-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::no_favorite_write",
+                       "ea":  "EA-7-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::no_pool_jobs",
+                       "ea":  "EA-8-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::no_pool_browser",
+                       "ea":  "EA-8-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::no_implicit_localization",
+                       "ea":  "EA-195",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::dashboard_dark",
+                       "ea":  "EA-251",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::task_not_results",
+                       "ea":  "EA-267-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::global_order",
+                       "ea":  "EA-267-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::no_health_mixed",
+                       "ea":  "EA-268-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::task_not_history_snapshot",
+                       "ea":  "EA-268-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::tabs_not_global",
+                       "ea":  "EA-271-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::inherited_theme",
+                       "ea":  "EA-271-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::no_left_navigation",
+                       "ea":  "EA-271-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::no_left_menu_after_return",
+                       "ea":  "EA-272-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::reader_independence",
+                       "ea":  "EA-274-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::artist_not_task_sidebar",
+                       "ea":  "EA-278-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::separate_search",
+                       "ea":  "EA-279-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::distinct_owners",
+                       "ea":  "EA-385-04",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::no_drawer_redirect",
+                       "ea":  "EA-386-04",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::manual_order",
+                       "ea":  "EA-387-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::separate_badges",
+                       "ea":  "EA-388-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::no_auto_dismiss",
+                       "ea":  "EA-388-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::five_seconds_not_a_deadline",
+                       "ea":  "EA-389-04",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::pointer_exit",
+                       "ea":  "EA-390-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::manual_click_is_not_consumption",
+                       "ea":  "EA-391-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::no_source_gate",
+                       "ea":  "EA-392-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::late_entry",
+                       "ea":  "EA-393-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::return_from_empty",
+                       "ea":  "EA-394-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::hidden_does_not_expire",
+                       "ea":  "EA-395-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::no_global_message",
+                       "ea":  "EA-396-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::no_result_filters",
+                       "ea":  "EA-397-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::focus_survives",
+                       "ea":  "EA-398-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::explicit_count",
+                       "ea":  "EA-399-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::independent_lifetime",
+                       "ea":  "EA-400-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::reading_preserved",
+                       "ea":  "EA-401-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::port_alerts_separate",
+                       "ea":  "EA-402-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::immediate_interaction",
+                       "ea":  "EA-403-04",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::reopen_without_delay",
+                       "ea":  "EA-404-04",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::no_expiry_after_theme",
+                       "ea":  "EA-405-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::scroll_keeps_members",
+                       "ea":  "EA-406-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::reader_navigation",
+                       "ea":  "EA-409-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::no_scroll_lock",
+                       "ea":  "EA-410-06",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::switch_away",
+                       "ea":  "EA-411-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::hidden_session",
+                       "ea":  "EA-412-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::alias_is_not_display_name",
+                       "ea":  "EA-413-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::no_filter_coupling",
+                       "ea":  "EA-414-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::wheel_below_rows",
+                       "ea":  "EA-415-05",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::still_dismissible",
+                       "ea":  "EA-420-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::hover_is_not_selection",
+                       "ea":  "EA-421-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::select_without_join",
+                       "ea":  "EA-423-07",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::repeat_after_reset",
+                       "ea":  "EA-424-07",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::keyboard_retained",
+                       "ea":  "EA-425-05",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::no_destructive_press",
+                       "ea":  "EA-426-05",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::editor_owns_shortcut",
+                       "ea":  "EA-426-06",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::issue_boundaries::keyboard_after_edit",
+                       "ea":  "EA-427-06",
+                       "passed":  false,
+                       "failed":  true
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::compact_row",
+                       "ea":  "EA-457-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::independent_pager",
+                       "ea":  "EA-457-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::last_hit",
+                       "ea":  "EA-459-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::compact_settings",
+                       "ea":  "EA-459-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::no_spurious_motion",
+                       "ea":  "EA-460-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::reenter_strip",
+                       "ea":  "EA-462-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::stable_hover",
+                       "ea":  "EA-462-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::leading_order",
+                       "ea":  "EA-462-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::core_sites_only",
+                       "ea":  "EA-465-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::no_fake_optional_site",
+                       "ea":  "EA-465-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::hover_without_open",
+                       "ea":  "EA-465-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::consecutive_same_name_additions_follow_the_saved_import_preference",
+                       "ea":  "EA-477-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::consecutive_same_name_additions_follow_the_saved_import_preference",
+                       "ea":  "EA-480-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::shared_review",
+                       "ea":  "EA-493-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::review_in_notices",
+                       "ea":  "EA-499-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::archived_not_addressable",
+                       "ea":  "EA-500-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::clear_hidden_owner",
+                       "ea":  "EA-501-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::shared_alias_keeps_both",
+                       "ea":  "EA-505-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::exclude_falsified",
+                       "ea":  "EA-505-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::dark_candidates",
+                       "ea":  "EA-505-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::toolbar_returns",
+                       "ea":  "EA-506-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::issue_owner_reachable",
+                       "ea":  "EA-507-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::same_site_distinct_ids",
+                       "ea":  "EA-508-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::multiple_sites_one_issue",
+                       "ea":  "EA-508-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::platform_scoped",
+                       "ea":  "EA-508-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::sort_preserves_selection",
+                       "ea":  "EA-508-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::hover_not_solo",
+                       "ea":  "EA-511-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::consecutive_same_name_additions_follow_the_saved_import_preference",
+                       "ea":  "EA-512-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::reserved_society_uid_rejects_creation_before_exclusive_selection",
+                       "ea":  "EA-512-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::consecutive_same_name_additions_follow_the_saved_import_preference",
+                       "ea":  "EA-513-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::consecutive_same_name_additions_follow_the_saved_import_preference",
+                       "ea":  "EA-513-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::consecutive_same_name_additions_follow_the_saved_import_preference",
+                       "ea":  "EA-513-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::consecutive_same_name_additions_follow_the_saved_import_preference",
+                       "ea":  "EA-513-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::new_site_acknowledgement_is_not_a_sort_or_selection_change",
+                       "ea":  "EA-513-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::reviewed_archive_exit_does_not_rewrite_other_persistent_records",
+                       "ea":  "EA-513-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::consecutive_same_name_additions_follow_the_saved_import_preference",
+                       "ea":  "EA-513-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::reserved_society_uid_rejects_creation_before_exclusive_selection",
+                       "ea":  "EA-513-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::core_first",
+                       "ea":  "EA-514-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::classified_loss",
+                       "ea":  "EA-514-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::theme_independent",
+                       "ea":  "EA-515-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::verified_slot",
+                       "ea":  "EA-516-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::new_site_unverified",
+                       "ea":  "EA-516-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::disabled_site",
+                       "ea":  "EA-516-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::data_location",
+                       "ea":  "EA-517-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::separate_targets",
+                       "ea":  "EA-517-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::no_empty_copy",
+                       "ea":  "EA-517-03",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::no_implicit_transfer",
+                       "ea":  "EA-517-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::same_data_entry",
+                       "ea":  "EA-517-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::both_transfer_modes",
+                       "ea":  "EA-520-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::dark_preserves_selection",
+                       "ea":  "EA-521-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::settings_sixth",
+                       "ea":  "EA-530-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::keep_layout_without_legacy",
+                       "ea":  "EA-531-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::preserve_account_route",
+                       "ea":  "EA-531-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::account_section",
+                       "ea":  "EA-533-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::overlay_return",
+                       "ea":  "EA-533-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::explicit_target",
+                       "ea":  "EA-533-05",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::direct_account_intent",
+                       "ea":  "EA-534-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::inspect_without_merge",
+                       "ea":  "EA-534-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::local_controls",
+                       "ea":  "EA-535-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::drawer_routes",
+                       "ea":  "EA-535-02",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::data_and_accounts",
+                       "ea":  "EA-535-04",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::alias_history",
+                       "ea":  "EA-564",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::consecutive_same_name_additions_follow_the_saved_import_preference",
+                       "ea":  "EA-640",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::new_site_acknowledgement_is_not_a_sort_or_selection_change",
+                       "ea":  "EA-672",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::new_site_acknowledgement_is_not_a_sort_or_selection_change",
+                       "ea":  "EA-672",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::new_site_acknowledgement_is_not_a_sort_or_selection_change",
+                       "ea":  "EA-672",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::new_site_acknowledgement_is_not_a_sort_or_selection_change",
+                       "ea":  "EA-672",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::no_invented_title",
+                       "ea":  "EA-1039",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::delay_and_backlink",
+                       "ea":  "EA-1075",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::inventory::surface_boundaries::no_coverage_dashboard",
+                       "ea":  "EA-1101",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::reviewed_archive_exit_does_not_rewrite_other_persistent_records",
+                       "ea":  "EA-SUP-11",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::reviewed_archive_exit_does_not_rewrite_other_persistent_records",
+                       "ea":  "EA-SUP-11",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::reviewed_archive_exit_does_not_rewrite_other_persistent_records",
+                       "ea":  "EA-SUP-11",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::reviewed_archive_exit_does_not_rewrite_other_persistent_records",
+                       "ea":  "EA-SUP-13",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::reviewed_archive_exit_does_not_rewrite_other_persistent_records",
+                       "ea":  "EA-SUP-13",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::artist_boundaries::no_shortlink_impersonation",
+                       "ea":  "EA-LAT-SHORTLINK",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::name_is_not_image",
+                       "ea":  "EA-LAT-ACCT-01",
+                       "passed":  true,
+                       "failed":  false
+                   },
+                   {
+                       "testId":  "contracts::priority_boundaries::name_fallback",
+                       "ea":  "EA-LAT-ACCT-01",
+                       "passed":  true,
+                       "failed":  false
+                   }
+               ]
+}

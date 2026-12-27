@@ -1,0 +1,25 @@
+{
+    "warningCount":  0,
+    "errorCount":  2,
+    "panicCount":  11,
+    "warnings":  [
+
+                 ],
+    "errors":  [
+                   "error: test failed, to rerun pass `--test parity`",
+                   "error: 1 target failed:"
+               ],
+    "panics":  [
+                   "thread \u0027contracts::issue_boundaries::distinct_owners\u0027 (41316) panicked at tests\\contracts\\issue_boundaries.rs:50:1:",
+                   "thread \u0027contracts::issue_boundaries::five_seconds_not_a_deadline\u0027 (26476) panicked at tests\\contracts\\issue_boundaries.rs:50:1:",
+                   "thread \u0027contracts::issue_boundaries::immediate_interaction\u0027 (49640) panicked at tests\\contracts\\issue_boundaries.rs:50:1:",
+                   "thread \u0027contracts::issue_boundaries::keyboard_after_edit\u0027 (50060) panicked at tests\\contracts\\issue_boundaries.rs:50:1:",
+                   "thread \u0027contracts::issue_boundaries::keyboard_retained\u0027 (15656) panicked at tests\\contracts\\issue_boundaries.rs:50:1:",
+                   "thread \u0027contracts::issue_boundaries::no_destructive_press\u0027 (42960) panicked at tests\\contracts\\issue_boundaries.rs:50:1:",
+                   "thread \u0027contracts::issue_boundaries::no_drawer_redirect\u0027 (artists49240\", ) panicked at tests\\contracts\\issue_boundaries.rs:50:1:",
+                   "thread \u0027contracts::issue_boundaries::no_scroll_lock\u0027 (18812) panicked at tests\\contracts\\issue_boundaries.rs:50:1:",
+                   "thread \u0027contracts::issue_boundaries::reopen_without_delay\u0027 (42832) panicked at tests\\contracts\\issue_boundaries.rs:50:1:",
+                   "thread \u0027contracts::issue_boundaries::select_without_join\u0027 (41736) panicked at tests\\contracts\\issue_boundaries.rs:50:1:",
+                   "thread \u0027contracts::issue_boundaries::wheel_below_rows\u0027 (35016) panicked at tests\\contracts\\issue_boundaries.rs:50:1:"
+               ]
+}

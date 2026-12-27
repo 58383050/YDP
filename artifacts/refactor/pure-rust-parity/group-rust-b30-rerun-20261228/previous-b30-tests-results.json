@@ -1,0 +1,31 @@
+{
+    "previousLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b30-20261228\\logs\\rust-test.stdout.log",
+    "previousPassed":  2042,
+    "previousFailed":  11,
+    "currentPassedContains":  2042,
+    "missingCount":  0,
+    "missing":  [
+
+                ],
+    "prevFailedNowPass":  [
+                              "contracts::issue_boundaries::distinct_owners",
+                              "contracts::issue_boundaries::five_seconds_not_a_deadline",
+                              "contracts::issue_boundaries::immediate_interaction",
+                              "contracts::issue_boundaries::keyboard_after_edit",
+                              "contracts::issue_boundaries::keyboard_retained",
+                              "contracts::issue_boundaries::no_destructive_press",
+                              "contracts::issue_boundaries::no_drawer_redirect",
+                              "contracts::issue_boundaries::no_scroll_lock",
+                              "contracts::issue_boundaries::reopen_without_delay",
+                              "contracts::issue_boundaries::select_without_join",
+                              "contracts::issue_boundaries::wheel_below_rows"
+                          ],
+    "prevFailedStillFail":  [
+
+                            ],
+    "newPassCount":  11,
+    "newFailCount":  0,
+    "newFails":  [
+
+                 ]
+}

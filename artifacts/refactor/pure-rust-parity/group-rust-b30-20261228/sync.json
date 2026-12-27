@@ -1,0 +1,46 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b30.txt",
+    "scopeSha256":  "8D647BF81D3199868E582EDF74BCFBCB7E619AACEA9AF2160EFA4237888EE52F",
+    "scopeCount":  253,
+    "copiedCount":  6,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/artist_boundaries.rs",
+                       "reason":  "missing",
+                       "sha256":  "4DD2B340EC23FF0F3784D1CE29DF58E547E74B258A081F6A19665E3220B80D09"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/surface_boundaries.rs",
+                       "reason":  "missing",
+                       "sha256":  "B9A07F8018434EE9418997095F4CB97AC8D4E493B52A720186D2395B7641BAF5"
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory.rs",
+                       "reason":  "hash",
+                       "before":  "4364489F8DF69EF883CE07525B441ADF81F746C6996EEE17ADF5D8C17F0DE92E",
+                       "after":  "2C72654810AF9409F714EBAFF4A6934CA69734A0404E1D99933BF56480531294"
+                   },
+                   {
+                       "path":  "native/tests/contracts/issue_boundaries.rs",
+                       "reason":  "missing",
+                       "sha256":  "C46D6CB34D1756D92AB3283C1F6825B7C3CE0AD876E20301A9DCE9915A6D942B"
+                   },
+                   {
+                       "path":  "native/tests/contracts/mod.rs",
+                       "reason":  "hash",
+                       "before":  "1999825DD3AA808864ED614AC4186E82EC6617C46F686F8680A7BD49F33559F9",
+                       "after":  "87FBCA8757E6BB5A829C4A56CE815DFFAE39C2A953A5F1F132775AE00509B51F"
+                   },
+                   {
+                       "path":  "native/tests/contracts/priority_boundaries.rs",
+                       "reason":  "missing",
+                       "sha256":  "51CAB4C2E048EBC07EAC56BC22DB5DC8A120E46AEA613B993F502E9FCC937062"
+                   }
+               ],
+    "unchangedCount":  247,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

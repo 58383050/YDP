@@ -1,0 +1,18 @@
+{
+    "command":  [
+                    "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                    "test",
+                    "--release",
+                    "--locked",
+                    "--manifest-path",
+                    "native/Cargo.toml",
+                    "--no-fail-fast",
+                    "--",
+                    "--nocapture"
+                ],
+    "cwd":  "D:\\tmp\\r275-l2-runner",
+    "exitCode":  0,
+    "durationMs":  400720,
+    "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b30-rerun-20261228\\logs\\rust-test.stdout.log",
+    "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b30-rerun-20261228\\logs\\rust-test.stderr.log"
+}

@@ -1095,3 +1095,18 @@
 - **已修正**　夹具与诊断预期同步使用 task。保留事件类型 save、任务关联、HTTP 空值和隐私断言（EA-263-05、EA-268-05、EA-1018）。产品与 schema 未改。[同步清单](../../refactor/pure-rust-parity/scope-b29.txt)已更新为 6,982 字节。
 - **静态验证通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b29-fix-20261228/check.txt)无警告，[native-l0](../../refactor/pure-rust-parity/astra-b29-fix-20261228/native-l0.txt) 249/249，[仓库 L0](../../refactor/pure-rust-parity/astra-b29-fix-20261228/l0/validation.json)通过，通用尺寸 checked=0。
 - **待复验**　按授权未运行行为或 release 测试。待 Group 同步新清单后隔离复跑。保留 B29 WARNING，未验收、未暂存、未提交、未发布。
+
+### 2026-12-28 · B30 纯 Rust 画师、待办与设置契约迁移 · Astra
+
+- **静态迁移完成**　基线 main 7f8d084，[B29 复跑](../../refactor/pure-rust-parity/group-rust-b29-report.md)已通过 1,935/1,935。B30 新增 118 个 parity 入口，首次部分关联 121 条 EA，另补 EA-514-03、EA-SUP-11、EA-SUP-13。见[迁移报告](../../refactor/pure-rust-parity/astra-test-migration-b30.md)和[同步清单](../../refactor/pure-rust-parity/scope-b30.txt)。
+- **追溯**　[累计索引](../../refactor/pure-rust-parity/astra-b30/ea-index.csv)保留 2,313 条，1,315 条有关联，998 条未映射。[断言表](../../refactor/pure-rust-parity/astra-b30/contracts.csv)回读 136 处，涉及 124 条。[原件对照](../../refactor/pure-rust-parity/astra-b30/sources.csv)116 条一致、4 条后发差异、4 条台账定位。补入 tests 和 docs 中新站横幅、独立建档勾选、结项快照与重启搜索要求。
+- **静态通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b30/check.txt)无警告，[native-l0](../../refactor/pure-rust-parity/astra-b30/native-l0.txt) 253/253，Rust 最大 19,804 字节。[仓库 L0](../../refactor/pure-rust-parity/astra-b30/l0/validation.json)通过，通用尺寸 checked=0。
+- **WARNING**　[逐项缺口](../../refactor/pure-rust-parity/astra-b30/coverage.csv)继续保留。F17 待办隔离仅覆盖 S04 的跨域约束，独立四页、提示生命周期、窄屏拖动与动画、完整来源编辑事务、短链正向、全部建档入口和在线自动退出等仍待补。保留 B29 既有缺口。
+- **待 Group 验证**　Astra 未运行行为、全量或 release 测试。待 Group 隔离同步并全量复跑，预计 2,053 项，parity 1,819 项。无新增环境阻塞或待裁决项。未验收、未暂存、未提交、未发布。
+
+### 2026-12-28 · B30 待办隔离契约修正 · Astra
+
+- **首次门禁 FAIL**　[Group 报告](../../refactor/pure-rust-parity/group-rust-b30-report.md)记录 2,042/2,053 通过。EA-385-04、386-04、389-04、403-04、404-04、410-06、415-05、423-07、425-05、426-05、427-06 共 11 组失败日志中，A03 完整内容前后一致，新增勾选使 A01 出现相似度待检索项。
+- **测试已修正**　issue_boundaries 共享断言仅排除随勾选变化的 A01，核对 A03 初始计数与明细均为 3，继续比较其余全部卡片并检查最终勾选。产品未改。[同步清单](../../refactor/pure-rust-parity/scope-b30.txt)已更新为 6,139 字节（issue_boundaries.rs）。
+- **静态通过**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b30-issue-fix/check.txt)退出 0，[native-l0](../../refactor/pure-rust-parity/astra-b30-issue-fix/native-l0.txt) 253/253，[仓库 L0](../../refactor/pure-rust-parity/astra-b30-issue-fix/l0/validation.json)通过，通用尺寸 checked=0。
+- **待 Group 隔离复跑**　本轮未运行行为、全量或 release 测试，11 项尚未复验。原 B30 WARNING 保留，未验收、未提交、未发布。

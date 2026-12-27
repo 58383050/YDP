@@ -1,0 +1,36 @@
+{
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b30.txt",
+    "scopeSha256":  "6FA03C20A0AD1F573B2DCC75AB2B1074F4412DCDE58F0D6B90BED5805DE0E342",
+    "scopeCount":  253,
+    "uniqueCount":  253,
+    "duplicateCount":  0,
+    "duplicates":  [
+
+                   ],
+    "previousScope":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b29.txt",
+    "previousCount":  249,
+    "addedCount":  4,
+    "addedPaths":  [
+                       "native/tests/contracts/artist_boundaries.rs",
+                       "native/tests/contracts/inventory/surface_boundaries.rs",
+                       "native/tests/contracts/issue_boundaries.rs",
+                       "native/tests/contracts/priority_boundaries.rs"
+                   ],
+    "removedCount":  0,
+    "removedPaths":  [
+
+                     ],
+    "changedCount":  2,
+    "changedEntries":  [
+                           {
+                               "path":  "native/tests/contracts/inventory.rs",
+                               "before":  7732,
+                               "after":  7756
+                           },
+                           {
+                               "path":  "native/tests/contracts/mod.rs",
+                               "before":  2439,
+                               "after":  2509
+                           }
+                       ]
+}
