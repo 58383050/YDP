@@ -21,15 +21,14 @@ fn subset(dir: &TempDir, facts: &[&str]) {
     );
 }
 
-#[test]
-fn a_single_unread_member_brings_its_old_anchor_but_not_the_next_post() {
-    let dir = seeded(FRESH);
+fn assert_anchor_and_peer(dir: &TempDir) {
     frame(
         dir.path(),
         &[
             "next",
             "visible=新站（Y）刚入流 1 张作品",
             "label=只看新站",
+            "visible=返回全部",
             "open",
             "visible=Y 1",
             "label=›",
@@ -40,9 +39,14 @@ fn a_single_unread_member_brings_its_old_anchor_but_not_the_next_post() {
 }
 
 #[test]
+fn a_single_unread_member_brings_its_old_anchor_but_not_the_next_post() {
+    assert_anchor_and_peer(&seeded(FRESH));
+}
+
+#[test]
 fn an_unread_anchor_also_includes_its_older_peer() {
     let dir = seeded("UPDATE crawl_work SET initial_site=1,released_at=90 WHERE work_id=1;");
-    subset(&dir, &["page=1/1 count=2 first=1 "]);
+    assert_anchor_and_peer(&dir);
 }
 
 #[test]

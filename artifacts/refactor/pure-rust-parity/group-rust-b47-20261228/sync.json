@@ -1,0 +1,1017 @@
+﻿{
+    "CapturedAt":  "2026-12-28T11:07:36.3560993+08:00",
+    "Runner":  "D:\\tmp\\r275-l2-runner",
+    "ScopeManifest":  {
+                          "Path":  "artifacts/refactor/pure-rust-parity/scope-b47.txt",
+                          "Count":  51,
+                          "Sha256":  "3863D17C55EEB72115CBEF7D1B0526B073E672FF9C5D2D177A44899B5347B852"
+                      },
+    "UniqueScopeCount":  51,
+    "PreSyncRepoCount":  308,
+    "PreSyncRunnerCount":  308,
+    "PreSyncDiffCount":  51,
+    "PreSyncDiffEqualsScope":  true,
+    "PreSyncDiff":  [
+                        {
+                            "Path":  "native/tests/archive/mod.rs",
+                            "RepoLength":  10729,
+                            "RunnerLength":  9972,
+                            "RepoSha256":  "3C3555D2FF6FEC724876F6FF857656FCD2934A17A70EA69AF4C634C20842300E",
+                            "RunnerSha256":  "C0CFDBEB680BBDA3C797999221173F070CA35C1D0BED7AFD1853E92AEF8E6636"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/accounts.rs",
+                            "RepoLength":  6781,
+                            "RunnerLength":  6334,
+                            "RepoSha256":  "EAD16331104366889D7D7A2CD38CE96D14B3059C33ED7152FA8F3B4BFDCC6FD8",
+                            "RunnerSha256":  "368E7FCE2E4E20AADE5538A836711E1A546C8ADD89FBA43EF33A57F64B2CFAE2"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/albums.rs",
+                            "RepoLength":  12735,
+                            "RunnerLength":  12181,
+                            "RepoSha256":  "B89A24A2BEFEBA21ED120067EE7507AB90FB7C3B7BD19C0BE6F54AC60C14C05D",
+                            "RunnerSha256":  "EFFF5BFD3BDC22BD81131D7AA4D19627F2408BF465BF26B5476BB0BC3F91EA0B"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/append.rs",
+                            "RepoLength":  3961,
+                            "RunnerLength":  3821,
+                            "RepoSha256":  "451EFC6A7F91D03B75FA36E68440A2927D78F11C33DCAC2112734C51514CF9A5",
+                            "RunnerSha256":  "9F39E962D70A27143CC3F68E371A225291C6F270B65A1D4A30C3EA1EBF732C99"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/arrivals.rs",
+                            "RepoLength":  6818,
+                            "RunnerLength":  6636,
+                            "RepoSha256":  "574EB4E1D744BC61FA684F8087B546E43DD9D1587107EB1604A451B7CDAFCCD4",
+                            "RunnerSha256":  "60CF9BC4FF000A4D6CEC5522695C0186195B91B4F61DDB7CFD03C4ADA8950734"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/artists.rs",
+                            "RepoLength":  7809,
+                            "RunnerLength":  7324,
+                            "RepoSha256":  "48E6C14B71A960ED017234577E1231A60CE701F06938D7359D295DB8605188EB",
+                            "RunnerSha256":  "A97F5D2834BBFED485B29C389638037082AB0366BCB8457E04653DA48E493B53"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/barrier.rs",
+                            "RepoLength":  8126,
+                            "RunnerLength":  7886,
+                            "RepoSha256":  "AF3C8B2FC4697A46B8CA6DE3A5D45BFD74F4AE455710434E1B5DE6D41368CC8B",
+                            "RunnerSha256":  "93ED61F4A904117DBA31BCA8CA94068E53289E561A9A5CEDBAB19406992AA7C5"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/blocklist.rs",
+                            "RepoLength":  4281,
+                            "RunnerLength":  4093,
+                            "RepoSha256":  "1E94A36487BB9FA4F193B22BBB9E34BB0FC477DE8336E38CEE0BA0EB44603AAC",
+                            "RunnerSha256":  "B17B3063DC9EDCCBCD13FEDE5C91CD60F5633BC8F69879569C8A5080043CD98C"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog_restart.rs",
+                            "RepoLength":  10941,
+                            "RunnerLength":  10772,
+                            "RepoSha256":  "907851DBA5347BACC988FA72A0F48D46BB28BE16A8D2449EC919E4D35FA3768F",
+                            "RunnerSha256":  "5B07251885EFC3E40F512E343FFB40E8F289658FBCFF47E7A8D30D645B9F9D5B"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/chronology.rs",
+                            "RepoLength":  7741,
+                            "RunnerLength":  7458,
+                            "RepoSha256":  "E0486A8BD80B1D329E5FE27F8D764F108829179CE56CC6F07E3FC2DB469DE746",
+                            "RunnerSha256":  "DB096D5AE02757457BE8106BFC25D29543D9DA256EAA841D04DA4E2746E254CB"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/clipboard.rs",
+                            "RepoLength":  3259,
+                            "RunnerLength":  3087,
+                            "RepoSha256":  "09EF3F4CBD384D13F43C9CB8AA841E14CDA5E9B56CE719B12B9FCE30552422CA",
+                            "RunnerSha256":  "9C0DCE97DFDCB4D07881D0D9F33AE9D12FD688E928313BB1CDC052EBCBE62FF7"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/closure.rs",
+                            "RepoLength":  7445,
+                            "RunnerLength":  7131,
+                            "RepoSha256":  "FB8D632E122FB9E0626C2D5EA7836BCE6D9B450C196986AADB10EB32AE27C4A9",
+                            "RunnerSha256":  "8DF3142B461DF2E958AE8F033F0C56C895D988EC5BC4CD897FCFA02CAA9A26A6"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/columns.rs",
+                            "RepoLength":  5570,
+                            "RunnerLength":  4788,
+                            "RepoSha256":  "2CEA4A5380B21A830835B12BF89A8268B82075027BA1BB01368EF4DA126D5A34",
+                            "RunnerSha256":  "5EEFB77862C654AD5D5B29C15E366AEBE2ACEFE85CA21A20FED271EE20145943"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/continuations.rs",
+                            "RepoLength":  9816,
+                            "RunnerLength":  9452,
+                            "RepoSha256":  "1372F93C8340535296840020634A630F10FF0629C100F2A62BB4DE7F0DF4CD1A",
+                            "RunnerSha256":  "1802700D7CFD02F4B94D017E587B9515F4579F3F6E21B8BCB63AB0BB72C2C396"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/decisions.rs",
+                            "RepoLength":  8438,
+                            "RunnerLength":  8081,
+                            "RepoSha256":  "36AE9D0E6A37DF9D70AF2BC58BC74E6F844A732822F7FBF719852CCDC7DA0DFE",
+                            "RunnerSha256":  "8FFFD16294A5122B2D04B1FF3171A94511556D4FB61CCBE97CF70C97AA53929D"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/dimensions.rs",
+                            "RepoLength":  6754,
+                            "RunnerLength":  6664,
+                            "RepoSha256":  "2653337B04A27992DB7E43345EAA77991A3BD0C5301AA80C3D6DFF37B4C33097",
+                            "RunnerSha256":  "26A9CB88503C7067F68C1D5988BB613762198C9F1CE810B97A575CCE63EE0564"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/display.rs",
+                            "RepoLength":  3123,
+                            "RunnerLength":  2763,
+                            "RepoSha256":  "CD7CDF50B82F90967ABFF5B35C341E5CC29369101CC09BE2418C8FBE149E49F9",
+                            "RunnerSha256":  "9E9793F4F56FDA6ACAE61CBC3C182D95E64A2D9C2F2F31BD81C8B566D3476C28"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/dpy.rs",
+                            "RepoLength":  9159,
+                            "RunnerLength":  8951,
+                            "RepoSha256":  "9C350459AE618E9F3D249DEF7FEA12CFC5BD5D23BD1CC62EABB80523E54306BD",
+                            "RunnerSha256":  "CFED0613DA5C84C59F37471516115CDF66096D0B309A26ECE3DE316064FB6263"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/focus.rs",
+                            "RepoLength":  8060,
+                            "RunnerLength":  7675,
+                            "RepoSha256":  "B03DB9C18AC8030AE4280A5D93BDF478B32171DC0E2ABE039FE239A194140586",
+                            "RunnerSha256":  "F4B1A6FD32442748B5654D71150ED09E662BF22EBD31877345BEB416C442485F"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/folding.rs",
+                            "RepoLength":  6790,
+                            "RunnerLength":  6307,
+                            "RepoSha256":  "072B16E5BB617B23CE3D1E482514F1DC545514DD48B319DDCBA8915E43C74B6E",
+                            "RunnerSha256":  "3B689C772D6D2332C5A0B1BB2BD2B7188C4339184D3CE9ED4A37EC7ADCE7A610"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/frozen_views.rs",
+                            "RepoLength":  4182,
+                            "RunnerLength":  3847,
+                            "RepoSha256":  "85B0ECBA1450AF4B77E824F9825012265A2D3FCF527A5D934D69585E9C224982",
+                            "RunnerSha256":  "6B2B7502A6242C5D5ED35AB3D3973240C6737CD2E7ADAFFD00BBD2D82E9D4B65"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/gestures.rs",
+                            "RepoLength":  4940,
+                            "RunnerLength":  4914,
+                            "RepoSha256":  "05B814C46A80B0CF7395DA6D3A06486A39BF9330BD0DFBCBDF6C527072972D86",
+                            "RunnerSha256":  "C30D397C1E5322F3C46CA6FE7EB745A42F49B634D91134B6EA82580747B0C2AA"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/groups.rs",
+                            "RepoLength":  5771,
+                            "RunnerLength":  5690,
+                            "RepoSha256":  "47C6FFEDB2E6ECBF2AA4244E3402F42C320B0321A749EB509DB3EB54ABFEB12C",
+                            "RunnerSha256":  "9A8C7A5311021C0EAD3A0CBA0553D68338EEBE357704AAD4FD4F12B13A0DFF80"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/hd.rs",
+                            "RepoLength":  9393,
+                            "RunnerLength":  8654,
+                            "RepoSha256":  "8A41591FADF310F888E9B037536093852A2BA7CF211E97C8453399CEE359FE72",
+                            "RunnerSha256":  "6DCE2A7715E3062083FDDAEE12B492FD7AD4416C87868FC8AAB2DED9150E5082"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/identity.rs",
+                            "RepoLength":  19662,
+                            "RunnerLength":  19616,
+                            "RepoSha256":  "2A229FC20BF9144C4F688492DF80CD0F4F6CAECDF8F3595BA093D8C74576108A",
+                            "RunnerSha256":  "F21650F6FC8CE7D1977AB48FF0349AED20A71D0DBD722E591C313857E7B13554"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inflight.rs",
+                            "RepoLength":  7272,
+                            "RunnerLength":  6707,
+                            "RepoSha256":  "F12C9D6555F5031AD3F2755EA5F98241801D03C78925B2F8474ADE774FBE4C62",
+                            "RunnerSha256":  "A95F441C1DABF935CCEE4A44DF0083CD04ADBBA2D4C1BA31099392983DF30FCC"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/layout.rs",
+                            "RepoLength":  9896,
+                            "RunnerLength":  9852,
+                            "RepoSha256":  "6F91117BBCE74685F126A673BE97A15DB94AC111AB04D50D558D2D3E297EF121",
+                            "RunnerSha256":  "8C92113F66455B2B9F38F9C1CE1EDB9E1F13FB0CDD442716653DE7D3410BFD55"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/live_search.rs",
+                            "RepoLength":  4010,
+                            "RunnerLength":  3855,
+                            "RepoSha256":  "B1EA74092491D5507ACF2D874D78108D9CC2F41C1FC411D1D42677297B454E57",
+                            "RunnerSha256":  "FF9177235DE58A94B21697D5746DCF51D44C7D23D00B08EEA6295AD967C42029"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/live_view.rs",
+                            "RepoLength":  7829,
+                            "RunnerLength":  7035,
+                            "RepoSha256":  "EC05C01A8010C429CB20C0D1CB59B266D859F770A71115561DCE417D95ADAACB",
+                            "RunnerSha256":  "1D241C18C65C9823298ABE9E21980B03CB9D20B60E159ED6A163FFE981EA2B9B"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/local_image.rs",
+                            "RepoLength":  6308,
+                            "RunnerLength":  5989,
+                            "RepoSha256":  "0B977DF2B181B288735A087DB7E3741EB0361BBC7EA496A74EC3D6869C6C5E5E",
+                            "RunnerSha256":  "404427FEEA723B06F3780ADE586E5DDFDAA51AABD6F500A8F12E263CBCAAB705"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/marker_actions.rs",
+                            "RepoLength":  10720,
+                            "RunnerLength":  10240,
+                            "RepoSha256":  "73C9C2060FCFC6A2776434146221A947B9542D9F6672FD57E63E8EAC8F865A44",
+                            "RunnerSha256":  "161FE1E215A54419C7AE080C381EB4E40313135D0CC62AC7145C0E56E6D3DE69"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/marker_events.rs",
+                            "RepoLength":  5449,
+                            "RunnerLength":  5381,
+                            "RepoSha256":  "7CFB42CC1C1F515E55DBAE661BC29C0649BDDEA0CE5C335EA9914775DA13A4DB",
+                            "RunnerSha256":  "B6979F9CB69214D85490C05A454A6E473791D97B4343FDE9A56EDB621BEFD5C3"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/notices.rs",
+                            "RepoLength":  5831,
+                            "RunnerLength":  5750,
+                            "RepoSha256":  "96FD8EF5E323B0798D7EA2E790DDA303EE22C9CC12B085504AC64F2CC675B6F7",
+                            "RunnerSha256":  "6345433A3BC4B02E0A4A2BA8EE143ED8869D0B7E5861377FA8793E327BCBED3E"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/packages.rs",
+                            "RepoLength":  10358,
+                            "RunnerLength":  9800,
+                            "RepoSha256":  "7E877C86C1B0D96A94F568A6855075F7F30814AB07A875EDBE5D7E0F31E49694",
+                            "RunnerSha256":  "787500C2BCBABAB08C15121A9F5492917B157654BECEC514C1A8A93D7B3BECBB"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/placement.rs",
+                            "RepoLength":  7979,
+                            "RunnerLength":  8057,
+                            "RepoSha256":  "BA89BD5DE0E7B29DFB451AA3B10DB7E440425906CD616AE15206EF0F1944EFC3",
+                            "RunnerSha256":  "02FD667AEABC1E3E0EAB83C3C89AC1654DCFD1EE58BB57472580D8C20675814D"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/preview.rs",
+                            "RepoLength":  4752,
+                            "RunnerLength":  4668,
+                            "RepoSha256":  "B5986AD8DA84971C33012701648E306CAF68A55BCD61B0A6A224CD5BF638A803",
+                            "RunnerSha256":  "7C3ABC03969CE52C5B56BF79C316D42E550BAF67C4E3265F9B0686E34AA99505"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/receipts.rs",
+                            "RepoLength":  5873,
+                            "RunnerLength":  5717,
+                            "RepoSha256":  "DA78012116E094EAF69C1CD4F2A4924AC0A3BAFF708F7DF3C9769E97247E1D86",
+                            "RunnerSha256":  "07707A1FB9317D63EE9D5F83F59E72B42F91ED5BA256D8A1D11B1BD950AA1EA6"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/recovery.rs",
+                            "RepoLength":  4826,
+                            "RunnerLength":  4282,
+                            "RepoSha256":  "057C280AA4DF203DA144EA249444A14C89969A51AC39A841DBACA21CCB15873E",
+                            "RunnerSha256":  "0139293B08347B957E5D300832C8389F67DAF8C1DE69E79C3A1157D6E1F45B25"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/reminders.rs",
+                            "RepoLength":  5794,
+                            "RunnerLength":  5317,
+                            "RepoSha256":  "A21AF20BB77D3B6B6DA933A89A252A5923577AA378FE8C2618A596E0FACBED83",
+                            "RunnerSha256":  "6B20CB5242356F89F7C2A7B05375DE8CE10A7D48E2CCF2ECA405EF7587DCAA94"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/remote_boundary.rs",
+                            "RepoLength":  6073,
+                            "RunnerLength":  6056,
+                            "RepoSha256":  "C2CCC54FD9F9A0AE39A39556CAA11B48C8CD09A001AEB3A3A3494B6F7E80AA48",
+                            "RunnerSha256":  "741AB5893CD476764AB1073E9CAEBC6B0511368FC4C8B7867B7F9FBBE6875055"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/revoke.rs",
+                            "RepoLength":  4130,
+                            "RunnerLength":  4031,
+                            "RepoSha256":  "3258764CA4FE88DE18D3CC8D3B13E1F7F3F3537BF8CD32C9F74AD0FEC287F2F3",
+                            "RunnerSha256":  "B0BE371941E09E6DAE209953893AC5328FD69F99CD76663EB6F2EC3A34DA41A5"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/seeking.rs",
+                            "RepoLength":  7187,
+                            "RunnerLength":  7002,
+                            "RepoSha256":  "0B29244211F6205D4805AD9B0FBFB024DB091F6EDEBB90641537722695200313",
+                            "RunnerSha256":  "F24359B232E34516599F3602BA3F0884D392B15F9E6F7426C454B879AD0F7234"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/selection.rs",
+                            "RepoLength":  7343,
+                            "RunnerLength":  7280,
+                            "RepoSha256":  "3A90432067CB4E1AA3A9C5EBAD73BD20E14B34527AE0F6A506CEF4D6AC975B91",
+                            "RunnerSha256":  "5088496F9AB9ED1C214D97D3CC6E378E4375395A62AAC6F4537292ABFCC78C40"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/shell_state.rs",
+                            "RepoLength":  3519,
+                            "RunnerLength":  3441,
+                            "RepoSha256":  "25C915C195B75D4F54C7C30F5A6A84B41952358F11357B333EFCCE7BBFB8168F",
+                            "RunnerSha256":  "FA258CE34B68B5DECE90E30E10DB82F68956757A3CDF94403FFA2D1C1DB37EB4"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/sources.rs",
+                            "RepoLength":  11899,
+                            "RunnerLength":  11744,
+                            "RepoSha256":  "90E1AA70EEE0EC9A678842C80EE6081A05A6A699015C236EEC9759496382F989",
+                            "RunnerSha256":  "0FE3FA7189982FBD01DE4FD90767A40ACDE26405AD35FEE6D1B78115BAF20790"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/startup_switch.rs",
+                            "RepoLength":  4359,
+                            "RunnerLength":  4257,
+                            "RepoSha256":  "8383F46F02B123A8032730B82ED3B992A8D58D86843CFE75041F4ACBEF480361",
+                            "RunnerSha256":  "329BBAAD11970C737B6894712D3B7D1AD5936E182E0CCABA2DA70C370EEC7FD9"
+                        },
+                        {
+                            "Path":  "native/tests/download.rs",
+                            "RepoLength":  19768,
+                            "RunnerLength":  19804,
+                            "RepoSha256":  "7209B0CBD1553CE374462701ED32CC2747B6AE4B2A9BA306DBFF1EB8619CF067",
+                            "RunnerSha256":  "B308CCEEA226FCA426C0DB5E218695CE37E2B14811A5B535979801F525F976DB"
+                        },
+                        {
+                            "Path":  "native/tests/interrupted/mod.rs",
+                            "RepoLength":  5700,
+                            "RunnerLength":  4388,
+                            "RepoSha256":  "997F4D1434716685308593F420A2BEA00D6CDAD3F27FD029893F935AD6229E2D",
+                            "RunnerSha256":  "453D85C7153507B8F31B76173B65326FF9FC18424322D3CAD895701926C2982B"
+                        },
+                        {
+                            "Path":  "native/tests/receipts/mod.rs",
+                            "RepoLength":  10068,
+                            "RunnerLength":  9309,
+                            "RepoSha256":  "BB47AA7E99C01F771B56B2F4B956938B8C43AA0BAFAB6B222833F6DB284C9A77",
+                            "RunnerSha256":  "1199087927F42DA70979A10CA67917F1C78FA31358F34A88585D9A0A4033FFD8"
+                        },
+                        {
+                            "Path":  "native/tests/static_formats.rs",
+                            "RepoLength":  7804,
+                            "RunnerLength":  5171,
+                            "RepoSha256":  "D95516E1F86220FA3FB2BEADF405424D118E31D3550AD1DCDA4D3DC587B64F0F",
+                            "RunnerSha256":  "A61C865781AC946DD68E2DF7FF89D433FBF37867DF68D1F8D64D9A069C632F5F"
+                        },
+                        {
+                            "Path":  "native/tests/storage.rs",
+                            "RepoLength":  16100,
+                            "RunnerLength":  15549,
+                            "RepoSha256":  "C61C65FB6197A0DD1910BE5E2BD80E5B9FADC4952D4FF5C62FAB2862C2D1C138",
+                            "RunnerSha256":  "912CD1FDD991DDB44CD35802B46F5EBADACB91140D677CB47C3DE4130E3F7435"
+                        }
+                    ],
+    "CopiedCount":  51,
+    "AddedCount":  0,
+    "HashUpdatedCount":  51,
+    "UnchangedCount":  0,
+    "ListedSizeMismatchCount":  0,
+    "PostSyncRunnerCount":  308,
+    "PostSyncMismatchCount":  0,
+    "PostSyncMismatch":  [
+
+                         ],
+    "FullManifest":  {
+                         "Path":  "artifacts/refactor/pure-rust-parity/astra-b47/native-manifest.txt",
+                         "Count":  308,
+                         "MissingCount":  0,
+                         "ExtrasCount":  0,
+                         "SizeMismatchCount":  0,
+                         "HashMismatchCount":  0,
+                         "Missing":  [
+
+                                     ],
+                         "Extras":  [
+
+                                    ],
+                         "SizeMismatch":  [
+
+                                          ],
+                         "HashMismatch":  [
+
+                                          ]
+                     },
+    "Files":  [
+                  {
+                      "Path":  "native/tests/contracts/accounts.rs",
+                      "ListedSize":  6781,
+                      "SourceLength":  6781,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  6334,
+                      "AfterLength":  6781,
+                      "BeforeSha256":  "368E7FCE2E4E20AADE5538A836711E1A546C8ADD89FBA43EF33A57F64B2CFAE2",
+                      "AfterSha256":  "EAD16331104366889D7D7A2CD38CE96D14B3059C33ED7152FA8F3B4BFDCC6FD8",
+                      "SourceSha256":  "EAD16331104366889D7D7A2CD38CE96D14B3059C33ED7152FA8F3B4BFDCC6FD8"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/artists.rs",
+                      "ListedSize":  7809,
+                      "SourceLength":  7809,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  7324,
+                      "AfterLength":  7809,
+                      "BeforeSha256":  "A97F5D2834BBFED485B29C389638037082AB0366BCB8457E04653DA48E493B53",
+                      "AfterSha256":  "48E6C14B71A960ED017234577E1231A60CE701F06938D7359D295DB8605188EB",
+                      "SourceSha256":  "48E6C14B71A960ED017234577E1231A60CE701F06938D7359D295DB8605188EB"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/notices.rs",
+                      "ListedSize":  5831,
+                      "SourceLength":  5831,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  5750,
+                      "AfterLength":  5831,
+                      "BeforeSha256":  "6345433A3BC4B02E0A4A2BA8EE143ED8869D0B7E5861377FA8793E327BCBED3E",
+                      "AfterSha256":  "96FD8EF5E323B0798D7EA2E790DDA303EE22C9CC12B085504AC64F2CC675B6F7",
+                      "SourceSha256":  "96FD8EF5E323B0798D7EA2E790DDA303EE22C9CC12B085504AC64F2CC675B6F7"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/packages.rs",
+                      "ListedSize":  10358,
+                      "SourceLength":  10358,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  9800,
+                      "AfterLength":  10358,
+                      "BeforeSha256":  "787500C2BCBABAB08C15121A9F5492917B157654BECEC514C1A8A93D7B3BECBB",
+                      "AfterSha256":  "7E877C86C1B0D96A94F568A6855075F7F30814AB07A875EDBE5D7E0F31E49694",
+                      "SourceSha256":  "7E877C86C1B0D96A94F568A6855075F7F30814AB07A875EDBE5D7E0F31E49694"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/preview.rs",
+                      "ListedSize":  4752,
+                      "SourceLength":  4752,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  4668,
+                      "AfterLength":  4752,
+                      "BeforeSha256":  "7C3ABC03969CE52C5B56BF79C316D42E550BAF67C4E3265F9B0686E34AA99505",
+                      "AfterSha256":  "B5986AD8DA84971C33012701648E306CAF68A55BCD61B0A6A224CD5BF638A803",
+                      "SourceSha256":  "B5986AD8DA84971C33012701648E306CAF68A55BCD61B0A6A224CD5BF638A803"
+                  },
+                  {
+                      "Path":  "native/tests/download.rs",
+                      "ListedSize":  19768,
+                      "SourceLength":  19768,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  19804,
+                      "AfterLength":  19768,
+                      "BeforeSha256":  "B308CCEEA226FCA426C0DB5E218695CE37E2B14811A5B535979801F525F976DB",
+                      "AfterSha256":  "7209B0CBD1553CE374462701ED32CC2747B6AE4B2A9BA306DBFF1EB8619CF067",
+                      "SourceSha256":  "7209B0CBD1553CE374462701ED32CC2747B6AE4B2A9BA306DBFF1EB8619CF067"
+                  },
+                  {
+                      "Path":  "native/tests/static_formats.rs",
+                      "ListedSize":  7804,
+                      "SourceLength":  7804,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  5171,
+                      "AfterLength":  7804,
+                      "BeforeSha256":  "A61C865781AC946DD68E2DF7FF89D433FBF37867DF68D1F8D64D9A069C632F5F",
+                      "AfterSha256":  "D95516E1F86220FA3FB2BEADF405424D118E31D3550AD1DCDA4D3DC587B64F0F",
+                      "SourceSha256":  "D95516E1F86220FA3FB2BEADF405424D118E31D3550AD1DCDA4D3DC587B64F0F"
+                  },
+                  {
+                      "Path":  "native/tests/storage.rs",
+                      "ListedSize":  16100,
+                      "SourceLength":  16100,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  15549,
+                      "AfterLength":  16100,
+                      "BeforeSha256":  "912CD1FDD991DDB44CD35802B46F5EBADACB91140D677CB47C3DE4130E3F7435",
+                      "AfterSha256":  "C61C65FB6197A0DD1910BE5E2BD80E5B9FADC4952D4FF5C62FAB2862C2D1C138",
+                      "SourceSha256":  "C61C65FB6197A0DD1910BE5E2BD80E5B9FADC4952D4FF5C62FAB2862C2D1C138"
+                  },
+                  {
+                      "Path":  "native/tests/archive/mod.rs",
+                      "ListedSize":  10729,
+                      "SourceLength":  10729,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  9972,
+                      "AfterLength":  10729,
+                      "BeforeSha256":  "C0CFDBEB680BBDA3C797999221173F070CA35C1D0BED7AFD1853E92AEF8E6636",
+                      "AfterSha256":  "3C3555D2FF6FEC724876F6FF857656FCD2934A17A70EA69AF4C634C20842300E",
+                      "SourceSha256":  "3C3555D2FF6FEC724876F6FF857656FCD2934A17A70EA69AF4C634C20842300E"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/decisions.rs",
+                      "ListedSize":  8438,
+                      "SourceLength":  8438,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  8081,
+                      "AfterLength":  8438,
+                      "BeforeSha256":  "8FFFD16294A5122B2D04B1FF3171A94511556D4FB61CCBE97CF70C97AA53929D",
+                      "AfterSha256":  "36AE9D0E6A37DF9D70AF2BC58BC74E6F844A732822F7FBF719852CCDC7DA0DFE",
+                      "SourceSha256":  "36AE9D0E6A37DF9D70AF2BC58BC74E6F844A732822F7FBF719852CCDC7DA0DFE"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/reminders.rs",
+                      "ListedSize":  5794,
+                      "SourceLength":  5794,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  5317,
+                      "AfterLength":  5794,
+                      "BeforeSha256":  "6B20CB5242356F89F7C2A7B05375DE8CE10A7D48E2CCF2ECA405EF7587DCAA94",
+                      "AfterSha256":  "A21AF20BB77D3B6B6DA933A89A252A5923577AA378FE8C2618A596E0FACBED83",
+                      "SourceSha256":  "A21AF20BB77D3B6B6DA933A89A252A5923577AA378FE8C2618A596E0FACBED83"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/focus.rs",
+                      "ListedSize":  8060,
+                      "SourceLength":  8060,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  7675,
+                      "AfterLength":  8060,
+                      "BeforeSha256":  "F4B1A6FD32442748B5654D71150ED09E662BF22EBD31877345BEB416C442485F",
+                      "AfterSha256":  "B03DB9C18AC8030AE4280A5D93BDF478B32171DC0E2ABE039FE239A194140586",
+                      "SourceSha256":  "B03DB9C18AC8030AE4280A5D93BDF478B32171DC0E2ABE039FE239A194140586"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/sources.rs",
+                      "ListedSize":  11899,
+                      "SourceLength":  11899,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  11744,
+                      "AfterLength":  11899,
+                      "BeforeSha256":  "0FE3FA7189982FBD01DE4FD90767A40ACDE26405AD35FEE6D1B78115BAF20790",
+                      "AfterSha256":  "90E1AA70EEE0EC9A678842C80EE6081A05A6A699015C236EEC9759496382F989",
+                      "SourceSha256":  "90E1AA70EEE0EC9A678842C80EE6081A05A6A699015C236EEC9759496382F989"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/albums.rs",
+                      "ListedSize":  12735,
+                      "SourceLength":  12735,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  12181,
+                      "AfterLength":  12735,
+                      "BeforeSha256":  "EFFF5BFD3BDC22BD81131D7AA4D19627F2408BF465BF26B5476BB0BC3F91EA0B",
+                      "AfterSha256":  "B89A24A2BEFEBA21ED120067EE7507AB90FB7C3B7BD19C0BE6F54AC60C14C05D",
+                      "SourceSha256":  "B89A24A2BEFEBA21ED120067EE7507AB90FB7C3B7BD19C0BE6F54AC60C14C05D"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/barrier.rs",
+                      "ListedSize":  8126,
+                      "SourceLength":  8126,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  7886,
+                      "AfterLength":  8126,
+                      "BeforeSha256":  "93ED61F4A904117DBA31BCA8CA94068E53289E561A9A5CEDBAB19406992AA7C5",
+                      "AfterSha256":  "AF3C8B2FC4697A46B8CA6DE3A5D45BFD74F4AE455710434E1B5DE6D41368CC8B",
+                      "SourceSha256":  "AF3C8B2FC4697A46B8CA6DE3A5D45BFD74F4AE455710434E1B5DE6D41368CC8B"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/chronology.rs",
+                      "ListedSize":  7741,
+                      "SourceLength":  7741,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  7458,
+                      "AfterLength":  7741,
+                      "BeforeSha256":  "DB096D5AE02757457BE8106BFC25D29543D9DA256EAA841D04DA4E2746E254CB",
+                      "AfterSha256":  "E0486A8BD80B1D329E5FE27F8D764F108829179CE56CC6F07E3FC2DB469DE746",
+                      "SourceSha256":  "E0486A8BD80B1D329E5FE27F8D764F108829179CE56CC6F07E3FC2DB469DE746"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/continuations.rs",
+                      "ListedSize":  9816,
+                      "SourceLength":  9816,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  9452,
+                      "AfterLength":  9816,
+                      "BeforeSha256":  "1802700D7CFD02F4B94D017E587B9515F4579F3F6E21B8BCB63AB0BB72C2C396",
+                      "AfterSha256":  "1372F93C8340535296840020634A630F10FF0629C100F2A62BB4DE7F0DF4CD1A",
+                      "SourceSha256":  "1372F93C8340535296840020634A630F10FF0629C100F2A62BB4DE7F0DF4CD1A"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/gestures.rs",
+                      "ListedSize":  4940,
+                      "SourceLength":  4940,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  4914,
+                      "AfterLength":  4940,
+                      "BeforeSha256":  "C30D397C1E5322F3C46CA6FE7EB745A42F49B634D91134B6EA82580747B0C2AA",
+                      "AfterSha256":  "05B814C46A80B0CF7395DA6D3A06486A39BF9330BD0DFBCBDF6C527072972D86",
+                      "SourceSha256":  "05B814C46A80B0CF7395DA6D3A06486A39BF9330BD0DFBCBDF6C527072972D86"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/hd.rs",
+                      "ListedSize":  9393,
+                      "SourceLength":  9393,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  8654,
+                      "AfterLength":  9393,
+                      "BeforeSha256":  "6DCE2A7715E3062083FDDAEE12B492FD7AD4416C87868FC8AAB2DED9150E5082",
+                      "AfterSha256":  "8A41591FADF310F888E9B037536093852A2BA7CF211E97C8453399CEE359FE72",
+                      "SourceSha256":  "8A41591FADF310F888E9B037536093852A2BA7CF211E97C8453399CEE359FE72"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/identity.rs",
+                      "ListedSize":  19662,
+                      "SourceLength":  19662,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  19616,
+                      "AfterLength":  19662,
+                      "BeforeSha256":  "F21650F6FC8CE7D1977AB48FF0349AED20A71D0DBD722E591C313857E7B13554",
+                      "AfterSha256":  "2A229FC20BF9144C4F688492DF80CD0F4F6CAECDF8F3595BA093D8C74576108A",
+                      "SourceSha256":  "2A229FC20BF9144C4F688492DF80CD0F4F6CAECDF8F3595BA093D8C74576108A"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/arrivals.rs",
+                      "ListedSize":  6818,
+                      "SourceLength":  6818,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  6636,
+                      "AfterLength":  6818,
+                      "BeforeSha256":  "60CF9BC4FF000A4D6CEC5522695C0186195B91B4F61DDB7CFD03C4ADA8950734",
+                      "AfterSha256":  "574EB4E1D744BC61FA684F8087B546E43DD9D1587107EB1604A451B7CDAFCCD4",
+                      "SourceSha256":  "574EB4E1D744BC61FA684F8087B546E43DD9D1587107EB1604A451B7CDAFCCD4"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/dimensions.rs",
+                      "ListedSize":  6754,
+                      "SourceLength":  6754,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  6664,
+                      "AfterLength":  6754,
+                      "BeforeSha256":  "26A9CB88503C7067F68C1D5988BB613762198C9F1CE810B97A575CCE63EE0564",
+                      "AfterSha256":  "2653337B04A27992DB7E43345EAA77991A3BD0C5301AA80C3D6DFF37B4C33097",
+                      "SourceSha256":  "2653337B04A27992DB7E43345EAA77991A3BD0C5301AA80C3D6DFF37B4C33097"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/placement.rs",
+                      "ListedSize":  7979,
+                      "SourceLength":  7979,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  8057,
+                      "AfterLength":  7979,
+                      "BeforeSha256":  "02FD667AEABC1E3E0EAB83C3C89AC1654DCFD1EE58BB57472580D8C20675814D",
+                      "AfterSha256":  "BA89BD5DE0E7B29DFB451AA3B10DB7E440425906CD616AE15206EF0F1944EFC3",
+                      "SourceSha256":  "BA89BD5DE0E7B29DFB451AA3B10DB7E440425906CD616AE15206EF0F1944EFC3"
+                  },
+                  {
+                      "Path":  "native/tests/receipts/mod.rs",
+                      "ListedSize":  10068,
+                      "SourceLength":  10068,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  9309,
+                      "AfterLength":  10068,
+                      "BeforeSha256":  "1199087927F42DA70979A10CA67917F1C78FA31358F34A88585D9A0A4033FFD8",
+                      "AfterSha256":  "BB47AA7E99C01F771B56B2F4B956938B8C43AA0BAFAB6B222833F6DB284C9A77",
+                      "SourceSha256":  "BB47AA7E99C01F771B56B2F4B956938B8C43AA0BAFAB6B222833F6DB284C9A77"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/blocklist.rs",
+                      "ListedSize":  4281,
+                      "SourceLength":  4281,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  4093,
+                      "AfterLength":  4281,
+                      "BeforeSha256":  "B17B3063DC9EDCCBCD13FEDE5C91CD60F5633BC8F69879569C8A5080043CD98C",
+                      "AfterSha256":  "1E94A36487BB9FA4F193B22BBB9E34BB0FC477DE8336E38CEE0BA0EB44603AAC",
+                      "SourceSha256":  "1E94A36487BB9FA4F193B22BBB9E34BB0FC477DE8336E38CEE0BA0EB44603AAC"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/groups.rs",
+                      "ListedSize":  5771,
+                      "SourceLength":  5771,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  5690,
+                      "AfterLength":  5771,
+                      "BeforeSha256":  "9A8C7A5311021C0EAD3A0CBA0553D68338EEBE357704AAD4FD4F12B13A0DFF80",
+                      "AfterSha256":  "47C6FFEDB2E6ECBF2AA4244E3402F42C320B0321A749EB509DB3EB54ABFEB12C",
+                      "SourceSha256":  "47C6FFEDB2E6ECBF2AA4244E3402F42C320B0321A749EB509DB3EB54ABFEB12C"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/selection.rs",
+                      "ListedSize":  7343,
+                      "SourceLength":  7343,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  7280,
+                      "AfterLength":  7343,
+                      "BeforeSha256":  "5088496F9AB9ED1C214D97D3CC6E378E4375395A62AAC6F4537292ABFCC78C40",
+                      "AfterSha256":  "3A90432067CB4E1AA3A9C5EBAD73BD20E14B34527AE0F6A506CEF4D6AC975B91",
+                      "SourceSha256":  "3A90432067CB4E1AA3A9C5EBAD73BD20E14B34527AE0F6A506CEF4D6AC975B91"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/clipboard.rs",
+                      "ListedSize":  3259,
+                      "SourceLength":  3259,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  3087,
+                      "AfterLength":  3259,
+                      "BeforeSha256":  "9C0DCE97DFDCB4D07881D0D9F33AE9D12FD688E928313BB1CDC052EBCBE62FF7",
+                      "AfterSha256":  "09EF3F4CBD384D13F43C9CB8AA841E14CDA5E9B56CE719B12B9FCE30552422CA",
+                      "SourceSha256":  "09EF3F4CBD384D13F43C9CB8AA841E14CDA5E9B56CE719B12B9FCE30552422CA"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/closure.rs",
+                      "ListedSize":  7445,
+                      "SourceLength":  7445,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  7131,
+                      "AfterLength":  7445,
+                      "BeforeSha256":  "8DF3142B461DF2E958AE8F033F0C56C895D988EC5BC4CD897FCFA02CAA9A26A6",
+                      "AfterSha256":  "FB8D632E122FB9E0626C2D5EA7836BCE6D9B450C196986AADB10EB32AE27C4A9",
+                      "SourceSha256":  "FB8D632E122FB9E0626C2D5EA7836BCE6D9B450C196986AADB10EB32AE27C4A9"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/dpy.rs",
+                      "ListedSize":  9159,
+                      "SourceLength":  9159,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  8951,
+                      "AfterLength":  9159,
+                      "BeforeSha256":  "CFED0613DA5C84C59F37471516115CDF66096D0B309A26ECE3DE316064FB6263",
+                      "AfterSha256":  "9C350459AE618E9F3D249DEF7FEA12CFC5BD5D23BD1CC62EABB80523E54306BD",
+                      "SourceSha256":  "9C350459AE618E9F3D249DEF7FEA12CFC5BD5D23BD1CC62EABB80523E54306BD"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/local_image.rs",
+                      "ListedSize":  6308,
+                      "SourceLength":  6308,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  5989,
+                      "AfterLength":  6308,
+                      "BeforeSha256":  "404427FEEA723B06F3780ADE586E5DDFDAA51AABD6F500A8F12E263CBCAAB705",
+                      "AfterSha256":  "0B977DF2B181B288735A087DB7E3741EB0361BBC7EA496A74EC3D6869C6C5E5E",
+                      "SourceSha256":  "0B977DF2B181B288735A087DB7E3741EB0361BBC7EA496A74EC3D6869C6C5E5E"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/columns.rs",
+                      "ListedSize":  5570,
+                      "SourceLength":  5570,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  4788,
+                      "AfterLength":  5570,
+                      "BeforeSha256":  "5EEFB77862C654AD5D5B29C15E366AEBE2ACEFE85CA21A20FED271EE20145943",
+                      "AfterSha256":  "2CEA4A5380B21A830835B12BF89A8268B82075027BA1BB01368EF4DA126D5A34",
+                      "SourceSha256":  "2CEA4A5380B21A830835B12BF89A8268B82075027BA1BB01368EF4DA126D5A34"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/display.rs",
+                      "ListedSize":  3123,
+                      "SourceLength":  3123,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  2763,
+                      "AfterLength":  3123,
+                      "BeforeSha256":  "9E9793F4F56FDA6ACAE61CBC3C182D95E64A2D9C2F2F31BD81C8B566D3476C28",
+                      "AfterSha256":  "CD7CDF50B82F90967ABFF5B35C341E5CC29369101CC09BE2418C8FBE149E49F9",
+                      "SourceSha256":  "CD7CDF50B82F90967ABFF5B35C341E5CC29369101CC09BE2418C8FBE149E49F9"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/receipts.rs",
+                      "ListedSize":  5873,
+                      "SourceLength":  5873,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  5717,
+                      "AfterLength":  5873,
+                      "BeforeSha256":  "07707A1FB9317D63EE9D5F83F59E72B42F91ED5BA256D8A1D11B1BD950AA1EA6",
+                      "AfterSha256":  "DA78012116E094EAF69C1CD4F2A4924AC0A3BAFF708F7DF3C9769E97247E1D86",
+                      "SourceSha256":  "DA78012116E094EAF69C1CD4F2A4924AC0A3BAFF708F7DF3C9769E97247E1D86"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/folding.rs",
+                      "ListedSize":  6790,
+                      "SourceLength":  6790,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  6307,
+                      "AfterLength":  6790,
+                      "BeforeSha256":  "3B689C772D6D2332C5A0B1BB2BD2B7188C4339184D3CE9ED4A37EC7ADCE7A610",
+                      "AfterSha256":  "072B16E5BB617B23CE3D1E482514F1DC545514DD48B319DDCBA8915E43C74B6E",
+                      "SourceSha256":  "072B16E5BB617B23CE3D1E482514F1DC545514DD48B319DDCBA8915E43C74B6E"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/live_view.rs",
+                      "ListedSize":  7829,
+                      "SourceLength":  7829,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  7035,
+                      "AfterLength":  7829,
+                      "BeforeSha256":  "1D241C18C65C9823298ABE9E21980B03CB9D20B60E159ED6A163FFE981EA2B9B",
+                      "AfterSha256":  "EC05C01A8010C429CB20C0D1CB59B266D859F770A71115561DCE417D95ADAACB",
+                      "SourceSha256":  "EC05C01A8010C429CB20C0D1CB59B266D859F770A71115561DCE417D95ADAACB"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/seeking.rs",
+                      "ListedSize":  7187,
+                      "SourceLength":  7187,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  7002,
+                      "AfterLength":  7187,
+                      "BeforeSha256":  "F24359B232E34516599F3602BA3F0884D392B15F9E6F7426C454B879AD0F7234",
+                      "AfterSha256":  "0B29244211F6205D4805AD9B0FBFB024DB091F6EDEBB90641537722695200313",
+                      "SourceSha256":  "0B29244211F6205D4805AD9B0FBFB024DB091F6EDEBB90641537722695200313"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/append.rs",
+                      "ListedSize":  3961,
+                      "SourceLength":  3961,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  3821,
+                      "AfterLength":  3961,
+                      "BeforeSha256":  "9F39E962D70A27143CC3F68E371A225291C6F270B65A1D4A30C3EA1EBF732C99",
+                      "AfterSha256":  "451EFC6A7F91D03B75FA36E68440A2927D78F11C33DCAC2112734C51514CF9A5",
+                      "SourceSha256":  "451EFC6A7F91D03B75FA36E68440A2927D78F11C33DCAC2112734C51514CF9A5"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/frozen_views.rs",
+                      "ListedSize":  4182,
+                      "SourceLength":  4182,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  3847,
+                      "AfterLength":  4182,
+                      "BeforeSha256":  "6B2B7502A6242C5D5ED35AB3D3973240C6737CD2E7ADAFFD00BBD2D82E9D4B65",
+                      "AfterSha256":  "85B0ECBA1450AF4B77E824F9825012265A2D3FCF527A5D934D69585E9C224982",
+                      "SourceSha256":  "85B0ECBA1450AF4B77E824F9825012265A2D3FCF527A5D934D69585E9C224982"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inflight.rs",
+                      "ListedSize":  7272,
+                      "SourceLength":  7272,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  6707,
+                      "AfterLength":  7272,
+                      "BeforeSha256":  "A95F441C1DABF935CCEE4A44DF0083CD04ADBBA2D4C1BA31099392983DF30FCC",
+                      "AfterSha256":  "F12C9D6555F5031AD3F2755EA5F98241801D03C78925B2F8474ADE774FBE4C62",
+                      "SourceSha256":  "F12C9D6555F5031AD3F2755EA5F98241801D03C78925B2F8474ADE774FBE4C62"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/marker_events.rs",
+                      "ListedSize":  5449,
+                      "SourceLength":  5449,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  5381,
+                      "AfterLength":  5449,
+                      "BeforeSha256":  "B6979F9CB69214D85490C05A454A6E473791D97B4343FDE9A56EDB621BEFD5C3",
+                      "AfterSha256":  "7CFB42CC1C1F515E55DBAE661BC29C0649BDDEA0CE5C335EA9914775DA13A4DB",
+                      "SourceSha256":  "7CFB42CC1C1F515E55DBAE661BC29C0649BDDEA0CE5C335EA9914775DA13A4DB"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/shell_state.rs",
+                      "ListedSize":  3519,
+                      "SourceLength":  3519,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  3441,
+                      "AfterLength":  3519,
+                      "BeforeSha256":  "FA258CE34B68B5DECE90E30E10DB82F68956757A3CDF94403FFA2D1C1DB37EB4",
+                      "AfterSha256":  "25C915C195B75D4F54C7C30F5A6A84B41952358F11357B333EFCCE7BBFB8168F",
+                      "SourceSha256":  "25C915C195B75D4F54C7C30F5A6A84B41952358F11357B333EFCCE7BBFB8168F"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/marker_actions.rs",
+                      "ListedSize":  10720,
+                      "SourceLength":  10720,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  10240,
+                      "AfterLength":  10720,
+                      "BeforeSha256":  "161FE1E215A54419C7AE080C381EB4E40313135D0CC62AC7145C0E56E6D3DE69",
+                      "AfterSha256":  "73C9C2060FCFC6A2776434146221A947B9542D9F6672FD57E63E8EAC8F865A44",
+                      "SourceSha256":  "73C9C2060FCFC6A2776434146221A947B9542D9F6672FD57E63E8EAC8F865A44"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/recovery.rs",
+                      "ListedSize":  4826,
+                      "SourceLength":  4826,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  4282,
+                      "AfterLength":  4826,
+                      "BeforeSha256":  "0139293B08347B957E5D300832C8389F67DAF8C1DE69E79C3A1157D6E1F45B25",
+                      "AfterSha256":  "057C280AA4DF203DA144EA249444A14C89969A51AC39A841DBACA21CCB15873E",
+                      "SourceSha256":  "057C280AA4DF203DA144EA249444A14C89969A51AC39A841DBACA21CCB15873E"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/revoke.rs",
+                      "ListedSize":  4130,
+                      "SourceLength":  4130,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  4031,
+                      "AfterLength":  4130,
+                      "BeforeSha256":  "B0BE371941E09E6DAE209953893AC5328FD69F99CD76663EB6F2EC3A34DA41A5",
+                      "AfterSha256":  "3258764CA4FE88DE18D3CC8D3B13E1F7F3F3537BF8CD32C9F74AD0FEC287F2F3",
+                      "SourceSha256":  "3258764CA4FE88DE18D3CC8D3B13E1F7F3F3537BF8CD32C9F74AD0FEC287F2F3"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog_restart.rs",
+                      "ListedSize":  10941,
+                      "SourceLength":  10941,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  10772,
+                      "AfterLength":  10941,
+                      "BeforeSha256":  "5B07251885EFC3E40F512E343FFB40E8F289658FBCFF47E7A8D30D645B9F9D5B",
+                      "AfterSha256":  "907851DBA5347BACC988FA72A0F48D46BB28BE16A8D2449EC919E4D35FA3768F",
+                      "SourceSha256":  "907851DBA5347BACC988FA72A0F48D46BB28BE16A8D2449EC919E4D35FA3768F"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/remote_boundary.rs",
+                      "ListedSize":  6073,
+                      "SourceLength":  6073,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  6056,
+                      "AfterLength":  6073,
+                      "BeforeSha256":  "741AB5893CD476764AB1073E9CAEBC6B0511368FC4C8B7867B7F9FBBE6875055",
+                      "AfterSha256":  "C2CCC54FD9F9A0AE39A39556CAA11B48C8CD09A001AEB3A3A3494B6F7E80AA48",
+                      "SourceSha256":  "C2CCC54FD9F9A0AE39A39556CAA11B48C8CD09A001AEB3A3A3494B6F7E80AA48"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/startup_switch.rs",
+                      "ListedSize":  4359,
+                      "SourceLength":  4359,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  4257,
+                      "AfterLength":  4359,
+                      "BeforeSha256":  "329BBAAD11970C737B6894712D3B7D1AD5936E182E0CCABA2DA70C370EEC7FD9",
+                      "AfterSha256":  "8383F46F02B123A8032730B82ED3B992A8D58D86843CFE75041F4ACBEF480361",
+                      "SourceSha256":  "8383F46F02B123A8032730B82ED3B992A8D58D86843CFE75041F4ACBEF480361"
+                  },
+                  {
+                      "Path":  "native/tests/interrupted/mod.rs",
+                      "ListedSize":  5700,
+                      "SourceLength":  5700,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  4388,
+                      "AfterLength":  5700,
+                      "BeforeSha256":  "453D85C7153507B8F31B76173B65326FF9FC18424322D3CAD895701926C2982B",
+                      "AfterSha256":  "997F4D1434716685308593F420A2BEA00D6CDAD3F27FD029893F935AD6229E2D",
+                      "SourceSha256":  "997F4D1434716685308593F420A2BEA00D6CDAD3F27FD029893F935AD6229E2D"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/live_search.rs",
+                      "ListedSize":  4010,
+                      "SourceLength":  4010,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  3855,
+                      "AfterLength":  4010,
+                      "BeforeSha256":  "FF9177235DE58A94B21697D5746DCF51D44C7D23D00B08EEA6295AD967C42029",
+                      "AfterSha256":  "B1EA74092491D5507ACF2D874D78108D9CC2F41C1FC411D1D42677297B454E57",
+                      "SourceSha256":  "B1EA74092491D5507ACF2D874D78108D9CC2F41C1FC411D1D42677297B454E57"
+                  },
+                  {
+                      "Path":  "native/tests/contracts/layout.rs",
+                      "ListedSize":  9896,
+                      "SourceLength":  9896,
+                      "ListedSizeMatches":  true,
+                      "Type":  "hash",
+                      "BeforeLength":  9852,
+                      "AfterLength":  9896,
+                      "BeforeSha256":  "8C92113F66455B2B9F38F9C1CE1EDB9E1F13FB0CDD442716653DE7D3410BFD55",
+                      "AfterSha256":  "6F91117BBCE74685F126A673BE97A15DB94AC111AB04D50D558D2D3E297EF121",
+                      "SourceSha256":  "6F91117BBCE74685F126A673BE97A15DB94AC111AB04D50D558D2D3E297EF121"
+                  }
+              ]
+}

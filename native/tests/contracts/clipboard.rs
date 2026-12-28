@@ -102,13 +102,22 @@ fn an_empty_paste_does_not_erase_the_selection_or_block_the_next_edit() {
         &[
             SELECT,
             "paste=",
-            COPY,
-            "copied=old",
-            SELECT,
             "paste=rain",
+            COPY,
+            "copied=rain",
             SAVE,
         ],
         &["first=2 "],
+    );
+}
+
+#[test]
+fn an_empty_paste_preserves_the_selected_text() {
+    let d = library();
+    edit(
+        &d,
+        &[SELECT, "paste=", COPY, "copied=old", SAVE],
+        &["first=1 "],
     );
 }
 

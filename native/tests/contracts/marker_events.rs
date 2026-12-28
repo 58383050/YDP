@@ -12,7 +12,7 @@ fn attempt(root: &Path, id: i64, decision: i64, artist: i64, site: &str, status:
     );
 }
 
-fn pending(root: &Path, expected: &[(&str, &str)]) {
+pub(super) fn pending(root: &Path, expected: &[(&str, &str)]) {
     let data = feed(root);
     let cards = data["cards"].as_array().unwrap();
     if expected.is_empty() {
@@ -167,10 +167,12 @@ fn reading_multiple_details_does_not_submit_a_marker() {
 fn dismissing_the_drawer_does_not_trigger_an_implicit_retry() {
     let d = sample();
     attempt(d.path(), 1, 3, 1, "Y", "failed");
-    frame(
-        d.path(),
-        &["next", "click=1170,415", "visible=重要通知", "back"],
-        &["page=2/4 "],
-    );
+    unchanged(d.path(), || {
+        frame(
+            d.path(),
+            &["next", "click=1170,415", "visible=重要通知", "back"],
+            &["page=2/4 "],
+        );
+    });
     pending(d.path(), &[("1:Y", "failed")]);
 }

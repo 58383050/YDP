@@ -1,0 +1,467 @@
+﻿{
+    "CapturedAt":  "2026-12-28T11:29:37.7483954+08:00",
+    "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b47-20261228\\logs\\rust-test.stdout.log",
+    "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b47-20261228\\logs\\rust-test.stderr.log",
+    "SuiteCount":  19,
+    "Passed":  3241,
+    "Failed":  15,
+    "Ignored":  0,
+    "Measured":  0,
+    "Filtered":  0,
+    "Total":  3256,
+    "Status":  "FAIL",
+    "Suites":  [
+                   {
+                       "Suite":  "unittests src\\lib.rs",
+                       "Status":  "ok",
+                       "Declared":  0,
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  0
+                   },
+                   {
+                       "Suite":  "unittests src\\bin\\native-l0.rs",
+                       "Status":  "ok",
+                       "Declared":  0,
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  0
+                   },
+                   {
+                       "Suite":  "unittests src\\main.rs",
+                       "Status":  "ok",
+                       "Declared":  0,
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  0
+                   },
+                   {
+                       "Suite":  "tests\\authorization.rs",
+                       "Status":  "ok",
+                       "Declared":  3,
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  0.24
+                   },
+                   {
+                       "Suite":  "tests\\b45.rs",
+                       "Status":  "ok",
+                       "Declared":  35,
+                       "Passed":  35,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  5.41
+                   },
+                   {
+                       "Suite":  "tests\\combined.rs",
+                       "Status":  "ok",
+                       "Declared":  4,
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  2.11
+                   },
+                   {
+                       "Suite":  "tests\\crawl.rs",
+                       "Status":  "ok",
+                       "Declared":  10,
+                       "Passed":  10,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  4.9
+                   },
+                   {
+                       "Suite":  "tests\\crawl_catalog.rs",
+                       "Status":  "ok",
+                       "Declared":  6,
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  7.55
+                   },
+                   {
+                       "Suite":  "tests\\desktop.rs",
+                       "Status":  "ok",
+                       "Declared":  6,
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  1.93
+                   },
+                   {
+                       "Suite":  "tests\\download.rs",
+                       "Status":  "ok",
+                       "Declared":  96,
+                       "Passed":  96,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  13.57
+                   },
+                   {
+                       "Suite":  "tests\\gallery.rs",
+                       "Status":  "ok",
+                       "Declared":  15,
+                       "Passed":  15,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  3.64
+                   },
+                   {
+                       "Suite":  "tests\\gate.rs",
+                       "Status":  "ok",
+                       "Declared":  1,
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  0.12
+                   },
+                   {
+                       "Suite":  "tests\\latency.rs",
+                       "Status":  "ok",
+                       "Declared":  1,
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  19.25
+                   },
+                   {
+                       "Suite":  "tests\\ledger.rs",
+                       "Status":  "ok",
+                       "Declared":  884,
+                       "Passed":  884,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  16.58
+                   },
+                   {
+                       "Suite":  "tests\\login.rs",
+                       "Status":  "ok",
+                       "Declared":  3,
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  3.65
+                   },
+                   {
+                       "Suite":  "tests\\matrix.rs",
+                       "Status":  "ok",
+                       "Declared":  9,
+                       "Passed":  9,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  0.98
+                   },
+                   {
+                       "Suite":  "tests\\pairs_pixels.rs",
+                       "Status":  "ok",
+                       "Declared":  8,
+                       "Passed":  8,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  1.75
+                   },
+                   {
+                       "Suite":  "tests\\pairs_round.rs",
+                       "Status":  "ok",
+                       "Declared":  18,
+                       "Passed":  18,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  8.1
+                   },
+                   {
+                       "Suite":  "tests\\parity.rs",
+                       "Status":  "FAILED",
+                       "Declared":  2157,
+                       "Passed":  2142,
+                       "Failed":  15,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Seconds":  424.26
+                   }
+               ],
+    "FailedTestCount":  15,
+    "FailureDetails":  [
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::chronology::late_backfill_at_the_page_boundary_displaces_the_previous_last_item",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"没有可见控件 39 / 40\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5922816 uploads=40 offset=0 page=1/2 count=40 first=1 painted=true detail=2 similar=1 image=Y tags=Y original=false artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=1 visited=2 ",
+                                                 "peak=5922816 uploads=40 offset=0 page=1/2 count=40 first=1 painted=true detail=2 similar=1 image=Y tags=Y original=false artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=1 visited=2 ",
+                                                 "peak=5922816 uploads=40 offset=0 page=1/2 count=40 first=1 painted=true detail=2 similar=1 image=Y tags=Y original=false artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=1 visited=2 ",
+                                                 "peak=5922816 uploads=40 offset=0 page=1/2 count=40 first=1 painted=true detail=2 similar=1 image=Y tags=Y original=false artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=1 visited=2 ",
+                                                 "Error: \"没有可见控件 39 / 40\"",
+                                                 "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::display::showing_sizes_keeps_the_same_work_and_image_source_in_detail",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"没有可见控件 800x400\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Settings) fullscreen=false visible=20 visited=0 ",
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=20 visited=0 ",
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true detail=1 similar=2 image=Y tags=Y original=false artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=1 visited=1 ",
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true detail=2 similar=1 image=Y tags=Y original=false artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=1 visited=2 ",
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true detail=2 similar=1 image=Y tags=Y original=false artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=1 visited=2 ",
+                                                 "Error: \"没有可见控件 800x400\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::a_former_name_does_not_change_the_current_names_sort_key",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"意外显示 Studio 01\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10432512 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10432512 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10432512 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10432512 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"意外显示 Studio 01\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::a_bare_uid_can_show_two_owners_across_platforms",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"意外显示 Studio 01\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10457088 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10457088 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10457088 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10457088 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"意外显示 Studio 01\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::a_slash_inside_one_registered_alias_remains_searchable",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"意外显示 Studio 01\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10457088 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10457088 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10457088 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10457088 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"意外显示 Studio 01\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::alias_suffix_and_display_prefix_cannot_form_a_new_search_key",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"意外显示 Studio 01\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"意外显示 Studio 01\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::archived_uid_is_excluded_even_before_search_submission",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"意外显示 Studio 01\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10457088 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10457088 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10457088 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10457088 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"意外显示 Studio 01\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::case_folding_never_restores_a_falsified_alias",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"意外显示 Studio 01\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"意外显示 Studio 01\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::current_name_match_can_include_the_active_artist_on_page_two",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"控件 Studio 01 出现 2 次\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10469376 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10469376 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10469376 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10469376 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"控件 Studio 01 出现 2 次\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::display_name_requires_a_contiguous_fragment",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"意外显示 Studio 01\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"意外显示 Studio 01\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::leading_and_trailing_spaces_do_not_hide_the_alias",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"意外显示 Studio 01\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"意外显示 Studio 01\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::middle_of_mixed_script_alias_folds_only_the_latin_letters",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"意外显示 Studio 01\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"意外显示 Studio 01\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::qualified_uid_suppresses_the_other_platform_owner",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"意外显示 Studio 01\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"意外显示 Studio 01\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::same_alias_can_be_false_for_one_artist_and_valid_for_another",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"意外显示 Studio 01\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10432512 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10432512 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10432512 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10432512 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"意外显示 Studio 01\""
+                                             ]
+                           },
+                           {
+                               "Suite":  "tests\\parity.rs",
+                               "Test":  "contracts::live_search::uid_suffix_is_not_a_live_account_hit",
+                               "Location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "Errors":  [
+                                              "Error: \"意外显示 Studio 01\""
+                                          ],
+                               "LastLines":  [
+                                                 "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "peak=10481664 uploads=80 offset=0 page=2/4 count=40 first=44 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 ",
+                                                 "Error: \"意外显示 Studio 01\""
+                                             ]
+                           }
+                       ]
+}

@@ -79,6 +79,20 @@ fn evidence(ea: &str, pages: Option<i64>, other: i64, wide: bool, fault: &str) {
         assert_eq!(diagnostics(), log, "{ea}");
         assert_eq!(records(root,"history"), output, "{ea}");
         assert!(records(root,"unknown").is_empty(), "{ea}");
+        if !wide && let Some(n @ 10_000_000..) = pages {
+            // Candidate pages are not released works. Exercise the long integer
+            // separately as a known failure count, which the monitor does expose.
+            let absent = format!("absent={n} 件");
+            gui(root, &[screen, "crawl", "label=抓取成果", "visible=当前批次总览",
+                "visible=待核实", "visible=新收录图片页", "visible=0 件",
+                "visible=完整收录作品", "visible=部分收录作品", &absent]);
+            let fixture = seeded(&format!(
+                "INSERT INTO crawl_task(id,round_id,artist_id,status,created_at,updated_at,fail_count)
+                 VALUES(73,1,1,'failed_retryable',1,7,{n});"
+            ));
+            let exact = format!("unique=-   failed_retryable   1 项   失败 {n} 次");
+            gui(fixture.path(), &[screen, "crawl", &exact, "label=抓取任务", &exact]);
+        }
     });
     assert_eq!(paths.len(), 3, "{ea} {paths:?}");
     assert_eq!(paths[0], "/ajax/user/77/profile/all", "{ea}");

@@ -10,7 +10,13 @@ fn collection(last: u32, changes: &str) -> TempDir {
 
 // Walk the actual detail sequence. Checking just the first card misses split blocks.
 pub(super) fn order(dir: &TempDir, ids: &[u32]) {
-    let mut actions = vec!["open".to_owned()];
+    page_order(dir, 1, 1, ids);
+}
+
+fn page_order(dir: &TempDir, page: usize, total: usize, ids: &[u32]) {
+    let mut actions = vec!["next".to_owned(); page - 1];
+    actions.push("open".to_owned());
+    actions.push(format!("visible=1 / {}", ids.len()));
     for (i, id) in ids.iter().enumerate() {
         if i > 0 {
             actions.push("label=›".into());
@@ -22,7 +28,7 @@ pub(super) fn order(dir: &TempDir, ids: &[u32]) {
         dir.path(),
         &steps,
         &[
-            &format!("page=1/1 count={} first={} ", ids.len(), ids[0]),
+            &format!("page={page}/{total} count={} first={} ", ids.len(), ids[0]),
             &format!("visited={} ", ids.len()),
         ],
     );
@@ -212,24 +218,8 @@ fn a_qualified_block_cannot_split_at_the_fortieth_slot() {
         "UPDATE work_source SET posted_at=415 WHERE work_id=2;
         UPDATE similarity_cluster_member SET qualified_new=1 WHERE work_id=2;",
     );
-    frame(
-        dir.path(),
-        &["open", "visible=1 / 39"],
-        &["page=1/2 count=39 first=3 "],
-    );
-    frame(
-        dir.path(),
-        &[
-            "next",
-            "open",
-            "visible=Y 1",
-            "label=›",
-            "visible=Y 2",
-            "label=›",
-            "visible=Y 42",
-        ],
-        &["page=2/2 count=4 first=1 ", "detail=42 "],
-    );
+    page_order(&dir, 1, 2, &(3..=41).collect::<Vec<_>>());
+    page_order(&dir, 2, 2, &[1, 2, 42, 43]);
 }
 
 #[test]

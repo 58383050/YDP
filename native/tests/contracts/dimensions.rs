@@ -131,7 +131,13 @@ fn a_later_matching_version_of_the_same_post_supplies_the_detail_dimensions() {
     );
     frame(
         dir.path(),
-        &["open", "visible=Y 5", "visible=2000x900", "absent=769x2000"],
+        &[
+            "open",
+            "visible=Y 5",
+            "visible=2000x900",
+            "absent=769x2000",
+            "absent=2200x900",
+        ],
         &["count=1 first=5 ", "detail=5 "],
     );
 }

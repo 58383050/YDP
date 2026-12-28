@@ -138,6 +138,15 @@ fn confirming_a_candidate_removes_its_missing_source_and_disallows_reversal_by_r
             .success()
     );
     assert!(!reminders().as_array().unwrap().contains(&pixiv));
+    let db = Connection::open(root.join("sample.db")).unwrap();
+    let owners = db
+        .prepare("SELECT artist_id FROM account WHERE platform='P' AND account_uid='701'")
+        .unwrap()
+        .query_map([], |row| row.get::<_, i64>(0))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    assert_eq!(owners, [1]);
     assert_eq!(cards(root), json!([]));
 }
 

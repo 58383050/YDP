@@ -138,6 +138,8 @@ fn claim(ea: &str, pid: i64, source: &str, owner: i64, blocked: bool, download: 
         "{ea}"
     );
     if download {
+        let originals = root.join("originals");
+        let mut expected_files = file_list(&originals);
         let image = bytes.clone();
         let calls = transport::observe(
             move |_, _| (200, image.clone()),
@@ -149,11 +151,10 @@ fn claim(ea: &str, pid: i64, source: &str, owner: i64, blocked: bool, download: 
                     assert_eq!(out["status"], "completed", "{ea} {out}");
                     let path = out["fileRelPath"].as_str().unwrap();
                     assert!(path.starts_with(prefix), "{ea} {path}");
-                    assert_eq!(
-                        fs::read(root.join("originals").join(path)).unwrap(),
-                        bytes,
-                        "{ea}"
-                    );
+                    let target = originals.join(path);
+                    assert_eq!(fs::read(&target).unwrap(), bytes, "{ea}");
+                    assert!(expected_files.insert(target), "{ea} {path}");
+                    assert_eq!(file_list(&originals), expected_files, "{ea}");
                 }
             },
         );

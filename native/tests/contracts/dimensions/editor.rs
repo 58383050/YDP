@@ -8,14 +8,10 @@ pub(super) fn edit(d: &TempDir, actions: &[&str], expected: &[u32]) {
     let mut steps = PANEL.to_vec();
     steps.extend_from_slice(actions);
     steps.push(APPLY);
-    frame(
-        d.path(),
-        &steps,
-        &[
-            "panel=None",
-            &format!("page=1/1 count={} first={} ", expected.len(), expected[0]),
-        ],
-    );
+    let (summary, cards) = crate::contracts::layout::geometry(d.path(), &steps);
+    let page = format!("page=1/1 count={} first={} ", expected.len(), expected[0]);
+    assert!(summary.contains("panel=None") && summary.contains(&page), "{summary}");
+    assert_eq!(cards.iter().map(|card| card.id).collect::<Vec<_>>(), expected);
     order(d, expected);
 }
 

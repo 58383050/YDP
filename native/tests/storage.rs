@@ -323,10 +323,19 @@ fn mid_migration_ddl_failure_rolls_back_and_preserves_original_backup() -> Resul
         64
     );
     assert!(db.prepare("SELECT * FROM similarity_page").is_err());
-    assert!(safety.is_file());
+    let original = fs::read(&safety)?;
     db.execute_batch("DROP TABLE similarity_tile")?;
     assert!(migrate(&path, &safety).is_err());
+    assert_eq!(fs::read(&safety)?, original);
     migrate(&path, &dir.path().join("retry.db"))?;
+    assert_eq!(fs::read(&safety)?, original);
+    let rollback = dir.path().join("rollback.db");
+    restore(&safety, &rollback)?;
+    let restored = Connection::open(rollback)?;
+    assert_eq!(restored.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))?, "ok");
+    assert_eq!(restored.query_row("PRAGMA user_version", [], |r| r.get::<_, i32>(0))?, 64);
+    restored.prepare("SELECT conflict FROM similarity_tile")?;
+    assert!(!restored.table_exists(None, "similarity_page")?);
     Writer::open(&path)?.shutdown()
 }
 

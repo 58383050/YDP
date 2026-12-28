@@ -1,0 +1,15 @@
+﻿{
+    "RanUtc":  "2026-12-28T06:38:19.7034573Z",
+    "Command":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\astra-b48-fix3\\native-manifest.txt",
+    "WorkingDirectory":  "D:\\tmp\\r275-l2-runner",
+    "ExitCode":  0,
+    "ElapsedMs":  1015,
+    "OkLines":  308,
+    "NonOkLines":  0,
+    "StdoutLines":  308,
+    "StderrLines":  0,
+    "Stderr":  "",
+    "BinaryPath":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe",
+    "BinaryBytes":  908288,
+    "BinarySha256":  "5F0002DB44EEF254A7953F77972AFA83ACC23C40B99269DA04F0507293039200"
+}

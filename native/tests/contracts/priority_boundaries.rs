@@ -63,13 +63,20 @@ fn new_site_acknowledgement_is_not_a_sort_or_selection_change() {
         );
         let root = d.path();
         let watermark = || {
-            Connection::open(root.join("sample.db"))
-                .unwrap()
-                .query_row(
-                    "SELECT count(*),max(ack_released_at) FROM artist_new_site_ack",
-                    [],
-                    |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Option<i64>>(1)?)),
+            let db = Connection::open(root.join("sample.db")).unwrap();
+            // The artist watermark identifies the release, which carries the source.
+            let mut query = db
+                .prepare(
+                    "SELECT a.artist_id,w.source,a.ack_released_at
+                     FROM artist_new_site_ack a LEFT JOIN crawl_work w
+                       ON w.artist_id=a.artist_id AND w.released_at=a.ack_released_at
+                       AND w.initial_site=1 AND w.release_state='released'",
                 )
+                .unwrap();
+            query
+                .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+                .unwrap()
+                .collect::<rusqlite::Result<Vec<(i64, String, i64)>>>()
                 .unwrap()
         };
         let mut steps = vec![
@@ -96,7 +103,7 @@ fn new_site_acknowledgement_is_not_a_sort_or_selection_change() {
                 subset.contains("page=1/1 count=1 first=45 "),
                 "EA-672 {subset}"
             );
-            assert_eq!(watermark(), (0, None), "EA-672");
+            assert!(watermark().is_empty(), "EA-672");
             steps.extend([
                 "label=只看新站",
                 "visible=仅看新站（Y）",
@@ -107,7 +114,7 @@ fn new_site_acknowledgement_is_not_a_sort_or_selection_change() {
         }
         steps.extend(["absent=只看新站", "absent=返回全部", "absent=标为已看"]);
         let last = gui(root, &steps);
-        assert_eq!(watermark(), (1, Some(90)), "EA-672");
+        assert_eq!(watermark(), [(1, "Y".to_owned(), 90)], "EA-672");
         assert!(
             last.contains("page=3/4 count=40 first=81 "),
             "EA-672 {last}"

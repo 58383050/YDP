@@ -171,24 +171,20 @@ fn cancel_one_inflight_preserves_original_and_other_transfer() {
     let server = thread::spawn(move || {
         respond(listener.accept().unwrap().0, &body);
         let mut slow = listener.accept().unwrap().0;
-        let mut req = [0; 1024];
-        assert!(slow.read(&mut req).unwrap() > 0);
         slow.set_read_timeout(Some(Duration::from_secs(8))).unwrap();
+        assert!(BufReader::new(&slow).lines().any(|line| line.unwrap().is_empty()));
         write!(
             slow,
             "HTTP/1.1 200 OK\r\nContent-Length: 500000\r\n\r\npartial"
         )
         .unwrap();
-        let mut other = listener.accept().unwrap().0;
-        let _ = other.read(&mut req).unwrap();
-        assert!(!matches!(slow.read(&mut req),Ok(n) if n>0));
-        write!(
-            other,
-            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n",
-            body.len()
-        )
-        .unwrap();
-        other.write_all(&body).unwrap();
+        let other = listener.accept().unwrap().0;
+        match slow.read(&mut [0]) {
+            Ok(0) => (),
+            Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => (),
+            result => panic!("expected EOF or reset after cancellation: {result:?}"),
+        }
+        respond(other, &body);
     });
     let mut app = Session::open(&dir);
     let first = app.send(json!(["add", "1", format!("{base}/old.png"), "angle=180"]));

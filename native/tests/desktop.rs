@@ -90,12 +90,19 @@ fn missing_snapshot_is_never_created() {
 #[test]
 fn all_supported_shapes_survive_a_process_restart() {
     let dir = tempfile::tempdir().unwrap();
-    let log = run(dir.path(), &["rehearse"]);
-    assert_eq!(log.lines().count(), 17);
-    for row in log.lines() {
-        assert!(row.ends_with("verified committed restored"), "{row}");
+    let sites = "Y P D G R34 TWITTER ARTSTATION DEVIANTART NEWGROUNDS BILIBILI WEIBO LOFTER TUMBLR MISSKEY PAWOO SKEB BLUESKY";
+    for (mode, status) in [
+        ("rehearse", "verified committed restored"),
+        ("restore", "restored"),
+    ] {
+        let log = run(dir.path(), &[mode]);
+        let mut actual: Vec<_> = log.lines().collect();
+        let mut expected: Vec<_> = sites.split_whitespace()
+            .map(|site| format!("{site} simulated {status}")).collect();
+        actual.sort_unstable();
+        expected.sort_unstable();
+        assert_eq!(actual, expected, "{mode}");
     }
-    assert_eq!(run(dir.path(), &["restore"]).lines().count(), 17);
 }
 
 #[test]

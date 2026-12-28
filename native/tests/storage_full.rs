@@ -98,7 +98,7 @@ fn legacy_aes_gcm_key_is_dpapi_wrapped_and_must_authenticate() {
     );
 }
 
-fn call(dir: &Path, args: &[&str], ok: bool) {
+fn call(dir: &Path, args: &[&str], ok: bool) -> String {
     let o = Command::new(env!("CARGO_BIN_EXE_r275-lab"))
         .current_dir(dir)
         .args(args)
@@ -106,9 +106,10 @@ fn call(dir: &Path, args: &[&str], ok: bool) {
         .unwrap();
     let err = String::from_utf8_lossy(&o.stderr);
     assert_eq!(o.status.success(), ok, "{args:?}: {err}");
-    for bytes in [o.stderr, o.stdout] {
+    for bytes in [&o.stderr, &o.stdout] {
         assert!(!bytes.windows(SAMPLE.len()).any(|w| w == SAMPLE));
     }
+    String::from_utf8(o.stdout).unwrap()
 }
 
 fn target() -> Target {
@@ -293,11 +294,23 @@ fn restored_instance_can_browse_and_detects_tampered_covers() {
         true,
     );
     let copy = root.join("recovered");
-    call(
+    let log = call(
         &copy,
         &["headless", "open", "back", "next", "previous"],
         true,
     );
+    let frames: Vec<_> = log.lines().filter(|line| line.starts_with("peak=")).collect();
+    assert_eq!(frames.len(), 5, "{log}");
+    for (frame, (page, first, detail)) in frames.iter().zip([
+        (1, 1, false), (1, 1, true), (1, 1, false), (2, 41, false), (1, 1, false),
+    ]) {
+        let summary = format!("page={page}/4 count=40 first={first} painted=true ");
+        assert!(frame.contains(&summary), "{frame}");
+        assert_eq!(frame.contains(" detail="), detail, "{frame}");
+        if detail {
+            assert!(frame.contains(" detail=1 "), "{frame}");
+        }
+    }
     assert_eq!(
         fs::read(root.join("covers/1.webp")).unwrap(),
         fs::read(copy.join("covers/1.webp")).unwrap()

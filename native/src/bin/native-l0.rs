@@ -1,10 +1,49 @@
 //! Supplement the repository's L0 for the isolated Rust package.
-use r275_lab::Result;
 use std::{
     collections::BTreeSet,
     fs,
     path::{Component, Path, PathBuf},
 };
+
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+// A named owner is portable. For prose annotations the registration is the
+// module and concrete type, so copying a comment cannot register another type.
+fn registered(path: &Path, ty: &str, annotation: &str) -> bool {
+    if !annotation.contains(char::is_whitespace) {
+        return annotation == "view";
+    }
+    let module = path.to_string_lossy().replace('\\', "/");
+    matches!(
+        (module.as_str(), ty),
+        ("native/examples/observe.rs", "Reader")
+            | ("native/src/cache.rs", "Cache")
+            | ("native/src/crawl/clock.rs", "Clock")
+            | ("native/src/desktop.rs", "Desktop")
+            | ("native/src/dib.rs", "Dib")
+            | ("native/src/download.rs", "Manager")
+            | ("native/src/download/files.rs", "Changes")
+            | ("native/src/gallery.rs", "Gallery")
+            | ("native/src/gallery/hotkeys.rs", "Bindings")
+            | ("native/src/gallery/manage.rs", "Management")
+            | ("native/src/gallery/manage/accounts.rs", "Accounts")
+            | ("native/src/gallery/manage/artists.rs", "List")
+            | ("native/src/gallery/manage/results.rs", "View")
+            | ("native/src/gallery/navigation.rs", "Bar")
+            | ("native/src/interaction.rs", "Actions")
+            | ("native/src/interaction/hd.rs", "Loader")
+            | ("native/src/lib.rs", "Sessions")
+            | ("native/src/login/window.rs", "Window")
+            | ("native/src/matrix/tile.rs", "Tile")
+            | ("native/src/present.rs", "Chain")
+            | ("native/src/raster.rs", "Raster")
+            | ("native/src/storage.rs", "Queue" | "Writer")
+            | ("native/src/surface.rs", "Surface")
+            | ("native/src/waterfall.rs", "Window")
+            | ("native/src/windows.rs", "Rehearsal")
+            | ("native/tests/download.rs", "Session")
+    )
+}
 
 fn check(path: &Path, source: &str) -> Result<()> {
     let allowed = matches!(
@@ -46,7 +85,8 @@ fn check(path: &Path, source: &str) -> Result<()> {
                     .lines()
                     .rev()
                     .take(5)
-                    .any(|l| l.contains("@state-holder"))
+                    .find_map(|l| l.trim().strip_prefix("// @state-holder "))
+                    .is_some_and(|owner| registered(path, ty, owner.trim()))
                 {
                     return Err(format!("unregistered owner {ty}").into());
                 }

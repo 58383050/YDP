@@ -257,5 +257,10 @@ fn offline_local_detail_preserves_thumbnail_and_never_queues_a_transfer() {
             json!([]),
             "EA-1035"
         );
+        assert_eq!(
+            json(root, &["download", "history"])["history"],
+            json!([]),
+            "EA-1035"
+        );
     }
 }

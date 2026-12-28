@@ -1,0 +1,42 @@
+﻿{
+    "capturedAt":  "2026-12-28T11:29:52.7005236+08:00",
+    "runnerNativeCount":  308,
+    "snapshotCount":  308,
+    "changedCount":  0,
+    "addedCount":  0,
+    "removedCount":  0,
+    "changed":  [
+
+                ],
+    "added":  [
+
+              ],
+    "removed":  [
+
+                ],
+    "target":  {
+                   "path":  "D:\\tmp\\r275-l2-runner\\target",
+                   "exists":  true,
+                   "files":  2115,
+                   "bytes":  634911180,
+                   "latestUtc":  "2026-12-27T11:02:15.4458649Z"
+               },
+    "compileCache":  {
+                         "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                         "exists":  true,
+                         "files":  6749,
+                         "bytes":  3702812772,
+                         "latestUtc":  "2026-12-28T03:18:00.8364715Z"
+                     },
+    "sizeFinal":  {
+                      "Checked":  305,
+                      "OverLimit":  0,
+                      "MaxPath":  "native/tests/download.rs",
+                      "MaxBytes":  19768
+                  },
+    "nativeL0Final":  {
+                          "ExitCode":  0,
+                          "OkLineCount":  308,
+                          "StderrLineCount":  0
+                      }
+}

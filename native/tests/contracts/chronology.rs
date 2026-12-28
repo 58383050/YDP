@@ -194,6 +194,16 @@ fn late_backfill_at_the_page_boundary_displaces_the_previous_last_item() {
         UPDATE work_source SET posted_at=posted_at*10;
         UPDATE work_source SET posted_at=395 WHERE work_id=41;",
     );
+    let mut steps = vec!["open"];
+    steps.extend(["label=›"; 38]);
+    steps.extend([
+        "visible=39 / 40",
+        "visible=Y 39",
+        "label=›",
+        "visible=40 / 40",
+        "visible=Y 41",
+    ]);
+    frame(dir.path(), &steps, &["page=1/2 count=40 ", "detail=41 "]);
     frame(
         dir.path(),
         &["next", "open", "visible=Y 40", "visible=1 / 1"],

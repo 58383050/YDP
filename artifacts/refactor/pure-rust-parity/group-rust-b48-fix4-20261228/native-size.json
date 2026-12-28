@@ -1,0 +1,1235 @@
+﻿{
+    "CapturedAt":  "2026-12-28T07:02:18.2678740Z",
+    "Label":  "pre-gate",
+    "Checked":  305,
+    "Limit":  20000,
+    "OverLimit":  0,
+    "MaxPath":  "native/tests/download.rs",
+    "MaxBytes":  19768,
+    "AllOk":  true,
+    "OverLimitFiles":  [
+
+                       ],
+    "Files":  [
+                  {
+                      "Path":  "native/examples/capture/mod.rs",
+                      "Bytes":  4759
+                  },
+                  {
+                      "Path":  "native/examples/observe.rs",
+                      "Bytes":  8465
+                  },
+                  {
+                      "Path":  "native/src/bin/native-l0.rs",
+                      "Bytes":  5724
+                  },
+                  {
+                      "Path":  "native/src/cache.rs",
+                      "Bytes":  7048
+                  },
+                  {
+                      "Path":  "native/src/catalog.rs",
+                      "Bytes":  4892
+                  },
+                  {
+                      "Path":  "native/src/crawl.rs",
+                      "Bytes":  9606
+                  },
+                  {
+                      "Path":  "native/src/crawl/clock.rs",
+                      "Bytes":  5393
+                  },
+                  {
+                      "Path":  "native/src/crawl/feeds.rs",
+                      "Bytes":  18003
+                  },
+                  {
+                      "Path":  "native/src/crawl/feeds/galleries.rs",
+                      "Bytes":  8308
+                  },
+                  {
+                      "Path":  "native/src/crawl/feeds/social.rs",
+                      "Bytes":  6613
+                  },
+                  {
+                      "Path":  "native/src/crawl/protocol.rs",
+                      "Bytes":  9501
+                  },
+                  {
+                      "Path":  "native/src/crawl/store.rs",
+                      "Bytes":  15149
+                  },
+                  {
+                      "Path":  "native/src/desktop.rs",
+                      "Bytes":  5737
+                  },
+                  {
+                      "Path":  "native/src/dib.rs",
+                      "Bytes":  3310
+                  },
+                  {
+                      "Path":  "native/src/download.rs",
+                      "Bytes":  8600
+                  },
+                  {
+                      "Path":  "native/src/download/files.rs",
+                      "Bytes":  12050
+                  },
+                  {
+                      "Path":  "native/src/download/naming.rs",
+                      "Bytes":  8334
+                  },
+                  {
+                      "Path":  "native/src/download/queue.rs",
+                      "Bytes":  17152
+                  },
+                  {
+                      "Path":  "native/src/download/route.rs",
+                      "Bytes":  4307
+                  },
+                  {
+                      "Path":  "native/src/download/transfer.rs",
+                      "Bytes":  7086
+                  },
+                  {
+                      "Path":  "native/src/filters.rs",
+                      "Bytes":  4486
+                  },
+                  {
+                      "Path":  "native/src/gallery.rs",
+                      "Bytes":  19600
+                  },
+                  {
+                      "Path":  "native/src/gallery/card.rs",
+                      "Bytes":  11328
+                  },
+                  {
+                      "Path":  "native/src/gallery/hotkeys.rs",
+                      "Bytes":  7147
+                  },
+                  {
+                      "Path":  "native/src/gallery/icons.rs",
+                      "Bytes":  4864
+                  },
+                  {
+                      "Path":  "native/src/gallery/manage.rs",
+                      "Bytes":  17267
+                  },
+                  {
+                      "Path":  "native/src/gallery/manage/accounts.rs",
+                      "Bytes":  9053
+                  },
+                  {
+                      "Path":  "native/src/gallery/manage/artists.rs",
+                      "Bytes":  18000
+                  },
+                  {
+                      "Path":  "native/src/gallery/manage/catalog.rs",
+                      "Bytes":  4149
+                  },
+                  {
+                      "Path":  "native/src/gallery/manage/drawer.rs",
+                      "Bytes":  12336
+                  },
+                  {
+                      "Path":  "native/src/gallery/manage/filters.rs",
+                      "Bytes":  3711
+                  },
+                  {
+                      "Path":  "native/src/gallery/manage/library.rs",
+                      "Bytes":  5764
+                  },
+                  {
+                      "Path":  "native/src/gallery/manage/marker.rs",
+                      "Bytes":  1492
+                  },
+                  {
+                      "Path":  "native/src/gallery/manage/results.rs",
+                      "Bytes":  10029
+                  },
+                  {
+                      "Path":  "native/src/gallery/manage/settings.rs",
+                      "Bytes":  8338
+                  },
+                  {
+                      "Path":  "native/src/gallery/navigation.rs",
+                      "Bytes":  17860
+                  },
+                  {
+                      "Path":  "native/src/gallery/notices.rs",
+                      "Bytes":  14429
+                  },
+                  {
+                      "Path":  "native/src/gallery/preview.rs",
+                      "Bytes":  12876
+                  },
+                  {
+                      "Path":  "native/src/gallery/replay.rs",
+                      "Bytes":  16607
+                  },
+                  {
+                      "Path":  "native/src/identities.rs",
+                      "Bytes":  8065
+                  },
+                  {
+                      "Path":  "native/src/interaction.rs",
+                      "Bytes":  12340
+                  },
+                  {
+                      "Path":  "native/src/interaction/hd.rs",
+                      "Bytes":  6768
+                  },
+                  {
+                      "Path":  "native/src/lib.rs",
+                      "Bytes":  4225
+                  },
+                  {
+                      "Path":  "native/src/login.rs",
+                      "Bytes":  6960
+                  },
+                  {
+                      "Path":  "native/src/login/bilibili.rs",
+                      "Bytes":  5930
+                  },
+                  {
+                      "Path":  "native/src/login/window.rs",
+                      "Bytes":  6295
+                  },
+                  {
+                      "Path":  "native/src/main.rs",
+                      "Bytes":  2888
+                  },
+                  {
+                      "Path":  "native/src/matrix.rs",
+                      "Bytes":  7373
+                  },
+                  {
+                      "Path":  "native/src/matrix/admit.rs",
+                      "Bytes":  11098
+                  },
+                  {
+                      "Path":  "native/src/matrix/clusters.rs",
+                      "Bytes":  12641
+                  },
+                  {
+                      "Path":  "native/src/matrix/dedup.rs",
+                      "Bytes":  6447
+                  },
+                  {
+                      "Path":  "native/src/matrix/fingerprint.rs",
+                      "Bytes":  5872
+                  },
+                  {
+                      "Path":  "native/src/matrix/round.rs",
+                      "Bytes":  8574
+                  },
+                  {
+                      "Path":  "native/src/matrix/strong.rs",
+                      "Bytes":  7757
+                  },
+                  {
+                      "Path":  "native/src/matrix/tile.rs",
+                      "Bytes":  4671
+                  },
+                  {
+                      "Path":  "native/src/matrix/view.rs",
+                      "Bytes":  8133
+                  },
+                  {
+                      "Path":  "native/src/matrix/write.rs",
+                      "Bytes":  11233
+                  },
+                  {
+                      "Path":  "native/src/media.rs",
+                      "Bytes":  6359
+                  },
+                  {
+                      "Path":  "native/src/present.rs",
+                      "Bytes":  3842
+                  },
+                  {
+                      "Path":  "native/src/raster.rs",
+                      "Bytes":  11796
+                  },
+                  {
+                      "Path":  "native/src/review.rs",
+                      "Bytes":  4777
+                  },
+                  {
+                      "Path":  "native/src/review/feed.rs",
+                      "Bytes":  13031
+                  },
+                  {
+                      "Path":  "native/src/review/files.rs",
+                      "Bytes":  6892
+                  },
+                  {
+                      "Path":  "native/src/review/marker.rs",
+                      "Bytes":  6328
+                  },
+                  {
+                      "Path":  "native/src/review/misc.rs",
+                      "Bytes":  8979
+                  },
+                  {
+                      "Path":  "native/src/review/moderation.rs",
+                      "Bytes":  12387
+                  },
+                  {
+                      "Path":  "native/src/review/protocol.rs",
+                      "Bytes":  5571
+                  },
+                  {
+                      "Path":  "native/src/review/search.rs",
+                      "Bytes":  8571
+                  },
+                  {
+                      "Path":  "native/src/runtime.rs",
+                      "Bytes":  3173
+                  },
+                  {
+                      "Path":  "native/src/sample.rs",
+                      "Bytes":  15151
+                  },
+                  {
+                      "Path":  "native/src/sample/boundary.rs",
+                      "Bytes":  2016
+                  },
+                  {
+                      "Path":  "native/src/sample/new_site.rs",
+                      "Bytes":  3614
+                  },
+                  {
+                      "Path":  "native/src/simulation.rs",
+                      "Bytes":  2088
+                  },
+                  {
+                      "Path":  "native/src/storage.rs",
+                      "Bytes":  10978
+                  },
+                  {
+                      "Path":  "native/src/storage/credentials.rs",
+                      "Bytes":  6129
+                  },
+                  {
+                      "Path":  "native/src/storage/daily.rs",
+                      "Bytes":  2978
+                  },
+                  {
+                      "Path":  "native/src/storage/full.rs",
+                      "Bytes":  10229
+                  },
+                  {
+                      "Path":  "native/src/storage/inspect.rs",
+                      "Bytes":  3553
+                  },
+                  {
+                      "Path":  "native/src/storage/merge.rs",
+                      "Bytes":  8371
+                  },
+                  {
+                      "Path":  "native/src/storage/package.rs",
+                      "Bytes":  8758
+                  },
+                  {
+                      "Path":  "native/src/storage/records.rs",
+                      "Bytes":  11095
+                  },
+                  {
+                      "Path":  "native/src/storage/relations.rs",
+                      "Bytes":  8056
+                  },
+                  {
+                      "Path":  "native/src/storage/schema.rs",
+                      "Bytes":  7661
+                  },
+                  {
+                      "Path":  "native/src/storage/snapshot.rs",
+                      "Bytes":  8578
+                  },
+                  {
+                      "Path":  "native/src/storage/worker.rs",
+                      "Bytes":  3341
+                  },
+                  {
+                      "Path":  "native/src/surface.rs",
+                      "Bytes":  10479
+                  },
+                  {
+                      "Path":  "native/src/theme.rs",
+                      "Bytes":  7142
+                  },
+                  {
+                      "Path":  "native/src/vault.rs",
+                      "Bytes":  4245
+                  },
+                  {
+                      "Path":  "native/src/waterfall.rs",
+                      "Bytes":  5212
+                  },
+                  {
+                      "Path":  "native/src/windows.rs",
+                      "Bytes":  6277
+                  },
+                  {
+                      "Path":  "native/tests/archive/mod.rs",
+                      "Bytes":  10729
+                  },
+                  {
+                      "Path":  "native/tests/archive/site_names.rs",
+                      "Bytes":  2400
+                  },
+                  {
+                      "Path":  "native/tests/archive/tag_names.rs",
+                      "Bytes":  2432
+                  },
+                  {
+                      "Path":  "native/tests/authorization.rs",
+                      "Bytes":  5295
+                  },
+                  {
+                      "Path":  "native/tests/b45.rs",
+                      "Bytes":  2133
+                  },
+                  {
+                      "Path":  "native/tests/b45/archive.rs",
+                      "Bytes":  4843
+                  },
+                  {
+                      "Path":  "native/tests/b45/monitor.rs",
+                      "Bytes":  10465
+                  },
+                  {
+                      "Path":  "native/tests/b45/network.rs",
+                      "Bytes":  13041
+                  },
+                  {
+                      "Path":  "native/tests/b45/panel.rs",
+                      "Bytes":  8841
+                  },
+                  {
+                      "Path":  "native/tests/b45/reader.rs",
+                      "Bytes":  5974
+                  },
+                  {
+                      "Path":  "native/tests/b45/storage.rs",
+                      "Bytes":  9261
+                  },
+                  {
+                      "Path":  "native/tests/combined.rs",
+                      "Bytes":  8518
+                  },
+                  {
+                      "Path":  "native/tests/contracts/account_signals.rs",
+                      "Bytes":  5087
+                  },
+                  {
+                      "Path":  "native/tests/contracts/accounts.rs",
+                      "Bytes":  6781
+                  },
+                  {
+                      "Path":  "native/tests/contracts/album_blocks.rs",
+                      "Bytes":  3559
+                  },
+                  {
+                      "Path":  "native/tests/contracts/album_sources.rs",
+                      "Bytes":  12182
+                  },
+                  {
+                      "Path":  "native/tests/contracts/albums.rs",
+                      "Bytes":  12735
+                  },
+                  {
+                      "Path":  "native/tests/contracts/append.rs",
+                      "Bytes":  3961
+                  },
+                  {
+                      "Path":  "native/tests/contracts/arrival_pages.rs",
+                      "Bytes":  3360
+                  },
+                  {
+                      "Path":  "native/tests/contracts/arrivals.rs",
+                      "Bytes":  6818
+                  },
+                  {
+                      "Path":  "native/tests/contracts/artist_boundaries.rs",
+                      "Bytes":  9330
+                  },
+                  {
+                      "Path":  "native/tests/contracts/artists.rs",
+                      "Bytes":  7809
+                  },
+                  {
+                      "Path":  "native/tests/contracts/attribution.rs",
+                      "Bytes":  10439
+                  },
+                  {
+                      "Path":  "native/tests/contracts/backup.rs",
+                      "Bytes":  7925
+                  },
+                  {
+                      "Path":  "native/tests/contracts/barrier.rs",
+                      "Bytes":  8126
+                  },
+                  {
+                      "Path":  "native/tests/contracts/binding_scope.rs",
+                      "Bytes":  7193
+                  },
+                  {
+                      "Path":  "native/tests/contracts/block_pages.rs",
+                      "Bytes":  4534
+                  },
+                  {
+                      "Path":  "native/tests/contracts/blocklist.rs",
+                      "Bytes":  4281
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog.rs",
+                      "Bytes":  18771
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog/admissions.rs",
+                      "Bytes":  16948
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog/batch_evidence.rs",
+                      "Bytes":  7519
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog/checkpoints.rs",
+                      "Bytes":  6174
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog/endpoints.rs",
+                      "Bytes":  12713
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog/observation.rs",
+                      "Bytes":  8093
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog/ownership.rs",
+                      "Bytes":  7264
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog/paged_history.rs",
+                      "Bytes":  4205
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog/participants.rs",
+                      "Bytes":  11840
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog/pid_receipts.rs",
+                      "Bytes":  6454
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog/proxy_routes.rs",
+                      "Bytes":  11262
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog/receipts.rs",
+                      "Bytes":  2066
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog/snapshots.rs",
+                      "Bytes":  8193
+                  },
+                  {
+                      "Path":  "native/tests/contracts/catalog_restart.rs",
+                      "Bytes":  10941
+                  },
+                  {
+                      "Path":  "native/tests/contracts/chronology.rs",
+                      "Bytes":  7749
+                  },
+                  {
+                      "Path":  "native/tests/contracts/clipboard.rs",
+                      "Bytes":  3259
+                  },
+                  {
+                      "Path":  "native/tests/contracts/closure.rs",
+                      "Bytes":  7445
+                  },
+                  {
+                      "Path":  "native/tests/contracts/columns.rs",
+                      "Bytes":  5570
+                  },
+                  {
+                      "Path":  "native/tests/contracts/composition.rs",
+                      "Bytes":  2493
+                  },
+                  {
+                      "Path":  "native/tests/contracts/continuations.rs",
+                      "Bytes":  9816
+                  },
+                  {
+                      "Path":  "native/tests/contracts/decisions.rs",
+                      "Bytes":  8438
+                  },
+                  {
+                      "Path":  "native/tests/contracts/diagnostics.rs",
+                      "Bytes":  7952
+                  },
+                  {
+                      "Path":  "native/tests/contracts/dimensions.rs",
+                      "Bytes":  6754
+                  },
+                  {
+                      "Path":  "native/tests/contracts/dimensions/combined.rs",
+                      "Bytes":  9794
+                  },
+                  {
+                      "Path":  "native/tests/contracts/dimensions/editor.rs",
+                      "Bytes":  5485
+                  },
+                  {
+                      "Path":  "native/tests/contracts/dimensions/measurements.rs",
+                      "Bytes":  4064
+                  },
+                  {
+                      "Path":  "native/tests/contracts/dimensions/nested.rs",
+                      "Bytes":  2302
+                  },
+                  {
+                      "Path":  "native/tests/contracts/dimensions/pages.rs",
+                      "Bytes":  4208
+                  },
+                  {
+                      "Path":  "native/tests/contracts/dimensions/predicates.rs",
+                      "Bytes":  3351
+                  },
+                  {
+                      "Path":  "native/tests/contracts/dimensions/reflow.rs",
+                      "Bytes":  2838
+                  },
+                  {
+                      "Path":  "native/tests/contracts/display.rs",
+                      "Bytes":  3147
+                  },
+                  {
+                      "Path":  "native/tests/contracts/dpy.rs",
+                      "Bytes":  9159
+                  },
+                  {
+                      "Path":  "native/tests/contracts/failure_groups.rs",
+                      "Bytes":  3609
+                  },
+                  {
+                      "Path":  "native/tests/contracts/fault_history.rs",
+                      "Bytes":  7334
+                  },
+                  {
+                      "Path":  "native/tests/contracts/feed.rs",
+                      "Bytes":  10801
+                  },
+                  {
+                      "Path":  "native/tests/contracts/filtered_counts.rs",
+                      "Bytes":  5339
+                  },
+                  {
+                      "Path":  "native/tests/contracts/focus.rs",
+                      "Bytes":  8060
+                  },
+                  {
+                      "Path":  "native/tests/contracts/folding.rs",
+                      "Bytes":  6790
+                  },
+                  {
+                      "Path":  "native/tests/contracts/foreground_catalog.rs",
+                      "Bytes":  18075
+                  },
+                  {
+                      "Path":  "native/tests/contracts/fresh_filter.rs",
+                      "Bytes":  5273
+                  },
+                  {
+                      "Path":  "native/tests/contracts/frozen_views.rs",
+                      "Bytes":  4182
+                  },
+                  {
+                      "Path":  "native/tests/contracts/gestures.rs",
+                      "Bytes":  4940
+                  },
+                  {
+                      "Path":  "native/tests/contracts/grant_scope.rs",
+                      "Bytes":  7258
+                  },
+                  {
+                      "Path":  "native/tests/contracts/groups.rs",
+                      "Bytes":  5771
+                  },
+                  {
+                      "Path":  "native/tests/contracts/hd.rs",
+                      "Bytes":  9393
+                  },
+                  {
+                      "Path":  "native/tests/contracts/hotkeys.rs",
+                      "Bytes":  3771
+                  },
+                  {
+                      "Path":  "native/tests/contracts/hotkeys/persisted.rs",
+                      "Bytes":  5510
+                  },
+                  {
+                      "Path":  "native/tests/contracts/hotkeys/preview.rs",
+                      "Bytes":  4255
+                  },
+                  {
+                      "Path":  "native/tests/contracts/identity.rs",
+                      "Bytes":  19662
+                  },
+                  {
+                      "Path":  "native/tests/contracts/identity/occupied.rs",
+                      "Bytes":  1626
+                  },
+                  {
+                      "Path":  "native/tests/contracts/identity/split_ownership.rs",
+                      "Bytes":  1776
+                  },
+                  {
+                      "Path":  "native/tests/contracts/import_selection.rs",
+                      "Bytes":  5429
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inflight.rs",
+                      "Bytes":  7272
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory.rs",
+                      "Bytes":  8460
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/adjudication.rs",
+                      "Bytes":  5676
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/archives.rs",
+                      "Bytes":  4650
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/artist_scope.rs",
+                      "Bytes":  6830
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/authorization.rs",
+                      "Bytes":  3711
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/browsing.rs",
+                      "Bytes":  9102
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/controls.rs",
+                      "Bytes":  9286
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/dashboard.rs",
+                      "Bytes":  10596
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/directory.rs",
+                      "Bytes":  4648
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/incident.rs",
+                      "Bytes":  8322
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/inspection.rs",
+                      "Bytes":  4788
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/login_switch.rs",
+                      "Bytes":  2913
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/operations.rs",
+                      "Bytes":  9868
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/original_files.rs",
+                      "Bytes":  7242
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/ownership.rs",
+                      "Bytes":  15062
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/preferences.rs",
+                      "Bytes":  5648
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/reading.rs",
+                      "Bytes":  12465
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/selected_task.rs",
+                      "Bytes":  9158
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/separation.rs",
+                      "Bytes":  9886
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/surface_boundaries.rs",
+                      "Bytes":  8890
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/targeting.rs",
+                      "Bytes":  7031
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/task_history.rs",
+                      "Bytes":  6170
+                  },
+                  {
+                      "Path":  "native/tests/contracts/inventory/toolbar.rs",
+                      "Bytes":  3829
+                  },
+                  {
+                      "Path":  "native/tests/contracts/issue_boundaries.rs",
+                      "Bytes":  6183
+                  },
+                  {
+                      "Path":  "native/tests/contracts/issue_counts.rs",
+                      "Bytes":  6892
+                  },
+                  {
+                      "Path":  "native/tests/contracts/layout.rs",
+                      "Bytes":  9896
+                  },
+                  {
+                      "Path":  "native/tests/contracts/library_copy.rs",
+                      "Bytes":  6881
+                  },
+                  {
+                      "Path":  "native/tests/contracts/links.rs",
+                      "Bytes":  5314
+                  },
+                  {
+                      "Path":  "native/tests/contracts/live_search.rs",
+                      "Bytes":  4344
+                  },
+                  {
+                      "Path":  "native/tests/contracts/live_view.rs",
+                      "Bytes":  7829
+                  },
+                  {
+                      "Path":  "native/tests/contracts/local_image.rs",
+                      "Bytes":  6308
+                  },
+                  {
+                      "Path":  "native/tests/contracts/login_formats.rs",
+                      "Bytes":  4220
+                  },
+                  {
+                      "Path":  "native/tests/contracts/lookup.rs",
+                      "Bytes":  6046
+                  },
+                  {
+                      "Path":  "native/tests/contracts/marker_actions.rs",
+                      "Bytes":  10720
+                  },
+                  {
+                      "Path":  "native/tests/contracts/marker_events.rs",
+                      "Bytes":  5449
+                  },
+                  {
+                      "Path":  "native/tests/contracts/mixed_arrivals.rs",
+                      "Bytes":  2219
+                  },
+                  {
+                      "Path":  "native/tests/contracts/mod.rs",
+                      "Bytes":  3142
+                  },
+                  {
+                      "Path":  "native/tests/contracts/notices.rs",
+                      "Bytes":  5831
+                  },
+                  {
+                      "Path":  "native/tests/contracts/packages.rs",
+                      "Bytes":  10358
+                  },
+                  {
+                      "Path":  "native/tests/contracts/page_input.rs",
+                      "Bytes":  3202
+                  },
+                  {
+                      "Path":  "native/tests/contracts/paging.rs",
+                      "Bytes":  4764
+                  },
+                  {
+                      "Path":  "native/tests/contracts/panel_reset.rs",
+                      "Bytes":  5719
+                  },
+                  {
+                      "Path":  "native/tests/contracts/placement.rs",
+                      "Bytes":  7979
+                  },
+                  {
+                      "Path":  "native/tests/contracts/platform_boundaries.rs",
+                      "Bytes":  4017
+                  },
+                  {
+                      "Path":  "native/tests/contracts/portable_snapshots.rs",
+                      "Bytes":  6043
+                  },
+                  {
+                      "Path":  "native/tests/contracts/post_owners.rs",
+                      "Bytes":  5102
+                  },
+                  {
+                      "Path":  "native/tests/contracts/preview.rs",
+                      "Bytes":  4752
+                  },
+                  {
+                      "Path":  "native/tests/contracts/preview_lifetime.rs",
+                      "Bytes":  7085
+                  },
+                  {
+                      "Path":  "native/tests/contracts/priority_boundaries.rs",
+                      "Bytes":  9823
+                  },
+                  {
+                      "Path":  "native/tests/contracts/progress.rs",
+                      "Bytes":  7794
+                  },
+                  {
+                      "Path":  "native/tests/contracts/range_selection.rs",
+                      "Bytes":  6655
+                  },
+                  {
+                      "Path":  "native/tests/contracts/reader.rs",
+                      "Bytes":  9482
+                  },
+                  {
+                      "Path":  "native/tests/contracts/receipts.rs",
+                      "Bytes":  5873
+                  },
+                  {
+                      "Path":  "native/tests/contracts/recovery.rs",
+                      "Bytes":  4826
+                  },
+                  {
+                      "Path":  "native/tests/contracts/reminders.rs",
+                      "Bytes":  5794
+                  },
+                  {
+                      "Path":  "native/tests/contracts/remote_boundary.rs",
+                      "Bytes":  6073
+                  },
+                  {
+                      "Path":  "native/tests/contracts/restored_reader.rs",
+                      "Bytes":  4585
+                  },
+                  {
+                      "Path":  "native/tests/contracts/reviews.rs",
+                      "Bytes":  6475
+                  },
+                  {
+                      "Path":  "native/tests/contracts/revoke.rs",
+                      "Bytes":  4130
+                  },
+                  {
+                      "Path":  "native/tests/contracts/roster.rs",
+                      "Bytes":  9275
+                  },
+                  {
+                      "Path":  "native/tests/contracts/route_limits.rs",
+                      "Bytes":  10322
+                  },
+                  {
+                      "Path":  "native/tests/contracts/scheduler_hold.rs",
+                      "Bytes":  6180
+                  },
+                  {
+                      "Path":  "native/tests/contracts/scope_changes.rs",
+                      "Bytes":  6318
+                  },
+                  {
+                      "Path":  "native/tests/contracts/seeking.rs",
+                      "Bytes":  7187
+                  },
+                  {
+                      "Path":  "native/tests/contracts/selection.rs",
+                      "Bytes":  7343
+                  },
+                  {
+                      "Path":  "native/tests/contracts/settings.rs",
+                      "Bytes":  7080
+                  },
+                  {
+                      "Path":  "native/tests/contracts/shell_state.rs",
+                      "Bytes":  3519
+                  },
+                  {
+                      "Path":  "native/tests/contracts/similarity.rs",
+                      "Bytes":  13075
+                  },
+                  {
+                      "Path":  "native/tests/contracts/source_integrity.rs",
+                      "Bytes":  8698
+                  },
+                  {
+                      "Path":  "native/tests/contracts/sources.rs",
+                      "Bytes":  11899
+                  },
+                  {
+                      "Path":  "native/tests/contracts/stale_grants.rs",
+                      "Bytes":  3536
+                  },
+                  {
+                      "Path":  "native/tests/contracts/startup_switch.rs",
+                      "Bytes":  4359
+                  },
+                  {
+                      "Path":  "native/tests/contracts/sustained.rs",
+                      "Bytes":  4581
+                  },
+                  {
+                      "Path":  "native/tests/contracts/switch_wal.rs",
+                      "Bytes":  4724
+                  },
+                  {
+                      "Path":  "native/tests/contracts/task_history.rs",
+                      "Bytes":  7279
+                  },
+                  {
+                      "Path":  "native/tests/contracts/transfer.rs",
+                      "Bytes":  3577
+                  },
+                  {
+                      "Path":  "native/tests/contracts/transport.rs",
+                      "Bytes":  2501
+                  },
+                  {
+                      "Path":  "native/tests/contracts/version_choice.rs",
+                      "Bytes":  3784
+                  },
+                  {
+                      "Path":  "native/tests/contracts/viewer.rs",
+                      "Bytes":  7577
+                  },
+                  {
+                      "Path":  "native/tests/contracts/watermark.rs",
+                      "Bytes":  5248
+                  },
+                  {
+                      "Path":  "native/tests/crawl.rs",
+                      "Bytes":  15543
+                  },
+                  {
+                      "Path":  "native/tests/crawl_catalog.rs",
+                      "Bytes":  19566
+                  },
+                  {
+                      "Path":  "native/tests/desktop.rs",
+                      "Bytes":  6776
+                  },
+                  {
+                      "Path":  "native/tests/desktop_fixture/mod.rs",
+                      "Bytes":  765
+                  },
+                  {
+                      "Path":  "native/tests/download.rs",
+                      "Bytes":  19768
+                  },
+                  {
+                      "Path":  "native/tests/effective/artists.rs",
+                      "Bytes":  10260
+                  },
+                  {
+                      "Path":  "native/tests/effective/b42_3.rs",
+                      "Bytes":  825
+                  },
+                  {
+                      "Path":  "native/tests/effective/b42_4.rs",
+                      "Bytes":  8309
+                  },
+                  {
+                      "Path":  "native/tests/effective/dashboard.rs",
+                      "Bytes":  7792
+                  },
+                  {
+                      "Path":  "native/tests/effective/gallery.rs",
+                      "Bytes":  10659
+                  },
+                  {
+                      "Path":  "native/tests/effective/governance.rs",
+                      "Bytes":  5835
+                  },
+                  {
+                      "Path":  "native/tests/effective/mod.rs",
+                      "Bytes":  5646
+                  },
+                  {
+                      "Path":  "native/tests/effective/rulings.rs",
+                      "Bytes":  14679
+                  },
+                  {
+                      "Path":  "native/tests/gallery.rs",
+                      "Bytes":  13763
+                  },
+                  {
+                      "Path":  "native/tests/gate.rs",
+                      "Bytes":  1462
+                  },
+                  {
+                      "Path":  "native/tests/handoff/mod.rs",
+                      "Bytes":  3485
+                  },
+                  {
+                      "Path":  "native/tests/interrupted/mod.rs",
+                      "Bytes":  5700
+                  },
+                  {
+                      "Path":  "native/tests/interrupted/recovery.rs",
+                      "Bytes":  6042
+                  },
+                  {
+                      "Path":  "native/tests/latency.rs",
+                      "Bytes":  8265
+                  },
+                  {
+                      "Path":  "native/tests/ledger.rs",
+                      "Bytes":  17341
+                  },
+                  {
+                      "Path":  "native/tests/ledger/reader.rs",
+                      "Bytes":  5840
+                  },
+                  {
+                      "Path":  "native/tests/ledger/surfaces.rs",
+                      "Bytes":  11575
+                  },
+                  {
+                      "Path":  "native/tests/login.rs",
+                      "Bytes":  5782
+                  },
+                  {
+                      "Path":  "native/tests/loopback/mod.rs",
+                      "Bytes":  591
+                  },
+                  {
+                      "Path":  "native/tests/matrix.rs",
+                      "Bytes":  12437
+                  },
+                  {
+                      "Path":  "native/tests/notice_rules/b42_0.rs",
+                      "Bytes":  11402
+                  },
+                  {
+                      "Path":  "native/tests/notice_rules/mod.rs",
+                      "Bytes":  17255
+                  },
+                  {
+                      "Path":  "native/tests/originals/mod.rs",
+                      "Bytes":  10622
+                  },
+                  {
+                      "Path":  "native/tests/pairs_pixels.rs",
+                      "Bytes":  3709
+                  },
+                  {
+                      "Path":  "native/tests/pairs_pixels/decoding.rs",
+                      "Bytes":  4845
+                  },
+                  {
+                      "Path":  "native/tests/pairs_pixels/reencoding.rs",
+                      "Bytes":  3692
+                  },
+                  {
+                      "Path":  "native/tests/pairs_round.rs",
+                      "Bytes":  17534
+                  },
+                  {
+                      "Path":  "native/tests/pairs_round/history.rs",
+                      "Bytes":  10716
+                  },
+                  {
+                      "Path":  "native/tests/pairs_round/recovery.rs",
+                      "Bytes":  3651
+                  },
+                  {
+                      "Path":  "native/tests/parity.rs",
+                      "Bytes":  218
+                  },
+                  {
+                      "Path":  "native/tests/portability/mod.rs",
+                      "Bytes":  6591
+                  },
+                  {
+                      "Path":  "native/tests/projection.rs",
+                      "Bytes":  5582
+                  },
+                  {
+                      "Path":  "native/tests/receipts/mod.rs",
+                      "Bytes":  10068
+                  },
+                  {
+                      "Path":  "native/tests/reconciliation/mod.rs",
+                      "Bytes":  15511
+                  },
+                  {
+                      "Path":  "native/tests/result_rules/b42_2.rs",
+                      "Bytes":  11378
+                  },
+                  {
+                      "Path":  "native/tests/result_rules/mod.rs",
+                      "Bytes":  14345
+                  },
+                  {
+                      "Path":  "native/tests/result_rules/paging.rs",
+                      "Bytes":  5341
+                  },
+                  {
+                      "Path":  "native/tests/reverse_search/handoff.rs",
+                      "Bytes":  6371
+                  },
+                  {
+                      "Path":  "native/tests/reverse_search/mod.rs",
+                      "Bytes":  4053
+                  },
+                  {
+                      "Path":  "native/tests/reverse_search/resume.rs",
+                      "Bytes":  9387
+                  },
+                  {
+                      "Path":  "native/tests/review.rs",
+                      "Bytes":  10765
+                  },
+                  {
+                      "Path":  "native/tests/review_misc.rs",
+                      "Bytes":  12477
+                  },
+                  {
+                      "Path":  "native/tests/scale.rs",
+                      "Bytes":  3607
+                  },
+                  {
+                      "Path":  "native/tests/static_formats.rs",
+                      "Bytes":  7804
+                  },
+                  {
+                      "Path":  "native/tests/storage.rs",
+                      "Bytes":  16100
+                  },
+                  {
+                      "Path":  "native/tests/storage_full.rs",
+                      "Bytes":  11222
+                  },
+                  {
+                      "Path":  "native/tests/storage_package.rs",
+                      "Bytes":  19093
+                  },
+                  {
+                      "Path":  "native/tests/task_rules/b42_1.rs",
+                      "Bytes":  12922
+                  },
+                  {
+                      "Path":  "native/tests/task_rules/mod.rs",
+                      "Bytes":  9284
+                  }
+              ]
+}

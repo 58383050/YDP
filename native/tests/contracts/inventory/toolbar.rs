@@ -56,8 +56,8 @@ screens! {
 fn navigation_does_not_submit_jobs() {
     let dir = sample();
     let root = dir.path();
-    for action in [ART, JOBS, DASH] {
-        let last = gui(root, &[action, "back", JOBS, EMPTY]);
+    for (action, landmark) in [(ART, LIST), (JOBS, EMPTY), (DASH, "visible=已启用端口")] {
+        let last = gui(root, &[action, landmark, "back", PAGE, JOBS, EMPTY]);
         assert!(last.contains("panel=Some(Downloads)"), "EA-458-04 {action}");
         assert_eq!(json(root, &["review", "diagnostics"])["tasks"], json!([]),
             "EA-458-04 {action}");

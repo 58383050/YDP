@@ -165,7 +165,7 @@ fn receipt_is_in_the_backup_and_later_arrivals_are_not_consumed_on_restore() {
     unread(restored.path(), 46);
 }
 
-fn merge(root: &Path, donor: &Path) {
+fn merge(root: &Path, donor: &Path, added: u32) {
     run(
         donor,
         &[
@@ -175,6 +175,10 @@ fn merge(root: &Path, donor: &Path) {
         ],
     );
     let plan = json(root, &["storage", "preview", "incoming.db"]);
+    assert_eq!(
+        plan["counts"]["artist_new_site_ack"],
+        serde_json::json!({"added": added, "merged": 1 - added})
+    );
     let applied = json(
         root,
         &[
@@ -194,7 +198,7 @@ fn importing_a_receipt_for_the_same_identity_leaves_later_local_work_unread() {
     dismiss(donor.path());
     let d = seeded(START);
     inject(d.path(), SECOND);
-    merge(d.path(), donor.path());
+    merge(d.path(), donor.path(), 1);
     unread(d.path(), 46);
 }
 
@@ -205,7 +209,7 @@ fn importing_an_older_receipt_cannot_resurrect_confirmed_work() {
     let d = seeded(START);
     inject(d.path(), SECOND);
     dismiss(d.path());
-    merge(d.path(), donor.path());
+    merge(d.path(), donor.path(), 0);
     quiet(d.path());
 }
 
@@ -217,6 +221,6 @@ fn newer_imported_receipt_advances_existing_local_watermark() {
     let d = seeded(START);
     dismiss(d.path());
     inject(d.path(), SECOND);
-    merge(d.path(), donor.path());
+    merge(d.path(), donor.path(), 0);
     quiet(d.path());
 }

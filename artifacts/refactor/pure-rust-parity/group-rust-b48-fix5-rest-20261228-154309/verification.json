@@ -1,0 +1,31 @@
+﻿{
+    "CapturedAt":  "2026-12-28T07:46:31.3014178Z",
+    "NativeFilesBefore":  308,
+    "NativeFilesAfter":  308,
+    "ChangedCount":  0,
+    "ChangedFiles":  [
+
+                     ],
+    "RemovedCount":  0,
+    "RemovedFiles":  [
+
+                     ],
+    "RestIntegrationSuiteCount":  20,
+    "RestIntegrationPassed":  257,
+    "RestIntegrationFailed":  0,
+    "RestIntegrationTotal":  257,
+    "RestCargoSuiteCount":  24,
+    "RestCargoPassed":  257,
+    "RestCargoFailed":  0,
+    "RestCargoTotal":  257,
+    "L1IntegrationSuiteCount":  4,
+    "L1IntegrationPassed":  3080,
+    "CombinedIntegrationSuiteCount":  24,
+    "CombinedIntegrationPassed":  3337,
+    "CombinedIntegrationFailed":  0,
+    "CombinedIntegrationTotal":  3337,
+    "FullCargoSuiteCount":  28,
+    "FullCargoPassed":  3337,
+    "FullCargoFailed":  0,
+    "FullCargoTotal":  3337
+}

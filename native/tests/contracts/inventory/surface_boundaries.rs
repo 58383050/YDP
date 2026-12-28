@@ -17,6 +17,25 @@ const USER: &str = "visible=73  Account D";
 const NO_NAV: &str = "absent=主导航";
 const OPEN: &str = "label=定位审核项";
 
+#[test]
+fn compact_settings() {
+    let dir = seeded("");
+    eprintln!("EA-459-03");
+    frame(
+        dir.path(),
+        &[
+            COMPACT,
+            "click=404,32",
+            "click=448,32",
+            "click=492,32",
+            BROWSE,
+            "back",
+            PAGE,
+        ],
+        &["theme=dark ", "panel=None fullscreen=true "],
+    );
+}
+
 // At 560 the strip just overflows. At 400 only its leading controls
 // are exposed. Check actual hit targets and page state after each resize.
 screens! {
@@ -26,8 +45,6 @@ screens! {
     [NARROW,PAGE,"click=162,25","select-all","paste=2","open",PAGE,"click=272,32",LIST,"back"], "page=2/4 count=40 first=41 ";
     last_hit, "EA-459-02", "",
     [COMPACT,"next","click=536,32","visible=继续浏览","label=继续浏览",PAGE], "page=2/4 count=40 first=41 ";
-    compact_settings, "EA-459-03", "",
-    [COMPACT,"click=404,32","click=448,32","click=492,32",BROWSE,"back",PAGE], "theme=dark ";
     no_spurious_motion, "EA-460-02", "",
     ["hover=1150,32","idle","click=1120,32",DATA,"back","click=1164,32","label=继续浏览"], "panel=None";
     reenter_strip, "EA-462-01", "",

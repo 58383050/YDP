@@ -80,6 +80,15 @@ fn resolving_one_of_two_accounts_retains_the_owner() {
         assert_eq!(json(root,&["review","archive",&id,"reject"])["status"],"active","EA-172");
         let after = archive_ids(root);
         assert!(!after.as_array().unwrap().iter().any(|r| r["id"] == item["id"]), "EA-172");
+        if item == &items[0] {
+            let remaining = after.as_array().unwrap();
+            assert_eq!(remaining.len(), 2, "EA-193 {after}");
+            assert_eq!(items[1]["artistId"], 2, "EA-193");
+            assert!(remaining.contains(&items[1]), "EA-193 {after}");
+            assert!(remaining.iter().any(|r| r["uid"] == "73012" && r["artistId"] == 3),
+                "EA-193 {after}");
+            gui(root, &["artists", ISSUES, TWO, "visible=Artist 2|Artist 10"]);
+        }
     }
     let last = gui(root, &["artists",ISSUES,ONE,"visible=Artist 2","absent=Artist 10"]);
     assert!(last.contains("artist=Studio 01 "), "EA-190 {last}");

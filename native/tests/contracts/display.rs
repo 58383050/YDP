@@ -108,9 +108,19 @@ fn malformed_layout_and_badge_values_restore_safe_defaults() {
 #[test]
 fn showing_sizes_keeps_the_same_work_and_image_source_in_detail() {
     let d = gallery();
+    inject(
+        d.path(),
+        "INSERT INTO work_version(work_id,source,source_pid,resolution,created_at)
+         VALUES(2,'Y','2','640x480',1);",
+    );
     frame(
         d.path(),
-        &["settings", SHOW, "back", "click=120,145", "visible=800x400"],
+        &[
+            "settings", SHOW, "back", "click=120,145",
+            "visible=Y 1", "visible=800x400", "absent=640x480",
+            "label=›", "visible=Y 2", "visible=640x480", "absent=800x400",
+            "label=‹", "visible=Y 1", "visible=800x400", "absent=640x480",
+        ],
         &["detail=1 ", "image=Y ", "artist=Studio 01 "],
     );
 }

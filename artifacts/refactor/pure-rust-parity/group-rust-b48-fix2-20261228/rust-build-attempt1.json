@@ -1,0 +1,15 @@
+{
+    "RanUtc":  "2026-12-28T06:10:46.1915527Z",
+    "Command":  "cargo build --release",
+    "WorkingDirectory":  "D:\\tmp\\r275-l2-runner\\native",
+    "ExitCode":  101,
+    "ElapsedMs":  12142,
+    "CargoVersion":  "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "RustcVersion":  "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "CargoHome":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\cache",
+    "CargoTargetDir":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+    "CargoNetOffline":  "true",
+    "CargoBuildJobs":  "4",
+    "StdoutBytes":  0,
+    "StderrBytes":  5550
+}

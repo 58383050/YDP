@@ -169,11 +169,18 @@ fn shift_click_on_a_cover_opens_only_that_work_without_a_batch_download() {
 
 fn rejected(table: Value) {
     let d = sample();
-    load(&d, table);
+    load(&d, table.clone());
     page(&d, &["down"], 3);
     page(&d, &["next"], 2);
     frame(d.path(), &["open", "up"], &["detail=1 "]);
     frame(d.path(), &["open", "right"], &["detail=2 "]);
+
+    let list = artists();
+    load(&list, table);
+    gui(list.path(), &["artists", "up", "visible=已选 1"]);
+    selected(&list, &[1]);
+    gui(list.path(), &["artists", "select-all", "visible=已选 4"]);
+    selected(&list, &[1, 2, 3, 4]);
 }
 
 #[test]

@@ -1,0 +1,34 @@
+﻿{
+    "CapturedAt":  "2026-12-28T07:17:21.1680795Z",
+    "RepoNativeFiles":  308,
+    "RunnerNativeFiles":  308,
+    "DiffCount":  0,
+    "RunnerOnly":  0,
+    "RepoOnly":  0,
+    "Diffs":  [
+
+              ],
+    "ManifestMissing":  0,
+    "ManifestSizeMismatch":  0,
+    "ScopeRepoHashMismatch":  0,
+    "Scope":  [
+                  {
+                      "Path":  "native/src/cache.rs",
+                      "RepoBytes":  7048,
+                      "RunnerBytes":  7048,
+                      "RepoSha256":  "D4F4D6A364533FCF1BFEF7A260E4B5F3A628B55236627377FD79949A524D7AAC",
+                      "RunnerSha256":  "D4F4D6A364533FCF1BFEF7A260E4B5F3A628B55236627377FD79949A524D7AAC",
+                      "SyncSha256":  "D4F4D6A364533FCF1BFEF7A260E4B5F3A628B55236627377FD79949A524D7AAC",
+                      "Stable":  true
+                  },
+                  {
+                      "Path":  "native/src/gallery/replay.rs",
+                      "RepoBytes":  16607,
+                      "RunnerBytes":  16607,
+                      "RepoSha256":  "24D41E4A1BD431E5D2BB70F42D4F85B323F24C9628EBCC8BEB33CA94775F085A",
+                      "RunnerSha256":  "24D41E4A1BD431E5D2BB70F42D4F85B323F24C9628EBCC8BEB33CA94775F085A",
+                      "SyncSha256":  "24D41E4A1BD431E5D2BB70F42D4F85B323F24C9628EBCC8BEB33CA94775F085A",
+                      "Stable":  true
+                  }
+              ]
+}

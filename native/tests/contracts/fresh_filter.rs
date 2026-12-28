@@ -172,10 +172,13 @@ fn badge_opens_only_the_chosen_owner_even_with_another_unread_row() {
         "UPDATE crawl_work SET initial_site=1,released_at=83 WHERE work_id=43;
         UPDATE crawl_work SET artist_id=4 WHERE work_id=42;",
     );
-    frame(
+    let (summary, cards) = super::layout::geometry(
         d.path(),
         &["artists", FRESH, "visible=Y +2", "label=Y +2"],
-        &["artist=Artist 5 ", "count=2 first=42 "],
     );
+    assert!(summary.contains("artist=Artist 5 "), "{summary}");
+    assert!(summary.contains("count=2 first=42 "), "{summary}");
+    assert_eq!(cards.iter().map(|card| card.id).collect::<Vec<_>>(), [42, 43]);
     selected(&d, &[4]);
+    check(&d, &["visible=Artist 2", BADGE, "label=Y +1", "open", "visible=Y 41"], &[3]);
 }

@@ -1,0 +1,45 @@
+﻿{
+    "CapturedAt":  "2026-12-28T11:07:59.4063441+08:00",
+    "Command":  [
+                    "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                    "build",
+                    "--release"
+                ],
+    "Cwd":  "D:\\tmp\\r275-l2-runner\\native",
+    "Env":  {
+                "CARGO_HOME":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\cache",
+                "CARGO_TARGET_DIR":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                "CARGO_NET_OFFLINE":  "true",
+                "CC":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigcc.cmd",
+                "AR":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigar.cmd",
+                "ZIG_CC_PATH":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\cc\\ziglang\\zig.exe",
+                "CARGO_ENCODED_RUSTFLAGS":  "-Cdlltool=D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\llvm-dlltool.cmd\u001f-Clinker=rust-lld\u001f-Clinker-flavor=ld.lld",
+                "CARGO_BUILD_JOBS":  "4",
+                "CARGO_TERM_COLOR":  "never",
+                "TEMP":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-temp",
+                "TMP":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-temp"
+            },
+    "ExitCode":  0,
+    "DurationMs":  1918,
+    "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b47-20261228\\logs\\rust-build.stdout.log",
+    "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b47-20261228\\logs\\rust-build.stderr.log",
+    "StdoutLineCount":  0,
+    "StderrLineCount":  1,
+    "WarningCount":  0,
+    "ErrorCount":  0,
+    "PanicCount":  0,
+    "Warnings":  [
+
+                 ],
+    "Errors":  [
+
+               ],
+    "Panics":  [
+
+               ],
+    "Stderr":  [
+                   "    Finished `release` profile [optimized] target(s) in 1.76s"
+               ],
+    "CargoVersion":  "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "RustcVersion":  "rustc 1.100.1 (20ddd0171 2026-11-25)"
+}

@@ -1,0 +1,80 @@
+{
+    "CapturedAt":  "2026-12-28T06:02:51.7563003Z",
+    "RunnerNativeCount":  308,
+    "SnapshotCount":  308,
+    "ChangedCount":  0,
+    "AddedCount":  0,
+    "RemovedCount":  0,
+    "Changed":  [
+
+                ],
+    "Added":  [
+
+              ],
+    "Removed":  [
+
+                ],
+    "ManifestB48Fix":  {
+                           "Count":  308,
+                           "MissingCount":  0,
+                           "ExtrasCount":  0,
+                           "SizeMismatchCount":  0,
+                           "Missing":  [
+
+                                       ],
+                           "Extras":  [
+
+                                      ],
+                           "SizeMismatch":  [
+
+                                            ],
+                           "Equal":  true
+                       },
+    "RepoScopeHashMismatchCount":  0,
+    "RepoScopeHashMismatch":  [
+
+                              ],
+    "RepoRunnerDiffCount":  0,
+    "RepoRunnerDiff":  [
+
+                       ],
+    "TargetBefore":  {
+                         "Path":  "D:\\tmp\\r275-l2-runner\\target",
+                         "Files":  2115,
+                         "Bytes":  634911180,
+                         "LatestUtc":  "2026-12-27T11:02:15.4458649Z"
+                     },
+    "TargetAfter":  {
+                        "Path":  "D:\\tmp\\r275-l2-runner\\target",
+                        "Files":  2115,
+                        "Bytes":  634911180,
+                        "LatestUtc":  "2026-12-27T11:02:15.4458649Z"
+                    },
+    "TargetUnchanged":  true,
+    "CacheBefore":  {
+                        "Path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                        "Files":  6749,
+                        "Bytes":  3725312083,
+                        "LatestUtc":  "2026-12-28T05:25:44.6429798Z"
+                    },
+    "CacheAfter":  {
+                       "Path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                       "Files":  6749,
+                       "Bytes":  3724060109,
+                       "LatestUtc":  "2026-12-28T05:51:38.0377573Z"
+                   },
+    "SizeFinal":  {
+                      "Checked":  305,
+                      "OverLimit":  0,
+                      "MaxPath":  "native/tests/download.rs",
+                      "MaxBytes":  19768,
+                      "AllOk":  true
+                  },
+    "NativeL0Final":  {
+                          "ExitCode":  0,
+                          "OkLineCount":  308,
+                          "NonOkLineCount":  0,
+                          "StderrLineCount":  0,
+                          "BinarySha256":  "4D00C0605258393719CBEA0768DF002550EA8CDEDCB04E363EA2A27DB5E4C804"
+                      }
+}

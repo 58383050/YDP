@@ -247,12 +247,25 @@ fn justified_geometry() {
         .map(|s| s.split_whitespace().map(|v| v.parse().unwrap()).collect())
         .collect();
     assert_eq!(rows.len(), 3, "EA-950 {log}");
-    let (a, b) = (&rows[0], &rows[1]);
+    for (row, (id, ratio)) in rows.iter().zip([(1., 2.), (2., 1.), (3., 0.5)]) {
+        let [work, x, y, w, h]: [f32; 5] = row.as_slice().try_into().unwrap();
+        assert_eq!(work, id, "EA-950 {rows:?}");
+        assert!(w > 0. && h > 0. && (w - ratio * h).abs() < 0.01, "EA-950 {rows:?}");
+        assert!(
+            x >= 0. && y >= 0. && x + w <= 710. && y + h <= 800.,
+            "EA-950 {rows:?}"
+        );
+    }
+    let (a, b, c) = (&rows[0], &rows[1], &rows[2]);
     assert_eq!(a[2], b[2], "EA-950");
     assert!(
-        (a[4] - b[4]).abs() < 0.01 && (a[3] - 2. * b[3]).abs() < 0.01 && b[3] > 0.,
+        (a[4] - b[4]).abs() < 0.01 && (a[3] - 2. * b[3]).abs() < 0.01,
         "EA-950 {rows:?}"
     );
+    assert!(a[1] + a[3] <= b[1], "EA-950 {rows:?}");
+    assert_eq!(c[1], a[1], "EA-950 {rows:?}");
+    assert!(c[2] >= a[2] + a[4].max(b[4]), "EA-950 {rows:?}");
+    assert_eq!((c[3], c[4]), (100., 200.), "EA-950 {rows:?}");
 }
 
 fn remote(root: &Path, port: u16) {

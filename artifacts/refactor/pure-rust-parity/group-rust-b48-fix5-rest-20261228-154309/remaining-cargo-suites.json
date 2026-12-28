@@ -1,0 +1,400 @@
+﻿{
+    "CapturedAt":  "2026-12-28T07:46:26.0923219Z",
+    "Scope":  "remaining Cargo suite entries excluding L1 latency/b45/ledger/parity",
+    "SuiteCount":  24,
+    "IntegrationSuiteCount":  20,
+    "UnitSuiteCount":  3,
+    "DocSuiteCount":  1,
+    "Passed":  257,
+    "Failed":  0,
+    "Ignored":  0,
+    "Measured":  0,
+    "Filtered":  0,
+    "Total":  257,
+    "Suites":  [
+                   {
+                       "Suite":  "tests\\authorization.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  3,
+                       "DurationS":  0.27,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\combined.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  4,
+                       "DurationS":  1.54,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\crawl.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  10,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  10,
+                       "DurationS":  4.83,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\crawl_catalog.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  6,
+                       "DurationS":  7.44,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\desktop.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  6,
+                       "DurationS":  1.67,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\download.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  96,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  96,
+                       "DurationS":  15.95,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\gallery.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  15,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  15,
+                       "DurationS":  4.78,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\gate.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  1,
+                       "DurationS":  0.16,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\login.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  3,
+                       "DurationS":  3.84,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\matrix.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  9,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  9,
+                       "DurationS":  1.1,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\pairs_pixels.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  8,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  8,
+                       "DurationS":  2.06,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\pairs_round.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  18,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  18,
+                       "DurationS":  8.49,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\projection.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  4,
+                       "DurationS":  2.05,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\review.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  6,
+                       "DurationS":  2.67,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\review_misc.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  34,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  34,
+                       "DurationS":  20.44,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\scale.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  1,
+                       "DurationS":  1.64,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\static_formats.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  2,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  2,
+                       "DurationS":  3.04,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  13,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  13,
+                       "DurationS":  2.43,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage_full.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  5,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  5,
+                       "DurationS":  5.03,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage_package.rs",
+                       "Kind":  "integration",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  13,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  13,
+                       "DurationS":  7.75,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\lib.rs",
+                       "Kind":  "unit",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  0,
+                       "DurationS":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\bin\\native-l0.rs",
+                       "Kind":  "unit",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  0,
+                       "DurationS":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\main.rs",
+                       "Kind":  "unit",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  0,
+                       "DurationS":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "Doc-tests r275_lab",
+                       "Kind":  "doc",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  0,
+                       "DurationS":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   }
+               ]
+}

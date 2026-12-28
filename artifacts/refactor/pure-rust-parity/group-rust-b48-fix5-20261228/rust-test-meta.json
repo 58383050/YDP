@@ -1,0 +1,13 @@
+﻿{
+    "StartedUtc":  "2026-12-28T07:28:10.0327258Z",
+    "EndedUtc":  "2026-12-28T07:37:08.5819715Z",
+    "Command":  "cargo test --release --test latency --test b45 --test ledger --test parity",
+    "Cwd":  "D:\\tmp\\r275-l2-runner\\native",
+    "Toolchain":  "cargo 1.100.1 (3acc79c0c 2026-11-05) | rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "ExitCode":  0,
+    "DurationMs":  538544,
+    "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-fix5-20261228\\logs\\rust-test.stdout.log",
+    "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-fix5-20261228\\logs\\rust-test.stderr.log",
+    "StdoutLineCount":  3100,
+    "StderrLineCount":  5
+}

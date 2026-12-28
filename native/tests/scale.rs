@@ -52,16 +52,28 @@ fn ten_million_pair_generation_and_hot_projection() -> Result<()> {
     assert_eq!(view.origin(4473, None, 4472, None), Some("new"));
     assert_eq!(view.origin(4473, None, 4474, None), None);
     let right = (1..=4473).map(|id| (id, None)).collect::<Vec<_>>();
-    let start = Instant::now();
+    let stride = right.len().div_ceil(32);
+    let mut expected = vec![u32::MAX; stride];
+    expected[stride - 1] = (1u32 << (4473 % 32)) - 1;
+    let mut elapsed = std::time::Duration::ZERO;
     let mut directed = 0u64;
     for band in right.chunks(32) {
+        let start = Instant::now();
         let words = view.project(band, &right)?;
+        elapsed += start.elapsed();
+        assert_eq!(words.len(), band.len() * stride);
+        for (&(id, _), row) in band.iter().zip(words.chunks_exact(stride)) {
+            let diagonal = id as usize - 1;
+            let mask = 1u32 << (diagonal % 32);
+            expected[diagonal / 32] &= !mask;
+            assert_eq!(row, expected.as_slice(), "work {id}");
+            expected[diagonal / 32] |= mask;
+        }
         directed += words
             .iter()
             .map(|word| u64::from(word.count_ones()))
             .sum::<u64>();
     }
-    let elapsed = start.elapsed();
     assert_eq!(directed, total as u64 * 2);
     let next = Instant::now();
     let reopened = Snapshot::open(&db, 1)?;

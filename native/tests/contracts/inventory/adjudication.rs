@@ -27,7 +27,7 @@ fn one_pending_work_for_two_authors() {
 }
 
 macro_rules! blocked {
-    ($($name:ident, $ea:literal, $evidence:literal, $payload:expr;)+) => {$(
+    ($($name:ident, $ea:literal, $evidence:literal, $payload:expr, $reason:literal;)+) => {$(
         #[test]
         fn $name() {
             let dir = seeded(&format!(
@@ -38,6 +38,8 @@ macro_rules! blocked {
             assert_eq!(before[0]["subjectKey"], "123", $ea);
             let out = command(root, &["review","decide","45","confirm",&$payload.to_string()]);
             assert!(!out.status.success(), "{} accepted {:?}", $ea, $payload);
+            let error = String::from_utf8_lossy(&out.stderr);
+            assert!(error.contains($reason), "{} expected {} in {}", $ea, $reason, error);
             assert_eq!(pending(root), before, $ea);
             assert_eq!(json(root, &["review","feed"])["cards"][0]["items"], before, $ea);
         }
@@ -46,14 +48,14 @@ macro_rules! blocked {
 
 blocked! {
     participants_without_main, "EA-473-02", r#"[{"authorUid":"77"},{"authorUid":"78"}]"#,
-        json!({"participants":[1]});
-    no_verified_origin, "EA-475-02", "[]", json!({"mainArtistId":1});
+        json!({"participants":[1]}), "mainArtistId required";
+    no_verified_origin, "EA-475-02", "[]", json!({"mainArtistId":1}), "missing source evidence";
     tag_is_not_evidence, "EA-483-02", r#"[{"type":"tag","authorUid":"77"}]"#,
-        json!({"mainArtistId":1});
+        json!({"mainArtistId":1}), "missing source evidence";
     no_confirmation_by_note, "EA-490-02", r#"[{"type":"note","authorUid":"77"}]"#,
-        json!({"mainArtistId":1,"note":"assign"});
+        json!({"mainArtistId":1,"note":"assign"}), "missing source evidence";
     empty_uid, "EA-831", r#"[{"type":"source","authorUid":"  "}]"#,
-        json!({"mainArtistId":1});
+        json!({"mainArtistId":1}), "missing source evidence";
 }
 
 #[test]

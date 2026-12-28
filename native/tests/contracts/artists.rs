@@ -166,23 +166,35 @@ fn filtered_shortcut_respects_the_editor_and_cancel_keeps_outside_rows() {
 #[test]
 fn reverse_shift_range_uses_visible_order_and_discards_a_filtered_out_anchor() {
     let dir = artists();
-    frame(
-        dir.path(),
-        &[
-            "artists",
-            "label=重置勾选",
-            "click=20,@Artist 10",
-            "visible=已选 1",
-            "shift-click=20,@Artist 2",
-            "visible=已选 3",
-            "label=重置勾选",
-            SEARCH,
-            "paste=Studio",
-            "shift-click=20,@Studio 01",
-            "visible=已选总数 1 · 当前筛选内已选 1",
-        ],
-        &["artist=Studio 01 "],
-    );
+    let mut steps = vec![
+        "artists",
+        "label=重置勾选",
+        "click=20,@Artist 10",
+        "visible=已选 1",
+        "shift-click=20,@Artist 2",
+        "visible=已选 3",
+    ];
+    frame(dir.path(), &steps, &["panel=Some(Artists)"]);
+    let db = Connection::open(dir.path().join("sample.db")).unwrap();
+    let selected = db
+        .prepare("SELECT artist_id FROM artist_selection ORDER BY artist_id")
+        .unwrap()
+        .query_map([], |row| row.get::<_, i64>(0))
+        .unwrap()
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+    assert_eq!(selected, [2, 3, 4]);
+    drop(db);
+
+    // Replay the range in the same session as the filter so the anchor is live.
+    steps.extend([
+        "label=重置勾选",
+        SEARCH,
+        "paste=Studio",
+        "shift-click=20,@Studio 01",
+        "visible=已选总数 1 · 当前筛选内已选 1",
+    ]);
+    frame(dir.path(), &steps, &["artist=Studio 01 "]);
 }
 
 #[test]

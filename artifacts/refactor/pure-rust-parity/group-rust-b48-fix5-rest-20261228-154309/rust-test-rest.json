@@ -1,0 +1,299 @@
+﻿{
+    "CapturedAt":  "2026-12-28T07:45:15.5050633Z",
+    "Command":  "cargo test --release --test authorization --test combined --test crawl --test crawl_catalog --test desktop --test download --test gallery --test gate --test login --test matrix --test pairs_pixels --test pairs_round --test projection --test review --test review_misc --test scale --test static_formats --test storage --test storage_full --test storage_package --no-fail-fast",
+    "Cwd":  "D:\\tmp\\r275-l2-runner\\native",
+    "ExitCode":  0,
+    "DurationMs":  99905,
+    "SuiteCount":  20,
+    "Passed":  257,
+    "Failed":  0,
+    "Ignored":  0,
+    "Measured":  0,
+    "Filtered":  0,
+    "Total":  257,
+    "Suites":  [
+                   {
+                       "Suite":  "tests\\authorization.rs",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  3,
+                       "DurationS":  0.27,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\combined.rs",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  4,
+                       "DurationS":  1.54,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\crawl.rs",
+                       "Status":  "ok",
+                       "Passed":  10,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  10,
+                       "DurationS":  4.83,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\crawl_catalog.rs",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  6,
+                       "DurationS":  7.44,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\desktop.rs",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  6,
+                       "DurationS":  1.67,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\download.rs",
+                       "Status":  "ok",
+                       "Passed":  96,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  96,
+                       "DurationS":  15.95,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\gallery.rs",
+                       "Status":  "ok",
+                       "Passed":  15,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  15,
+                       "DurationS":  4.78,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\gate.rs",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  1,
+                       "DurationS":  0.16,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\login.rs",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  3,
+                       "DurationS":  3.84,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\matrix.rs",
+                       "Status":  "ok",
+                       "Passed":  9,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  9,
+                       "DurationS":  1.1,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\pairs_pixels.rs",
+                       "Status":  "ok",
+                       "Passed":  8,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  8,
+                       "DurationS":  2.06,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\pairs_round.rs",
+                       "Status":  "ok",
+                       "Passed":  18,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  18,
+                       "DurationS":  8.49,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\projection.rs",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  4,
+                       "DurationS":  2.05,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\review.rs",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  6,
+                       "DurationS":  2.67,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\review_misc.rs",
+                       "Status":  "ok",
+                       "Passed":  34,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  34,
+                       "DurationS":  20.44,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\scale.rs",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  1,
+                       "DurationS":  1.64,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\static_formats.rs",
+                       "Status":  "ok",
+                       "Passed":  2,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  2,
+                       "DurationS":  3.04,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage.rs",
+                       "Status":  "ok",
+                       "Passed":  13,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  13,
+                       "DurationS":  2.43,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage_full.rs",
+                       "Status":  "ok",
+                       "Passed":  5,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  5,
+                       "DurationS":  5.03,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage_package.rs",
+                       "Status":  "ok",
+                       "Passed":  13,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  13,
+                       "DurationS":  7.75,
+                       "FailedTests":  [
+
+                                       ]
+                   }
+               ],
+    "FailedTests":  [
+
+                    ]
+}

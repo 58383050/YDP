@@ -1,0 +1,41 @@
+{
+    "CapturedAt":  "2026-12-28T06:25:08.9547670Z",
+    "RunnerNativeFiles":  308,
+    "RepoNativeFiles":  308,
+    "Diff":  [
+
+             ],
+    "RepoOnly":  [
+
+                 ],
+    "RunnerOnly":  [
+
+                   ],
+    "ManifestEntries":  308,
+    "ManifestMissing":  [
+
+                        ],
+    "ManifestExtras":  [
+
+                       ],
+    "ManifestSizeMismatch":  [
+
+                             ],
+    "ManifestAllOk":  true,
+    "ScopeRepoHashMismatch":  [
+
+                              ],
+    "TargetAfter":  {
+                        "Path":  "D:\\tmp\\r275-l2-runner\\target",
+                        "Files":  2115,
+                        "Bytes":  634911180,
+                        "LatestWriteUtc":  "2026-12-27T11:02:15.4458649Z"
+                    },
+    "CacheAfter":  {
+                       "Path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                       "Files":  6806,
+                       "Bytes":  3736241342,
+                       "LatestWriteUtc":  "2026-12-28T06:13:55.5136573Z"
+                   },
+    "TargetUnchanged":  true
+}

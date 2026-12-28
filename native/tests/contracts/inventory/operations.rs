@@ -161,6 +161,9 @@ fn drawer_history() {
     let before = json(root, &["download", "history"]);
     assert_eq!(before["history"][0]["fileRelPath"], "old.png", "EA-970");
     assert_eq!(before["history"][0]["present"], false, "EA-970");
+    let active = json(root, &["download", "panel"]);
+    assert_eq!(active["running"][0]["workId"], 3, "EA-970");
+    assert_eq!(active["badge"]["failed"], 1, "EA-970");
     let last = gui(
         root,
         &[
@@ -173,6 +176,14 @@ fn drawer_history() {
         ],
     );
     assert!(last.contains("panel=Some(Downloads)"), "EA-970");
+    gui(root, &["downloads", "visible=暂无下载任务", "absent=cold.png"]);
+    let reopened = json(root, &["download", "panel"]);
+    assert_eq!(reopened["running"], json!([]), "EA-970");
+    assert_eq!(
+        reopened["badge"],
+        json!({"running":0,"failed":0,"completed":0}),
+        "EA-970"
+    );
     assert_eq!(json(root, &["download", "history"]), before, "EA-970");
 }
 

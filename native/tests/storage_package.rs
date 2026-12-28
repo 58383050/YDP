@@ -340,34 +340,44 @@ fn historical_064_package_restores_without_mutating_input_and_rejects_foreign_dd
 
 #[test]
 fn conflict_invalid_relative_paths_and_disabled_sites_cannot_cross_the_import_boundary() {
-    let src = fixture();
-    let dst = fixture();
-    sql(
-        src.path(),
-        "INSERT INTO account(artist_id,platform,account_uid) VALUES(1,'Y','a'),(1,'P','b')",
-    );
-    sql(
-        dst.path(),
-        "INSERT INTO artist(id) VALUES(2); INSERT INTO account(artist_id,platform,account_uid) VALUES(1,'Y','a'),(2,'P','b')",
-    );
-    for (file, sql_text) in [
-        ("ambiguous", "SELECT 1"),
+    for (file, sql_text, reason) in [
+        (
+            "ambiguous",
+            "INSERT INTO account(artist_id,platform,account_uid) VALUES(1,'Y','a'),(1,'P','b')",
+            "import_conflict",
+        ),
         (
             "path",
-            "DELETE FROM account WHERE platform='P';INSERT INTO local_file(artist_id,rel_path) VALUES(1,'../../evil')",
+            "INSERT INTO local_file(artist_id,rel_path) VALUES(1,'../../evil')",
+            "invalid library relative path",
         ),
         (
             "site",
-            "DELETE FROM local_file;UPDATE work_source SET source='K' WHERE work_id=1",
+            "UPDATE work_source SET source='K' WHERE work_id=1",
+            "unknown identity platform",
         ),
         (
             "missing",
-            "UPDATE work_source SET source='Y' WHERE work_id=1; INSERT INTO dpy_marker VALUES(1,'Y',999,1)",
+            "INSERT INTO dpy_marker VALUES(1,'Y',999,1)",
+            "unresolved boundary_work_id",
         ),
     ] {
+        let src = fixture();
+        let dst = fixture();
+        sql(
+            dst.path(),
+            "INSERT INTO artist(id) VALUES(2);
+             INSERT INTO account(artist_id,platform,account_uid) VALUES(1,'Y','a'),(2,'P','b')",
+        );
         sql(src.path(), sql_text);
         cli(src.path(), &["storage", "export", file], true);
-        cli(
+        // Keep the same observer across preview so committed WAL changes are visible.
+        let path = dst.path().join("sample.db");
+        let observer = Connection::open(&path).unwrap();
+        let version = || observer.query_row("PRAGMA data_version", [], |r| r.get::<_, i64>(0)).unwrap();
+        let before = version();
+        let bytes = fs::read(&path).unwrap();
+        let error = cli(
             dst.path(),
             &[
                 "storage",
@@ -376,11 +386,11 @@ fn conflict_invalid_relative_paths_and_disabled_sites_cannot_cross_the_import_bo
             ],
             false,
         );
+        assert!(error.contains(reason), "{file}: {error}");
+        assert_eq!(version(), before, "{file}");
+        assert!(fs::read(&path).unwrap() == bytes, "{file}");
+        assert_eq!(query(&path, "SELECT count(*) FROM artist"), 2, "{file}");
     }
-    assert_eq!(
-        query(&dst.path().join("sample.db"), "SELECT count(*) FROM artist"),
-        2
-    );
 }
 
 #[test]

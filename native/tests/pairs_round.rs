@@ -351,10 +351,35 @@ fn duplicate_projection_collapses_one_cross_site_copy_but_never_a_same_site_chai
         }
         let result = lab.call("settle 1 1");
         assert_eq!(result["event"]["reordered"], same_site, "{result}");
-        assert_eq!(
-            lab.number("SELECT count(*) FROM work_dedup_pair WHERE decision='strong_dup'"),
-            if same_site { 2 } else { 1 }
-        );
+        let pairs = lab.db.prepare(
+            "SELECT work_id,peer_work_id FROM work_dedup_pair
+             WHERE decision='strong_dup' ORDER BY work_id,peer_work_id",
+        ).unwrap().query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?)))
+            .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        assert_eq!(pairs, if same_site { vec![(1, 3), (3, 4)] } else { vec![(1, 3)] });
+
+        let rows = lab.db.prepare(
+            "SELECT w.work_id,s.posted_at,m.cluster_id,m.qualified_new,c.anchor_work_id=w.work_id
+             FROM crawl_work w JOIN work_source s ON s.work_id=w.work_id
+             LEFT JOIN similarity_cluster_member m ON m.work_id=w.work_id
+             LEFT JOIN similarity_cluster c ON c.id=m.cluster_id
+             WHERE w.release_state='released' ORDER BY s.posted_at",
+        ).unwrap().query_map([], |r| {
+            let member = match r.get::<_, Option<i64>>(2)? {
+                Some(id) => Some((id, r.get(3)?, r.get(4)?)),
+                None => None,
+            };
+            Ok((r.get::<_, i64>(0)?, r.get(1)?, member))
+        }).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+        let mut visible = Vec::new();
+        r275_lab::matrix::visit_publications(
+            &lab.db,
+            rows.len(),
+            |i| (rows[i].0, None, rows[i].1, rows[i].2),
+            |block| visible.extend(block.iter().map(|&i| rows[i].0)),
+        ).unwrap();
+        visible.sort_unstable();
+        assert_eq!(visible, if same_site { vec![1, 2, 4] } else { vec![1, 2] });
     }
 }
 

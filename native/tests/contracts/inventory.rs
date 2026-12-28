@@ -94,8 +94,6 @@ screens! {
     [TALL,"settings","visible=浏览","absent=重启当前瀑布流","absent=手动重启"], "panel=Some(Settings)";
     no_version_tools, "EA-968", "",
     ["open","visible=相似 #2","absent=叠图","absent=并排对照","absent=闪烁对照","label=相似 #2"], "detail=2 ";
-    zoom_modes, "EA-967", "",
-    ["open","label=适应高度","scroll=-100","visible=1 / 40","label=缩小","right","visible=2 / 40"], "detail=2 ";
     no_cache_page, "EA-972", "",
     [TALL,"settings","visible=浏览","absent=缓存维护","absent=清理普通封面"], "panel=Some(Settings)";
     no_explanation, "EA-980", "",
@@ -104,6 +102,32 @@ screens! {
     ["crawl","label=抓取任务", "visible=完整重扫","absent=技术日志","absent=结果解释"], "panel=Some(Crawl)";
     no_guardian, "EA-983", "",
     [TALL,"settings","visible=浏览","absent=Network Guardian","absent=网络守护器"], "panel=Some(Settings)";
+}
+
+#[test]
+fn zoom_modes() {
+    let dir = sample();
+    image::RgbImage::new(200, 100)
+        .save(dir.path().join("covers/1.webp"))
+        .unwrap();
+    let last = gui(
+        dir.path(),
+        &[
+            "viewport=1200x800",
+            "open",
+            "texture=200x100@1200x600",
+            "label=适应高度",
+            "texture=200x100@1600x800",
+            "scroll=-100",
+            "visible=1 / 40",
+            "texture=200x100@1600x800",
+            "label=缩小",
+            "texture=200x100@1200x600",
+            "right",
+            "visible=2 / 40",
+        ],
+    );
+    assert!(last.contains("detail=2 "), "EA-967 {last}");
 }
 
 mod archives;

@@ -1,0 +1,81 @@
+{
+    "CapturedAt":  "2026-12-28T05:46:46.4160013Z",
+    "RepoNativeCount":  308,
+    "RunnerNativeCount":  308,
+    "ScopeCount":  5,
+    "ScopeUniqueCount":  5,
+    "ScopeSha256":  "CB0EDDCFDB359E1652EFFE6B7C45F274D960B993CC4B05D64AE1747EA80AAA69",
+    "ScopeDeclaredMismatch":  [
+
+                              ],
+    "RepoVsRunnerDiff":  [
+                             "native/Cargo.toml",
+                             "native/src/bin/native-l0.rs",
+                             "native/src/crawl/store.rs",
+                             "native/src/gallery/manage/artists.rs",
+                             "native/src/storage/snapshot.rs"
+                         ],
+    "DiffEqualsScope":  true,
+    "DiffOutsideScope":  [
+
+                         ],
+    "ScopeMissingFromDiff":  [
+
+                             ],
+    "RepoOnly":  [
+
+                 ],
+    "RunnerOnly":  [
+
+                   ],
+    "RepoVsManifestB48Fix":  {
+                                 "Label":  "repo-vs-astra-b48-fix",
+                                 "Count":  308,
+                                 "Missing":  [
+
+                                             ],
+                                 "Extras":  [
+
+                                            ],
+                                 "SizeMismatch":  [
+
+                                                  ],
+                                 "Equal":  true
+                             },
+    "RunnerVsManifestB48":  {
+                                "Label":  "runner-vs-astra-b48",
+                                "Count":  308,
+                                "Missing":  [
+
+                                            ],
+                                "Extras":  [
+
+                                           ],
+                                "SizeMismatch":  [
+
+                                                 ],
+                                "Equal":  true
+                            },
+    "ScopeRows":  [
+                      {
+                          "Path":  "native/Cargo.toml",
+                          "DeclaredBytes":  1689
+                      },
+                      {
+                          "Path":  "native/src/bin/native-l0.rs",
+                          "DeclaredBytes":  5724
+                      },
+                      {
+                          "Path":  "native/src/crawl/store.rs",
+                          "DeclaredBytes":  15149
+                      },
+                      {
+                          "Path":  "native/src/gallery/manage/artists.rs",
+                          "DeclaredBytes":  18000
+                      },
+                      {
+                          "Path":  "native/src/storage/snapshot.rs",
+                          "DeclaredBytes":  8123
+                      }
+                  ]
+}

@@ -70,6 +70,12 @@ fn metacharacters_are_literal_and_do_not_expand_to_tag_patterns() {
     let dir = tagged();
     hide(&dir, &["fog*", "^winter$", "青%"]);
     sequence(&dir, &[1, 2, 3, 4, 5]);
+    inject(
+        dir.path(),
+        r#"INSERT INTO work_meta(work_id,tags_json,meta_source,updated_at)
+        VALUES(5,'["fog*"]','Y',1);"#,
+    );
+    sequence(&dir, &[1, 2, 3, 4]);
 }
 
 #[test]

@@ -1,0 +1,16 @@
+﻿{
+    "CapturedAt":  "2026-12-28T11:27:35.0971575+08:00",
+    "Command":  [
+                    "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                    "test",
+                    "--release",
+                    "--no-fail-fast"
+                ],
+    "Cwd":  "D:\\tmp\\r275-l2-runner\\native",
+    "ExitCode":  101,
+    "DurationMs":  575997,
+    "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b47-20261228\\logs\\rust-test-no-fail-fast.stdout.log",
+    "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b47-20261228\\logs\\rust-test-no-fail-fast.stderr.log",
+    "StdoutBytes":  262334,
+    "StderrBytes":  4456
+}

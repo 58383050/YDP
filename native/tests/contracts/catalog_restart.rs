@@ -270,7 +270,13 @@ fn duplicate_account_arguments_cannot_double_dispatch_across_sites() {
     let (v, c) = fetch(d.path(), "unique", &["11", "12", "11", "12"], "4", empty);
     assert_eq!(c.len(), 2);
     assert_eq!(v["tasks"].as_array().unwrap().len(), 2);
-    assert!(c.iter().all(|s| s.contains("tags=alice")));
+    for endpoint in ["/post.json?", "/posts.json?"] {
+        assert_eq!(
+            c.iter().filter(|path| path.contains(endpoint) && path.contains("tags=alice")).count(),
+            1,
+            "{c:?}"
+        );
+    }
 }
 
 #[test]

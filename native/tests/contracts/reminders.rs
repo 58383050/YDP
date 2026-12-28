@@ -11,6 +11,14 @@ fn pause(root: &Path, site: &str) -> Value {
     json(root, &["review", "snooze", "1", site])
 }
 
+fn assert_remaining(live: &Value, min_days: u64, max_days: u64) {
+    const DAY: u64 = 86_400_000;
+    // Calendar months vary in length. Allow for DST and elapsed CLI time.
+    let margin = 2 * 3_600_000;
+    let remaining = live["nextDueInMs"].as_u64().unwrap();
+    assert!((min_days * DAY - margin..=max_days * DAY + margin).contains(&remaining), "{live}");
+}
+
 #[test]
 fn artist_drawer_hides_only_the_paused_source_even_after_reopening() {
     let dir = seeded(SHARED);
@@ -58,7 +66,8 @@ fn the_same_missing_site_is_independent_for_two_artists() {
     assert_eq!(due(root, "2"), other);
     let live = due(root, "1");
     assert_eq!(live["items"], json!([{"platform":"Y"},{"platform":"D"}]));
-    assert!(live["nextDueInMs"].as_u64().unwrap() > 0);
+    assert_eq!(first["count"], 1);
+    assert_remaining(&live, 28, 31);
     assert_eq!(pause(root, "P"), first);
 }
 
@@ -75,6 +84,7 @@ fn expired_sources_reappear_but_found_and_archived_accounts_stay_silent() {
         json!({"items":[{"platform":"P"}],"nextDueInMs":null})
     );
     assert_eq!(pause(root, "P")["count"], 3);
+    assert_remaining(&due(root, "1"), 120, 123);
     inject(
         root,
         "INSERT INTO account(artist_id,platform,account_uid) VALUES(1,'P','56');",
@@ -172,6 +182,7 @@ fn importing_an_older_pause_cannot_shorten_the_local_deadline_or_reset_the_stage
     inject(root, "UPDATE source_reminder_snooze SET until_at=1;");
     let later = pause(root, "P");
     assert_eq!(later["count"], 2);
+    assert_remaining(&due(root, "1"), 59, 62);
     import_pause(root, 0);
     assert_eq!(pause(root, "P"), later);
 }

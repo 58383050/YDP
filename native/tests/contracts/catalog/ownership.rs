@@ -99,9 +99,17 @@ fn owners(ea: &str, primary: &str, secondary: &str, guest: i64, bad: &str, op: &
         assert_eq!(participants(), members, "{ea}");
         assert_eq!(json(root, &["review","diagnostics"])["requests"], log["requests"], "{ea}");
     });
-    assert_eq!(paths.len(), 3, "{ea} {paths:?}");
-    assert!(paths[2].contains("tags=guest"), "{ea} {paths:?}");
-    assert!(!paths.iter().any(|s| s.contains("denied")), "{ea}");
+    let expected = [primary, secondary, "8"].map(|id| match id {
+        "1" => "/post.json?page=1&limit=100&tags=picked",
+        "2" => "/post.json?page=1&limit=100&tags=second",
+        "3" => "/posts.json?page=1&limit=100&tags=third",
+        "5" => "/ajax/user/77/profile/all",
+        "6" => "/posts.json?page=1&limit=100&tags=dan",
+        "7" => "/ajax/user/78/profile/all",
+        "8" => "/index.php?page=dapi&s=post&q=index&json=1&pid=0&limit=100&tags=guest",
+        _ => unreachable!(),
+    });
+    assert_eq!(paths, expected, "{ea}");
 }
 
 macro_rules! sources {

@@ -1,0 +1,378 @@
+﻿{
+    "CapturedAt":  "2026-12-28T07:45:15.5463883Z",
+    "L1Report":  "artifacts/refactor/pure-rust-parity/group-rust-b48-fix5-l1-report.md",
+    "L1Result":  "artifacts/refactor/pure-rust-parity/group-rust-b48-fix5-20261228/rust-test.json",
+    "RestResult":  "rust-test-rest.json",
+    "IntegrationSuiteCount":  24,
+    "Passed":  3337,
+    "Failed":  0,
+    "Ignored":  0,
+    "Measured":  0,
+    "Filtered":  0,
+    "Total":  3337,
+    "Suites":  [
+                   {
+                       "Suite":  "tests\\authorization.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  3,
+                       "DurationS":  0.27,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\b45.rs",
+                       "Origin":  "L1-reused",
+                       "Status":  "ok",
+                       "Passed":  35,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  35,
+                       "DurationS":  6.6,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\combined.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  4,
+                       "DurationS":  1.54,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\crawl.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  10,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  10,
+                       "DurationS":  4.83,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\crawl_catalog.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  6,
+                       "DurationS":  7.44,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\desktop.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  6,
+                       "DurationS":  1.67,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\download.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  96,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  96,
+                       "DurationS":  15.95,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\gallery.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  15,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  15,
+                       "DurationS":  4.78,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\gate.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  1,
+                       "DurationS":  0.16,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\latency.rs",
+                       "Origin":  "L1-reused",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  1,
+                       "DurationS":  10.7,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\ledger.rs",
+                       "Origin":  "L1-reused",
+                       "Status":  "ok",
+                       "Passed":  884,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  884,
+                       "DurationS":  18.71,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\login.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  3,
+                       "DurationS":  3.84,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\matrix.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  9,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  9,
+                       "DurationS":  1.1,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\pairs_pixels.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  8,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  8,
+                       "DurationS":  2.06,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\pairs_round.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  18,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  18,
+                       "DurationS":  8.49,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\parity.rs",
+                       "Origin":  "L1-reused",
+                       "Status":  "ok",
+                       "Passed":  2160,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  2160,
+                       "DurationS":  500.56,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\projection.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  4,
+                       "DurationS":  2.05,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\review.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  6,
+                       "DurationS":  2.67,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\review_misc.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  34,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  34,
+                       "DurationS":  20.44,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\scale.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  1,
+                       "DurationS":  1.64,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\static_formats.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  2,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  2,
+                       "DurationS":  3.04,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  13,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  13,
+                       "DurationS":  2.43,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage_full.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  5,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  5,
+                       "DurationS":  5.03,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage_package.rs",
+                       "Origin":  "B48-fix5-rest",
+                       "Status":  "ok",
+                       "Passed":  13,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  13,
+                       "DurationS":  7.75,
+                       "FailedTests":  [
+
+                                       ]
+                   }
+               ],
+    "FailedTests":  [
+
+                    ]
+}

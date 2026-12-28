@@ -92,10 +92,17 @@ fn retry(ea: &str, id: &str, owner: i64, site: &'static str, pid: i64, failure: 
             assert_eq!(row["ts"],receipt["updated"],"{ea}");
         }
     });
-    assert_eq!(calls.len(),7,"{ea} {calls:?}");
-    assert_eq!(calls[2],calls[5],"{ea}");
-    assert_eq!(calls[1],calls[4],"{ea}");
-    assert_eq!(calls[4],calls[6],"{ea}");
+    let expected = [1, 2, 1, 1, 2, 1, 2].map(|page| match (site, id) {
+        ("Y", "1") => format!("/post.json?page={page}&limit=100&tags=picked"),
+        ("Y", "2") => format!("/post.json?page={page}&limit=100&tags=second"),
+        ("D", "3") => format!("/posts.json?page={page}&limit=100&tags=third"),
+        ("G", "8") => format!(
+            "/index.php?page=dapi&s=post&q=index&json=1&pid={}&limit=100&tags=guest",
+            page - 1
+        ),
+        _ => unreachable!(),
+    });
+    assert_eq!(calls, expected, "{ea}");
 }
 
 macro_rules! history {

@@ -274,24 +274,34 @@ fn altered_package_cannot_be_previewed_confirmed_or_restored() {
     let dir = target();
     let root = dir.path();
     let preview = plan(root);
+    run(root, &["storage", "export", "before.db"]);
     Connection::open(root.join("incoming.sqlite"))
         .unwrap()
         .execute("UPDATE artist_name SET name='Unexpected'", [])
         .unwrap();
-    for args in [
-        vec!["storage", "preview", "incoming.sqlite"],
-        vec![
+    for (args, after) in [
+        (vec!["storage", "preview", "incoming.sqlite"], "after-preview.db"),
+        (vec![
             "storage",
             "import",
             "incoming.sqlite",
             preview["token"].as_str().unwrap(),
             "backup.db",
-        ],
-        vec!["storage", "restore", "incoming.sqlite", "other.db"],
+        ], "after-import.db"),
+        (vec!["storage", "restore", "incoming.sqlite", "other.db"], "after-restore.db"),
     ] {
-        assert!(!command(root, &args).status.success());
+        let result = command(root, &args);
+        let error = String::from_utf8_lossy(&result.stderr);
+        assert!(!result.status.success(), "{args:?}");
+        assert!(error.contains("management package digest mismatch"), "{args:?} {error}");
+        assert!(!root.join("backup.db").exists() && !root.join("other.db").exists(), "{args:?}");
+        run(root, &["storage", "export", after]);
+        assert_eq!(
+            json(root, &["storage", "inspect", "before.db", after])["differences"],
+            serde_json::json!({}),
+            "{args:?}"
+        );
     }
-    assert!(!root.join("backup.db").exists() && !root.join("other.db").exists());
     frame(
         root,
         &[

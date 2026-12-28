@@ -48,7 +48,8 @@ fn unreadable_main_and_its_journal_survive_in_safety_directory() {
         )
         .unwrap();
     }
-    run(d.path(), &SWITCH);
+    assert!(run(d.path(), &SWITCH).contains("artist=Studio 01 "));
+    frame(d.path(), &[], &["artist=Studio 01 ", "count=40 "]);
     for suffix in ["", "-journal"] {
         assert_eq!(
             fs::read_to_string(d.path().join(format!("safety/sample.db{suffix}"))).unwrap(),

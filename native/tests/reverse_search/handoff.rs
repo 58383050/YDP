@@ -8,6 +8,14 @@ fn hit() -> (u16, Value) {
     candidates(json!([candidate(357,77)]))
 }
 
+fn identities(dir: &Path) -> Vec<(i64, Option<i64>, Option<String>, Option<String>)> {
+    let db = Connection::open_with_flags(dir.join("sample.db"), rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+    db.prepare("SELECT a.id,c.id,c.platform,c.account_uid FROM artist a
+        LEFT JOIN account c ON c.artist_id=a.id ORDER BY a.id,c.id").unwrap()
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)))
+        .unwrap().collect::<Result<Vec<_>, _>>().unwrap()
+}
+
 // Start at each possible winning source. Every earlier response is empty.
 // The request recorder also detects queries after a verified result.
 macro_rules! searches {
@@ -21,7 +29,9 @@ macro_rules! searches {
             Connection::open(dir.join("sample.db")).unwrap().execute_batch($sql).unwrap();
             let legacy = input.join(".yande_state.json");
             fs::write(&legacy, b"{}").unwrap();
+            let original = identities(dir);
             scan(dir, &input);
+            assert_eq!(identities(dir), original, $ea);
             let mut replies = vec![empty(); $prior];
             replies.extend([hit(), proof(357,77)]);
             let (batch, requests) = advance(dir, replies);
@@ -32,7 +42,9 @@ macro_rules! searches {
             assert_eq!(batch["groups"].as_array().unwrap().len(), 1, $ea);
             assert_eq!(batch["groups"][0]["artistId"], "P:77", $ea);
             assert_eq!(batch["groups"][0]["artistName"], "核实作者", $ea);
+            assert_eq!(identities(dir), original, $ea);
             let link = run(dir, OPEN);
+            assert_eq!(identities(dir), original, $ea);
             assert_eq!(link["home"], "https://www.pixiv.net/users/77", $ea);
             assert_eq!(link["action"], $action, $ea);
             let owner = if $action == "view" { json!(1) } else { Value::Null };
@@ -41,6 +53,7 @@ macro_rules! searches {
             assert_eq!(run(dir, &["batch","1"]), batch, $ea);
             assert_eq!(run(dir, &["close","1"])["remaining"], 0, $ea);
             assert_eq!(run(dir, &["batches"])["items"], json!([]), $ea);
+            assert_eq!(identities(dir), original, $ea);
             assert_eq!(fs::read(file).unwrap(), bytes, $ea);
             assert_eq!(fs::read(legacy).unwrap(), b"{}", $ea);
         }

@@ -18,24 +18,45 @@ fn login(dir: &Path, args: &[&str]) -> Output {
 #[test]
 fn every_site_exposes_its_limit_without_starting_authorization() -> Result<()> {
     let temp = tempfile::tempdir()?;
-    let rows: Vec<_> = r275_lab::SITES.lines().collect();
-    assert_eq!(rows.len(), 18);
-    for row in rows {
-        let fields: Vec<_> = row.split('\t').collect();
-        let [name, _, status, url, reason] = fields[..] else {
-            panic!("incomplete entry")
-        };
+    let handoff = "no-session-handoff";
+    let expected = [
+        ("Y", "yande.re", "port-only"),
+        ("P", "accounts.pixiv.net", "controlled-session-required"),
+        ("D", "danbooru.donmai.us", handoff),
+        ("S", "www.sakugabooru.com", "no-account-adapter"),
+        ("G", "gelbooru.com", "manual-key"),
+        ("R34", "rule34.xxx", "manual-key"),
+        ("TWITTER", "x.com", handoff),
+        ("ARTSTATION", "www.artstation.com", handoff),
+        ("DEVIANTART", "www.deviantart.com", handoff),
+        ("NEWGROUNDS", "www.newgrounds.com", handoff),
+        ("BILIBILI", "passport.bilibili.com", "native-qr-live-unverified"),
+        ("WEIBO", "passport.weibo.com", handoff),
+        ("LOFTER", "www.lofter.com", handoff),
+        ("TUMBLR", "www.tumblr.com", "request-token-required"),
+        ("MISSKEY", "misskey.io", "session-id-required"),
+        ("PAWOO", "pawoo.net", "registered-client-required"),
+        ("SKEB", "skeb.jp", "no-bearer-grant"),
+        ("BLUESKY", "bsky.app", "app-password-required"),
+    ];
+    assert_eq!(r275_lab::SITES.lines().count(), expected.len());
+    for (name, host, reason) in expected {
         let info = login(temp.path(), &["info", name]);
         assert!(info.status.success());
-        assert_eq!(String::from_utf8(info.stdout)?.trim(), row);
-        assert_eq!(status, "blocked");
-        assert!(url.starts_with("https://") && !reason.is_empty());
+        let output = String::from_utf8(info.stdout)?;
+        let row = output.trim();
+        assert!(r275_lab::SITES.lines().any(|site| site == row));
+        let fields: Vec<_> = row.split('\t').collect();
+        let [site, _, status, url, limit] = fields[..] else {
+            panic!("incomplete entry")
+        };
+        assert_eq!((site, status, limit), (name, "blocked", reason));
+        assert!(url.starts_with(&format!("https://{host}/")), "{url}");
         if name == "BILIBILI" {
             assert_eq!(
                 url,
                 "https://passport.bilibili.com/x/passport-login/web/qrcode/generate"
             );
-            assert_eq!(reason, "native-qr-live-unverified");
         } else {
             let rejected = login(temp.path(), &[name]);
             assert!(!rejected.status.success());

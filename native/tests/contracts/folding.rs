@@ -146,6 +146,15 @@ const VISUAL: &str = "(1,3,4,'strong_dup','strong_visual_v1',1,NULL)";
 #[test]
 fn confirmed_cross_platform_duplicates_collapse_before_pagination() {
     projection(VISUAL, "", &[3, 5, 6]);
+    let d = seeded(
+        "UPDATE crawl_work SET release_state='candidate' WHERE work_id>43;
+         UPDATE work_source SET source='D' WHERE work_id=40;
+         INSERT INTO work_dedup_pair(artist_id,work_id,peer_work_id,decision,basis,updated_at)
+         VALUES(1,40,41,'strong_dup','strong_visual_v1',1);",
+    );
+    let first = (1..=39).chain([41]).collect::<Vec<_>>();
+    super::paging::page(&d, &[], 1, 2, &first);
+    super::paging::page(&d, &["next"], 2, 2, &[42, 43]);
 }
 
 #[test]

@@ -1,0 +1,96 @@
+{
+    "StartedUtc":  "2026-12-28T06:10:03.6858760Z",
+    "ScopeFile":  "artifacts/refactor/pure-rust-parity/scope-b48-fix2.txt",
+    "ScopeSha256":  "D468311542E3C2F93A069FF15E487D98AC3F4B21885011E297545B3A63E9F61D",
+    "ManifestFile":  "artifacts/refactor/pure-rust-parity/astra-b48-fix2/native-manifest.txt",
+    "ManifestSha256":  "27A71D5A4975195071692B24C492F6E6A47560934444EC55C2F4FA9E67A568DE",
+    "Before":  {
+                   "RepoFiles":  308,
+                   "RunnerFiles":  308,
+                   "Diff":  [
+                                "src/gallery/replay.rs",
+                                "src/interaction.rs",
+                                "src/sample.rs"
+                            ],
+                   "RepoOnly":  [
+
+                                ],
+                   "RunnerOnly":  [
+
+                                  ],
+                   "DiffEqualsScope":  true
+               },
+    "Scope":  [
+                  {
+                      "Path":  "native/src/gallery/replay.rs",
+                      "DeclaredBytes":  16339,
+                      "RepoBytes":  16339,
+                      "RunnerBytesBefore":  15857,
+                      "RunnerBytesAfter":  16339,
+                      "Sha256Before":  "A2C864079EDBD0999464676D43997AB2E4CF3C7726F7640FAEEEE8BCB1D91BF4",
+                      "Sha256After":  "168F0BF03C4B372B66242EB721E2638415781F6B264298A8CFEE28C712709197",
+                      "Synced":  true,
+                      "SizeMatchesDeclared":  true
+                  },
+                  {
+                      "Path":  "native/src/interaction.rs",
+                      "DeclaredBytes":  12340,
+                      "RepoBytes":  12340,
+                      "RunnerBytesBefore":  12014,
+                      "RunnerBytesAfter":  12340,
+                      "Sha256Before":  "9DA61AEEC9E78B02A8C6DBA3103326FFFCD15C9DBBD4C03133DD64185FEA17AD",
+                      "Sha256After":  "B624F0876B3C973490C1956B282AD06E0A578A293714BC06E1AD69CCBA90FEF6",
+                      "Synced":  true,
+                      "SizeMatchesDeclared":  true
+                  },
+                  {
+                      "Path":  "native/src/sample.rs",
+                      "DeclaredBytes":  15151,
+                      "RepoBytes":  15151,
+                      "RunnerBytesBefore":  15089,
+                      "RunnerBytesAfter":  15151,
+                      "Sha256Before":  "30DF4489CAB19F5E0E28EAD92648ED608CEAC33BD55300A3E690609C0D6F5ED1",
+                      "Sha256After":  "8D63521CB4E6F64A31FA5CB0470C3AF8AEF832BE4C791E68333263B01C3A4989",
+                      "Synced":  true,
+                      "SizeMatchesDeclared":  true
+                  }
+              ],
+    "After":  {
+                  "RepoFiles":  308,
+                  "RunnerFiles":  308,
+                  "Diff":  [
+
+                           ],
+                  "RepoOnly":  [
+
+                               ],
+                  "RunnerOnly":  [
+
+                                 ]
+              },
+    "Manifest":  {
+                     "Entries":  308,
+                     "Missing":  [
+
+                                 ],
+                     "Extras":  [
+
+                                ],
+                     "SizeMismatch":  [
+
+                                      ],
+                     "AllOk":  true
+                 },
+    "TargetBefore":  {
+                         "Path":  "D:\\tmp\\r275-l2-runner\\target",
+                         "Files":  2115,
+                         "Bytes":  634911180,
+                         "LatestWriteUtc":  "2026-12-27T11:02:15.4458649Z"
+                     },
+    "CacheBefore":  {
+                        "Path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                        "Files":  6749,
+                        "Bytes":  3724060109,
+                        "LatestWriteUtc":  "2026-12-28T05:51:38.0377573Z"
+                    }
+}

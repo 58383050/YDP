@@ -1,0 +1,1042 @@
+{
+    "CapturedAt":  "2026-12-28T05:22:39.5709500Z",
+    "Repo":  "D:\\program files\\tools\\codeg-YDP",
+    "Runner":  "D:\\tmp\\r275-l2-runner",
+    "Scope":  {
+                  "B47Fix":  {
+                                 "Path":  "artifacts/refactor/pure-rust-parity/scope-b47-fix.txt",
+                                 "Count":  3,
+                                 "Sha256":  "E6F8125CE3A6871E2D18533D37D249A7BD41A5CF01D4A885972273F4F4383724"
+                             },
+                  "B48":  {
+                              "Path":  "artifacts/refactor/pure-rust-parity/scope-b48.txt",
+                              "Count":  51,
+                              "Sha256":  "3858DEA36929652E1981DE54E637F99383873320C2863940EF10B1870D40345F"
+                          },
+                  "UniqueCount":  54,
+                  "Duplicates":  [
+
+                                 ]
+              },
+    "PreSyncRepoCount":  308,
+    "PreSyncRunnerCount":  308,
+    "PreSyncDiffCount":  54,
+    "PreSyncDiffEqualsScope":  true,
+    "ScopeMissingFromDiff":  [
+
+                             ],
+    "DiffNotInScope":  [
+
+                       ],
+    "RunnerOnly":  [
+
+                   ],
+    "RepoOnly":  [
+
+                 ],
+    "ScopeDeclaredMismatch":  [
+
+                              ],
+    "PreSyncDiff":  [
+                        {
+                            "Path":  "native/tests/combined.rs",
+                            "RepoLength":  8518,
+                            "RunnerLength":  8118,
+                            "RepoSha256":  "80E1DB7A6B6A91B156AF1B458082781F9A738EC8C80A952998517688DF7FC49C",
+                            "RunnerSha256":  "A5E31BEB6CE7C9B426541C9E80E504E5950156433B6A2E025C05AE6886C630AD"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/attribution.rs",
+                            "RepoLength":  10439,
+                            "RunnerLength":  10246,
+                            "RepoSha256":  "7B9AA8F561A0FA40A17A2233A235BE108239CC35F43F94079A4CF501545AAD25",
+                            "RunnerSha256":  "EAFD41ECAADE72A014F706D65CF8AC4D7CC634D7FEB957D7283197360DB7DDFF"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/batch_evidence.rs",
+                            "RepoLength":  7519,
+                            "RunnerLength":  6569,
+                            "RepoSha256":  "196B3F117DEBE3D21933000CE98BF9BF9B9BDE4E828B23A081B1DA8A57FDDFFC",
+                            "RunnerSha256":  "A68576A5BDCF2E80BC2F52DD85083AE975907242C194334F37E9DB7C5723A375"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/checkpoints.rs",
+                            "RepoLength":  6174,
+                            "RunnerLength":  5813,
+                            "RepoSha256":  "80974EE77B6FD75951DBBFC86B9CF7DB43E2E79AF5610A05C7A2EA51D93555BA",
+                            "RunnerSha256":  "263DE3854206D6D4F2C230040EC9B75C5A718EF53A7E061E6212236C6EB893B7"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/endpoints.rs",
+                            "RepoLength":  12713,
+                            "RunnerLength":  9918,
+                            "RepoSha256":  "05EAA6F232B9936308099BA38D465E457D9B081968D6EC90DF8F70C7589C7B87",
+                            "RunnerSha256":  "495A8B674F5DEC2CC2EACF4C116046E36CEA9364F53B7E5B9B3A99625E91F37B"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/ownership.rs",
+                            "RepoLength":  7264,
+                            "RunnerLength":  6895,
+                            "RepoSha256":  "46AA729D51B7FD8E02B9D23BE4C04A8A4474FDED6C8B7576B1E5B3B1015FF51C",
+                            "RunnerSha256":  "4A85ECEED6F3A7923A75803693A517754F4A85FDCDE1DC8923A8B7AB25EA1B42"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/participants.rs",
+                            "RepoLength":  11840,
+                            "RunnerLength":  11233,
+                            "RepoSha256":  "B18165625FB046A93033662A7F253432403ED403AAFD1118177C3F032D1130C7",
+                            "RunnerSha256":  "38143B3EE65B5D8E360F57DA54648E577724C00F43EC53D9F7E7FD7BCC58BC2A"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/pid_receipts.rs",
+                            "RepoLength":  6454,
+                            "RunnerLength":  6250,
+                            "RepoSha256":  "56462CF476C9283B02579C796A6E8C6078101DEEEF8183EDF9856B97EC8F6FCF",
+                            "RunnerSha256":  "91C574538816F833B805FE4FDF15EC95B0604F2637A863ECAF8D508EAB0E2C79"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/snapshots.rs",
+                            "RepoLength":  8193,
+                            "RunnerLength":  7164,
+                            "RepoSha256":  "E16918DDDAD87D187A04833B258B10E9A9BB77ABD30AE40A675E6DD41F6E12FA",
+                            "RunnerSha256":  "AAA5F992CDF069B93CB7D0E65E9BB841718C829A52D713FEF2E7E1808A3F6BA1"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/chronology.rs",
+                            "RepoLength":  7749,
+                            "RunnerLength":  7741,
+                            "RepoSha256":  "EF7339963A8EC939CA9ABB6636AB617BAC5A6D7743E5E9A8EE5A4239395DCD57",
+                            "RunnerSha256":  "E0486A8BD80B1D329E5FE27F8D764F108829179CE56CC6F07E3FC2DB469DE746"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/dimensions/combined.rs",
+                            "RepoLength":  9794,
+                            "RunnerLength":  9321,
+                            "RepoSha256":  "452AADF413F6C69BC65C056D9A6384D6AAC93CAA2A1539A983D0E62842364A67",
+                            "RunnerSha256":  "4A7C5140C3C2803BEF206A45B199EC3317319481E95177C5F73E7B212485C186"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/dimensions/editor.rs",
+                            "RepoLength":  5485,
+                            "RunnerLength":  5337,
+                            "RepoSha256":  "F4314FFBB94C304EAB747BE52B2C01EB51AC34B466FE6074AC39022C580483F0",
+                            "RunnerSha256":  "D58D4ADEED949BE8EDA9BE3DA80466C0CEFD5016C9342EDF127C20E04F266F1D"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/dimensions/measurements.rs",
+                            "RepoLength":  4064,
+                            "RunnerLength":  3934,
+                            "RepoSha256":  "AC1004E53FD7DC7866B3DF51A1CCCAA9CE88046FE305B27A29F6AE9EF947F557",
+                            "RunnerSha256":  "3F74A4692F3343B59B196704C3885F2869ED1F7BDD9E4679298FADF0C5B16420"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/dimensions/pages.rs",
+                            "RepoLength":  4208,
+                            "RunnerLength":  3624,
+                            "RepoSha256":  "66009383120241E0043A8C5FBF58D68E71D3B5A0C5374CF6437621072367E448",
+                            "RunnerSha256":  "78D75428400D76E4C5FBAE185F30A996CC6CC527C355BAFC780BDD89C0A52AAB"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/display.rs",
+                            "RepoLength":  3147,
+                            "RunnerLength":  3123,
+                            "RepoSha256":  "68851895C3534BDF51F91CBDA4A9F0CB981687A3DE9006183149A866B8EB30C8",
+                            "RunnerSha256":  "CD7CDF50B82F90967ABFF5B35C341E5CC29369101CC09BE2418C8FBE149E49F9"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/fault_history.rs",
+                            "RepoLength":  7334,
+                            "RunnerLength":  7130,
+                            "RepoSha256":  "C5A3962A29244B3A43B9A59997B34A8AC55942713A31A148934648E1EF10C419",
+                            "RunnerSha256":  "892AA27172FD809C23F5169B643143D8B8ABC9AC828C4F8D83BCD79D27E62E32"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/fresh_filter.rs",
+                            "RepoLength":  5273,
+                            "RunnerLength":  4986,
+                            "RepoSha256":  "F257FDEBD3B3D9E0315F81DD5231F99762240C18DE272EC73C181E9D4A576409",
+                            "RunnerSha256":  "5D7564BC2FC07996C391A84AA1A0748B14E909DC4EE1B2739CFC14A71A51C25A"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/hotkeys.rs",
+                            "RepoLength":  3771,
+                            "RunnerLength":  3607,
+                            "RepoSha256":  "1F5CF81442D221B0F981F393E6110A98CC47C39D244D88785765951CC968089E",
+                            "RunnerSha256":  "52EA0477372B55BF9E4FFA1272DB85B9D8CA4B772CB96F55B82768AA82159327"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/hotkeys/persisted.rs",
+                            "RepoLength":  5510,
+                            "RunnerLength":  5256,
+                            "RepoSha256":  "1EA052BE215F5E237F375B7BE6A4B8DF51EF7CC4A2CC3600D19A1E0C82A40093",
+                            "RunnerSha256":  "F1E991BDEA32483BADF9B794928FC874ECE8F9AD9C3F417DBCD963AA02B5F07D"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory.rs",
+                            "RepoLength":  8460,
+                            "RunnerLength":  7944,
+                            "RepoSha256":  "201C2549CD008B5A5E5A0371ACF7F39557ED7E7BCE3C9E21103BF5287429CABC",
+                            "RunnerSha256":  "CAF1996A67D09B6CC0A74957E64F6391227737EF0C993FB7B1496625468C13F4"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/adjudication.rs",
+                            "RepoLength":  5676,
+                            "RunnerLength":  5373,
+                            "RepoSha256":  "286394B618A67869833C6AEC8F5F49C8E0FC73D59DD689D3C9182DEFB64F791E",
+                            "RunnerSha256":  "56E1B718F81D0829B872B32D7CF8592F13B0E2FEECE8268694F5B9B77FDF819E"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/archives.rs",
+                            "RepoLength":  4650,
+                            "RunnerLength":  4755,
+                            "RepoSha256":  "0DEE9A45C524CC4FF3FDBD9A523AF573CF736A5DC5533665D001D6EB0A00FB6D",
+                            "RunnerSha256":  "468295913213DC0E5CCA09B6ED2ACAB8E27EBC27C33ABB5125A028BE76808ADD"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/artist_scope.rs",
+                            "RepoLength":  6830,
+                            "RunnerLength":  6339,
+                            "RepoSha256":  "C235E189BA00ED08CB95FAB4E98A96D9013413F45FBF514D1CE28D505C843BD1",
+                            "RunnerSha256":  "56FF653A7C476F2D8A14731F1470ADF8AB74923DCCEAA3B26C6D336B8FEEA122"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/dashboard.rs",
+                            "RepoLength":  10596,
+                            "RunnerLength":  7825,
+                            "RepoSha256":  "7952CCA08BB20276E56B971E957AFF9F14243D88F8F24155D54B9856B9B60217",
+                            "RunnerSha256":  "FCF54AD6E92422AFEE47CDAA6F82008914C64764D7DA42607333FF0E0FA948F1"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/directory.rs",
+                            "RepoLength":  4648,
+                            "RunnerLength":  4763,
+                            "RepoSha256":  "FE3A6CF929F8D3E86950D908B509126368045670B95315E47C303F988DA49FB7",
+                            "RunnerSha256":  "5475C383174783D631E6F8F343B33EF92ADB3428E43CB3A61F4E19D4C6B07FC9"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/incident.rs",
+                            "RepoLength":  8322,
+                            "RunnerLength":  7350,
+                            "RepoSha256":  "945D544C4E602B2D4AD95877EBB3BC0117A2BC639D2648BA412F465C9C3AE339",
+                            "RunnerSha256":  "9A1C6757A411557A05CD3F6C2C4D2E710682CC2CAA12FB9D79CDBBFE6463886C"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/operations.rs",
+                            "RepoLength":  9868,
+                            "RunnerLength":  9383,
+                            "RepoSha256":  "5A03F123DC39B8A83368E21AE07DCF37420600390FF7511A979F8DEB0194F432",
+                            "RunnerSha256":  "554DA3F0F3910064ED4CFC459637870D53621A535EF3C2F864EDAC24DBC0EF6F"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/ownership.rs",
+                            "RepoLength":  15062,
+                            "RunnerLength":  14647,
+                            "RepoSha256":  "B9A9A4BD2C85AE1E55D4AA0BF70CE28559F2D7296783DCA14F7A75657EBE11F1",
+                            "RunnerSha256":  "07A6694E16E28ED341F339AAB76BDD6689EACB3A2CA26CCADF2CD59FC8CC5783"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/reading.rs",
+                            "RepoLength":  12465,
+                            "RunnerLength":  11814,
+                            "RepoSha256":  "58767AFA27F66FB01D64EFA9D4BF97DDDBD204E0BEEC1CD05B2F775C4F133CA6",
+                            "RunnerSha256":  "221BE94340CA33AC53E5A46DA86B8664885172A8E94F9D7BA2F4A60513949471"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/separation.rs",
+                            "RepoLength":  9886,
+                            "RunnerLength":  9524,
+                            "RepoSha256":  "B4BBC40B29222C01E961AC7E38570E975494F627AC42C5B7C4FC5372C7C27360",
+                            "RunnerSha256":  "F4213259F2329CFAD22D3E647E957181B607321E75B8ACD439C692FF775EF642"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/surface_boundaries.rs",
+                            "RepoLength":  8890,
+                            "RunnerLength":  8654,
+                            "RepoSha256":  "57CFAF11DE8444D6DE4143713BA4BC33772D73ABC66E4DE077BE854B61BA62CF",
+                            "RunnerSha256":  "E99F8CFB85834C3E561A9ED8A8D6D8DAD4BA0BD9778166E148483EAEA04D1E2A"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/toolbar.rs",
+                            "RepoLength":  3829,
+                            "RunnerLength":  3755,
+                            "RepoSha256":  "8235B5F16303F9A3349EB62FD497CBF8ABEE4A936AF9E74FC24E7ECBC0E92D0E",
+                            "RunnerSha256":  "816BF0A858CE7C6505C398C11CE50B6C45AB0FA20CA74807ABEBFB69D9A2B64A"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/live_search.rs",
+                            "RepoLength":  4344,
+                            "RunnerLength":  4010,
+                            "RepoSha256":  "E8E0D749C2929CAE5B99820CD6953DB17F4AF22143E72CC5218B40AC2BCAA21D",
+                            "RunnerSha256":  "B1EA74092491D5507ACF2D874D78108D9CC2F41C1FC411D1D42677297B454E57"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/mod.rs",
+                            "RepoLength":  3142,
+                            "RunnerLength":  2717,
+                            "RepoSha256":  "574C8CC53D0B527973DA90898F911C967A33A519626C5F2CED13315FB7850CE1",
+                            "RunnerSha256":  "FDC61E7BAA07B22B23D4A3FB13859C0CDCB6CC7866A046078A289909E1B69EFE"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/portable_snapshots.rs",
+                            "RepoLength":  6043,
+                            "RunnerLength":  5706,
+                            "RepoSha256":  "D068C4C440D6535706DD32E8D49A358AED3DCA53D962C221B261D825678EA217",
+                            "RunnerSha256":  "3D3CD4076D2E24CE187B033829297C9B7D2348809E2FFA3F4A9CA41401373502"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/preview_lifetime.rs",
+                            "RepoLength":  7085,
+                            "RunnerLength":  6746,
+                            "RepoSha256":  "17E00B4EB874CA9234910A5CCCC7C076C55F21A158501ADB6DC7D87B4715B111",
+                            "RunnerSha256":  "F66D9805B54E4E89F6CE6FFBBB45FD68E9664242280B826F952F826AE6CE2B3B"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/priority_boundaries.rs",
+                            "RepoLength":  9823,
+                            "RunnerLength":  9377,
+                            "RepoSha256":  "1E354046913F0DFF8647D77E739ABB81EFA53811EDFFFEE0628F6C5510107A99",
+                            "RunnerSha256":  "8C428D9F984BEB91BBF740BBC19014562FC14032F12FF0808BB6B5647ED2C444"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/scope_changes.rs",
+                            "RepoLength":  6318,
+                            "RunnerLength":  5991,
+                            "RepoSha256":  "0C65A8C66BE5691549CA6ED2DD31278D118CBEBC4E0A3EAB626E9E5009D95A5B",
+                            "RunnerSha256":  "9B72BBB11E3A9EBA8CBD97A04D496991E4E182D0F4AF757059BA08E21E21FA10"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/source_integrity.rs",
+                            "RepoLength":  8698,
+                            "RunnerLength":  8561,
+                            "RepoSha256":  "7D8FC79FA37D1B52A1B50BA196EEC793A524E2829153FF5CAA68724413AEE752",
+                            "RunnerSha256":  "BF4DA5C52CC96BFE43FD707E061480C62F2039DDABE91B660D03276E285571E7"
+                        },
+                        {
+                            "Path":  "native/tests/contracts/task_history.rs",
+                            "RepoLength":  7279,
+                            "RunnerLength":  6982,
+                            "RepoSha256":  "A8315FB4D5E1517CFA3E8885A2A698C43F80BDFBFDDF16328A79C3C2F0AF0D6A",
+                            "RunnerSha256":  "E38ECE504F672FDE7D94337F4BE248C660B60958162575325E5354329F355871"
+                        },
+                        {
+                            "Path":  "native/tests/desktop.rs",
+                            "RepoLength":  6776,
+                            "RunnerLength":  6434,
+                            "RepoSha256":  "55A64D2DE7DBEEFBF7737B5E5F3126BD3FCC5DCD53D9354B38B38F95C44A10F5",
+                            "RunnerSha256":  "3A103F2CDA3FC276E2140665584654674794C169DAEADB96C8A04788A14E6484"
+                        },
+                        {
+                            "Path":  "native/tests/gate.rs",
+                            "RepoLength":  1462,
+                            "RunnerLength":  1226,
+                            "RepoSha256":  "882D4CF60DC8C05089616B29D3DFC7CE104409D3875123DF354D5968E91E3C7D",
+                            "RunnerSha256":  "98AFB45E0D58873671B2AAC1FF0541B35BD10F45C7E82BD2D97E417ACACC3F5A"
+                        },
+                        {
+                            "Path":  "native/tests/latency.rs",
+                            "RepoLength":  8265,
+                            "RunnerLength":  6559,
+                            "RepoSha256":  "613C9ED37962AD057CC83A2558EF5740C5B003E8B263D338B792A56BBADC5847",
+                            "RunnerSha256":  "9D2879E15F65AA5C1926EBB175BC6A77574FA315F02348F82CEB400A5B790E0C"
+                        },
+                        {
+                            "Path":  "native/tests/login.rs",
+                            "RepoLength":  5782,
+                            "RunnerLength":  4686,
+                            "RepoSha256":  "C6E0970CC0171C218CBB65E895935A82C0FC41970532C9CDCE8843C3ADFD9BAE",
+                            "RunnerSha256":  "AAE3F2886D1A5A03C760A943A999D811CF4EFCB7358039DB6D6E97577A8BEE59"
+                        },
+                        {
+                            "Path":  "native/tests/matrix.rs",
+                            "RepoLength":  12437,
+                            "RunnerLength":  12165,
+                            "RepoSha256":  "E93B70DCD862B36D8019D494A847AD4AD71E0EB32DD0DD916549ED4EC8FBFDBF",
+                            "RunnerSha256":  "9A58450BBDCC7A967A7F9FF4AFEEE960ADA72AF7747ACA0093FF296C40152B0D"
+                        },
+                        {
+                            "Path":  "native/tests/pairs_pixels.rs",
+                            "RepoLength":  3709,
+                            "RunnerLength":  3423,
+                            "RepoSha256":  "09F02EC87C37F2B4CCF19587E2B69007F14E2824641A2023C343AB9BAD95A76E",
+                            "RunnerSha256":  "41E1245E306A85BEE45377CAD6D983D7F167C8DBE7DE9560304B745F32A3A508"
+                        },
+                        {
+                            "Path":  "native/tests/pairs_round.rs",
+                            "RepoLength":  17534,
+                            "RunnerLength":  16148,
+                            "RepoSha256":  "698A49A32907ABD96FCC594CF7B5DF123BD8806CB09116527B2762DA8211527D",
+                            "RunnerSha256":  "F2E4CFD67AA5263B29F222674CA17E1D66F431A134C7BE687668BF3B4EA1EAC3"
+                        },
+                        {
+                            "Path":  "native/tests/projection.rs",
+                            "RepoLength":  5582,
+                            "RunnerLength":  5224,
+                            "RepoSha256":  "B4EB47A3CBF77018F16507004941E6BC5EA151214B327C9C7A8DC38C3C448818",
+                            "RunnerSha256":  "10A03C2A9AB04DBF8D16E8F8BA9C9575212CD246FAE489225569F312D4A19885"
+                        },
+                        {
+                            "Path":  "native/tests/reverse_search/handoff.rs",
+                            "RepoLength":  6371,
+                            "RunnerLength":  5600,
+                            "RepoSha256":  "0791E8EE287A711A5D7547D78134F2CD8B9B56C2218C8CBA9D3352216ADB5684",
+                            "RunnerSha256":  "E3BAE208EBFE0482403A0AA33672B1DBB2BB9CD6CFF405EA108D56B52BADC248"
+                        },
+                        {
+                            "Path":  "native/tests/review.rs",
+                            "RepoLength":  10765,
+                            "RunnerLength":  10172,
+                            "RepoSha256":  "D1DA3E181C3F3C53F100B6641F4A58DFDF95416A8C23EE675479256122981CD4",
+                            "RunnerSha256":  "0E7EDB9CB7262C1629AC58D61E753D3322DF8BFD072A57BEB7843F55276A153D"
+                        },
+                        {
+                            "Path":  "native/tests/review_misc.rs",
+                            "RepoLength":  12477,
+                            "RunnerLength":  12342,
+                            "RepoSha256":  "5F0B8FD8DB7776BC41F6F91CE71761715038727EF3C26152D36DD3C42A88B721",
+                            "RunnerSha256":  "5ED0CA027A8E801052165D8FF9675867752DC93DE13C1C2764B41449DEAB8C73"
+                        },
+                        {
+                            "Path":  "native/tests/scale.rs",
+                            "RepoLength":  3607,
+                            "RunnerLength":  3022,
+                            "RepoSha256":  "779A241E9D8BD82AC9326A49B45B2A346849EE553B9365EB75EA9C721BAC9633",
+                            "RunnerSha256":  "332EC39DC15DA11603BD31CCA6EF37B32BEA275346A01E57FE92D61A8FFF72EB"
+                        },
+                        {
+                            "Path":  "native/tests/storage_full.rs",
+                            "RepoLength":  11222,
+                            "RunnerLength":  10570,
+                            "RepoSha256":  "3EA60E577584DE076C238885C5F1CAB9CA0CF4BE2FDAF1C605171E650934C1B4",
+                            "RunnerSha256":  "6AB30B0939113AFD6FAAF20186B9F237D45493E58DC890869EB92FF56D18CE3A"
+                        },
+                        {
+                            "Path":  "native/tests/storage_package.rs",
+                            "RepoLength":  19093,
+                            "RunnerLength":  18495,
+                            "RepoSha256":  "08B676F4BBB5A982DA64CDC20CEC3F3E8E8569B397A7BA3E133F3389F045B841",
+                            "RunnerSha256":  "227C9ED1CB2B8D65B9473A1E65FCAFDDBE0DD044D56EE79BDB1DB7B4255967A6"
+                        }
+                    ],
+    "ManifestCheckRepoB48":  {
+                                 "Label":  "repo-vs-astra-b48",
+                                 "ManifestCount":  308,
+                                 "SnapshotCount":  308,
+                                 "Missing":  [
+
+                                             ],
+                                 "Extras":  [
+
+                                            ],
+                                 "SizeMismatch":  [
+
+                                                  ],
+                                 "Equal":  true
+                             },
+    "ManifestCheckRepoB47Fix":  {
+                                    "Label":  "repo-vs-astra-b47-fix",
+                                    "ManifestCount":  308,
+                                    "SnapshotCount":  308,
+                                    "Missing":  [
+
+                                                ],
+                                    "Extras":  [
+
+                                               ],
+                                    "SizeMismatch":  [
+                                                         {
+                                                             "Path":  "native/tests/contracts/attribution.rs",
+                                                             "ManifestBytes":  10869,
+                                                             "ActualBytes":  10439
+                                                         },
+                                                         {
+                                                             "Path":  "native/tests/contracts/inventory/archives.rs",
+                                                             "ManifestBytes":  5044,
+                                                             "ActualBytes":  4650
+                                                         },
+                                                         {
+                                                             "Path":  "native/tests/contracts/mod.rs",
+                                                             "ManifestBytes":  2717,
+                                                             "ActualBytes":  3142
+                                                         }
+                                                     ],
+                                    "Equal":  false
+                                },
+    "ManifestCheckRunnerPreB47":  {
+                                      "Label":  "runner-pre-vs-astra-b47",
+                                      "ManifestCount":  308,
+                                      "SnapshotCount":  308,
+                                      "Missing":  [
+
+                                                  ],
+                                      "Extras":  [
+
+                                                 ],
+                                      "SizeMismatch":  [
+
+                                                       ],
+                                      "Equal":  true
+                                  },
+    "ManifestCheckRunnerPreB47Fix":  {
+                                         "Label":  "runner-pre-vs-astra-b47-fix",
+                                         "ManifestCount":  308,
+                                         "SnapshotCount":  308,
+                                         "Missing":  [
+
+                                                     ],
+                                         "Extras":  [
+
+                                                    ],
+                                         "SizeMismatch":  [
+                                                              {
+                                                                  "Path":  "native/tests/combined.rs",
+                                                                  "ManifestBytes":  8518,
+                                                                  "ActualBytes":  8118
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/attribution.rs",
+                                                                  "ManifestBytes":  10869,
+                                                                  "ActualBytes":  10246
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/catalog/batch_evidence.rs",
+                                                                  "ManifestBytes":  7519,
+                                                                  "ActualBytes":  6569
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/catalog/checkpoints.rs",
+                                                                  "ManifestBytes":  6174,
+                                                                  "ActualBytes":  5813
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/catalog/endpoints.rs",
+                                                                  "ManifestBytes":  12713,
+                                                                  "ActualBytes":  9918
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/catalog/ownership.rs",
+                                                                  "ManifestBytes":  7264,
+                                                                  "ActualBytes":  6895
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/catalog/participants.rs",
+                                                                  "ManifestBytes":  11840,
+                                                                  "ActualBytes":  11233
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/catalog/pid_receipts.rs",
+                                                                  "ManifestBytes":  6454,
+                                                                  "ActualBytes":  6250
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/catalog/snapshots.rs",
+                                                                  "ManifestBytes":  8193,
+                                                                  "ActualBytes":  7164
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/chronology.rs",
+                                                                  "ManifestBytes":  7749,
+                                                                  "ActualBytes":  7741
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/dimensions/combined.rs",
+                                                                  "ManifestBytes":  9794,
+                                                                  "ActualBytes":  9321
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/dimensions/editor.rs",
+                                                                  "ManifestBytes":  5485,
+                                                                  "ActualBytes":  5337
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/dimensions/measurements.rs",
+                                                                  "ManifestBytes":  4064,
+                                                                  "ActualBytes":  3934
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/dimensions/pages.rs",
+                                                                  "ManifestBytes":  4208,
+                                                                  "ActualBytes":  3624
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/display.rs",
+                                                                  "ManifestBytes":  3147,
+                                                                  "ActualBytes":  3123
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/fault_history.rs",
+                                                                  "ManifestBytes":  7334,
+                                                                  "ActualBytes":  7130
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/fresh_filter.rs",
+                                                                  "ManifestBytes":  5273,
+                                                                  "ActualBytes":  4986
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/hotkeys.rs",
+                                                                  "ManifestBytes":  3771,
+                                                                  "ActualBytes":  3607
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/hotkeys/persisted.rs",
+                                                                  "ManifestBytes":  5510,
+                                                                  "ActualBytes":  5256
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory.rs",
+                                                                  "ManifestBytes":  8460,
+                                                                  "ActualBytes":  7944
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory/adjudication.rs",
+                                                                  "ManifestBytes":  5676,
+                                                                  "ActualBytes":  5373
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory/archives.rs",
+                                                                  "ManifestBytes":  5044,
+                                                                  "ActualBytes":  4755
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory/artist_scope.rs",
+                                                                  "ManifestBytes":  6830,
+                                                                  "ActualBytes":  6339
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory/dashboard.rs",
+                                                                  "ManifestBytes":  10596,
+                                                                  "ActualBytes":  7825
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory/directory.rs",
+                                                                  "ManifestBytes":  4648,
+                                                                  "ActualBytes":  4763
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory/incident.rs",
+                                                                  "ManifestBytes":  8322,
+                                                                  "ActualBytes":  7350
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory/operations.rs",
+                                                                  "ManifestBytes":  9868,
+                                                                  "ActualBytes":  9383
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory/ownership.rs",
+                                                                  "ManifestBytes":  15062,
+                                                                  "ActualBytes":  14647
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory/reading.rs",
+                                                                  "ManifestBytes":  12465,
+                                                                  "ActualBytes":  11814
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory/separation.rs",
+                                                                  "ManifestBytes":  9886,
+                                                                  "ActualBytes":  9524
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory/surface_boundaries.rs",
+                                                                  "ManifestBytes":  8890,
+                                                                  "ActualBytes":  8654
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/inventory/toolbar.rs",
+                                                                  "ManifestBytes":  3829,
+                                                                  "ActualBytes":  3755
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/live_search.rs",
+                                                                  "ManifestBytes":  4344,
+                                                                  "ActualBytes":  4010
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/portable_snapshots.rs",
+                                                                  "ManifestBytes":  6043,
+                                                                  "ActualBytes":  5706
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/preview_lifetime.rs",
+                                                                  "ManifestBytes":  7085,
+                                                                  "ActualBytes":  6746
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/priority_boundaries.rs",
+                                                                  "ManifestBytes":  9823,
+                                                                  "ActualBytes":  9377
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/scope_changes.rs",
+                                                                  "ManifestBytes":  6318,
+                                                                  "ActualBytes":  5991
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/source_integrity.rs",
+                                                                  "ManifestBytes":  8698,
+                                                                  "ActualBytes":  8561
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/contracts/task_history.rs",
+                                                                  "ManifestBytes":  7279,
+                                                                  "ActualBytes":  6982
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/desktop.rs",
+                                                                  "ManifestBytes":  6776,
+                                                                  "ActualBytes":  6434
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/gate.rs",
+                                                                  "ManifestBytes":  1462,
+                                                                  "ActualBytes":  1226
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/latency.rs",
+                                                                  "ManifestBytes":  8265,
+                                                                  "ActualBytes":  6559
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/login.rs",
+                                                                  "ManifestBytes":  5782,
+                                                                  "ActualBytes":  4686
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/matrix.rs",
+                                                                  "ManifestBytes":  12437,
+                                                                  "ActualBytes":  12165
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/pairs_pixels.rs",
+                                                                  "ManifestBytes":  3709,
+                                                                  "ActualBytes":  3423
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/pairs_round.rs",
+                                                                  "ManifestBytes":  17534,
+                                                                  "ActualBytes":  16148
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/projection.rs",
+                                                                  "ManifestBytes":  5582,
+                                                                  "ActualBytes":  5224
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/reverse_search/handoff.rs",
+                                                                  "ManifestBytes":  6371,
+                                                                  "ActualBytes":  5600
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/review.rs",
+                                                                  "ManifestBytes":  10765,
+                                                                  "ActualBytes":  10172
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/review_misc.rs",
+                                                                  "ManifestBytes":  12477,
+                                                                  "ActualBytes":  12342
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/scale.rs",
+                                                                  "ManifestBytes":  3607,
+                                                                  "ActualBytes":  3022
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/storage_full.rs",
+                                                                  "ManifestBytes":  11222,
+                                                                  "ActualBytes":  10570
+                                                              },
+                                                              {
+                                                                  "Path":  "native/tests/storage_package.rs",
+                                                                  "ManifestBytes":  19093,
+                                                                  "ActualBytes":  18495
+                                                              }
+                                                          ],
+                                         "Equal":  false
+                                     },
+    "ManifestCheckRunnerPreB48":  {
+                                      "Label":  "runner-pre-vs-astra-b48",
+                                      "ManifestCount":  308,
+                                      "SnapshotCount":  308,
+                                      "Missing":  [
+
+                                                  ],
+                                      "Extras":  [
+
+                                                 ],
+                                      "SizeMismatch":  [
+                                                           {
+                                                               "Path":  "native/tests/combined.rs",
+                                                               "ManifestBytes":  8518,
+                                                               "ActualBytes":  8118
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/attribution.rs",
+                                                               "ManifestBytes":  10439,
+                                                               "ActualBytes":  10246
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/catalog/batch_evidence.rs",
+                                                               "ManifestBytes":  7519,
+                                                               "ActualBytes":  6569
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/catalog/checkpoints.rs",
+                                                               "ManifestBytes":  6174,
+                                                               "ActualBytes":  5813
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/catalog/endpoints.rs",
+                                                               "ManifestBytes":  12713,
+                                                               "ActualBytes":  9918
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/catalog/ownership.rs",
+                                                               "ManifestBytes":  7264,
+                                                               "ActualBytes":  6895
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/catalog/participants.rs",
+                                                               "ManifestBytes":  11840,
+                                                               "ActualBytes":  11233
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/catalog/pid_receipts.rs",
+                                                               "ManifestBytes":  6454,
+                                                               "ActualBytes":  6250
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/catalog/snapshots.rs",
+                                                               "ManifestBytes":  8193,
+                                                               "ActualBytes":  7164
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/chronology.rs",
+                                                               "ManifestBytes":  7749,
+                                                               "ActualBytes":  7741
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/dimensions/combined.rs",
+                                                               "ManifestBytes":  9794,
+                                                               "ActualBytes":  9321
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/dimensions/editor.rs",
+                                                               "ManifestBytes":  5485,
+                                                               "ActualBytes":  5337
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/dimensions/measurements.rs",
+                                                               "ManifestBytes":  4064,
+                                                               "ActualBytes":  3934
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/dimensions/pages.rs",
+                                                               "ManifestBytes":  4208,
+                                                               "ActualBytes":  3624
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/display.rs",
+                                                               "ManifestBytes":  3147,
+                                                               "ActualBytes":  3123
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/fault_history.rs",
+                                                               "ManifestBytes":  7334,
+                                                               "ActualBytes":  7130
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/fresh_filter.rs",
+                                                               "ManifestBytes":  5273,
+                                                               "ActualBytes":  4986
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/hotkeys.rs",
+                                                               "ManifestBytes":  3771,
+                                                               "ActualBytes":  3607
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/hotkeys/persisted.rs",
+                                                               "ManifestBytes":  5510,
+                                                               "ActualBytes":  5256
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory.rs",
+                                                               "ManifestBytes":  8460,
+                                                               "ActualBytes":  7944
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory/adjudication.rs",
+                                                               "ManifestBytes":  5676,
+                                                               "ActualBytes":  5373
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory/archives.rs",
+                                                               "ManifestBytes":  4650,
+                                                               "ActualBytes":  4755
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory/artist_scope.rs",
+                                                               "ManifestBytes":  6830,
+                                                               "ActualBytes":  6339
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory/dashboard.rs",
+                                                               "ManifestBytes":  10596,
+                                                               "ActualBytes":  7825
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory/directory.rs",
+                                                               "ManifestBytes":  4648,
+                                                               "ActualBytes":  4763
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory/incident.rs",
+                                                               "ManifestBytes":  8322,
+                                                               "ActualBytes":  7350
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory/operations.rs",
+                                                               "ManifestBytes":  9868,
+                                                               "ActualBytes":  9383
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory/ownership.rs",
+                                                               "ManifestBytes":  15062,
+                                                               "ActualBytes":  14647
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory/reading.rs",
+                                                               "ManifestBytes":  12465,
+                                                               "ActualBytes":  11814
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory/separation.rs",
+                                                               "ManifestBytes":  9886,
+                                                               "ActualBytes":  9524
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory/surface_boundaries.rs",
+                                                               "ManifestBytes":  8890,
+                                                               "ActualBytes":  8654
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/inventory/toolbar.rs",
+                                                               "ManifestBytes":  3829,
+                                                               "ActualBytes":  3755
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/live_search.rs",
+                                                               "ManifestBytes":  4344,
+                                                               "ActualBytes":  4010
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/mod.rs",
+                                                               "ManifestBytes":  3142,
+                                                               "ActualBytes":  2717
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/portable_snapshots.rs",
+                                                               "ManifestBytes":  6043,
+                                                               "ActualBytes":  5706
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/preview_lifetime.rs",
+                                                               "ManifestBytes":  7085,
+                                                               "ActualBytes":  6746
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/priority_boundaries.rs",
+                                                               "ManifestBytes":  9823,
+                                                               "ActualBytes":  9377
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/scope_changes.rs",
+                                                               "ManifestBytes":  6318,
+                                                               "ActualBytes":  5991
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/source_integrity.rs",
+                                                               "ManifestBytes":  8698,
+                                                               "ActualBytes":  8561
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/contracts/task_history.rs",
+                                                               "ManifestBytes":  7279,
+                                                               "ActualBytes":  6982
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/desktop.rs",
+                                                               "ManifestBytes":  6776,
+                                                               "ActualBytes":  6434
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/gate.rs",
+                                                               "ManifestBytes":  1462,
+                                                               "ActualBytes":  1226
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/latency.rs",
+                                                               "ManifestBytes":  8265,
+                                                               "ActualBytes":  6559
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/login.rs",
+                                                               "ManifestBytes":  5782,
+                                                               "ActualBytes":  4686
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/matrix.rs",
+                                                               "ManifestBytes":  12437,
+                                                               "ActualBytes":  12165
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/pairs_pixels.rs",
+                                                               "ManifestBytes":  3709,
+                                                               "ActualBytes":  3423
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/pairs_round.rs",
+                                                               "ManifestBytes":  17534,
+                                                               "ActualBytes":  16148
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/projection.rs",
+                                                               "ManifestBytes":  5582,
+                                                               "ActualBytes":  5224
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/reverse_search/handoff.rs",
+                                                               "ManifestBytes":  6371,
+                                                               "ActualBytes":  5600
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/review.rs",
+                                                               "ManifestBytes":  10765,
+                                                               "ActualBytes":  10172
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/review_misc.rs",
+                                                               "ManifestBytes":  12477,
+                                                               "ActualBytes":  12342
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/scale.rs",
+                                                               "ManifestBytes":  3607,
+                                                               "ActualBytes":  3022
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/storage_full.rs",
+                                                               "ManifestBytes":  11222,
+                                                               "ActualBytes":  10570
+                                                           },
+                                                           {
+                                                               "Path":  "native/tests/storage_package.rs",
+                                                               "ManifestBytes":  19093,
+                                                               "ActualBytes":  18495
+                                                           }
+                                                       ],
+                                      "Equal":  false
+                                  }
+}

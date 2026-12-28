@@ -139,8 +139,14 @@ fn multi_site_summary_lists_each_source_once_and_sorts_by_upload_date() {
             "visible=新站（D/Y）刚入流 3 张作品",
             "label=只看新站",
             "visible=仅看新站（D/Y）",
+            "open",
+            "visible=D 47",
+            "label=›",
+            "visible=Y 45",
+            "label=›",
+            "visible=Y 46",
         ],
-        &["count=3 first=47 "],
+        &["count=3 first=47 ", "detail=46 ", "visited=3 "],
     );
 }
 

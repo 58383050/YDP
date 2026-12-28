@@ -1,0 +1,861 @@
+{
+    "CapturedAt":  "2026-12-28T05:22:42.8078921Z",
+    "Runner":  "D:\\tmp\\r275-l2-runner",
+    "ScopeManifest":  {
+                          "B47Fix":  {
+                                         "Path":  "artifacts/refactor/pure-rust-parity/scope-b47-fix.txt",
+                                         "Count":  3,
+                                         "Sha256":  "E6F8125CE3A6871E2D18533D37D249A7BD41A5CF01D4A885972273F4F4383724"
+                                     },
+                          "B48":  {
+                                      "Path":  "artifacts/refactor/pure-rust-parity/scope-b48.txt",
+                                      "Count":  51,
+                                      "Sha256":  "3858DEA36929652E1981DE54E637F99383873320C2863940EF10B1870D40345F"
+                                  },
+                          "UniqueCount":  54
+                      },
+    "PreSyncDiffEqualsScope":  true,
+    "SyncEntries":  [
+                        {
+                            "Path":  "native/tests/contracts/chronology.rs",
+                            "Batches":  [
+                                            "b47-fix"
+                                        ],
+                            "DeclaredBytes":  7749,
+                            "RepoLength":  7749,
+                            "RepoSha256":  "EF7339963A8EC939CA9ABB6636AB617BAC5A6D7743E5E9A8EE5A4239395DCD57",
+                            "RunnerPreLength":  7741,
+                            "RunnerPreSha256":  "E0486A8BD80B1D329E5FE27F8D764F108829179CE56CC6F07E3FC2DB469DE746",
+                            "RunnerPostLength":  7749,
+                            "RunnerPostSha256":  "EF7339963A8EC939CA9ABB6636AB617BAC5A6D7743E5E9A8EE5A4239395DCD57",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/display.rs",
+                            "Batches":  [
+                                            "b47-fix"
+                                        ],
+                            "DeclaredBytes":  3147,
+                            "RepoLength":  3147,
+                            "RepoSha256":  "68851895C3534BDF51F91CBDA4A9F0CB981687A3DE9006183149A866B8EB30C8",
+                            "RunnerPreLength":  3123,
+                            "RunnerPreSha256":  "CD7CDF50B82F90967ABFF5B35C341E5CC29369101CC09BE2418C8FBE149E49F9",
+                            "RunnerPostLength":  3147,
+                            "RunnerPostSha256":  "68851895C3534BDF51F91CBDA4A9F0CB981687A3DE9006183149A866B8EB30C8",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/live_search.rs",
+                            "Batches":  [
+                                            "b47-fix"
+                                        ],
+                            "DeclaredBytes":  4344,
+                            "RepoLength":  4344,
+                            "RepoSha256":  "E8E0D749C2929CAE5B99820CD6953DB17F4AF22143E72CC5218B40AC2BCAA21D",
+                            "RunnerPreLength":  4010,
+                            "RunnerPreSha256":  "B1EA74092491D5507ACF2D874D78108D9CC2F41C1FC411D1D42677297B454E57",
+                            "RunnerPostLength":  4344,
+                            "RunnerPostSha256":  "E8E0D749C2929CAE5B99820CD6953DB17F4AF22143E72CC5218B40AC2BCAA21D",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/portable_snapshots.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  6043,
+                            "RepoLength":  6043,
+                            "RepoSha256":  "D068C4C440D6535706DD32E8D49A358AED3DCA53D962C221B261D825678EA217",
+                            "RunnerPreLength":  5706,
+                            "RunnerPreSha256":  "3D3CD4076D2E24CE187B033829297C9B7D2348809E2FFA3F4A9CA41401373502",
+                            "RunnerPostLength":  6043,
+                            "RunnerPostSha256":  "D068C4C440D6535706DD32E8D49A358AED3DCA53D962C221B261D825678EA217",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/scope_changes.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  6318,
+                            "RepoLength":  6318,
+                            "RepoSha256":  "0C65A8C66BE5691549CA6ED2DD31278D118CBEBC4E0A3EAB626E9E5009D95A5B",
+                            "RunnerPreLength":  5991,
+                            "RunnerPreSha256":  "9B72BBB11E3A9EBA8CBD97A04D496991E4E182D0F4AF757059BA08E21E21FA10",
+                            "RunnerPostLength":  6318,
+                            "RunnerPostSha256":  "0C65A8C66BE5691549CA6ED2DD31278D118CBEBC4E0A3EAB626E9E5009D95A5B",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/fresh_filter.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  5273,
+                            "RepoLength":  5273,
+                            "RepoSha256":  "F257FDEBD3B3D9E0315F81DD5231F99762240C18DE272EC73C181E9D4A576409",
+                            "RunnerPreLength":  4986,
+                            "RunnerPreSha256":  "5D7564BC2FC07996C391A84AA1A0748B14E909DC4EE1B2739CFC14A71A51C25A",
+                            "RunnerPostLength":  5273,
+                            "RunnerPostSha256":  "F257FDEBD3B3D9E0315F81DD5231F99762240C18DE272EC73C181E9D4A576409",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/dimensions/editor.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  5485,
+                            "RepoLength":  5485,
+                            "RepoSha256":  "F4314FFBB94C304EAB747BE52B2C01EB51AC34B466FE6074AC39022C580483F0",
+                            "RunnerPreLength":  5337,
+                            "RunnerPreSha256":  "D58D4ADEED949BE8EDA9BE3DA80466C0CEFD5016C9342EDF127C20E04F266F1D",
+                            "RunnerPostLength":  5485,
+                            "RunnerPostSha256":  "F4314FFBB94C304EAB747BE52B2C01EB51AC34B466FE6074AC39022C580483F0",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/dimensions/pages.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  4208,
+                            "RepoLength":  4208,
+                            "RepoSha256":  "66009383120241E0043A8C5FBF58D68E71D3B5A0C5374CF6437621072367E448",
+                            "RunnerPreLength":  3624,
+                            "RunnerPreSha256":  "78D75428400D76E4C5FBAE185F30A996CC6CC527C355BAFC780BDD89C0A52AAB",
+                            "RunnerPostLength":  4208,
+                            "RunnerPostSha256":  "66009383120241E0043A8C5FBF58D68E71D3B5A0C5374CF6437621072367E448",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/hotkeys.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  3771,
+                            "RepoLength":  3771,
+                            "RepoSha256":  "1F5CF81442D221B0F981F393E6110A98CC47C39D244D88785765951CC968089E",
+                            "RunnerPreLength":  3607,
+                            "RunnerPreSha256":  "52EA0477372B55BF9E4FFA1272DB85B9D8CA4B772CB96F55B82768AA82159327",
+                            "RunnerPostLength":  3771,
+                            "RunnerPostSha256":  "1F5CF81442D221B0F981F393E6110A98CC47C39D244D88785765951CC968089E",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/hotkeys/persisted.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  5510,
+                            "RepoLength":  5510,
+                            "RepoSha256":  "1EA052BE215F5E237F375B7BE6A4B8DF51EF7CC4A2CC3600D19A1E0C82A40093",
+                            "RunnerPreLength":  5256,
+                            "RunnerPreSha256":  "F1E991BDEA32483BADF9B794928FC874ECE8F9AD9C3F417DBCD963AA02B5F07D",
+                            "RunnerPostLength":  5510,
+                            "RunnerPostSha256":  "1EA052BE215F5E237F375B7BE6A4B8DF51EF7CC4A2CC3600D19A1E0C82A40093",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/dimensions/combined.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  9794,
+                            "RepoLength":  9794,
+                            "RepoSha256":  "452AADF413F6C69BC65C056D9A6384D6AAC93CAA2A1539A983D0E62842364A67",
+                            "RunnerPreLength":  9321,
+                            "RunnerPreSha256":  "4A7C5140C3C2803BEF206A45B199EC3317319481E95177C5F73E7B212485C186",
+                            "RunnerPostLength":  9794,
+                            "RunnerPostSha256":  "452AADF413F6C69BC65C056D9A6384D6AAC93CAA2A1539A983D0E62842364A67",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/dimensions/measurements.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  4064,
+                            "RepoLength":  4064,
+                            "RepoSha256":  "AC1004E53FD7DC7866B3DF51A1CCCAA9CE88046FE305B27A29F6AE9EF947F557",
+                            "RunnerPreLength":  3934,
+                            "RunnerPreSha256":  "3F74A4692F3343B59B196704C3885F2869ED1F7BDD9E4679298FADF0C5B16420",
+                            "RunnerPostLength":  4064,
+                            "RunnerPostSha256":  "AC1004E53FD7DC7866B3DF51A1CCCAA9CE88046FE305B27A29F6AE9EF947F557",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  8460,
+                            "RepoLength":  8460,
+                            "RepoSha256":  "201C2549CD008B5A5E5A0371ACF7F39557ED7E7BCE3C9E21103BF5287429CABC",
+                            "RunnerPreLength":  7944,
+                            "RunnerPreSha256":  "CAF1996A67D09B6CC0A74957E64F6391227737EF0C993FB7B1496625468C13F4",
+                            "RunnerPostLength":  8460,
+                            "RunnerPostSha256":  "201C2549CD008B5A5E5A0371ACF7F39557ED7E7BCE3C9E21103BF5287429CABC",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/operations.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  9868,
+                            "RepoLength":  9868,
+                            "RepoSha256":  "5A03F123DC39B8A83368E21AE07DCF37420600390FF7511A979F8DEB0194F432",
+                            "RunnerPreLength":  9383,
+                            "RunnerPreSha256":  "554DA3F0F3910064ED4CFC459637870D53621A535EF3C2F864EDAC24DBC0EF6F",
+                            "RunnerPostLength":  9868,
+                            "RunnerPostSha256":  "5A03F123DC39B8A83368E21AE07DCF37420600390FF7511A979F8DEB0194F432",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/ownership.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  15062,
+                            "RepoLength":  15062,
+                            "RepoSha256":  "B9A9A4BD2C85AE1E55D4AA0BF70CE28559F2D7296783DCA14F7A75657EBE11F1",
+                            "RunnerPreLength":  14647,
+                            "RunnerPreSha256":  "07A6694E16E28ED341F339AAB76BDD6689EACB3A2CA26CCADF2CD59FC8CC5783",
+                            "RunnerPostLength":  15062,
+                            "RunnerPostSha256":  "B9A9A4BD2C85AE1E55D4AA0BF70CE28559F2D7296783DCA14F7A75657EBE11F1",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/reading.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  12465,
+                            "RepoLength":  12465,
+                            "RepoSha256":  "58767AFA27F66FB01D64EFA9D4BF97DDDBD204E0BEEC1CD05B2F775C4F133CA6",
+                            "RunnerPreLength":  11814,
+                            "RunnerPreSha256":  "221BE94340CA33AC53E5A46DA86B8664885172A8E94F9D7BA2F4A60513949471",
+                            "RunnerPostLength":  12465,
+                            "RunnerPostSha256":  "58767AFA27F66FB01D64EFA9D4BF97DDDBD204E0BEEC1CD05B2F775C4F133CA6",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/archives.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  4650,
+                            "RepoLength":  4650,
+                            "RepoSha256":  "0DEE9A45C524CC4FF3FDBD9A523AF573CF736A5DC5533665D001D6EB0A00FB6D",
+                            "RunnerPreLength":  4755,
+                            "RunnerPreSha256":  "468295913213DC0E5CCA09B6ED2ACAB8E27EBC27C33ABB5125A028BE76808ADD",
+                            "RunnerPostLength":  4650,
+                            "RunnerPostSha256":  "0DEE9A45C524CC4FF3FDBD9A523AF573CF736A5DC5533665D001D6EB0A00FB6D",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/adjudication.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  5676,
+                            "RepoLength":  5676,
+                            "RepoSha256":  "286394B618A67869833C6AEC8F5F49C8E0FC73D59DD689D3C9182DEFB64F791E",
+                            "RunnerPreLength":  5373,
+                            "RunnerPreSha256":  "56E1B718F81D0829B872B32D7CF8592F13B0E2FEECE8268694F5B9B77FDF819E",
+                            "RunnerPostLength":  5676,
+                            "RunnerPostSha256":  "286394B618A67869833C6AEC8F5F49C8E0FC73D59DD689D3C9182DEFB64F791E",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/artist_scope.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  6830,
+                            "RepoLength":  6830,
+                            "RepoSha256":  "C235E189BA00ED08CB95FAB4E98A96D9013413F45FBF514D1CE28D505C843BD1",
+                            "RunnerPreLength":  6339,
+                            "RunnerPreSha256":  "56FF653A7C476F2D8A14731F1470ADF8AB74923DCCEAA3B26C6D336B8FEEA122",
+                            "RunnerPostLength":  6830,
+                            "RunnerPostSha256":  "C235E189BA00ED08CB95FAB4E98A96D9013413F45FBF514D1CE28D505C843BD1",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/toolbar.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  3829,
+                            "RepoLength":  3829,
+                            "RepoSha256":  "8235B5F16303F9A3349EB62FD497CBF8ABEE4A936AF9E74FC24E7ECBC0E92D0E",
+                            "RunnerPreLength":  3755,
+                            "RunnerPreSha256":  "816BF0A858CE7C6505C398C11CE50B6C45AB0FA20CA74807ABEBFB69D9A2B64A",
+                            "RunnerPostLength":  3829,
+                            "RunnerPostSha256":  "8235B5F16303F9A3349EB62FD497CBF8ABEE4A936AF9E74FC24E7ECBC0E92D0E",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/reverse_search/handoff.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  6371,
+                            "RepoLength":  6371,
+                            "RepoSha256":  "0791E8EE287A711A5D7547D78134F2CD8B9B56C2218C8CBA9D3352216ADB5684",
+                            "RunnerPreLength":  5600,
+                            "RunnerPreSha256":  "E3BAE208EBFE0482403A0AA33672B1DBB2BB9CD6CFF405EA108D56B52BADC248",
+                            "RunnerPostLength":  6371,
+                            "RunnerPostSha256":  "0791E8EE287A711A5D7547D78134F2CD8B9B56C2218C8CBA9D3352216ADB5684",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/separation.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  9886,
+                            "RepoLength":  9886,
+                            "RepoSha256":  "B4BBC40B29222C01E961AC7E38570E975494F627AC42C5B7C4FC5372C7C27360",
+                            "RunnerPreLength":  9524,
+                            "RunnerPreSha256":  "F4213259F2329CFAD22D3E647E957181B607321E75B8ACD439C692FF775EF642",
+                            "RunnerPostLength":  9886,
+                            "RunnerPostSha256":  "B4BBC40B29222C01E961AC7E38570E975494F627AC42C5B7C4FC5372C7C27360",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/directory.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  4648,
+                            "RepoLength":  4648,
+                            "RepoSha256":  "FE3A6CF929F8D3E86950D908B509126368045670B95315E47C303F988DA49FB7",
+                            "RunnerPreLength":  4763,
+                            "RunnerPreSha256":  "5475C383174783D631E6F8F343B33EF92ADB3428E43CB3A61F4E19D4C6B07FC9",
+                            "RunnerPostLength":  4648,
+                            "RunnerPostSha256":  "FE3A6CF929F8D3E86950D908B509126368045670B95315E47C303F988DA49FB7",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/incident.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  8322,
+                            "RepoLength":  8322,
+                            "RepoSha256":  "945D544C4E602B2D4AD95877EBB3BC0117A2BC639D2648BA412F465C9C3AE339",
+                            "RunnerPreLength":  7350,
+                            "RunnerPreSha256":  "9A1C6757A411557A05CD3F6C2C4D2E710682CC2CAA12FB9D79CDBBFE6463886C",
+                            "RunnerPostLength":  8322,
+                            "RunnerPostSha256":  "945D544C4E602B2D4AD95877EBB3BC0117A2BC639D2648BA412F465C9C3AE339",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/endpoints.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  12713,
+                            "RepoLength":  12713,
+                            "RepoSha256":  "05EAA6F232B9936308099BA38D465E457D9B081968D6EC90DF8F70C7589C7B87",
+                            "RunnerPreLength":  9918,
+                            "RunnerPreSha256":  "495A8B674F5DEC2CC2EACF4C116046E36CEA9364F53B7E5B9B3A99625E91F37B",
+                            "RunnerPostLength":  12713,
+                            "RunnerPostSha256":  "05EAA6F232B9936308099BA38D465E457D9B081968D6EC90DF8F70C7589C7B87",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/participants.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  11840,
+                            "RepoLength":  11840,
+                            "RepoSha256":  "B18165625FB046A93033662A7F253432403ED403AAFD1118177C3F032D1130C7",
+                            "RunnerPreLength":  11233,
+                            "RunnerPreSha256":  "38143B3EE65B5D8E360F57DA54648E577724C00F43EC53D9F7E7FD7BCC58BC2A",
+                            "RunnerPostLength":  11840,
+                            "RunnerPostSha256":  "B18165625FB046A93033662A7F253432403ED403AAFD1118177C3F032D1130C7",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/pid_receipts.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  6454,
+                            "RepoLength":  6454,
+                            "RepoSha256":  "56462CF476C9283B02579C796A6E8C6078101DEEEF8183EDF9856B97EC8F6FCF",
+                            "RunnerPreLength":  6250,
+                            "RunnerPreSha256":  "91C574538816F833B805FE4FDF15EC95B0604F2637A863ECAF8D508EAB0E2C79",
+                            "RunnerPostLength":  6454,
+                            "RunnerPostSha256":  "56462CF476C9283B02579C796A6E8C6078101DEEEF8183EDF9856B97EC8F6FCF",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/snapshots.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  8193,
+                            "RepoLength":  8193,
+                            "RepoSha256":  "E16918DDDAD87D187A04833B258B10E9A9BB77ABD30AE40A675E6DD41F6E12FA",
+                            "RunnerPreLength":  7164,
+                            "RunnerPreSha256":  "AAA5F992CDF069B93CB7D0E65E9BB841718C829A52D713FEF2E7E1808A3F6BA1",
+                            "RunnerPostLength":  8193,
+                            "RunnerPostSha256":  "E16918DDDAD87D187A04833B258B10E9A9BB77ABD30AE40A675E6DD41F6E12FA",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/attribution.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  10439,
+                            "RepoLength":  10439,
+                            "RepoSha256":  "7B9AA8F561A0FA40A17A2233A235BE108239CC35F43F94079A4CF501545AAD25",
+                            "RunnerPreLength":  10246,
+                            "RunnerPreSha256":  "EAFD41ECAADE72A014F706D65CF8AC4D7CC634D7FEB957D7283197360DB7DDFF",
+                            "RunnerPostLength":  10439,
+                            "RunnerPostSha256":  "7B9AA8F561A0FA40A17A2233A235BE108239CC35F43F94079A4CF501545AAD25",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/fault_history.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  7334,
+                            "RepoLength":  7334,
+                            "RepoSha256":  "C5A3962A29244B3A43B9A59997B34A8AC55942713A31A148934648E1EF10C419",
+                            "RunnerPreLength":  7130,
+                            "RunnerPreSha256":  "892AA27172FD809C23F5169B643143D8B8ABC9AC828C4F8D83BCD79D27E62E32",
+                            "RunnerPostLength":  7334,
+                            "RunnerPostSha256":  "C5A3962A29244B3A43B9A59997B34A8AC55942713A31A148934648E1EF10C419",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/preview_lifetime.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  7085,
+                            "RepoLength":  7085,
+                            "RepoSha256":  "17E00B4EB874CA9234910A5CCCC7C076C55F21A158501ADB6DC7D87B4715B111",
+                            "RunnerPreLength":  6746,
+                            "RunnerPreSha256":  "F66D9805B54E4E89F6CE6FFBBB45FD68E9664242280B826F952F826AE6CE2B3B",
+                            "RunnerPostLength":  7085,
+                            "RunnerPostSha256":  "17E00B4EB874CA9234910A5CCCC7C076C55F21A158501ADB6DC7D87B4715B111",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/source_integrity.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  8698,
+                            "RepoLength":  8698,
+                            "RepoSha256":  "7D8FC79FA37D1B52A1B50BA196EEC793A524E2829153FF5CAA68724413AEE752",
+                            "RunnerPreLength":  8561,
+                            "RunnerPreSha256":  "BF4DA5C52CC96BFE43FD707E061480C62F2039DDABE91B660D03276E285571E7",
+                            "RunnerPostLength":  8698,
+                            "RunnerPostSha256":  "7D8FC79FA37D1B52A1B50BA196EEC793A524E2829153FF5CAA68724413AEE752",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/task_history.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  7279,
+                            "RepoLength":  7279,
+                            "RepoSha256":  "A8315FB4D5E1517CFA3E8885A2A698C43F80BDFBFDDF16328A79C3C2F0AF0D6A",
+                            "RunnerPreLength":  6982,
+                            "RunnerPreSha256":  "E38ECE504F672FDE7D94337F4BE248C660B60958162575325E5354329F355871",
+                            "RunnerPostLength":  7279,
+                            "RunnerPostSha256":  "A8315FB4D5E1517CFA3E8885A2A698C43F80BDFBFDDF16328A79C3C2F0AF0D6A",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/surface_boundaries.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  8890,
+                            "RepoLength":  8890,
+                            "RepoSha256":  "57CFAF11DE8444D6DE4143713BA4BC33772D73ABC66E4DE077BE854B61BA62CF",
+                            "RunnerPreLength":  8654,
+                            "RunnerPreSha256":  "E99F8CFB85834C3E561A9ED8A8D6D8DAD4BA0BD9778166E148483EAEA04D1E2A",
+                            "RunnerPostLength":  8890,
+                            "RunnerPostSha256":  "57CFAF11DE8444D6DE4143713BA4BC33772D73ABC66E4DE077BE854B61BA62CF",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/priority_boundaries.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  9823,
+                            "RepoLength":  9823,
+                            "RepoSha256":  "1E354046913F0DFF8647D77E739ABB81EFA53811EDFFFEE0628F6C5510107A99",
+                            "RunnerPreLength":  9377,
+                            "RunnerPreSha256":  "8C428D9F984BEB91BBF740BBC19014562FC14032F12FF0808BB6B5647ED2C444",
+                            "RunnerPostLength":  9823,
+                            "RunnerPostSha256":  "1E354046913F0DFF8647D77E739ABB81EFA53811EDFFFEE0628F6C5510107A99",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/batch_evidence.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  7519,
+                            "RepoLength":  7519,
+                            "RepoSha256":  "196B3F117DEBE3D21933000CE98BF9BF9B9BDE4E828B23A081B1DA8A57FDDFFC",
+                            "RunnerPreLength":  6569,
+                            "RunnerPreSha256":  "A68576A5BDCF2E80BC2F52DD85083AE975907242C194334F37E9DB7C5723A375",
+                            "RunnerPostLength":  7519,
+                            "RunnerPostSha256":  "196B3F117DEBE3D21933000CE98BF9BF9B9BDE4E828B23A081B1DA8A57FDDFFC",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/checkpoints.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  6174,
+                            "RepoLength":  6174,
+                            "RepoSha256":  "80974EE77B6FD75951DBBFC86B9CF7DB43E2E79AF5610A05C7A2EA51D93555BA",
+                            "RunnerPreLength":  5813,
+                            "RunnerPreSha256":  "263DE3854206D6D4F2C230040EC9B75C5A718EF53A7E061E6212236C6EB893B7",
+                            "RunnerPostLength":  6174,
+                            "RunnerPostSha256":  "80974EE77B6FD75951DBBFC86B9CF7DB43E2E79AF5610A05C7A2EA51D93555BA",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/ownership.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  7264,
+                            "RepoLength":  7264,
+                            "RepoSha256":  "46AA729D51B7FD8E02B9D23BE4C04A8A4474FDED6C8B7576B1E5B3B1015FF51C",
+                            "RunnerPreLength":  6895,
+                            "RunnerPreSha256":  "4A85ECEED6F3A7923A75803693A517754F4A85FDCDE1DC8923A8B7AB25EA1B42",
+                            "RunnerPostLength":  7264,
+                            "RunnerPostSha256":  "46AA729D51B7FD8E02B9D23BE4C04A8A4474FDED6C8B7576B1E5B3B1015FF51C",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/inventory/dashboard.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  10596,
+                            "RepoLength":  10596,
+                            "RepoSha256":  "7952CCA08BB20276E56B971E957AFF9F14243D88F8F24155D54B9856B9B60217",
+                            "RunnerPreLength":  7825,
+                            "RunnerPreSha256":  "FCF54AD6E92422AFEE47CDAA6F82008914C64764D7DA42607333FF0E0FA948F1",
+                            "RunnerPostLength":  10596,
+                            "RunnerPostSha256":  "7952CCA08BB20276E56B971E957AFF9F14243D88F8F24155D54B9856B9B60217",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/combined.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  8518,
+                            "RepoLength":  8518,
+                            "RepoSha256":  "80E1DB7A6B6A91B156AF1B458082781F9A738EC8C80A952998517688DF7FC49C",
+                            "RunnerPreLength":  8118,
+                            "RunnerPreSha256":  "A5E31BEB6CE7C9B426541C9E80E504E5950156433B6A2E025C05AE6886C630AD",
+                            "RunnerPostLength":  8518,
+                            "RunnerPostSha256":  "80E1DB7A6B6A91B156AF1B458082781F9A738EC8C80A952998517688DF7FC49C",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/desktop.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  6776,
+                            "RepoLength":  6776,
+                            "RepoSha256":  "55A64D2DE7DBEEFBF7737B5E5F3126BD3FCC5DCD53D9354B38B38F95C44A10F5",
+                            "RunnerPreLength":  6434,
+                            "RunnerPreSha256":  "3A103F2CDA3FC276E2140665584654674794C169DAEADB96C8A04788A14E6484",
+                            "RunnerPostLength":  6776,
+                            "RunnerPostSha256":  "55A64D2DE7DBEEFBF7737B5E5F3126BD3FCC5DCD53D9354B38B38F95C44A10F5",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/gate.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  1462,
+                            "RepoLength":  1462,
+                            "RepoSha256":  "882D4CF60DC8C05089616B29D3DFC7CE104409D3875123DF354D5968E91E3C7D",
+                            "RunnerPreLength":  1226,
+                            "RunnerPreSha256":  "98AFB45E0D58873671B2AAC1FF0541B35BD10F45C7E82BD2D97E417ACACC3F5A",
+                            "RunnerPostLength":  1462,
+                            "RunnerPostSha256":  "882D4CF60DC8C05089616B29D3DFC7CE104409D3875123DF354D5968E91E3C7D",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/latency.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  8265,
+                            "RepoLength":  8265,
+                            "RepoSha256":  "613C9ED37962AD057CC83A2558EF5740C5B003E8B263D338B792A56BBADC5847",
+                            "RunnerPreLength":  6559,
+                            "RunnerPreSha256":  "9D2879E15F65AA5C1926EBB175BC6A77574FA315F02348F82CEB400A5B790E0C",
+                            "RunnerPostLength":  8265,
+                            "RunnerPostSha256":  "613C9ED37962AD057CC83A2558EF5740C5B003E8B263D338B792A56BBADC5847",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/login.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  5782,
+                            "RepoLength":  5782,
+                            "RepoSha256":  "C6E0970CC0171C218CBB65E895935A82C0FC41970532C9CDCE8843C3ADFD9BAE",
+                            "RunnerPreLength":  4686,
+                            "RunnerPreSha256":  "AAE3F2886D1A5A03C760A943A999D811CF4EFCB7358039DB6D6E97577A8BEE59",
+                            "RunnerPostLength":  5782,
+                            "RunnerPostSha256":  "C6E0970CC0171C218CBB65E895935A82C0FC41970532C9CDCE8843C3ADFD9BAE",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/matrix.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  12437,
+                            "RepoLength":  12437,
+                            "RepoSha256":  "E93B70DCD862B36D8019D494A847AD4AD71E0EB32DD0DD916549ED4EC8FBFDBF",
+                            "RunnerPreLength":  12165,
+                            "RunnerPreSha256":  "9A58450BBDCC7A967A7F9FF4AFEEE960ADA72AF7747ACA0093FF296C40152B0D",
+                            "RunnerPostLength":  12437,
+                            "RunnerPostSha256":  "E93B70DCD862B36D8019D494A847AD4AD71E0EB32DD0DD916549ED4EC8FBFDBF",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/pairs_pixels.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  3709,
+                            "RepoLength":  3709,
+                            "RepoSha256":  "09F02EC87C37F2B4CCF19587E2B69007F14E2824641A2023C343AB9BAD95A76E",
+                            "RunnerPreLength":  3423,
+                            "RunnerPreSha256":  "41E1245E306A85BEE45377CAD6D983D7F167C8DBE7DE9560304B745F32A3A508",
+                            "RunnerPostLength":  3709,
+                            "RunnerPostSha256":  "09F02EC87C37F2B4CCF19587E2B69007F14E2824641A2023C343AB9BAD95A76E",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/pairs_round.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  17534,
+                            "RepoLength":  17534,
+                            "RepoSha256":  "698A49A32907ABD96FCC594CF7B5DF123BD8806CB09116527B2762DA8211527D",
+                            "RunnerPreLength":  16148,
+                            "RunnerPreSha256":  "F2E4CFD67AA5263B29F222674CA17E1D66F431A134C7BE687668BF3B4EA1EAC3",
+                            "RunnerPostLength":  17534,
+                            "RunnerPostSha256":  "698A49A32907ABD96FCC594CF7B5DF123BD8806CB09116527B2762DA8211527D",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/projection.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  5582,
+                            "RepoLength":  5582,
+                            "RepoSha256":  "B4EB47A3CBF77018F16507004941E6BC5EA151214B327C9C7A8DC38C3C448818",
+                            "RunnerPreLength":  5224,
+                            "RunnerPreSha256":  "10A03C2A9AB04DBF8D16E8F8BA9C9575212CD246FAE489225569F312D4A19885",
+                            "RunnerPostLength":  5582,
+                            "RunnerPostSha256":  "B4EB47A3CBF77018F16507004941E6BC5EA151214B327C9C7A8DC38C3C448818",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/review_misc.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  12477,
+                            "RepoLength":  12477,
+                            "RepoSha256":  "5F0B8FD8DB7776BC41F6F91CE71761715038727EF3C26152D36DD3C42A88B721",
+                            "RunnerPreLength":  12342,
+                            "RunnerPreSha256":  "5ED0CA027A8E801052165D8FF9675867752DC93DE13C1C2764B41449DEAB8C73",
+                            "RunnerPostLength":  12477,
+                            "RunnerPostSha256":  "5F0B8FD8DB7776BC41F6F91CE71761715038727EF3C26152D36DD3C42A88B721",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/review.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  10765,
+                            "RepoLength":  10765,
+                            "RepoSha256":  "D1DA3E181C3F3C53F100B6641F4A58DFDF95416A8C23EE675479256122981CD4",
+                            "RunnerPreLength":  10172,
+                            "RunnerPreSha256":  "0E7EDB9CB7262C1629AC58D61E753D3322DF8BFD072A57BEB7843F55276A153D",
+                            "RunnerPostLength":  10765,
+                            "RunnerPostSha256":  "D1DA3E181C3F3C53F100B6641F4A58DFDF95416A8C23EE675479256122981CD4",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/scale.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  3607,
+                            "RepoLength":  3607,
+                            "RepoSha256":  "779A241E9D8BD82AC9326A49B45B2A346849EE553B9365EB75EA9C721BAC9633",
+                            "RunnerPreLength":  3022,
+                            "RunnerPreSha256":  "332EC39DC15DA11603BD31CCA6EF37B32BEA275346A01E57FE92D61A8FFF72EB",
+                            "RunnerPostLength":  3607,
+                            "RunnerPostSha256":  "779A241E9D8BD82AC9326A49B45B2A346849EE553B9365EB75EA9C721BAC9633",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/storage_full.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  11222,
+                            "RepoLength":  11222,
+                            "RepoSha256":  "3EA60E577584DE076C238885C5F1CAB9CA0CF4BE2FDAF1C605171E650934C1B4",
+                            "RunnerPreLength":  10570,
+                            "RunnerPreSha256":  "6AB30B0939113AFD6FAAF20186B9F237D45493E58DC890869EB92FF56D18CE3A",
+                            "RunnerPostLength":  11222,
+                            "RunnerPostSha256":  "3EA60E577584DE076C238885C5F1CAB9CA0CF4BE2FDAF1C605171E650934C1B4",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/storage_package.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  19093,
+                            "RepoLength":  19093,
+                            "RepoSha256":  "08B676F4BBB5A982DA64CDC20CEC3F3E8E8569B397A7BA3E133F3389F045B841",
+                            "RunnerPreLength":  18495,
+                            "RunnerPreSha256":  "227C9ED1CB2B8D65B9473A1E65FCAFDDBE0DD044D56EE79BDB1DB7B4255967A6",
+                            "RunnerPostLength":  19093,
+                            "RunnerPostSha256":  "08B676F4BBB5A982DA64CDC20CEC3F3E8E8569B397A7BA3E133F3389F045B841",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/mod.rs",
+                            "Batches":  [
+                                            "b48"
+                                        ],
+                            "DeclaredBytes":  3142,
+                            "RepoLength":  3142,
+                            "RepoSha256":  "574C8CC53D0B527973DA90898F911C967A33A519626C5F2CED13315FB7850CE1",
+                            "RunnerPreLength":  2717,
+                            "RunnerPreSha256":  "FDC61E7BAA07B22B23D4A3FB13859C0CDCB6CC7866A046078A289909E1B69EFE",
+                            "RunnerPostLength":  3142,
+                            "RunnerPostSha256":  "574C8CC53D0B527973DA90898F911C967A33A519626C5F2CED13315FB7850CE1",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        }
+                    ],
+    "SyncChangedCount":  54,
+    "SyncAddedCount":  0,
+    "SyncUnchangedCount":  0,
+    "SyncAllMatchRepo":  true,
+    "RepoScopeHashMismatch":  0,
+    "PostSyncRepoCount":  308,
+    "PostSyncRunnerCount":  308,
+    "PostSyncDiff":  [
+
+                     ],
+    "PostSyncRunnerOnly":  [
+
+                           ],
+    "PostSyncRepoOnly":  [
+
+                         ],
+    "ManifestCheckRunnerPostB48":  {
+                                       "Label":  "runner-post-vs-astra-b48",
+                                       "ManifestCount":  308,
+                                       "SnapshotCount":  308,
+                                       "Missing":  [
+
+                                                   ],
+                                       "Extras":  [
+
+                                                  ],
+                                       "SizeMismatch":  [
+
+                                                        ],
+                                       "Equal":  true
+                                   }
+}

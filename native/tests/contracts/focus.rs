@@ -91,9 +91,10 @@ fn clicking_outside_discards_the_draft_and_does_not_swallow_the_next_escape() {
 #[test]
 fn editing_suppresses_page_and_window_shortcuts_until_blur() {
     let dir = sample();
-    frame(
+    let log = run(
         dir.path(),
         &[
+            "headless",
             "next",
             FIELD,
             "select-all",
@@ -106,12 +107,16 @@ fn editing_suppresses_page_and_window_shortcuts_until_blur() {
             "layout",
             "visible=3",
         ],
-        &[
-            SECOND,
-            "theme=light layout=masonry panel=None fullscreen=false",
-            "visited=0 ",
-        ],
     );
+    let frames: Vec<_> = log.lines().filter(|s| s.starts_with("peak=")).collect();
+    // Frame zero precedes the first input.
+    for (index, key) in [(5, "next"), (6, "previous")] {
+        assert!(frames[index].contains(SECOND), "after {key}: {log}");
+    }
+    let last = frames.last().unwrap();
+    assert!(last.contains(SECOND), "{log}");
+    assert!(last.contains("theme=light layout=masonry panel=None fullscreen=false"), "{log}");
+    assert!(last.contains("visited=0 "), "{log}");
 }
 
 #[test]

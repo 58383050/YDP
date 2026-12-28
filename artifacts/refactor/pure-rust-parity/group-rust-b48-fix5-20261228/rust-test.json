@@ -1,0 +1,75 @@
+﻿{
+    "CapturedAt":  "2026-12-28T07:37:23.1713705Z",
+    "Command":  "cargo test --release --test latency --test b45 --test ledger --test parity",
+    "Cwd":  "D:\\tmp\\r275-l2-runner\\native",
+    "ExitCode":  0,
+    "DurationMs":  538544,
+    "SuiteCount":  4,
+    "Passed":  3080,
+    "Failed":  0,
+    "Ignored":  0,
+    "Measured":  0,
+    "Filtered":  0,
+    "Total":  3080,
+    "Suites":  [
+                   {
+                       "Suite":  "tests\\b45.rs",
+                       "Status":  "ok",
+                       "Passed":  35,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  35,
+                       "DurationS":  6.6,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\latency.rs",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  1,
+                       "DurationS":  10.7,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\ledger.rs",
+                       "Status":  "ok",
+                       "Passed":  884,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  884,
+                       "DurationS":  18.71,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\parity.rs",
+                       "Status":  "ok",
+                       "Passed":  2160,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "Total":  2160,
+                       "DurationS":  500.56,
+                       "FailedTests":  [
+
+                                       ]
+                   }
+               ],
+    "FailedTests":  [
+
+                    ]
+}

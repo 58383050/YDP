@@ -244,7 +244,24 @@ fn unknown_original_size_cannot_authorize_a_smaller_version() {
 fn only_smaller_static_versions_with_exact_dimensions_compete() {
     let dir = seed();
     let bytes = image_bytes(image::ImageFormat::Jpeg);
-    let (host, server) = serve(vec![bytes.clone()]);
+    let listener = loopback::listen().unwrap();
+    let host = format!("http://{}", listener.local_addr().unwrap());
+    let body = bytes.clone();
+    let server = thread::spawn(move || {
+        let (mut socket, _) = listener.accept().unwrap();
+        socket.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        let mut lines = BufReader::new(&socket).lines();
+        let request = lines.next().unwrap().unwrap();
+        while !lines.next().unwrap().unwrap().is_empty() {}
+        write!(
+            socket,
+            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            body.len()
+        )
+        .unwrap();
+        socket.write_all(&body).unwrap();
+        request
+    });
     let versions = json!({"width":6,"height":3,"size":40000000,"alternatives":[
         {"width":6,"height":3,"size":30000,"type":"static","url":format!("{host}/large.webp")},
         {"width":6,"height":4,"size":200,"type":"static","url":format!("{host}/wrong.png")},
@@ -262,6 +279,8 @@ fn only_smaller_static_versions_with_exact_dimensions_compete() {
     let done = app.until(|b| b["badge"]["completed"] == 1);
     assert_eq!(done["history"][0]["lossy"], true);
     assert_eq!(done["history"][0]["attempts"], 1);
+    let request = server.join().unwrap();
+    assert!(request.starts_with("GET /match.jpg HTTP/"), "{request}");
     assert_eq!(
         fs::read(
             dir.path()
@@ -270,6 +289,5 @@ fn only_smaller_static_versions_with_exact_dimensions_compete() {
         .unwrap(),
         bytes
     );
-    server.join().unwrap();
     app.close();
 }

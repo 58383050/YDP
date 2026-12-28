@@ -108,12 +108,11 @@ fn manual_owner() {
     );
     let before = cards(root);
     run(root, &["storage", "export", "before.db"]);
-    assert!(
-        !command(root, &["review", "binding", "12", "split"])
-            .status
-            .success(),
-        "EA-829"
-    );
+    let split = ["review", "binding", "12", "split"];
+    let refused = command(root, &split);
+    let error = String::from_utf8_lossy(&refused.stderr);
+    assert!(!refused.status.success(), "EA-829");
+    assert!(error.contains("账号已关联或同站身份冲突"), "EA-829 {error}");
     run(root, &["storage", "export", "after.db"]);
     assert_eq!(
         json(root, &["storage", "inspect", "before.db", "after.db"])["differences"],
@@ -121,6 +120,12 @@ fn manual_owner() {
         "EA-829"
     );
     assert_eq!(cards(root), before, "EA-829");
+
+    let free = seeded(CANDIDATE);
+    let receipt = json(free.path(), &split);
+    assert_eq!(receipt["status"], "denied", "EA-829");
+    assert!(receipt["artistId"].as_i64().unwrap() > 1, "EA-829");
+    assert!(receipt["accountId"].as_i64().unwrap() > 0, "EA-829");
 }
 
 #[test]

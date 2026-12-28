@@ -171,15 +171,25 @@ fn replacing_an_account_uid_cannot_inherit_the_previous_owners_history() {
 fn an_explicit_full_rescan_starts_at_the_head_instead_of_stealing_incremental_progress() {
     let dir = accounts();
     let paths = observe(first, |p| {
-        step(dir.path(), p, "daily", "1");
+        let daily = step(dir.path(), p, "daily", "1");
+        assert_eq!(daily["status"], "queued");
         let rescan = json(
             dir.path(),
             &["crawl", "rescan", "manual", &format!("local:{p}"), "1", "1"],
         );
         assert_eq!(rescan["tasks"][0]["status"], "done");
+        let resumed = step(dir.path(), p, "daily", "1");
+        assert_eq!(resumed["task"], daily["task"]);
+        assert_eq!(resumed["status"], "done");
     });
-    assert_eq!(paths.len(), 2);
-    assert_eq!(paths[0], paths[1]);
+    assert_eq!(
+        paths,
+        [
+            "/post.json?page=1&limit=100&tags=iris",
+            "/post.json?page=1&limit=100&tags=iris",
+            "/post.json?page=2&limit=100&tags=iris",
+        ]
+    );
 }
 
 #[test]

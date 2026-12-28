@@ -4,7 +4,7 @@ use super::{
     now,
     protocol::{self, Post, Reply},
 };
-use crate::{Result, storage::Writer};
+use crate::{Result, catalog::Policy, storage::Writer};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -265,7 +265,7 @@ pub(super) fn claim(db: &Connection, j: &Job, public: bool) -> Result<()> {
     Ok(())
 }
 
-fn admit(db: &Connection, j: &Job, p: &Post, at: i64) -> Result<Option<i64>> {
+fn admit(db: &Connection, policy: &Policy, j: &Job, p: &Post, at: i64) -> Result<Option<i64>> {
     let prior = db
         .query_row(
             "SELECT work_id FROM work_source WHERE source=? AND source_pid=?",
@@ -280,12 +280,16 @@ fn admit(db: &Connection, j: &Job, p: &Post, at: i64) -> Result<Option<i64>> {
         let w = db.last_insert_rowid();
         db.execute("INSERT INTO work_source(work_id,source,source_pid,origin_url,image_count) VALUES(?,?,?,?,?)",
             params![w,j.site,p.pid,p.origin,p.count])?;
-        db.execute(
-            "INSERT INTO work_meta(work_id,tags_json,meta_source,updated_at) VALUES(?,?,?,?)",
-            params![w, json!(p.tags).to_string(), j.site, at],
-        )?;
         (w, "candidate")
     };
+    if prior.is_none() || policy.tag_source(db, work.try_into()?)? == j.site {
+        db.execute(
+            "INSERT INTO work_meta(work_id,tags_json,meta_source,updated_at) VALUES(?,?,?,?)
+             ON CONFLICT(work_id) DO UPDATE SET tags_json=excluded.tags_json,
+                 meta_source=excluded.meta_source, updated_at=excluded.updated_at",
+            params![work, json!(p.tags).to_string(), j.site, at],
+        )?;
+    }
     let published = match &p.published {
         Some(raw) if j.site == "Y" => raw.parse::<i64>().ok().and_then(|s| s.checked_mul(1000)),
         Some(raw) => db.query_row(
@@ -328,9 +332,10 @@ pub(super) fn finish(
     }
     db.execute("DELETE FROM catalog_claim WHERE id=?", [j.task])?;
     let status = if let Some(page) = reply.page {
+        let policy = Policy::read(db)?;
         for p in &page.posts {
             // Only a timestamp from this response proves remote coverage.
-            if let Some(date) = admit(db, &j, p, at)?
+            if let Some(date) = admit(db, &policy, &j, p, at)?
                 && j.progress["oldest"].as_i64().is_none_or(|old| date < old)
             {
                 j.progress["oldest"] = json!(date);

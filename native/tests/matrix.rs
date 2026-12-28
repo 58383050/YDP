@@ -252,12 +252,16 @@ fn malformed_cursor_cannot_silently_drop_migration_work() -> Result<()> {
             "DELETE FROM similarity_conversion;
             INSERT INTO similarity_conversion VALUES {state}"
         ))?;
-        assert!(cli(&tmp, "verify").is_err());
-        assert!(cli(&tmp, "migrate").is_err());
-        assert!(
-            db.prepare("SELECT 1 FROM similarity_conversion")?
-                .exists([])?
-        );
+        let cursors = || -> rusqlite::Result<Vec<(i64, i64)>> {
+            db.prepare("SELECT cursor, ceiling FROM similarity_conversion ORDER BY cursor, ceiling")?
+                .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+                .collect()
+        };
+        let before = cursors()?;
+        for command in ["verify", "migrate"] {
+            assert!(cli(&tmp, command).is_err());
+            assert_eq!(cursors()?, before, "{command} changed {state}");
+        }
     }
     Ok(())
 }

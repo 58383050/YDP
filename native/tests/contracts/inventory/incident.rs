@@ -89,6 +89,28 @@ fn verify(ea: &str, site: &str, other: &str, code: u16, retries: i64, end: End) 
     assert_eq!(history(), after, "{ea}");
 }
 
+#[test]
+fn bounded_history() {
+    verify("EA-309-04", "P", "D", 502, 4, Resolved);
+    let dir = sample();
+    let root = dir.path();
+    start_observed_round(root);
+    inject(root, r#"INSERT INTO crawl_task
+        (id,artist_id,round_id,status,created_at,updated_at,progress_json)
+        VALUES(61,1,25,'queued',1,2,'{"site":"P"}');"#);
+    for (start, end) in [(1, 200), (201, 207)] {
+        inject(root, &format!(r#"WITH RECURSIVE seq(n) AS (
+            VALUES({start}) UNION ALL SELECT n+1 FROM seq WHERE n<{end})
+            INSERT INTO crawl_task_event(task_id,ts,kind,detail_json)
+            SELECT 61,n,'native_http','{{"result":"http_502"}}' FROM seq ORDER BY n;"#));
+        let expected: Vec<_> = (end-199..=end).rev().map(|ts|
+            json!({"taskId":61,"ts":ts,"kind":"native_http","http":502})
+        ).collect();
+        assert_eq!(json(root, &["review","diagnostics"])["requests"], json!(expected), "EA-309-04");
+        assert_eq!(observed_round(root)["tasks"][0]["requests"], end, "EA-309-04");
+    }
+}
+
 macro_rules! histories {
     ($($name:ident, $ea:literal, $site:literal, $other:literal, $code:literal, $n:literal, $end:ident;)+) => {$(
         #[test]
@@ -125,7 +147,6 @@ histories! {
     all_attempts, "EA-308-04", "Y", "Y", 502, 3, Resolved;
     exact_step_times, "EA-309-01", "D", "Y", 504, 2, Resolved;
     safe_step_payload, "EA-309-02", "Y", "P", 403, 1, Resolved;
-    bounded_history, "EA-309-04", "P", "D", 502, 4, Resolved;
     nested_records, "EA-310-01", "D", "P", 429, 4, Resolved;
     repeated_reads, "EA-310-02", "P", "P", 504, 2, Resolved;
     incident_identity, "EA-310-03", "Y", "D", 502, 4, Resolved;

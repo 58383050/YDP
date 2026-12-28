@@ -1,4 +1,4 @@
-use super::marker_events::unchanged;
+use super::marker_events::{pending, unchanged};
 use super::*;
 
 const MENU: &str = "right-click=110,155";
@@ -307,16 +307,26 @@ fn retry_limits_itself_to_still_failed_artists_and_cannot_be_replayed() {
         d.path(),
         "INSERT INTO artist(id,status) VALUES(2,'confirmed');
         INSERT INTO artist_selection(artist_id) VALUES(2);
-        INSERT INTO account(artist_id,platform,account_uid) VALUES(2,'Y','second');",
+        INSERT INTO account(artist_id,platform,account_uid) VALUES(2,'Y','second');
+        UPDATE crawl_work SET artist_id=2 WHERE work_id=5;
+        INSERT INTO similarity_round(artist_id,status,created_at,completed_at,completed_seq)
+            VALUES(2,'completed',10,20,2);",
     );
     assert_eq!(json(d.path(), &MARK)["status"], "partial");
+    pending(d.path(), &[("2:Y", "failed")]);
     inject(
         d.path(),
         "UPDATE account SET first_full_done=1 WHERE artist_id=2;",
     );
     let r = json(d.path(), &AGAIN);
     assert_eq!(r["results"].as_array().unwrap().len(), 1);
-    assert_eq!(r["results"][0]["artistId"], 2);
+    assert_eq!(r["status"], "completed");
+    let target = &r["results"][0];
+    assert_eq!(target["artistId"], 2);
+    assert_eq!(target["platform"], "Y");
+    assert_eq!(target["status"], "completed");
+    assert_eq!(target["boundaryWorkId"], 5);
+    pending(d.path(), &[]);
     assert!(!command(d.path(), &AGAIN).status.success());
 }
 

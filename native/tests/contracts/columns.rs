@@ -1,14 +1,34 @@
-use super::layout::boxes;
 use super::*;
 
-fn columns(root: &Path, steps: &[&str], expected: usize) {
-    let c = boxes(root, steps);
-    assert_eq!(c.len(), 40);
-    assert_eq!(
-        c.iter().take_while(|c| c.y == 0.).count(),
-        expected,
-        "{steps:?}"
-    );
+fn columns(root: &Path, steps: &[&str], expected: usize) -> Vec<u32> {
+    let viewport = steps
+        .iter()
+        .rev()
+        .find_map(|step| step.strip_prefix("viewport="))
+        .map(|size| size.split_once('x').unwrap().0.parse::<f32>().unwrap())
+        .unwrap_or(1200.);
+    let content_width = viewport - 2. * 8.;
+    let cards = layout::boxes(root, steps);
+    assert_eq!(cards.len(), 40);
+    let mut tracks: Vec<(f32, f32)> = Vec::new();
+    for card in &cards {
+        let x = card.x;
+        let right = x + card.w;
+        assert!(right <= content_width + 0.01, "{steps:?} {card:?}");
+        if card.y == 0. {
+            tracks.push((x, right));
+        } else {
+            assert!(tracks.contains(&(x, right)), "{steps:?} {card:?}");
+        }
+    }
+    tracks.sort_by(|a, b| a.0.total_cmp(&b.0));
+    assert_eq!(tracks.len(), expected, "{steps:?} {tracks:?}");
+    assert_eq!(tracks[0].0, 0.);
+    assert!((tracks.last().unwrap().1 - content_width).abs() < 0.01, "{steps:?} {tracks:?}");
+    for pair in tracks.windows(2) {
+        assert!(pair[0].1 <= pair[1].0, "{steps:?} {pair:?}");
+    }
+    cards.iter().map(|card| card.id).collect()
 }
 
 #[test]
@@ -150,10 +170,6 @@ fn manual_count_survives_crossing_multiple_breakpoints_in_both_directions() {
 #[test]
 fn automatic_reflow_keeps_the_second_page_members() {
     let d = seeded("DELETE FROM ui_pref WHERE key='waterfall_columns';");
-    let cards = boxes(d.path(), &["next", "viewport=1500x900", "viewport=300x900"]);
-    assert_eq!(cards.iter().take_while(|c| c.y == 0.).count(), 2);
-    assert_eq!(
-        cards.iter().map(|c| c.id).collect::<Vec<_>>(),
-        (41..=80).collect::<Vec<_>>()
-    );
+    let ids = columns(d.path(), &["next", "viewport=1500x900", "viewport=300x900"], 2);
+    assert_eq!(ids, (41..=80).collect::<Vec<_>>());
 }

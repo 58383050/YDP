@@ -179,7 +179,7 @@ fn partial_scan_with_no_released_peer_before_anchor_reports_no_boundary() {
     });
     let r = mark(&d, "2");
     assert_eq!(r["status"], "completed");
-    assert!(r["boundaryWorkId"].is_null());
+    assert_eq!(r.get("boundaryWorkId"), Some(&Value::Null));
 }
 
 #[test]

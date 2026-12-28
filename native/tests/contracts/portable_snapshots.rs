@@ -76,10 +76,20 @@ fn daily_alone_restores_artist_selection_alias_and_uid() {
 #[test]
 fn manual_alone_restores_the_same_business_rows_as_daily() {
     let a = standalone(false);
-    let db = Connection::open(a.path().join("sample.db")).unwrap();
-    let count:i64 = db.query_row("SELECT count(*) FROM account a JOIN artist_name n USING(artist_id)
-        JOIN artist_selection s USING(artist_id) WHERE a.account_uid='907123' AND n.name='ArchiveAlias'",
-        [], |r|r.get(0)).unwrap();
+    assert_restored(&a.path().join("sample.db"));
+}
+
+fn assert_restored(path: &Path) {
+    let db = Connection::open(path).unwrap();
+    let selected: i64 = db.query_row("SELECT count(*) FROM artist_selection", [], |r| r.get(0)).unwrap();
+    assert_eq!(selected, 1);
+    let count: i64 = db.query_row(
+        "SELECT count(*) FROM account a JOIN artist_name n USING(artist_id)
+         JOIN artist_selection s USING(artist_id)
+         WHERE s.artist_id=1 AND a.platform='P' AND a.account_uid='907123'
+         AND n.kind='alias' AND n.name='ArchiveAlias'",
+        [], |r| r.get(0),
+    ).unwrap();
     assert_eq!(count, 1);
     assert!(!db.table_exists(None, "_backup_meta").unwrap());
 }
@@ -158,6 +168,7 @@ fn modified_daily_package_fails_closed_and_manual_copy_still_recovers() {
     assert!(!root.join("fresh.db").exists());
     assert!(!root.join("fresh.db.partial").exists());
     run(root, &["storage", "restore", "manual.db", "fresh.db"]);
+    assert_restored(&root.join("fresh.db"));
 }
 
 #[test]

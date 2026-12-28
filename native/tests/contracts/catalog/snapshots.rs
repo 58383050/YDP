@@ -2,6 +2,18 @@ use super::super::transport;
 use super::*;
 use serde_json::json;
 
+fn work_tags(root: &Path, site: &str, pid: i64) -> (i64, Value) {
+    let db = Connection::open_with_flags(root.join("sample.db"), rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+    let mut query = db.prepare("SELECT s.work_id,m.tags_json FROM work_source s
+        LEFT JOIN work_meta m ON m.work_id=s.work_id WHERE s.source=? AND s.source_pid=?").unwrap();
+    let mut rows = query.query((site, pid.to_string())).unwrap();
+    let row = rows.next().unwrap().expect("EA-609 missing source");
+    let id = row.get(0).unwrap();
+    let raw: String = row.get(1).unwrap();
+    assert!(rows.next().unwrap().is_none(), "EA-609 duplicate source");
+    (id, serde_json::from_str(&raw).unwrap())
+}
+
 fn rounds(ea: &str, account: &str, site: &'static str, owner: i64, pid: i64, verb: &str) {
     let dir = library();
     let root = dir.path();
@@ -44,6 +56,11 @@ fn rounds(ea: &str, account: &str, site: &'static str, owner: i64, pid: i64, ver
         assert_eq!(old["requests"], 2, "{ea}");
         assert_eq!(old["last"]["count"], 0, "{ea}");
         assert_eq!(old["round"], "settling", "{ea}");
+        let original = (ea == "EA-609").then(|| {
+            let (work, tags) = work_tags(root, site, pid);
+            assert_eq!(tags, json!(["first"]), "{ea}");
+            work
+        });
         let gap = step("rescan", "a-middle");
         let b = &gap["tasks"][0];
         assert_eq!(b["status"], "failed_retryable", "{ea}");
@@ -91,6 +108,9 @@ fn rounds(ea: &str, account: &str, site: &'static str, owner: i64, pid: i64, ver
         assert_eq!(step("rescan", "a-middle"), settled, "{ea}");
         assert_eq!(read("m-latest"), latest, "{ea}");
         assert_eq!(read("z-first"), first, "{ea}");
+        if let Some(work) = original {
+            assert_eq!(work_tags(root, site, pid), (work, json!(["updated"])), "{ea}");
+        }
         assert_eq!(read("unknown")["tasks"], json!([]), "{ea}");
         let log = json(root, &["review", "diagnostics"]);
         let entries = log["requests"].as_array().unwrap();

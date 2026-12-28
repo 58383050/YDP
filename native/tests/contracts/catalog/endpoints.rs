@@ -175,6 +175,67 @@ fn inspect(ea: &str, code: u16, size: &str, forbidden: &str) {
     assert!(paths[0].contains("/ajax/user/77/profile/all"), "{ea}");
 }
 
+// Local catalog fixtures share logical port 1. Two non-forwarding CONNECT
+// listeners give the same site distinct real lanes without touching live proxies.
+#[test]
+fn independent_cooldown_after_real_proxy_failures() {
+    let dir = library();
+    let root = dir.path();
+    let primary = loopback::listen().unwrap();
+    let peer = loopback::listen().unwrap();
+    let a = primary.local_addr().unwrap().port();
+    let b = peer.local_addr().unwrap().port();
+    inject(root, &format!("INSERT INTO account(id,artist_id,platform,account_uid) VALUES
+        (6,1,'WEIBO','100001'),(7,2,'WEIBO','100002'),(8,1,'WEIBO','100003');
+        INSERT INTO site_port(source,port,enabled) VALUES('WEIBO',{a},1),('WEIBO',{b},1);"));
+    let route = format!("public:{a}");
+    let other = format!("7@{b}");
+    let reject = |listener: &TcpListener| {
+        let (line, socket) = accept(listener);
+        assert!(line.starts_with("CONNECT weibo.com:443 "), "EA-434-03 {line}");
+        reply(socket, "502 Bad Gateway", "");
+    };
+    let warm = thread::scope(|s| {
+        let job = s.spawn(|| json(root, &["crawl","rescan","warm",&route,"1","8"]));
+        reject(&primary);
+        job.join().unwrap()
+    });
+    assert_eq!(warm["tasks"][0]["last"]["clock"]["faults"], 1, "EA-434-03");
+    let run = || json(root, &["crawl","rescan","history",&route,"2","6",&other]);
+    let batch = thread::scope(|s| {
+        let job = s.spawn(run);
+        s.spawn(|| reject(&peer));
+        reject(&primary);
+        job.join().unwrap()
+    });
+    let rows = batch["tasks"].as_array().unwrap();
+    assert_eq!(rows.len(), 2, "EA-434-03");
+    for (row, port, faults) in [(&rows[0], a, 0), (&rows[1], b, 1)] {
+        let last = &row["last"];
+        assert_eq!(row["status"], "failed_retryable", "EA-434-03");
+        assert_eq!(row["requests"], 1, "EA-434-03");
+        assert_eq!(last["lane"], format!("WEIBO/{port}/api"), "EA-434-03");
+        assert_eq!(last["result"], "connection", "EA-434-03");
+        assert_eq!(last["clock"]["faults"], faults, "EA-434-03");
+        let until = if port == a { last["end"].as_i64().unwrap() + 15000 } else { 0 };
+        assert_eq!(last["clock"]["cool"], until, "EA-434-03");
+    }
+    let retry = thread::scope(|s| {
+        let job = s.spawn(run);
+        reject(&peer);
+        job.join().unwrap()
+    });
+    assert_eq!(retry["tasks"][0], rows[0], "EA-434-03");
+    let retried = &retry["tasks"][1];
+    assert_eq!(retried["requests"], 2, "EA-434-03");
+    let last = &retried["last"];
+    assert_eq!(last["clock"]["cool"], last["end"].as_i64().unwrap() + 15000, "EA-434-03");
+    assert_eq!(monitor(root), retry, "EA-434-03");
+    for listener in [&primary, &peer] {
+        assert_eq!(listener.accept().unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
+    }
+}
+
 macro_rules! ports {
     ($($name:ident, $ea:literal, $port:literal, $code:literal, $view:literal, $negative:literal;)+) => {$(
         #[test]

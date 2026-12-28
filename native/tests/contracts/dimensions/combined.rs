@@ -91,11 +91,18 @@ fn disabled_comparison_survives_replacing_the_list_and_reopening_settings() {
 fn discarding_a_toggle_does_not_reveal_hidden_versions_or_erase_a_saved_negation() {
     let d = tagged();
     apply(&d, &["label=反选"], &[5, 6]);
-    edit(
-        &d,
-        &[TOGGLE, SELECT, "paste=  ", "back"],
-        &["panel=None", "count=2 first=5 "],
+    let db = Connection::open(d.path().join("sample.db")).unwrap();
+    let saved = preferences(&db);
+    let (summary, cards) = crate::contracts::layout::geometry(
+        d.path(),
+        &[
+            "viewport=1200x2200", "next", "settings", "label=标签与分辨率筛选",
+            TOGGLE, "absent=排除以下条件", SELECT, "paste=  ", "back",
+        ],
     );
+    assert!(summary.contains("panel=None") && summary.contains("count=2 first=5 "), "{summary}");
+    assert_eq!(cards.iter().map(|card| card.id).collect::<Vec<_>>(), [5, 6]);
+    assert_eq!(preferences(&db), saved);
     apply(&d, &["visible=排除以下条件", COPY, "copied=rain"], &[5, 6]);
 }
 

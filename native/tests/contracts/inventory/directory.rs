@@ -10,7 +10,7 @@ const RESET: &str = "label=重置筛选";
 
 // One active artist on page two. Both account namespaces own 7301.
 // A false alias, an old name and an alias shared across two rows are distinct.
-fn search(ea: &str, query: &str, hit: &str, miss: &str) {
+fn search(ea: &str, query: &str, hit: &str) {
     let dir = dated_artists();
     let root = dir.path();
     inject(root, "INSERT INTO account(artist_id,platform,account_uid) VALUES(4,'D','7301');
@@ -20,9 +20,14 @@ fn search(ea: &str, query: &str, hit: &str, miss: &str) {
     let before = json(root, &["review","feed"]);
     let term = format!("paste={query}");
     let positive = format!("visible={hit}");
-    let negative = format!("absent={miss}");
-    let last = gui(root, &[
-        "next","artists",ALL,SEARCH,&term,&positive,&negative,
+    let mut steps = vec!["next","artists",ALL,SEARCH,&term,&positive];
+    let excluded: Vec<_> = ["Artist 2", "Artist 5", "Artist 10", EMPTY]
+        .into_iter()
+        .filter(|name| !hit.split('|').any(|expected| expected == *name))
+        .map(|name| format!("absent={name}"))
+        .collect();
+    steps.extend(excluded.iter().map(String::as_str));
+    steps.extend([
         "visible=已选总数 1 · 当前筛选内已选 0",RESET,ALL,
         "label=文件夹修改日期",DATE,SEARCH,"paste=ShArEd",
         "visible=Artist 10|Artist 5","absent=Artist 2","label=用户名",
@@ -33,6 +38,7 @@ fn search(ea: &str, query: &str, hit: &str, miss: &str) {
         "label=异常筛选","visible=Artist 2","absent=Artist 10",
         "absent=待人工确认 0 位画师","back","url="
     ]);
+    let last = gui(root, &steps);
     assert!(last.contains("artist=Studio 01 "), "{ea} {query} {last}");
     assert!(last.contains("page=2/4 count=40 first=44 "), "{ea} {query} {last}");
     assert_eq!(json(root, &["review","feed"]), before, "{ea}");
@@ -42,45 +48,45 @@ fn search(ea: &str, query: &str, hit: &str, miss: &str) {
 }
 
 macro_rules! queries {
-    ($($name:ident, $ea:literal, $term:literal, $hit:expr, $miss:expr;)+) => {$(
+    ($($name:ident, $ea:literal, $term:literal, $hit:expr;)+) => {$(
         #[test]
         fn $name() {
             eprintln!("{}", $ea);
-            search($ea, $term, $hit, $miss);
+            search($ea, $term, $hit);
         }
     )+};
 }
 
 queries! {
-    stable_order, "EA-346-01", "Artist", "Artist 2|Artist 5|Artist 10", EMPTY;
-    natural_pair, "EA-346-02", "shared", "Artist 5|Artist 10", "Artist 2";
-    keep_nonparticipants, "EA-347-03", "Artist 5", "Artist 5", "Artist 2";
-    local_scope, "EA-348-01", "Alias", "Artist 2", "Artist 10";
-    relative_order, "EA-349-02", "aRtIs", "Artist 2|Artist 5|Artist 10", EMPTY;
-    exclude_falsified, "EA-351-02", "sProV", EMPTY, "Artist 5";
-    qualified_owner, "EA-351-04", "D/7301", "Artist 5", "Artist 10";
-    interior_match, "EA-352-01", "yAli", "Artist 2", "Artist 5";
-    exact_only, "EA-352-03", "P/730", EMPTY, "Artist 10";
-    list_name, "EA-352-04", "ist 10", "Artist 10", "Artist 2";
-    latin_case, "EA-353-04", "aRTist 2", "Artist 2", "Artist 5";
-    authorized_alias, "EA-354-02", "冰mINg", "Artist 10", "Artist 2";
-    literal_fragment, "EA-355-02", "InG猫", "Artist 10", "Artist 5";
-    no_uid_suffix, "EA-355-03", "3012", EMPTY, "Artist 2";
-    clear_preserves_list, "EA-356-02", "NotRegistered", EMPTY, "Artist 5";
-    list_empty_state, "EA-356-05", "Unlisted", EMPTY, "Artist 10";
-    exact_platform, "EA-358-05", "p/73012", "Artist 2", "Artist 10";
-    no_other_owner, "EA-360-05", "Y/7301", EMPTY, "Artist 5";
-    contiguous_only, "EA-361-06", "Art 10", EMPTY, "Artist 10";
-    existing_fields, "EA-362-06", "OcEaN", "Artist 5", "Artist 2";
-    unchanged_lookup, "EA-363-04", "d/73012", EMPTY, "Artist 2";
-    no_source_or, "EA-364-03", "p/7301", "Artist 10", "Artist 5";
-    keep_valid_binding, "EA-364-04", "P/73012", "Artist 2", "Artist 5";
-    no_token_join, "EA-365-02", "Ocean Blue", EMPTY, "Artist 5";
-    no_approximation, "EA-365-04", "P/73010", EMPTY, "Artist 10";
-    unchanged_sort, "EA-389-02", "HaReD", "Artist 5|Artist 10", "Artist 2";
-    ordered_after_reset, "EA-390-03", "ist", "Artist 2|Artist 5|Artist 10", EMPTY;
-    existing_sequence, "EA-394-03", "rTiSt", "Artist 2|Artist 5|Artist 10", EMPTY;
-    false_name_excluded, "EA-474-03", "disPROVED", EMPTY, "Artist 5";
-    no_false_partial, "EA-498-03", "proved", EMPTY, "Artist 5";
-    filter_only, "EA-513-03", "MyAlias", "Artist 2", "Artist 10";
+    stable_order, "EA-346-01", "Artist", "Artist 2|Artist 5|Artist 10";
+    natural_pair, "EA-346-02", "shared", "Artist 5|Artist 10";
+    keep_nonparticipants, "EA-347-03", "Artist 5", "Artist 5";
+    local_scope, "EA-348-01", "Alias", "Artist 2";
+    relative_order, "EA-349-02", "aRtIs", "Artist 2|Artist 5|Artist 10";
+    exclude_falsified, "EA-351-02", "sProV", EMPTY;
+    qualified_owner, "EA-351-04", "D/7301", "Artist 5";
+    interior_match, "EA-352-01", "yAli", "Artist 2";
+    exact_only, "EA-352-03", "P/730", EMPTY;
+    list_name, "EA-352-04", "ist 10", "Artist 10";
+    latin_case, "EA-353-04", "aRTist 2", "Artist 2";
+    authorized_alias, "EA-354-02", "冰mINg", "Artist 10";
+    literal_fragment, "EA-355-02", "InG猫", "Artist 10";
+    no_uid_suffix, "EA-355-03", "3012", EMPTY;
+    clear_preserves_list, "EA-356-02", "NotRegistered", EMPTY;
+    list_empty_state, "EA-356-05", "Unlisted", EMPTY;
+    exact_platform, "EA-358-05", "p/73012", "Artist 2";
+    no_other_owner, "EA-360-05", "Y/7301", EMPTY;
+    contiguous_only, "EA-361-06", "Art 10", EMPTY;
+    existing_fields, "EA-362-06", "OcEaN", "Artist 5";
+    unchanged_lookup, "EA-363-04", "d/73012", EMPTY;
+    no_source_or, "EA-364-03", "p/7301", "Artist 10";
+    keep_valid_binding, "EA-364-04", "P/73012", "Artist 2";
+    no_token_join, "EA-365-02", "Ocean Blue", EMPTY;
+    no_approximation, "EA-365-04", "P/73010", EMPTY;
+    unchanged_sort, "EA-389-02", "HaReD", "Artist 5|Artist 10";
+    ordered_after_reset, "EA-390-03", "ist", "Artist 2|Artist 5|Artist 10";
+    existing_sequence, "EA-394-03", "rTiSt", "Artist 2|Artist 5|Artist 10";
+    false_name_excluded, "EA-474-03", "disPROVED", EMPTY;
+    no_false_partial, "EA-498-03", "proved", EMPTY;
+    filter_only, "EA-513-03", "MyAlias", "Artist 2";
 }

@@ -34,7 +34,15 @@ fn neutral_png_matches_independent_dct_and_rejects_bad_payload() {
         .unwrap();
     let f = metrics(dir, &["fingerprint", "grey.png"]);
     assert_eq!(f["phash"], "caebe1c2a90052");
-    assert_eq!(f["dhash"].as_array().unwrap().len(), 4);
+    // Independent separable Lanczos-3 on the grey formula, 17x17, omit row 0.
+    // Four rows per word, top to bottom. Left > right sets the low bit first.
+    assert_eq!(
+        f["dhash"],
+        serde_json::json!([
+            "6db6b264558ca738", "2d5522a5a56b9ada",
+            "8055744af6aa6cb5", "6a49a9656cb2c36a"
+        ])
+    );
     std::fs::write(dir.join("wrong.png"), b"<html>login</html>").unwrap();
     assert!(
         !invoke(dir, &["compare", "grey.png", "wrong.png"])

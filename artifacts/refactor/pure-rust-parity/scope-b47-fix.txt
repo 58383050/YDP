@@ -1,0 +1,3 @@
+native/tests/contracts/chronology.rs 7749
+native/tests/contracts/display.rs 3147
+native/tests/contracts/live_search.rs 4344

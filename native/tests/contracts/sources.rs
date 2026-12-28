@@ -260,8 +260,12 @@ fn hiding_a_tag_preserves_its_cover_and_an_existing_download_request() {
     let root = dir.path();
     let cover = root.join("covers/1.webp");
     let bytes = std::fs::read(&cover).unwrap();
-    json(root, &["download", "add", "1"]);
+    let receipt = json(root, &["download", "add", "1"]);
+    let id = receipt["id"].as_i64().unwrap();
+    assert_ne!(id, 0);
     let before = json(root, &["download", "panel"]);
+    assert_eq!(before["running"].as_array().unwrap().len(), 1);
+    assert_eq!(before["running"][0]["id"], id);
     assert_eq!(before["running"][0]["workId"], 1);
     inject(
         root,
@@ -271,7 +275,7 @@ fn hiding_a_tag_preserves_its_cover_and_an_existing_download_request() {
     );
     frame(root, &["open", "visible=Y 2"], &["detail=2 "]);
     let after = json(root, &["download", "panel"]);
-    assert_eq!(after["running"][0]["id"], before["running"][0]["id"]);
+    assert_eq!(after, before);
     assert_eq!(std::fs::read(cover).unwrap(), bytes);
     inject(root, "DELETE FROM ui_pref WHERE key='waterfall_blacklist';");
     frame(root, &["open", "visible=Y 1"], &["detail=1 "]);

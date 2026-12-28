@@ -8,7 +8,7 @@ fn single() -> TempDir {
 
 fn attach(root: &Path, port: u16) {
     inject(root,&format!("UPDATE work_source SET origin_url='http://127.0.0.1:{port}/'||source||'/'||work_id||'.webp'
-        WHERE work_id IN (3,4);"));
+        WHERE work_id IN (3,4,5);"));
 }
 
 #[test]
@@ -133,24 +133,46 @@ fn a_decoded_image_larger_than_the_budget_is_displayed_but_not_retained() {
 fn decoded_cache_evicts_the_least_recently_viewed_work_at_capacity() {
     let dir = single();
     let root = dir.path();
+    let image = root.join("covers/1.webp");
+    let (width, height) = image::image_dimensions(&image).unwrap();
+    let original = format!("texture={width}x{height}");
+    let budget = 2 * width * height * 4;
     inject(
         root,
-        "UPDATE crawl_work SET release_state='released' WHERE work_id=4;
-        INSERT INTO ui_pref(key,value) VALUES('hd_preview_cache_max_bytes','150000');",
+        &format!(
+            "UPDATE crawl_work SET release_state='released' WHERE work_id IN (4,5);
+             INSERT INTO ui_pref(key,value) VALUES('hd_preview_cache_max_bytes','{budget}');"
+        ),
     );
-    let bytes = fs::read(root.join("covers/1.webp")).unwrap();
+    let bytes = fs::read(image).unwrap();
     let paths = transport::observe(
         move |_, _| (200, bytes.clone()),
         |port| {
             attach(root, port);
             frame(
                 root,
-                &["open", "label=›", "label=‹"],
-                &["detail=3 ", "original=true", "visited=2 "],
+                &[
+                    "click=300,155",
+                    "visible=Y 4",
+                    &original,
+                    "label=›",
+                    "visible=Y 5",
+                    "label=‹",
+                    "visible=Y 4",
+                    &original,
+                    "label=‹",
+                    "visible=Y 3",
+                    "label=›",
+                    "visible=Y 4",
+                    &original,
+                    "label=›",
+                    "visible=Y 5",
+                ],
+                &["detail=5 ", "original=true", "visited=3 "],
             );
         },
     );
-    assert_eq!(paths, ["/Y/3.webp", "/Y/4.webp", "/Y/3.webp"]);
+    assert_eq!(paths, ["/Y/4.webp", "/Y/5.webp", "/Y/3.webp", "/Y/5.webp"]);
 }
 
 #[test]

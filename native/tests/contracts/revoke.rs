@@ -44,11 +44,12 @@ fn check(root: &Path, removed: bool) {
         }
     );
     assert_eq!(
-        list("SELECT group_concat(port,',' ORDER BY port) FROM port_account"),
+        list("SELECT group_concat(port || ':' || coalesce(saved_account_id, 'Y/' || account_uid, '?'),
+             ',' ORDER BY port) FROM port_account"),
         if removed {
-            "7913,7914,7915"
+            "7913:2,7914:3,7915:Y/72"
         } else {
-            "7911,7912,7913,7914,7915"
+            "7911:1,7912:1,7913:2,7914:3,7915:Y/72"
         }
     );
 }

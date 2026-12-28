@@ -91,6 +91,26 @@ fn tag_exclusion_and_size_rejection_share_the_same_page_boundary() {
 }
 
 #[test]
+fn applying_a_stricter_axis_rewinds_even_when_page_two_still_exists() {
+    let d = alternating(160);
+    inject(
+        d.path(),
+        "UPDATE work_version SET resolution='800x800'
+         WHERE work_id BETWEEN 4 AND 90 AND work_id%2=0;",
+    );
+    page(
+        &d,
+        &[
+            "next", "open", "visible=Y 82", "back",
+            "viewport=1200x2400", "settings", "label=标签与分辨率筛选",
+            "label=高", "label=应用筛选并返回首页",
+        ],
+        1, 2, &evens(4, 82),
+    );
+    page(&d, &["next"], 2, 2, &evens(84, 90));
+}
+
+#[test]
 fn applying_a_stricter_axis_on_page_two_reopens_page_one_even_if_empty() {
     let d = alternating(160);
     frame(

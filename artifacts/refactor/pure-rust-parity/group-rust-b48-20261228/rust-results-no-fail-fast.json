@@ -1,0 +1,451 @@
+{
+    "CapturedAt":  "2026-12-28T05:37:06.1189960Z",
+    "Mode":  "full",
+    "ExitCode":  101,
+    "DurationMs":  666904,
+    "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-20261228\\logs\\rust-test-no-fail-fast.stdout.log",
+    "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-20261228\\logs\\rust-test-no-fail-fast.stderr.log",
+    "SuiteCountFromStderr":  28,
+    "SegmentCountFromStdout":  28,
+    "SuiteListMatches":  true,
+    "Suites":  [
+                   {
+                       "Suite":  "unittests src\\lib.rs",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\bin\\native-l0.rs",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\main.rs",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\authorization.rs",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  3,
+                       "DurationSec":  0.27,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\b45.rs",
+                       "Status":  "ok",
+                       "Passed":  35,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  35,
+                       "DurationSec":  7.36,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\combined.rs",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  4,
+                       "DurationSec":  2.15,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\crawl.rs",
+                       "Status":  "ok",
+                       "Passed":  10,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  10,
+                       "DurationSec":  4.79,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\crawl_catalog.rs",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  6,
+                       "DurationSec":  7.86,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\desktop.rs",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  6,
+                       "DurationSec":  2.65,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\download.rs",
+                       "Status":  "ok",
+                       "Passed":  96,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  96,
+                       "DurationSec":  19.96,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\gallery.rs",
+                       "Status":  "ok",
+                       "Passed":  15,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  15,
+                       "DurationSec":  4.41,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\gate.rs",
+                       "Status":  "FAILED",
+                       "Passed":  0,
+                       "Failed":  1,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  1,
+                       "DurationSec":  0.08,
+                       "FailedTests":  [
+                                           "manifest_rejects_overflow_unknown_owner_and_escapes"
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\latency.rs",
+                       "Status":  "FAILED",
+                       "Passed":  0,
+                       "Failed":  1,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  1,
+                       "DurationSec":  23.08,
+                       "FailedTests":  [
+                                           "foreground_progress_during_online_backups_and_rescan"
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\ledger.rs",
+                       "Status":  "ok",
+                       "Passed":  884,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  884,
+                       "DurationSec":  17.99,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\login.rs",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  3,
+                       "DurationSec":  3.94,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\matrix.rs",
+                       "Status":  "ok",
+                       "Passed":  9,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  9,
+                       "DurationSec":  1.08,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\pairs_pixels.rs",
+                       "Status":  "ok",
+                       "Passed":  8,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  8,
+                       "DurationSec":  1.97,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\pairs_round.rs",
+                       "Status":  "ok",
+                       "Passed":  18,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  18,
+                       "DurationSec":  7.98,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\parity.rs",
+                       "Status":  "FAILED",
+                       "Passed":  2158,
+                       "Failed":  2,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  2160,
+                       "DurationSec":  496.11,
+                       "FailedTests":  [
+                                           "contracts::catalog::snapshots::changed_tag",
+                                           "contracts::fresh_filter::badge_opens_only_the_chosen_owner_even_with_another_unread_row"
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\projection.rs",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  4,
+                       "DurationSec":  1.76,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\review.rs",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  6,
+                       "DurationSec":  2.47,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\review_misc.rs",
+                       "Status":  "ok",
+                       "Passed":  34,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  34,
+                       "DurationSec":  19.45,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\scale.rs",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  1,
+                       "DurationSec":  1.6,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\static_formats.rs",
+                       "Status":  "ok",
+                       "Passed":  2,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  2,
+                       "DurationSec":  2.65,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage.rs",
+                       "Status":  "ok",
+                       "Passed":  13,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  13,
+                       "DurationSec":  2.37,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage_full.rs",
+                       "Status":  "ok",
+                       "Passed":  5,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  5,
+                       "DurationSec":  5.19,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage_package.rs",
+                       "Status":  "ok",
+                       "Passed":  13,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  13,
+                       "DurationSec":  7.32,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "Doc-tests r275_lab",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   }
+               ],
+    "Totals":  {
+                   "Suites":  28,
+                   "Passed":  3333,
+                   "Failed":  4,
+                   "Ignored":  0,
+                   "Measured":  0,
+                   "FilteredOut":  0,
+                   "Total":  3337
+               },
+    "FailedSuiteCount":  3,
+    "Failures":  [
+                     {
+                         "Suite":  "tests\\gate.rs",
+                         "Test":  "manifest_rejects_overflow_unknown_owner_and_escapes",
+                         "PanicLocation":  "tests\\gate.rs:35:9",
+                         "Message":  "assertion `left == right` failed: native/a.rs first line: // @state-holder unregistered_owner ",
+                         "Detail":  "thread \u0027manifest_rejects_overflow_unknown_owner_and_escapes\u0027 (56464) panicked at tests\\gate.rs:35:9:\nassertion `left == right` failed: native/a.rs first line: // @state-holder unregistered_owner \n  left: true\n right: false\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                     },
+                     {
+                         "Suite":  "tests\\latency.rs",
+                         "Test":  "foreground_progress_during_online_backups_and_rescan",
+                         "PanicLocation":  "tests\\latency.rs:229:5",
+                         "Message":  "P95 regression \u003e20% (idle/busy us): [(\"check\", 13785, 17721), (\"next\", 14330, 21206)]",
+                         "Detail":  "snapshots=245 completed_rescans=8\naction=uncheck idle_us=10975 busy_us=9419 change_pct=-14.18 n=200 max_busy_us=30990\naction=check idle_us=13785 busy_us=17721 change_pct=28.55 n=200 max_busy_us=25996\naction=next idle_us=14330 busy_us=21206 change_pct=47.98 n=200 max_busy_us=32442\naction=previous idle_us=10219 busy_us=10460 change_pct=2.36 n=200 max_busy_us=20652\naction=detail_and_related idle_us=12846 busy_us=12957 change_pct=0.86 n=200 max_busy_us=22225\naction=back idle_us=10181 busy_us=9837 change_pct=-3.38 n=200 max_busy_us=14064\n\nthread \u0027foreground_progress_during_online_backups_and_rescan\u0027 (57628) panicked at tests\\latency.rs:229:5:\nP95 regression \u003e20% (idle/busy us): [(\"check\", 13785, 17721), (\"next\", 14330, 21206)]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::catalog::snapshots::changed_tag",
+                         "PanicLocation":  "tests\\contracts\\catalog\\snapshots.rs:112:13",
+                         "Message":  "assertion `left == right` failed: EA-609",
+                         "Detail":  "EA-609\n\nthread \u0027contracts::catalog::snapshots::changed_tag\u0027 (50220) panicked at tests\\contracts\\catalog\\snapshots.rs:112:13:\nassertion `left == right` failed: EA-609\n  left: (162, Array [String(\"first\")])\n right: (162, Array [String(\"updated\")])\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::fresh_filter::badge_opens_only_the_chosen_owner_even_with_another_unread_row",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=344064 uploads=2 offset=0 page=1/1 count=2 first=42 painted=true artist=Artist 5 theme=light layout=masonry panel=None fullscreen=false visible=2 visited=0 ",
+                         "Detail":  "thread \u0027contracts::fresh_filter::badge_opens_only_the_chosen_owner_even_with_another_unread_row\u0027 (57200) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=344064 uploads=2 offset=0 page=1/1 count=2 first=42 painted=true artist=Artist 5 theme=light layout=masonry panel=None fullscreen=false visible=2 visited=0 \npeak=344064 uploads=2 offset=0 page=1/1 count=2 first=42 painted=true artist=Artist 5 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=2 visited=0 \npeak=344064 uploads=2 offset=0 page=1/1 count=2 first=42 painted=true artist=Artist 5 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=2 visited=0 \npeak=479232 uploads=3 offset=0 page=1/1 count=1 first=41 painted=true artist=Artist 2 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=1 visited=0 \npeak=479232 uploads=3 offset=0 page=1/1 count=1 first=41 painted=true artist=Artist 2 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=1 visited=0 \n\nError: \"没有可见控件 Y 41\""
+                     }
+                 ],
+    "StderrFailedTargets":  [
+                                "gate",
+                                "latency",
+                                "parity"
+                            ]
+}

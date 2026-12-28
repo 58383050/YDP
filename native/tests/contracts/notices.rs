@@ -94,6 +94,8 @@ fn review_jump_exposes_evidence_but_does_not_decide_the_issue() {
             BELL,
             "label=定位审核项",
             "visible=查看依据",
+            "label=查看依据",
+            r#"visible=[{"sourceId":"D23"}]"#,
             "visible=暂缓",
             "visible=确认",
             "label=通知",

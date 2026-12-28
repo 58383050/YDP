@@ -407,7 +407,18 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) -> Result<()> {
                 .map(|r| (r.0, r.0 == id)),
         );
         list.anchor = Some(id);
-        return g.select(changes, new.then_some(id));
+        g.select(changes, new.then_some(id))?;
+        if new {
+            // The badge navigates into the filtered gallery, including from notices.
+            g.bar.opener = None;
+            g.bar.panel = None;
+            ui.memory_mut(|mem| {
+                if let Some(id) = mem.focused() {
+                    mem.surrender_focus(id);
+                }
+            });
+        }
+        return Ok(());
     }
     if let Some(args) = command {
         m.run(&g.runtime, args);

@@ -8,12 +8,14 @@ const SAVE: &str = "label=保存快捷键";
 const CONFLICT: &str = "visible=同一区域内的按键不能重复";
 const VALID: &str = "absent=同一区域内的按键不能重复";
 
-fn settings(d: &TempDir, edits: &[&str], after: &[&str]) {
+fn settings(d: &TempDir, edits: &[&str], after: &[&str]) -> String {
     let mut steps = vec!["viewport=1200x2200", "settings", "label=快捷键"];
     steps.extend_from_slice(edits);
     steps.push("back");
     steps.extend_from_slice(after);
-    frame(d.path(), &steps, &["panel=None"]);
+    let summary = gui(d.path(), &steps);
+    assert!(summary.contains("panel=None"), "{summary}");
+    summary
 }
 
 fn rebind(button: &str, key: &str) -> TempDir {
@@ -122,10 +124,11 @@ fn saved_reset_restores_arrow_actions_and_removes_custom_actions() {
 #[test]
 fn saved_page_change_takes_effect_before_relaunch() {
     let d = sample();
-    settings(
+    let summary = settings(
         &d,
         &["label=ArrowDown", "next", SAVE],
         &[FIELD, "select-all", "paste=2", "next", "visible=3"],
     );
+    assert!(summary.contains("page=3/4 count=40 first=81 "), "{summary}");
     page(&d, &["next"], 3);
 }

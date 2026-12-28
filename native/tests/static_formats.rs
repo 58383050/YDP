@@ -44,12 +44,76 @@ fn avif() -> Vec<u8> {
     ))
 }
 
+// GM-085 reference for the two fixed rasters. Use the fixture-specific sample
+// windows and evaluate each frequency separately, without a matrix CLI baseline.
+fn check_print(ext: &str, rgb: &image::RgbImage, windows: [u32; 4], print: &Value) {
+    use image::{
+        GrayImage, Luma,
+        imageops::{FilterType::Lanczos3, resize},
+    };
+    let [width, left, edge_width, edge_left] = windows;
+    let grey = GrayImage::from_fn(rgb.width(), rgb.height(), |x, y| {
+        let [r, g, b] = rgb.get_pixel(x, y).0.map(|channel| {
+            let v = f64::from(channel) / 255.0;
+            if v <= 0.04045 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+        });
+        let light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        let value = if light <= 0.0031308 {
+            12.92 * light
+        } else {
+            1.055 * light.powf(1.0 / 2.4) - 0.055
+        };
+        Luma([(255.0 * value).round() as u8])
+    });
+    let sample = resize(&grey, width, 32, Lanczos3);
+    let basis = |pos: u32, freq: u32| {
+        (f64::from((2 * pos + 1) * freq) * std::f64::consts::PI / 64.0).cos()
+    };
+    let mut spectrum = Vec::new();
+    for v in 1..=7 {
+        for u in 0..8 {
+            let mut coefficient = 0.0;
+            for y in 0..32 {
+                let mut row = 0.0;
+                for x in 0..32 {
+                    row += f64::from(sample[(left + x, y)][0]) * basis(x, u);
+                }
+                coefficient += row * basis(y, v);
+            }
+            spectrum.push(coefficient);
+        }
+    }
+    let mut ranked = spectrum.clone();
+    ranked.sort_by(f64::total_cmp);
+    let hash = spectrum.iter().rev().fold(0u64, |bits, &c| {
+        (bits << 1) | u64::from(c > ranked[31])
+    });
+    assert_eq!(print["phash"], format!("{hash:014x}"), "{ext}");
+
+    let edge = resize(&grey, edge_width, 16, Lanczos3);
+    let words: [String; 4] = std::array::from_fn(|i| {
+        let mut word = 0u64;
+        for bit in 0u32..64 {
+            let x = edge_left + bit % 16;
+            let y = i as u32 * 4 + bit / 16;
+            if edge[(x, y)][0] > edge[(x + 1, y)][0] {
+                word |= 1u64 << bit;
+            }
+        }
+        format!("{word:016x}")
+    });
+    assert_eq!(print["dhash"], serde_json::json!(words), "{ext}");
+}
+
 #[test]
 fn original_bytes_reach_cover_detail_and_fingerprint() {
     let jxl = bytes(
         "ff0ac3070013880200e000b59f200000152aa38c1bbc9cebf9f24387c5b48deb0c6db56d610963b3bd3048483862701b219a071f04766b62000e200118da2a804a1200",
     );
-    for (ext, payload, w, h) in [("avif", avif(), 16, 12), ("jxl", jxl, 32, 16)] {
+    for (ext, payload, w, h, windows) in [
+        ("avif", avif(), 16, 12, [43, 6, 21, 2]),
+        ("jxl", jxl, 32, 16, [64, 16, 32, 8]),
+    ] {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
         run(
@@ -92,7 +156,13 @@ fn original_bytes_reach_cover_detail_and_fingerprint() {
         assert_eq!(history["history"][0]["fileSize"], payload.len(), "{obligation}");
         let im = r275_lab::media::load(&path, 2048).unwrap();
         assert_eq!((im.width(), im.height()), (w, h));
-        assert!(run(root, &["matrix", "fingerprint", path.to_str().unwrap()]).contains("phash"));
+        let output = run(root, &["matrix", "fingerprint", path.to_str().unwrap()]);
+        let print: Value = serde_json::from_str(&output).unwrap();
+        check_print(ext, &im.to_rgb8(), windows, &print);
+        if ext == "avif" {
+            assert_eq!(print["dhash"], serde_json::json!((["0000000000000000"; 4])));
+            assert_eq!(print["variance"], 0.0);
+        }
         let rendered = run(root, &["render", "open"]);
         assert!(
             rendered.contains("detail=1") && rendered.contains("original=true"),

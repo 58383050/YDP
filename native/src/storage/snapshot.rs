@@ -138,6 +138,9 @@ pub(super) fn pages(source: &Connection, out: &mut Connection) -> Result<()> {
 
 fn copy_pages(source: Connection, path: &Path, version: i32) -> Result<()> {
     let mut out = existing(path)?;
+    // This is a fresh, unpublished file. There are no old pages to recover.
+    // Keep the rollback journal off disk; publish still syncs the verified file.
+    out.execute_batch("PRAGMA journal_mode=MEMORY")?;
     pages(&source, &mut out)?;
     drop(source);
     // Publish a self-contained file. No live -wal or -shm may be required.
@@ -177,9 +180,39 @@ pub(super) fn publish(destination: &Path, write: impl FnOnce(&Path) -> Result<()
     result
 }
 
+// Yield CPU to interactive workers without putting snapshot writes and flushes
+// in Windows' very-low-priority I/O queue. Preserve any lower caller priority.
+#[cfg(windows)]
+mod background {
+    use windows_sys::Win32::System::Threading::{
+        GetCurrentThread, GetThreadPriority, SetThreadPriority, THREAD_PRIORITY_BELOW_NORMAL,
+    };
+
+    pub(super) struct Guard(i32);
+
+    pub(super) fn enter() -> Option<Guard> {
+        let thread = unsafe { GetCurrentThread() };
+        let old = unsafe { GetThreadPriority(thread) };
+        // GetThreadPriority returns MAXLONG on error.
+        if old == i32::MAX || old <= THREAD_PRIORITY_BELOW_NORMAL {
+            return None;
+        }
+        let changed = unsafe { SetThreadPriority(thread, THREAD_PRIORITY_BELOW_NORMAL) };
+        (changed != 0).then(|| Guard(old))
+    }
+
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            unsafe { SetThreadPriority(GetCurrentThread(), self.0) };
+        }
+    }
+}
+
 /// Online, caller-thread operation. Use a maintenance thread, never the GUI.
 /// The source read transaction fixes a committed WAL snapshot before copying.
 pub fn backup(source: &Path, destination: &Path) -> Result<()> {
+    #[cfg(windows)]
+    let _priority = background::enter();
     snapshot(source, destination, &[65])
 }
 

@@ -15,10 +15,15 @@ fn attach(root: &Path, port: u16) {
 fn pixiv_page_keys_survive_reverse_navigation() {
     let dir = albums::album();
     let root = dir.path();
-    let bytes = fs::read(root.join("covers/7.webp")).unwrap();
+    let first = fs::read(root.join("covers/7.webp")).unwrap();
+    let second = fs::read(root.join("covers/8.webp")).unwrap();
     let cover = fs::read(root.join("covers/3_p0.webp")).unwrap();
     let calls = transport::observe(
-        move |_, _| (200, bytes.clone()),
+        move |_, path| match path {
+            "/3_p0.webp" => (200, first.clone()),
+            "/3_p1.webp" => (200, second.clone()),
+            _ => (404, Vec::new()),
+        },
         |port| {
             attach(root, port);
             let last = gui(
@@ -26,14 +31,17 @@ fn pixiv_page_keys_survive_reverse_navigation() {
                 &[
                     "open",
                     "visible=640x480",
+                    "texture=192x240",
                     "label=›",
                     "visible=900x600",
+                    "texture=192x144",
                     "label=‹",
                     "visible=640x480",
+                    "texture=192x240",
                 ],
             );
             assert!(
-                last.contains("original=true") && last.contains("visited=2 "),
+                last.contains("original=true pixels=192x240 ") && last.contains("visited=2 "),
                 "EA-104 {last}"
             );
             assert_eq!(

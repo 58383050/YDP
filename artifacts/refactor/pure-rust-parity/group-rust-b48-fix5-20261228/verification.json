@@ -1,0 +1,26 @@
+﻿{
+    "CapturedAt":  "2026-12-28T07:37:25.8454046Z",
+    "RepoNativeFiles":  308,
+    "RunnerNativeFiles":  308,
+    "DiffCount":  0,
+    "RunnerOnly":  0,
+    "RepoOnly":  0,
+    "Diffs":  [
+
+              ],
+    "ManifestEntries":  308,
+    "ManifestMissing":  0,
+    "ManifestSizeMismatch":  0,
+    "ScopeRepoHashMismatch":  0,
+    "Scope":  [
+                  {
+                      "Path":  "native/src/gallery/replay.rs",
+                      "RepoBytes":  17313,
+                      "RunnerBytes":  17313,
+                      "RepoSha256":  "384932D2CA50D755674F0EDDAF59D24DEF3A5D207354D851A805CDBBB296907B",
+                      "RunnerSha256":  "384932D2CA50D755674F0EDDAF59D24DEF3A5D207354D851A805CDBBB296907B",
+                      "SyncSha256":  "384932D2CA50D755674F0EDDAF59D24DEF3A5D207354D851A805CDBBB296907B",
+                      "Stable":  true
+                  }
+              ]
+}

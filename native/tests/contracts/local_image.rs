@@ -59,7 +59,18 @@ fn corrupt_bytes_do_not_count_as_a_loaded_original_and_repair_is_visible() {
 #[test]
 fn a_stale_presence_receipt_keeps_the_cover_usable() {
     let d = originals();
-    inspect(&d, "original=false");
+    let (w, h) = image::image_dimensions(d.path().join("covers/1.webp")).unwrap();
+    frame(
+        d.path(),
+        &[
+            "next",
+            "label=只看新站",
+            "open",
+            "visible=Y 1",
+            &format!("texture={w}x{h}"),
+        ],
+        &["count=2 first=1 painted=true detail=1 ", "original=false"],
+    );
     frame(
         d.path(),
         &["next", "label=只看新站", "open", "label=›", "visible=Y 2"],

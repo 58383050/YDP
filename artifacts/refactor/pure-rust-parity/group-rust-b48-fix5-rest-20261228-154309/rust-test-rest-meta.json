@@ -1,0 +1,33 @@
+﻿{
+    "StartedUtc":  "2026-12-28T07:43:23.0051936Z",
+    "EndedUtc":  "2026-12-28T07:45:02.9101950Z",
+    "Command":  "cargo test --release --test authorization --test combined --test crawl --test crawl_catalog --test desktop --test download --test gallery --test gate --test login --test matrix --test pairs_pixels --test pairs_round --test projection --test review --test review_misc --test scale --test static_formats --test storage --test storage_full --test storage_package --no-fail-fast",
+    "Cwd":  "D:\\tmp\\r275-l2-runner\\native",
+    "ExitCode":  0,
+    "DurationMs":  99905,
+    "SuiteCount":  20,
+    "Suites":  [
+                   "authorization",
+                   "combined",
+                   "crawl",
+                   "crawl_catalog",
+                   "desktop",
+                   "download",
+                   "gallery",
+                   "gate",
+                   "login",
+                   "matrix",
+                   "pairs_pixels",
+                   "pairs_round",
+                   "projection",
+                   "review",
+                   "review_misc",
+                   "scale",
+                   "static_formats",
+                   "storage",
+                   "storage_full",
+                   "storage_package"
+               ],
+    "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-fix5-rest-20261228-154309\\logs\\rust-test-rest.stdout.log",
+    "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-fix5-rest-20261228-154309\\logs\\rust-test-rest.stderr.log"
+}

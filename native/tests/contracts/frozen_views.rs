@@ -8,7 +8,7 @@ const SECOND: &str = "page=2/2 count=5 first=41 ";
 const THIRD: &str = "page=3/3 count=6 first=81 ";
 const ONE: &str = "page=1/1 count=40 first=1 ";
 
-fn readers(sql: &str, newer: &[&str], fresh: &str, resume: &[&str], old: &str, ids: Vec<u32>) {
+fn readers(sql: &str, newer: &[&str], fresh: &str, resume: &[&str], old: &str, ids: Vec<u32>) -> String {
     let d = published(45);
     let mut steps = resume.to_vec();
     steps.push("geometry");
@@ -23,13 +23,15 @@ fn readers(sql: &str, newer: &[&str], fresh: &str, resume: &[&str], old: &str, i
         "{log}"
     );
     assert!(frames.next_back().unwrap().contains(fresh), "{log}");
-    let (last, cards) = super::layout::read_geometry(original);
+    let (prior, final_view) = original.split_at(original.rfind("peak=").unwrap());
+    let (last, cards) = super::layout::read_geometry(final_view);
     assert!(last.contains(old) && last.contains("visited=0 "), "{log}");
     assert_eq!(
         cards.into_iter().map(|c| c.id).collect::<Vec<_>>(),
         ids,
         "{log}"
     );
+    prior.to_owned()
 }
 
 #[test]
@@ -130,14 +132,17 @@ fn refreshing_the_first_reader_replaces_both_sides_of_the_corrected_cut() {
 
 #[test]
 fn an_empty_new_snapshot_does_not_erase_the_older_readers_page() {
-    readers(
+    let tail = readers(
         "UPDATE crawl_work SET release_state='candidate';",
         &[],
         "page=0/0 count=0 first=0 ",
-        &["next", "previous"],
+        &["next", "geometry", "previous"],
         "page=1/2 count=40 first=1 ",
         (1..=40).collect(),
     );
+    let (frame, cards) = super::layout::read_geometry(&tail);
+    assert!(frame.contains(SECOND), "{frame}");
+    assert_eq!(cards.iter().map(|c| c.id).collect::<Vec<_>>(), [41, 42, 43, 44, 45]);
 }
 
 #[test]

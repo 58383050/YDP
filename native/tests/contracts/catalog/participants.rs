@@ -16,6 +16,24 @@ fn account(id: &str) -> (i64, &'static str, &'static str) {
     }
 }
 
+fn matches_account(target: &str, id: &str) -> bool {
+    let (_, site, expected) = account(id);
+    if site == "P" {
+        return target == expected;
+    }
+    let url = url::Url::parse(&format!("http://127.0.0.1{target}")).unwrap();
+    let path = match site {
+        "Y" => "/post.json",
+        "D" => "/posts.json",
+        "G" => "/index.php",
+        _ => unreachable!(),
+    };
+    let mut tags = url.query_pairs().filter(|(key, _)| key == "tags");
+    url.path() == path
+        && tags.next().is_some_and(|(_, uid)| uid == expected.strip_prefix("tags=").unwrap())
+        && tags.next().is_none()
+}
+
 fn verify(ea: &str, ids: &[&str], first: &str, view: &str) {
     let dir = library();
     let root = dir.path();
@@ -135,10 +153,10 @@ fn verify(ea: &str, ids: &[&str], first: &str, view: &str) {
         },
     );
     assert_eq!(calls.len(), ids.len(), "{ea} {calls:?}");
-    assert!(calls[0].contains(account(first).2), "{ea} {calls:?}");
+    assert!(matches_account(&calls[0], first), "{ea} {calls:?}");
     for id in ids {
         assert_eq!(
-            calls.iter().filter(|p| p.contains(account(id).2)).count(),
+            calls.iter().filter(|p| matches_account(p, id)).count(),
             1,
             "{ea} {calls:?}"
         );

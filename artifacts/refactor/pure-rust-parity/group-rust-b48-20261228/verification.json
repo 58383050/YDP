@@ -1,0 +1,62 @@
+{
+    "CapturedAt":  "2026-12-28T05:37:35.2795888Z",
+    "RunnerNativeCount":  308,
+    "SnapshotCount":  308,
+    "ChangedCount":  0,
+    "AddedCount":  0,
+    "RemovedCount":  0,
+    "Changed":  [
+
+                ],
+    "Added":  [
+
+              ],
+    "Removed":  [
+
+                ],
+    "ManifestB48":  {
+                        "Count":  308,
+                        "MissingCount":  0,
+                        "ExtrasCount":  0,
+                        "SizeMismatchCount":  0,
+                        "Missing":  [
+
+                                    ],
+                        "Extras":  [
+
+                                   ],
+                        "SizeMismatch":  [
+
+                                         ],
+                        "Equal":  true
+                    },
+    "RepoScopeHashMismatchCount":  0,
+    "RepoScopeHashMismatch":  [
+
+                              ],
+    "Target":  {
+                   "path":  "D:\\tmp\\r275-l2-runner\\target",
+                   "exists":  true,
+                   "files":  2115,
+                   "bytes":  634911180,
+                   "latestUtc":  "2026-12-27T11:02:15.4458649Z"
+               },
+    "CompileCache":  {
+                         "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                         "exists":  true,
+                         "files":  6749,
+                         "bytes":  3725312083,
+                         "latestUtc":  "2026-12-28T05:25:44.6429798Z"
+                     },
+    "SizeFinal":  {
+                      "Checked":  305,
+                      "OverLimit":  0,
+                      "MaxPath":  "native/tests/download.rs",
+                      "MaxBytes":  19768
+                  },
+    "NativeL0Final":  {
+                          "ExitCode":  0,
+                          "OkLineCount":  308,
+                          "StderrLineCount":  0
+                      }
+}

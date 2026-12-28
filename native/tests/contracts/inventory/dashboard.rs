@@ -21,9 +21,65 @@ fn scrolled_covers_survive_both_dashboard_exits_without_reupload() {
     let dir = sample();
     let log = run(dir.path(), &[
         "headless", "viewport=1200x440", "next", "hover=500,300", "scroll=-600",
-        "hover=988,4", "idle", PAGE, DASH, "label=抓取任务", JOB, DASH, PAGE, DASH, "label=抓取任务", JOB, "back", PAGE,
+        "hover=988,4", "idle", PAGE, "geometry",
+        DASH, "label=抓取任务", JOB, DASH, PAGE, "geometry",
+        DASH, "label=抓取任务", JOB, "back", PAGE, "geometry",
     ]);
     retained_covers(&log, 2);
+}
+
+fn visible_cards(frame: &str) -> Vec<super::super::layout::Card> {
+    let (line, cards) = super::super::layout::read_geometry(frame);
+    let offset = super::super::live_view::offset(&line);
+    // The 440 px viewport has a 64 px navigation strip and 8 px content padding.
+    let visible: Vec<_> = cards.into_iter().filter(|c|
+        c.y + c.h >= offset - 8. && c.y <= offset + 368.
+    ).collect();
+    assert!(!visible.is_empty() && visible.iter().all(|c| (41..=80).contains(&c.id)));
+    assert!(line.split_whitespace().any(|s| s == format!("visible={}", visible.len())), "{line}");
+    visible
+}
+
+// Render exports only the last frame. Replay each prefix in a fresh library
+// with an identifiable color for every work, including both routes back.
+#[test]
+fn dashboard_exits_restore_the_image_of_each_visible_work() {
+    let mut steps = vec!["render", "viewport=1200x440", "next", "hover=500,300",
+        "scroll=-600", "hover=988,4", "idle", PAGE];
+    let mut baseline = None;
+    for exit in [None, Some(DASH), Some("back")] {
+        if let Some(exit) = exit {
+            steps.extend([DASH, "label=抓取任务", JOB, exit, PAGE]);
+        }
+        let dir = sample();
+        let color = |id: u32| image::Rgb([id as u8 * 3, 211u8, 37u8]);
+        for id in 41..=80 {
+            image::RgbImage::from_pixel(192, 240, color(id))
+                .save(dir.path().join(format!("covers/{id}.webp"))).unwrap();
+        }
+        steps.push("geometry");
+        let log = run(dir.path(), &steps);
+        steps.pop();
+        let cards = visible_cards(&log);
+        let scroll = super::super::live_view::offset(
+            log.lines().rev().find(|l| l.starts_with("peak=")).unwrap()
+        );
+        let pixels = image::open(dir.path().join("view.png")).unwrap().into_rgb8();
+        let mut samples = Vec::new();
+        for card in cards {
+            let x = 8. + card.x + card.w / 2.;
+            let top = 72. + card.y - scroll;
+            let y = (top.max(64.) + (top + card.h).min(440.)) / 2.;
+            let pixel = *pixels.get_pixel(x as u32, y as u32);
+            assert_eq!(pixel, color(card.id), "{exit:?} {card:?}");
+            samples.push((card.id, pixel));
+        }
+        if let Some(before) = &baseline {
+            assert_eq!(&samples, before, "{exit:?}");
+        } else {
+            baseline = Some(samples);
+        }
+    }
 }
 
 fn retained_covers(log: &str, expected_returns: usize) {
@@ -49,6 +105,13 @@ fn retained_covers(log: &str, expected_returns: usize) {
         }
     }
     assert_eq!(returns, expected_returns, "{log}");
+    let views: Vec<_> = log.split("peak=").skip(1)
+        .filter(|s| s.contains("card="))
+        .map(|s| visible_cards(&format!("peak={s}"))).collect();
+    assert_eq!(views.len(), expected_returns + 1, "{log}");
+    for view in &views[1..] {
+        assert_eq!(view, &views[0], "{log}");
+    }
 }
 
 #[test]
@@ -105,10 +168,10 @@ fn alternating_exits_keep_the_scrolled_gallery_and_request_history() {
     let before = json(root, &["review", "diagnostics"]);
     let mut actions = vec![
         "headless", "viewport=1200x440", "next", "hover=500,300", "scroll=-600",
-        "hover=988,4", "idle", PAGE,
+        "hover=988,4", "idle", PAGE, "geometry",
     ];
     for exit in [DASH, "back", DASH, "back", DASH, "back"] {
-        actions.extend([DASH, "label=抓取任务", JOB, exit, PAGE, "idle"]);
+        actions.extend([DASH, "label=抓取任务", JOB, exit, PAGE, "geometry", "idle"]);
     }
     let log = run(root, &actions);
     retained_covers(&log, 6);
@@ -130,10 +193,10 @@ fn rescan_returns(exits: &[&str]) {
             let route = format!("local:{port}");
             let mut actions = vec![
                 "headless", "viewport=1200x440", "next", "hover=500,300", "scroll=-600",
-                "hover=988,4", "idle", PAGE,
+                "hover=988,4", "idle", PAGE, "geometry",
             ];
             for &exit in exits {
-                actions.extend([DASH, "label=抓取任务", JOB, exit, PAGE]);
+                actions.extend([DASH, "label=抓取任务", JOB, exit, PAGE, "geometry"]);
             }
             actions.extend(["--crawl", "rescan", "textures", &route, "4", "11", "12"]);
             retained_covers(&run(dir.path(), &actions), exits.len());

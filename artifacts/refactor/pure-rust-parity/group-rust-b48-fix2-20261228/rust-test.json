@@ -1,0 +1,28 @@
+{
+    "CapturedAt":  "2026-12-28T06:13:33.6115001Z",
+    "Command":  [
+                    "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                    "test",
+                    "--release"
+                ],
+    "Cwd":  "D:\\tmp\\r275-l2-runner\\native",
+    "Env":  {
+                "TEMP":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-temp",
+                "TMP":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-temp",
+                "CARGO_ENCODED_RUSTFLAGS":  "-Cdlltool=D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\llvm-dlltool.cmd\u001f-Clinker=rust-lld\u001f-Clinker-flavor=ld.lld",
+                "CARGO_BUILD_JOBS":  "4",
+                "CARGO_HOME":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\cache",
+                "CARGO_TERM_COLOR":  "never",
+                "CARGO_TARGET_DIR":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                "ZIG_CC_PATH":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\cc\\ziglang\\zig.exe",
+                "CARGO_NET_OFFLINE":  "true",
+                "AR":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigar.cmd",
+                "CC":  "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigcc.cmd"
+            },
+    "ExitCode":  101,
+    "DurationMs":  68983,
+    "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-fix2-20261228\\logs\\rust-test.stdout.log",
+    "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-fix2-20261228\\logs\\rust-test.stderr.log",
+    "StdoutBytes":  16101,
+    "StderrBytes":  2525
+}

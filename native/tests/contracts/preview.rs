@@ -36,10 +36,13 @@ fn preview_follows_the_displayed_order_and_close_restores_the_page() {
             "next",
             "open",
             "visible=1 / 40",
+            "visible=Y 42",
             "right",
             "visible=2 / 40",
+            "visible=Y 43",
             "scroll=-100",
             "visible=3 / 40",
+            "visible=Y 44",
             "back",
         ],
     );

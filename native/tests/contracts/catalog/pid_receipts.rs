@@ -96,6 +96,9 @@ fn exercise(ea: &str, pages: Option<u32>, fault: Fault, transfer: bool) {
                 assert_eq!(old["last"], row["last"], "{ea}");
                 assert_eq!(old["requests"], 2, "{ea}");
                 assert_eq!(old["round"], "settling", "{ea}");
+                assert_eq!(old["status"], "done", "{ea}");
+                assert_eq!(step("history"), prior, "{ea} replay of transferred task");
+                assert_eq!(monitor(root), prior, "{ea}");
             }
             assert_eq!(step(target), completed, "{ea}");
             assert_eq!(

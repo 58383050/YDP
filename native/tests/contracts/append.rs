@@ -140,12 +140,15 @@ fn a_full_terminal_page_has_no_phantom_following_page() {
 #[test]
 fn appending_preserves_every_previously_visible_card_origin() {
     let d = published(90);
-    let (_, before) = geometry(d.path(), &["next"]);
-    let (_, after) = geometry(d.path(), &["next", "scroll=-600"]);
+    let log = super::run(
+        d.path(),
+        &["headless", "next", "geometry", "scroll=-600", "geometry"],
+    );
+    let (initial, appended) = log.split_at(log.rfind("peak=").unwrap());
+    let before = super::layout::read_geometry(initial).1;
+    let after = super::layout::read_geometry(appended).1;
     assert_eq!((before.len(), after.len()), (40, 50));
-    for (a, b) in before.iter().zip(after) {
-        assert_eq!((a.id, a.y), (b.id, b.y));
-    }
+    assert_eq!(before, after[..before.len()]);
 }
 
 #[test]

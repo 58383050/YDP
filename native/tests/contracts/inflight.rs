@@ -105,11 +105,23 @@ fn overlap(slow: impl FnOnce(TcpStream), fast: u16, expected: &str) -> (TempDir,
 
 #[test]
 fn late_nonempty_page_keeps_its_cursor_after_peer_finishes() {
-    let (_, jobs) = overlap(|s| reply(s, 200, r#"[{"id":700,"tags":"sky"}]"#), 200, "ok");
+    let (d, jobs) = overlap(|s| reply(s, 200, r#"[{"id":700,"tags":"sky"}]"#), 200, "ok");
     assert_eq!(jobs[0]["status"], "queued");
     assert_eq!(jobs[0]["last"]["count"], 1);
     assert_eq!(jobs[1]["status"], "done");
     assert_eq!(jobs[1]["last"]["count"], 0);
+    let paths = transport::observe(
+        |_, _| (200, b"[]".to_vec()),
+        |port| {
+            let route = format!("local:{port}");
+            let resumed = json(d.path(), &["crawl", "run", "overlap", &route, "2", "1", "2"]);
+            assert_eq!(resumed["tasks"][0]["status"], "done");
+            assert_eq!(resumed["tasks"][0]["requests"], 2);
+            assert_eq!(resumed["tasks"][1]["requests"], 1);
+            assert_eq!(resumed["tasks"][1]["status"], "done");
+        },
+    );
+    assert_eq!(paths, ["/post.json?page=2&limit=100&tags=iris"]);
 }
 
 #[test]

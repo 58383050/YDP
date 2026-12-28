@@ -1,0 +1,22 @@
+﻿{
+    "CapturedAt":  "2026-12-28T07:26:21.6118304Z",
+    "ScopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b48-fix5.txt",
+    "ScopeBytes":  35,
+    "ScopeSha256":  "3F664DD9244AC359C4C0B3880FF61C366DCF7FB6A65A34360EA6EAAB2414E157",
+    "ScopeLineCount":  1,
+    "Items":  [
+                  {
+                      "Path":  "native/src/gallery/replay.rs",
+                      "DeclaredBytes":  17313,
+                      "RepoBytes":  17313,
+                      "DeclaredMatchesRepo":  true,
+                      "RunnerBytes":  16607,
+                      "RepoSha256":  "384932D2CA50D755674F0EDDAF59D24DEF3A5D207354D851A805CDBBB296907B",
+                      "RunnerSha256":  "24D41E4A1BD431E5D2BB70F42D4F85B323F24C9628EBCC8BEB33CA94775F085A",
+                      "Changed":  true
+                  }
+              ],
+    "ManifestPath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\astra-b48-fix5\\native-manifest.txt",
+    "ManifestSha256":  "122A6AFF8139458643EF9F7EC754DAE6FDCEEDC020A5624BB3CAD0EC80A0BBBC",
+    "ManifestEntries":  308
+}

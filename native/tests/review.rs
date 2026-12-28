@@ -221,10 +221,22 @@ fn audit_failure_rolls_back_ownership_and_conflict_gates_confirmation() {
     db.execute_batch(r#"INSERT INTO review_item(kind,subject_key,evidence) VALUES
         ('work_owner_pending','11','[{"sourceId":"22"}]'),('source_conflict','11','[{"authorUid":"1"}]');"#).unwrap();
     let args = ["review", "decide", "1", "confirm", r#"{"mainArtistId":1}"#];
-    assert!(!cli(root, &args).status.success());
+    let blocked = cli(root, &args);
+    assert!(!blocked.status.success());
+    assert!(String::from_utf8_lossy(&blocked.stderr).contains("ownership blocked"));
     call(root, &["decide", "2", "reject"]);
     db.execute_batch("CREATE TRIGGER stop_audit BEFORE INSERT ON review_decision BEGIN SELECT RAISE(ABORT,'audit failure'); END;").unwrap();
-    assert!(!cli(root, &args).status.success());
+    let failed = cli(root, &args);
+    assert!(!failed.status.success());
+    assert!(String::from_utf8_lossy(&failed.stderr).contains("audit failure"));
+    let state = db.query_row(
+        "SELECT status, (SELECT count(*) FROM work_attribution WHERE pid=11),
+            (SELECT count(*) FROM review_decision WHERE item_id=1)
+         FROM review_item WHERE id=1",
+        [],
+        |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?, r.get::<_, i64>(2)?)),
+    ).unwrap();
+    assert_eq!(state, ("open".to_owned(), 0, 0));
     assert_eq!(
         db.query_row("SELECT count(*) FROM work_participant", [], |r| r
             .get::<_, i64>(0))

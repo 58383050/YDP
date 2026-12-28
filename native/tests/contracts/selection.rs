@@ -28,6 +28,8 @@ fn two_tasks_for_one_person_contribute_one_row_and_one_person() {
             ISSUES,
             TWO,
             "visible=已选总数 1 · 当前筛选内已选 0|Artist 5|Artist 10",
+            "unique=Artist 5",
+            "unique=Artist 10",
             "absent=Artist 2",
         ],
         UNCHANGED,

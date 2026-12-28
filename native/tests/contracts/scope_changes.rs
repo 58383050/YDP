@@ -9,10 +9,16 @@ const SECOND: &str = "page=2/4 count=40 first=44 ";
 const FIRST: &str = "page=1/4 count=40 first=1 ";
 
 fn from_second(d: &TempDir, steps: &[&str], page: &str, ids: &[i64]) {
-    let mut actions = vec!["next", "artists"];
+    let mut actions = vec!["headless", "next", "geometry", "artists"];
     actions.extend_from_slice(steps);
     actions.push("back");
-    frame(d.path(), &actions, &[page]);
+    let log = run(d.path(), &actions);
+    let (before, after) = log.split_once("card=").expect(&log);
+    let last = |text: &str| {
+        text.lines().rev().find(|line| line.starts_with("peak=")).unwrap().to_owned()
+    };
+    assert!(last(before).contains("page=2/4 count=40 "), "{log}");
+    assert!(last(after).contains(page), "{log}");
     selected(d, ids);
 }
 

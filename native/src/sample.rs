@@ -154,11 +154,11 @@ impl Snapshot {
     }
 
     pub fn open() -> Result<Self> {
-        Self::scoped(None)
+        Self::scoped(&mut reader()?, None)
     }
-    pub(crate) fn scoped(only: Option<i64>) -> Result<Self> {
-        let db = reader()?;
-        db.execute_batch("PRAGMA cache_size=-4096; BEGIN")?;
+    pub(crate) fn scoped(connection: &mut Connection, only: Option<i64>) -> Result<Self> {
+        connection.execute_batch("PRAGMA cache_size=-4096")?;
+        let db = connection.transaction()?;
         let version: i32 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
         if version != 65 {
             return Err("requires isolated schema 065".into());

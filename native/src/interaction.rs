@@ -17,11 +17,10 @@ pub struct Detail {
     pub peers: Vec<CardId>,
 }
 
-fn detail(card: CardId) -> Result<Detail> {
+fn detail(connection: &mut rusqlite::Connection, card: CardId) -> Result<Detail> {
     let id = card.work;
     let key = card.page.map(|n| format!("p{n}")).unwrap_or_default();
-    let db = reader()?;
-    db.execute_batch("BEGIN")?;
+    let db = connection.transaction()?;
     let policy = Policy::read(&db)?;
     let tag_source = policy.tag_source(&db, id)?;
     let mut names = vec![];
@@ -54,7 +53,6 @@ fn detail(card: CardId) -> Result<Detail> {
         let href = tag_url(site.as_deref(), domain.as_deref(), &tag);
         tags.push((tag, href));
     }
-    db.execute_batch("COMMIT")?;
     Ok(Detail {
         id: card,
         tag_source,
@@ -120,9 +118,14 @@ enum Reply {
     Detail(Detail, u64),
 }
 
-fn serve(shared: &Writer, request: Request, only: &mut Option<i64>) -> Result<Reply> {
+fn serve(
+    shared: &Writer,
+    connection: &mut rusqlite::Connection,
+    request: Request,
+    only: &mut Option<i64>,
+) -> Result<Reply> {
     match request {
-        Request::Inspect(id, epoch) => return detail(id).map(|d| Reply::Detail(d, epoch)),
+        Request::Inspect(id, epoch) => return detail(connection, id).map(|d| Reply::Detail(d, epoch)),
         Request::Ack(id, at) => {
             shared
                 .submit(true, move |db| {
@@ -185,7 +188,7 @@ fn serve(shared: &Writer, request: Request, only: &mut Option<i64>) -> Result<Re
         }
         Request::Refresh => {}
     }
-    Snapshot::scoped(*only).map(Reply::View)
+    Snapshot::scoped(connection, *only).map(Reply::View)
 }
 
 // @state-holder One foreground mailbox per gallery. Its worker shares the
@@ -209,6 +212,9 @@ impl Actions {
         let (send, rx) = mpsc::channel::<Request>();
         let (tx, done) = mpsc::channel();
         let worker = thread::spawn(move || {
+            // Retain the schema and page cache, never the WAL read snapshot.
+            // Each view/detail transaction drops before its receipt is sent.
+            let mut connection = reader()?;
             let mut only = None;
             let mut buffered = None;
             while let Some(mut request) = buffered.take().or_else(|| rx.recv().ok()) {
@@ -229,7 +235,8 @@ impl Actions {
                 }
                 let reload = request.reloads();
                 let refresh = matches!(request, Request::Refresh);
-                tx.send((count, reload, refresh, serve(&shared, request, &mut only)))
+                let result = serve(&shared, &mut connection, request, &mut only);
+                tx.send((count, reload, refresh, result))
                     .map_err(|_| "view closed")?;
                 ctx.request_repaint();
             }

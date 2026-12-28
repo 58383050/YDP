@@ -127,6 +127,12 @@ fn exit_cancels_unstarted_import_without_dropping_accepted_background_work() -> 
     later.recv_timeout(WAIT)??;
     writer.drain(WAIT)?;
     writer.shutdown()?;
+    let preload: String = Connection::open(dir.path().join("sample.db"))?.query_row(
+        "SELECT value FROM ui_pref WHERE key='waterfall_full_img_preload'",
+        [],
+        |row| row.get(0),
+    )?;
+    assert_eq!(preload, "true");
     frame(
         dir.path(),
         &["open", "visible=Studio 01", "absent=Never run"],

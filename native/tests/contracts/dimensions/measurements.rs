@@ -65,6 +65,11 @@ fn a_second_version_takes_over_when_the_provisional_one_fails() {
          VALUES(3,'Y','3','1900x880',2);",
     );
     order(&d, &[3, 4]);
+    frame(
+        d.path(),
+        &["open", "visible=Y 3", "visible=1700x", "absent=1900x880"],
+        &["detail=3 "],
+    );
     measure(&d, 3, "1700x769");
     frame(
         d.path(),

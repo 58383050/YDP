@@ -18,9 +18,22 @@ pub(super) fn offset(line: &str) -> f32 {
         .unwrap()
 }
 
+fn anchor(log: &str, scroll: f32) -> (u32, f32, f32) {
+    let card = layout::read_geometry(log).1.into_iter()
+        .find(|card| card.y + card.h >= scroll)
+        .expect("no visible anchor");
+    (card.id, card.x, card.y - scroll)
+}
+
 fn update(sql: &str, steps: &[&str], expected: &str, shift: Option<f32>) -> String {
     let d = seeded(START);
-    let log = change(&d, DEEP, sql, steps);
+    let mut start = DEEP.to_vec();
+    let mut end = steps.to_vec();
+    if shift.is_some() {
+        start.push("geometry");
+        end.push("geometry");
+    }
+    let log = change(&d, &start, sql, &end);
     let frames: Vec<_> = log.lines().filter(|s| s.starts_with("peak=")).collect();
     let before = frames[DEEP.len()];
     assert!(
@@ -31,6 +44,14 @@ fn update(sql: &str, steps: &[&str], expected: &str, shift: Option<f32>) -> Stri
     assert!(after.contains(expected), "{log}");
     let target = shift.map_or(0., |delta| offset(before) + delta);
     assert!((offset(after) - target).abs() < 0.1, "{log}");
+    if shift.is_some() {
+        let (initial, final_view) = log.split_at(log.rfind("peak=").unwrap());
+        let (id, x, y) = anchor(initial, offset(before));
+        assert_eq!(id, 53, "{log}");
+        let (current, left, top) = anchor(final_view, offset(after));
+        assert_eq!(current, id, "{log}");
+        assert!((left - x).abs() < 0.1 && (top - y).abs() < 0.1, "{log}");
+    }
     log
 }
 

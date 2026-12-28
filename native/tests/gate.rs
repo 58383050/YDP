@@ -11,6 +11,11 @@ fn manifest_rejects_overflow_unknown_owner_and_escapes() {
         ),
         (
             "native/a.rs",
+            "// @state-holder unregistered_owner\nstruct Model;\nimpl Model {fn tick(&mut self){}}".into(),
+            false,
+        ),
+        (
+            "native/a.rs",
             "// @state-holder view\nstruct Model;\nimpl Model {fn tick(&mut self){}}".into(),
             true,
         ),
@@ -30,7 +35,8 @@ fn manifest_rejects_overflow_unknown_owner_and_escapes() {
         assert_eq!(
             status.status.success(),
             ok,
-            "{name} {}",
+            "{name} first line: {:.64} {}",
+            body.lines().next().unwrap(),
             String::from_utf8_lossy(&status.stderr)
         );
     }

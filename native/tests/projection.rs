@@ -34,7 +34,15 @@ fn selection_survives_restart_and_excludes_unpublished_works() {
     run(root, &["headless", "toggle"]);
     assert!(run(root, &["headless"]).contains("page=0/0 count=0"));
     run(root, &["headless", "toggle"]);
-    assert!(run(root, &["headless"]).contains("page=1/4 count=40"));
+    let log = run(root, &[
+        "headless", "geometry", "next", "geometry", "next", "geometry", "next", "geometry",
+    ]);
+    assert!(log.contains("page=1/4 count=40 "));
+    let visible: Vec<u32> = log.lines()
+        .filter_map(|line| line.strip_prefix("card="))
+        .map(|card| card.split_whitespace().next().unwrap().parse().unwrap())
+        .collect();
+    assert_eq!(visible, (1..=160).collect::<Vec<u32>>());
 }
 
 #[test]

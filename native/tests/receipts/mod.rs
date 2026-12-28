@@ -168,9 +168,24 @@ fn clicking_a_previous_success_skips_transfer_and_does_not_claim_new_credit() {
 
 #[test]
 fn exact_cross_site_content_reuses_one_owned_file_without_duplicating_history() {
+    fn file_count(dir: &Path) -> usize {
+        fs::read_dir(dir)
+            .unwrap()
+            .map(|entry| {
+                let entry = entry.unwrap();
+                if entry.file_type().unwrap().is_dir() {
+                    file_count(&entry.path())
+                } else {
+                    1
+                }
+            })
+            .sum()
+    }
+
     let dir = seed();
     let mut app = Session::open(&dir);
-    let (_, path) = complete(&dir, &mut app, "3");
+    let (before, path) = complete(&dir, &mut app, "3");
+    let receipt = before["history"][0]["id"].as_i64().unwrap();
     db(&dir)
         .execute_batch(
             "UPDATE work_source SET source='D' WHERE work_id=4;
@@ -186,8 +201,15 @@ fn exact_cross_site_content_reuses_one_owned_file_without_duplicating_history() 
             .join(other["fileRelPath"].as_str().unwrap()),
         path
     );
-    assert_eq!(app.send(json!(["history"]))["badge"]["completed"], 1);
+    assert_eq!(other["id"], receipt);
+    let board = app.send(json!(["history"]));
+    assert_eq!(board["badge"]["completed"], 1);
+    assert_eq!(board["history"].as_array().unwrap().len(), 1);
+    assert_eq!(board["history"][0]["id"], receipt);
+    assert_eq!(board["history"][0]["present"], true);
     app.close();
+    assert!(path.is_file());
+    assert_eq!(file_count(&dir.path().join("originals")), 1);
 }
 
 #[test]

@@ -1,0 +1,93 @@
+{
+    "CapturedAt":  "2026-12-28T05:46:59.5155243Z",
+    "ScopeCount":  5,
+    "SyncEntries":  [
+                        {
+                            "Path":  "native/Cargo.toml",
+                            "DeclaredBytes":  1689,
+                            "RepoLength":  1689,
+                            "RepoSha256":  "03D080963BB7869A22C048541B8E0715CED5CD4E3F102B1CE13ABBEF0F50A762",
+                            "RunnerPreLength":  1659,
+                            "RunnerPreSha256":  "667C1CC6790287301FC57D1BE4AB890BF86E19AB4D37BCC76D800E3EAF887881",
+                            "RunnerPostLength":  1689,
+                            "RunnerPostSha256":  "03D080963BB7869A22C048541B8E0715CED5CD4E3F102B1CE13ABBEF0F50A762",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/bin/native-l0.rs",
+                            "DeclaredBytes":  5724,
+                            "RepoLength":  5724,
+                            "RepoSha256":  "E7F7ABEF2CB5F98D2E92E8B07BE7398D3AFCE547C91697B5FD940DFC9B51C355",
+                            "RunnerPreLength":  3738,
+                            "RunnerPreSha256":  "CF8841E66DDBDBA820B7CF6FDED4ED2B22C18E7A07E0642E3DB2101F7BF28B33",
+                            "RunnerPostLength":  5724,
+                            "RunnerPostSha256":  "E7F7ABEF2CB5F98D2E92E8B07BE7398D3AFCE547C91697B5FD940DFC9B51C355",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/crawl/store.rs",
+                            "DeclaredBytes":  15149,
+                            "RepoLength":  15149,
+                            "RepoSha256":  "DDC2D38781652027B6670C79D3580760D83A9E602A6085967406E2B27C10AC96",
+                            "RunnerPreLength":  14818,
+                            "RunnerPreSha256":  "BA7603F6B89D0B5579C87BDF6268C5D5BBD9864E92CE9B62BAD7DD04DCF21B3A",
+                            "RunnerPostLength":  15149,
+                            "RunnerPostSha256":  "DDC2D38781652027B6670C79D3580760D83A9E602A6085967406E2B27C10AC96",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/artists.rs",
+                            "DeclaredBytes":  18000,
+                            "RepoLength":  18000,
+                            "RepoSha256":  "AA6D70A13F4C666A3088E99E8312E9297A607B694D565B58855D6DF141BE52DD",
+                            "RunnerPreLength":  17642,
+                            "RunnerPreSha256":  "70B15049588C7E244B1D7385BBAE23C164A57177FB99CD2E1C6CBD7FC7793826",
+                            "RunnerPostLength":  18000,
+                            "RunnerPostSha256":  "AA6D70A13F4C666A3088E99E8312E9297A607B694D565B58855D6DF141BE52DD",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/storage/snapshot.rs",
+                            "DeclaredBytes":  8123,
+                            "RepoLength":  8123,
+                            "RepoSha256":  "BA75F246205FF7D9CD24F20635520A6D8EAFFE26B3CC89D0134B9AC00080503E",
+                            "RunnerPreLength":  7330,
+                            "RunnerPreSha256":  "B1E40704BEEC10B1BE00AA129BABDA4FE524057B615570B6E91D7B473598AE05",
+                            "RunnerPostLength":  8123,
+                            "RunnerPostSha256":  "BA75F246205FF7D9CD24F20635520A6D8EAFFE26B3CC89D0134B9AC00080503E",
+                            "Changed":  true,
+                            "MatchesRepo":  true
+                        }
+                    ],
+    "SyncChangedCount":  5,
+    "SyncAddedCount":  0,
+    "SyncAllMatchRepo":  true,
+    "PostSyncRepoCount":  308,
+    "PostSyncRunnerCount":  308,
+    "PostSyncDiff":  [
+
+                     ],
+    "PostSyncRunnerOnly":  [
+
+                           ],
+    "PostSyncRepoOnly":  [
+
+                         ],
+    "RunnerVsManifestB48Fix":  {
+                                   "Count":  308,
+                                   "Missing":  [
+
+                                               ],
+                                   "Extras":  [
+
+                                              ],
+                                   "SizeMismatch":  [
+
+                                                    ],
+                                   "Equal":  true
+                               }
+}

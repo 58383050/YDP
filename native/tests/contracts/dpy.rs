@@ -68,7 +68,10 @@ fn missing_boundary_time_cannot_hide_dated_candidates() {
 #[test]
 fn an_undated_work_survives_on_the_final_page() {
     let d = marked("UPDATE work_source SET posted_at=NULL WHERE work_id=3;");
-    frame(d.path(), &["next", "next", "next"], &["page=4/4 count=36 "]);
+    let (summary, cards) = layout::geometry(d.path(), &["next", "next", "next"]);
+    assert!(summary.contains("page=4/4 count=36 "), "{summary}");
+    let ids: Vec<_> = cards.iter().map(|card| card.id).collect();
+    assert_eq!(ids, (126..=160).chain([3]).collect::<Vec<u32>>());
 }
 
 #[test]

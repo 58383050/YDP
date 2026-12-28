@@ -69,7 +69,14 @@ fn check(ea: &str, site: &str, state: Round, file: File, reopen: bool) {
     let mut steps = vec!["downloads", "visible=本次完成记录"];
     match file {
         Failed => {
-            assert_eq!(active["running"][0]["attempts"], 81, "{ea}");
+            let running = active["running"].as_array().unwrap();
+            assert_eq!(running.len(), 1, "{ea}");
+            let row = &running[0];
+            assert_eq!(row["workId"], 3, "{ea}");
+            assert_eq!(row["pageIndex"], 0, "{ea}");
+            assert_eq!(row["status"], "failed", "{ea}");
+            assert_eq!(row["error"], "download_connection", "{ea}");
+            assert_eq!(row["attempts"], 81, "{ea}");
             assert_eq!(saved["history"], json!([]), "{ea}");
             steps.extend(["visible=连接失败，稍后自动重试", "visible=停止"]);
         }

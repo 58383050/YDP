@@ -1,12 +1,12 @@
 use super::*;
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(super) struct Card {
     pub(super) id: u32,
-    x: f32,
+    pub(super) x: f32,
     pub(super) y: f32,
-    w: f32,
-    h: f32,
+    pub(super) w: f32,
+    pub(super) h: f32,
 }
 
 pub(super) fn boxes(root: &Path, steps: &[&str]) -> Vec<Card> {

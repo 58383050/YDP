@@ -1,0 +1,203 @@
+{
+    "CapturedAt":  "2026-12-28T05:37:05.9888058Z",
+    "Mode":  "exact",
+    "ExitCode":  101,
+    "DurationMs":  131666,
+    "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-20261228\\logs\\rust-test.stdout.log",
+    "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-20261228\\logs\\rust-test.stderr.log",
+    "SuiteCountFromStderr":  12,
+    "SegmentCountFromStdout":  12,
+    "SuiteListMatches":  true,
+    "Suites":  [
+                   {
+                       "Suite":  "unittests src\\lib.rs",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\bin\\native-l0.rs",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\main.rs",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\authorization.rs",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  3,
+                       "DurationSec":  0.35,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\b45.rs",
+                       "Status":  "ok",
+                       "Passed":  35,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  35,
+                       "DurationSec":  6.79,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\combined.rs",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  4,
+                       "DurationSec":  1.85,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\crawl.rs",
+                       "Status":  "ok",
+                       "Passed":  10,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  10,
+                       "DurationSec":  4.86,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\crawl_catalog.rs",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  6,
+                       "DurationSec":  7.74,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\desktop.rs",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  6,
+                       "DurationSec":  2.47,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\download.rs",
+                       "Status":  "ok",
+                       "Passed":  96,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  96,
+                       "DurationSec":  17.93,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\gallery.rs",
+                       "Status":  "ok",
+                       "Passed":  15,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  15,
+                       "DurationSec":  4.26,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\gate.rs",
+                       "Status":  "FAILED",
+                       "Passed":  0,
+                       "Failed":  1,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  1,
+                       "DurationSec":  0.09,
+                       "FailedTests":  [
+                                           "manifest_rejects_overflow_unknown_owner_and_escapes"
+                                       ]
+                   }
+               ],
+    "Totals":  {
+                   "Suites":  12,
+                   "Passed":  175,
+                   "Failed":  1,
+                   "Ignored":  0,
+                   "Measured":  0,
+                   "FilteredOut":  0,
+                   "Total":  176
+               },
+    "FailedSuiteCount":  1,
+    "Failures":  [
+                     {
+                         "Suite":  "tests\\gate.rs",
+                         "Test":  "manifest_rejects_overflow_unknown_owner_and_escapes",
+                         "PanicLocation":  "tests\\gate.rs:35:9",
+                         "Message":  "assertion `left == right` failed: native/a.rs first line: // @state-holder unregistered_owner ",
+                         "Detail":  "thread \u0027manifest_rejects_overflow_unknown_owner_and_escapes\u0027 (52888) panicked at tests\\gate.rs:35:9:\nassertion `left == right` failed: native/a.rs first line: // @state-holder unregistered_owner \n  left: true\n right: false\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                     }
+                 ],
+    "StderrFailedTargets":  [
+
+                            ]
+}

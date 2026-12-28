@@ -114,6 +114,20 @@ fn seeded(sql: &str) -> TempDir {
     dir
 }
 
+fn file_list(dir: &Path) -> std::collections::BTreeSet<std::path::PathBuf> {
+    use std::{collections::BTreeSet, fs};
+    let mut files = BTreeSet::new();
+    for entry in fs::read_dir(dir).unwrap() {
+        let entry = entry.unwrap();
+        if entry.file_type().unwrap().is_dir() {
+            files.extend(file_list(&entry.path()));
+        } else {
+            files.insert(entry.path());
+        }
+    }
+    files
+}
+
 fn inject(root: &Path, sql: &str) {
     Connection::open(root.join("sample.db"))
         .unwrap()

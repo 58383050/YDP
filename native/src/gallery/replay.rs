@@ -33,6 +33,14 @@ fn window(
     render: bool,
 ) -> Result<()> {
     let ctx = egui::Context::default();
+    // Coalesce immediate repaint requests from the view and image workers.
+    // A receipt arriving during paint must also wake the next frame.
+    let (wake, repaint) = std::sync::mpsc::sync_channel(1);
+    ctx.set_request_repaint_callback(move |request| {
+        if request.delay.is_zero() {
+            let _ = wake.try_send(());
+        }
+    });
     crate::theme::fonts(&ctx)?;
     let (mut width, mut height) = (1200, 800);
     let mut pixels = if render {
@@ -48,6 +56,8 @@ fn window(
     let mut copied = None;
     // Last painted image meshes only. Control text uses the default font atlas.
     let mut textures: Vec<(egui::TextureId, egui::Vec2)> = Vec::new();
+    let clock = std::time::Instant::now();
+    let mut skipped = 0.;
     for action in std::iter::once("start").chain(actions.iter().map(String::as_str)) {
         let first_frame = action.strip_prefix("first-frame=");
         let action = first_frame.unwrap_or(action);
@@ -164,7 +174,7 @@ fn window(
             "start" => None,
             s if s.starts_with("wait-visible=") => None,
             "idle" => {
-                input.time = Some(ctx.input(|i| i.time) + 4.);
+                skipped += 4.;
                 None
             }
             _ if action.starts_with("viewport=") => {
@@ -306,13 +316,20 @@ fn window(
                 });
             }
         }
+        let clicked = input.events.iter().any(|event| {
+            matches!(event, egui::Event::PointerButton { pressed: false, .. })
+        });
         let start = std::time::Instant::now();
         let mut settled = false;
         loop {
             // A detail receipt can land at the end of paint, after the bottom
             // panel was laid out. Only count frames painted with that detail.
             let before = gallery.actions.detail.as_ref().map(|d| d.id);
+            let _ = repaint.try_recv();
             let mut result = Ok(());
+            // Worker receipts can drive many paints per millisecond. Advancing
+            // by the default 1/60 s per paint would accelerate periodic jobs.
+            input.time = Some(clock.elapsed().as_secs_f64() + skipped);
             let output = ctx.run(input.take(), |ctx| result = gallery.paint(ctx, None));
             result?;
             for command in &output.platform_output.commands {
@@ -325,11 +342,19 @@ fn window(
             if render {
                 surface.paint(&ctx, output.clone(), &mut pixels, width, height)?
             }
+            // A click can start a disclosure animation. Follow immediate paints
+            // for its duration, without waiting for periodic jobs or spinners.
+            let animating = clicked
+                && output.viewport_output[&egui::ViewportId::ROOT].repaint_delay.is_zero()
+                && start.elapsed().as_secs_f32() < ctx.style().animation_time;
             if first_frame.is_some()
                 || gallery.ready()
                     && gallery.management.ready()
                     && before == gallery.actions.detail.as_ref().map(|d| d.id)
-                    && ctx.input(|i| i.smooth_scroll_delta.y == 0.)
+                    && !animating
+                    // ScrollArea consumes the frame delta. The input timestamp
+                    // still records each smoothed step before widgets run.
+                    && ctx.input(|i| i.time_since_last_scroll() > 0.)
             {
                 if !settled && first_frame.is_none() {
                     settled = true;
@@ -380,7 +405,8 @@ fn window(
             if start.elapsed().as_secs() > 4 {
                 return Err("decode timeout".into());
             }
-            std::thread::sleep(std::time::Duration::from_millis(1));
+            // Timers and management jobs can advance without a notification.
+            let _ = repaint.recv_timeout(std::time::Duration::from_millis(1));
         }
     }
     if render {

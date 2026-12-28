@@ -38,16 +38,14 @@ fn comparison_leaves_no_extra_export() {
     run(root, &["storage","export","two.db"]);
     let files = || ["one.db","two.db"].map(|name| fs::read(root.join(name)).unwrap());
     let before = files();
+    gui(root, &["settings", "visible=浏览"]);
+    let paths = file_list(root);
     let last = gui(root, &["viewport=1200x2200","settings","label=源路径","paste=one.db",
         "label=只读检查与比较","label=第二份备份文件","paste=two.db","label=比较两份",
         "visible=artist_name   新增 0   删除 0   变更 1","absent=导出差异","absent=保存比较结果"]);
     assert!(last.contains("artist=Revised "), "EA-68 {last}");
     assert_eq!(files(), before, "EA-68");
-    for entry in fs::read_dir(root).unwrap() {
-        let path = entry.unwrap().path();
-        assert!(!matches!(path.extension().and_then(|e| e.to_str()),
-            Some("json" | "csv" | "txt" | "html")), "EA-68 {path:?}");
-    }
+    assert_eq!(file_list(root), paths, "EA-68");
 }
 
 #[test]

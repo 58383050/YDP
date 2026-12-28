@@ -1,7 +1,7 @@
 use crate::sample::CardId;
 use eframe::egui::{self, ColorImage, TextureHandle};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, VecDeque},
     sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},
@@ -10,7 +10,8 @@ use std::{
     thread,
 };
 
-type Frame = std::result::Result<Option<ColorImage>, String>;
+type Frame = std::result::Result<Option<Arc<ColorImage>>, String>;
+type Batch = (usize, u32, Vec<CardId>);
 
 const CAP: usize = 10 * 1024 * 1024;
 fn decode(id: CardId, edge: u32) -> Frame {
@@ -33,17 +34,19 @@ fn decode(id: CardId, edge: u32) -> Frame {
         frame
     }
     .into_rgba8();
-    Ok(Some(ColorImage::from_rgba_unmultiplied(
+    Ok(Some(Arc::new(ColorImage::from_rgba_unmultiplied(
         [pixels.width() as _, pixels.height() as _],
         &pixels,
-    )))
+    ))))
 }
 
 // @state-holder Texture residency belongs to one immutable snapshot and one device.
 // Only sync() mutates it. Dropping the receiver releases the bounded worker.
 pub struct Cache {
     handles: HashMap<CardId, (TextureHandle, u64)>,
-    request: mpsc::Sender<(usize, u32, Vec<CardId>)>,
+    request: mpsc::Sender<Batch>,
+    recent: VecDeque<(CardId, Arc<ColorImage>)>,
+    hits: VecDeque<(CardId, Arc<ColorImage>)>,
     ready: mpsc::Receiver<(usize, CardId, Frame)>,
     generation: Arc<AtomicUsize>,
     pub absent: std::collections::HashSet<CardId>,
@@ -57,7 +60,7 @@ pub struct Cache {
 
 impl Cache {
     pub fn new(ctx: egui::Context) -> Self {
-        let (request, rx) = mpsc::channel::<(usize, u32, Vec<CardId>)>();
+        let (request, rx) = mpsc::channel::<Batch>();
         let (tx, ready) = mpsc::sync_channel(11);
         let generation = Arc::new(AtomicUsize::new(0));
         let latest = generation.clone();
@@ -76,6 +79,8 @@ impl Cache {
         });
         Self {
             handles: HashMap::new(),
+            recent: VecDeque::new(),
+            hits: VecDeque::new(),
             request,
             ready,
             generation,
@@ -99,6 +104,8 @@ impl Cache {
         self.handles.clear();
         self.bytes = 0;
         self.generation.fetch_add(1, Ordering::AcqRel);
+        self.recent.clear();
+        self.hits.clear();
     }
     pub fn ready(&self) -> bool {
         self.wanted
@@ -117,12 +124,24 @@ impl Cache {
             let epoch = self.generation.fetch_add(1, Ordering::AcqRel) + 1;
             self.wanted = ids.to_vec();
             self.absent.retain(|id| ids.contains(id));
-            let missing = ids
-                .iter()
-                .copied()
-                .filter(|id| !self.handles.contains_key(id) && !self.absent.contains(id))
-                .collect();
-            self.request.send((epoch, self.edge, missing))?;
+            // Restore decoded thumbnails locally. Only cold misses need a worker.
+            self.hits.clear();
+            let mut missing = Vec::new();
+            for &id in ids {
+                if self.handles.contains_key(&id) || self.absent.contains(&id) {
+                    continue;
+                }
+                if let Some(index) = self.recent.iter().position(|(key, _)| *key == id) {
+                    let hit = self.recent.remove(index).unwrap();
+                    self.hits.push_back(hit.clone());
+                    self.recent.push_back(hit);
+                } else {
+                    missing.push(id);
+                }
+            }
+            if !missing.is_empty() {
+                self.request.send((epoch, self.edge, missing))?;
+            }
         }
         Ok(())
     }
@@ -136,15 +155,25 @@ impl Cache {
         }
         // Bound each upload batch to eleven thumbnails.
         for _ in 0..11 {
-            let Ok((epoch, id, pixels)) = self.ready.try_recv() else {
-                break;
-            };
-            if epoch != self.generation.load(Ordering::Relaxed) {
-                continue;
-            }
-            let Some(pixels) = pixels? else {
-                self.absent.insert(id);
-                continue;
+            let (id, pixels) = if let Some(hit) = self.hits.pop_front() {
+                hit
+            } else {
+                let Ok((epoch, id, pixels)) = self.ready.try_recv() else {
+                    return Ok(());
+                };
+                if epoch != self.generation.load(Ordering::Relaxed) {
+                    continue;
+                }
+                let Some(pixels) = pixels? else {
+                    self.absent.insert(id);
+                    continue;
+                };
+                // Two pages, each thumbnail at most 240 x 240 RGBA.
+                if self.recent.len() == 2 * crate::sample::PAGE_SIZE {
+                    self.recent.pop_front();
+                }
+                self.recent.push_back((id, pixels.clone()));
+                (id, pixels)
             };
             let cost = pixels.pixels.len() * 4;
             while self.bytes + cost > CAP {
@@ -157,11 +186,19 @@ impl Cache {
                     .0;
                 self.bytes -= self.handles.remove(&victim).unwrap().0.byte_size();
             }
-            let tex = ctx.load_texture(id.to_string(), pixels, egui::TextureOptions::LINEAR);
+            let tex = ctx.load_texture(
+                id.to_string(),
+                egui::ImageData::Color(pixels),
+                egui::TextureOptions::LINEAR,
+            );
             self.handles.insert(id, (tex, self.tick));
             self.bytes += cost;
             self.peak = self.peak.max(self.bytes);
             self.uploads += 1;
+        }
+        // A full batch can leave local hits or queued receipts without a new wake.
+        if !self.ready() {
+            ctx.request_repaint();
         }
         Ok(())
     }

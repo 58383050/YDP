@@ -246,7 +246,8 @@ fn plain_rejection_neither_creates_a_person_nor_changes_a_society() {
     let root = dir.path();
     inject(root, CIRCLE);
     run(root, &["storage", "export", "before.db"]);
-    assert!(json(root, &["review", "binding", "17", "reject"])["accountId"].is_null());
+    let rejected = json(root, &["review", "binding", "17", "reject"]);
+    assert_eq!(rejected.get("accountId"), Some(&Value::Null));
     let delta = diff(root);
     assert_eq!(delta["binding_candidate"]["changed"], 1);
     for key in ["artist", "account", "artist_selection", "society_relation"] {

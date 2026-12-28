@@ -121,8 +121,14 @@ fn check(ea: &str, site: &str, uid: &str, times: &[i64], peer: bool, archive: bo
     let after = read();
     assert!(card(&after, "G174").is_null(), "{ea}");
     if peer {
-        assert_eq!(card(&after, "A03")["items"][0]["uid"], "99999", "{ea}");
-        assert_eq!(card(&after, "A03")["count"], 1, "{ea}");
+        let remaining = card(&after, "A03");
+        assert_eq!(after["cards"].as_array().unwrap().len(), 1, "{ea}");
+        assert_eq!(remaining["count"], 1, "{ea}");
+        assert_eq!(
+            remaining["items"],
+            json!([{"id":23,"artistId":3,"platform":"P","uid":"99999","displayName":""}]),
+            "{ea}"
+        );
     } else {
         assert_eq!(after["cards"], json!([]), "{ea}");
     }

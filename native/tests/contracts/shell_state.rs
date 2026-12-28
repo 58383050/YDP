@@ -123,11 +123,10 @@ fn settings_layout_survives_window_exit_and_theme_toggle() {
 #[test]
 fn page_editor_owns_f11_and_theme_until_cancelled() {
     let d = sample();
-    frame(
-        d.path(),
-        &["next", "click=162,25", "fullscreen", "theme", "back"],
-        &[PAGE, WINDOW, "theme=light "],
-    );
+    let mut steps = vec!["next", "click=162,25", "fullscreen", "theme"];
+    frame(d.path(), &steps, &[PAGE, WINDOW, "theme=light "]);
+    steps.push("back");
+    frame(d.path(), &steps, &[PAGE, WINDOW, "theme=light "]);
 }
 
 #[test]

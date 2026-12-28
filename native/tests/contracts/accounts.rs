@@ -11,8 +11,8 @@ fn health_belongs_to_each_uid_and_only_lapsed_supported_platforms_raise_a02() {
         "INSERT INTO platform_account(id,platform,account_uid,platform_username,created_at)
         VALUES(1,'P','100','Valid',1),(2,'P','200','Expired',1),
               (3,'D','300','Unknown',1),(4,'Y','400','Port',1);
-        INSERT INTO gallery_account_health(account_id,login_state)
-        VALUES(1,'valid'),(2,'lapsed'),(3,'unknown'),(4,'lapsed');",
+        INSERT INTO gallery_account_health(account_id,login_state,checked_at)
+        VALUES(1,'valid',900),(2,'lapsed',700),(3,'unknown',800),(4,'lapsed',600);",
     );
     let root = dir.path();
     frame(
@@ -23,6 +23,8 @@ fn health_belongs_to_each_uid_and_only_lapsed_supported_platforms_raise_a02() {
             MANAGE,
             "label=刷新账号状态",
             "visible=100  Valid|200  Expired",
+            "visible=100  Valid|登录已失效",
+            "visible=上次校验有效|200  Expired",
             "visible=上次校验有效|登录已失效|状态未知",
             "absent=登录 Y",
             "back",
@@ -35,6 +37,11 @@ fn health_belongs_to_each_uid_and_only_lapsed_supported_platforms_raise_a02() {
     assert_eq!(cards[0]["code"], "A02");
     assert_eq!(cards[0]["count"], 1);
     assert_eq!(cards[0]["items"][0]["platform"], "P");
+    // A02 groups by platform. Only UID 200 was checked at 700.
+    assert_eq!(cards[0]["items"][0]["lastAt"], 700);
+    inject(root, "UPDATE platform_account SET status='disabled'
+        WHERE platform='P' AND account_uid='200';");
+    assert_eq!(json(root, &["review", "feed"])["cards"], serde_json::json!([]));
 }
 
 #[test]

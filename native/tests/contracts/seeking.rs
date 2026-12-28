@@ -155,11 +155,18 @@ fn cancelling_before_the_next_paint_discards_the_oversized_intent() {
         "",
         &[
             "paste=9999",
+            "visible=9999",
             "first-frame=refresh+open",
             "visible=正在准备目标页",
+            "visible=9999",
             "back",
             "absent=正在准备目标页",
+            "absent=9999",
             "visible=2",
+            "click=162,25",
+            "right",
+            "paste=731",
+            "visible=2731",
         ],
     );
     assert!(

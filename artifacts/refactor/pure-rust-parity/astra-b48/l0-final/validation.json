@@ -1,0 +1,150 @@
+{
+  "layer": "l0",
+  "startedAt": "2026-12-28T05:21:03.772Z",
+  "endedAt": "2026-12-28T05:21:04.294Z",
+  "durationMs": 521,
+  "status": "pass",
+  "scope": {
+    "layer": "l0",
+    "paths": [
+      "native/tests/contracts/portable_snapshots.rs",
+      "native/tests/contracts/scope_changes.rs",
+      "native/tests/contracts/fresh_filter.rs",
+      "native/tests/contracts/dimensions/editor.rs",
+      "native/tests/contracts/dimensions/pages.rs",
+      "native/tests/contracts/hotkeys.rs",
+      "native/tests/contracts/hotkeys/persisted.rs",
+      "native/tests/contracts/dimensions/combined.rs",
+      "native/tests/contracts/dimensions/measurements.rs",
+      "native/tests/contracts/inventory.rs",
+      "native/tests/contracts/inventory/operations.rs",
+      "native/tests/contracts/inventory/ownership.rs",
+      "native/tests/contracts/inventory/reading.rs",
+      "native/tests/contracts/inventory/archives.rs",
+      "native/tests/contracts/inventory/adjudication.rs",
+      "native/tests/contracts/inventory/artist_scope.rs",
+      "native/tests/contracts/inventory/toolbar.rs",
+      "native/tests/reverse_search/handoff.rs",
+      "native/tests/contracts/inventory/separation.rs",
+      "native/tests/contracts/inventory/directory.rs",
+      "native/tests/contracts/inventory/incident.rs",
+      "native/tests/contracts/catalog/endpoints.rs",
+      "native/tests/contracts/catalog/participants.rs",
+      "native/tests/contracts/catalog/pid_receipts.rs",
+      "native/tests/contracts/catalog/snapshots.rs",
+      "native/tests/contracts/attribution.rs",
+      "native/tests/contracts/fault_history.rs",
+      "native/tests/contracts/preview_lifetime.rs",
+      "native/tests/contracts/source_integrity.rs",
+      "native/tests/contracts/task_history.rs",
+      "native/tests/contracts/inventory/surface_boundaries.rs",
+      "native/tests/contracts/priority_boundaries.rs",
+      "native/tests/contracts/catalog/batch_evidence.rs",
+      "native/tests/contracts/catalog/checkpoints.rs",
+      "native/tests/contracts/catalog/ownership.rs",
+      "native/tests/contracts/inventory/dashboard.rs",
+      "native/tests/combined.rs",
+      "native/tests/desktop.rs",
+      "native/tests/gate.rs",
+      "native/tests/latency.rs",
+      "native/tests/login.rs",
+      "native/tests/matrix.rs",
+      "native/tests/pairs_pixels.rs",
+      "native/tests/pairs_round.rs",
+      "native/tests/projection.rs",
+      "native/tests/review_misc.rs",
+      "native/tests/review.rs",
+      "native/tests/scale.rs",
+      "native/tests/storage_full.rs",
+      "native/tests/storage_package.rs",
+      "native/tests/contracts/mod.rs",
+      "artifacts/refactor/pure-rust-parity/astra-test-migration-b48.md",
+      "artifacts/refactor/pure-rust-parity/scope-b48.txt",
+      "artifacts/B03/circle-y123-20261218/pending-user-requirements-20261219.md"
+    ],
+    "tests": [],
+    "negatives": [],
+    "batches": [],
+    "e2e": [],
+    "e2eNone": false,
+    "snapshot": null,
+    "workdir": null,
+    "manualEvidence": null
+  },
+  "commands": [
+    {
+      "id": "git-diff-check",
+      "command": "git",
+      "args": [
+        "diff",
+        "--check"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 266,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\astra-b48\\l0-final\\logs\\git-diff-check.log",
+      "parsed": null,
+      "summary": "",
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "git-diff-cached-check",
+      "command": "git",
+      "args": [
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 87,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\astra-b48\\l0-final\\logs\\git-diff-cached-check.log",
+      "parsed": null,
+      "summary": "",
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "verify-batch-table-B03",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/verify-batch-table.mjs",
+        "B03"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 151,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\astra-b48\\l0-final\\logs\\verify-batch-table-B03.log",
+      "parsed": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null,
+        "durationMs": null
+      },
+      "summary": "",
+      "stdoutTail": "PASS T2 seq 序列 — 196 条顺序一致\nPASS T3 id/原件/条目\nPASS T4 原文逐字\nPASS T5 状态与证据\nPASS T6 fill 键集合 — 196 键全部命中\nPASS T7 fill 行对齐 — 已填行 id 全部对齐\n统计：已实现 196\nPASS BATCH-TABLE B03",
+      "stderrTail": ""
+    }
+  ],
+  "checks": [
+    {
+      "id": "code-size",
+      "status": 0,
+      "checked": 0,
+      "violations": []
+    }
+  ],
+  "manual": [
+    "五项最高要求逐项独立核查：功能完整、模块化四子条与 20 KB、单一规则、无空判、修改空间。",
+    "阶段有效义务逐条审阅：seq、条件、禁止事项、例外与负例均可运行，不以结构 PASS 代替。"
+  ],
+  "manualEvidence": null,
+  "workdir": null,
+  "error": null
+}

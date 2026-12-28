@@ -276,9 +276,21 @@ fn failed_second_page_badge_disappears_when_that_page_alone_is_filtered() {
 fn two_open_pages_fetch_distinct_originals_and_back_navigation_hits_the_cache() {
     let dir = album();
     let root = dir.path();
-    let bytes = fs::read(root.join("covers/4.webp")).unwrap();
+    let original = |width, height| {
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        image::RgbImage::new(width, height)
+            .write_to(&mut bytes, image::ImageFormat::WebP)
+            .unwrap();
+        bytes.into_inner()
+    };
+    let first = original(73, 51);
+    let second = original(89, 63);
     let paths = transport::observe(
-        move |_, _| (200, bytes.clone()),
+        move |_, path| match path {
+            "/3_p0.webp" => (200, first.clone()),
+            "/3_p1.webp" => (200, second.clone()),
+            _ => (404, Vec::new()),
+        },
         |port| {
             inject(
                 root,
@@ -290,10 +302,14 @@ fn two_open_pages_fetch_distinct_originals_and_back_navigation_hits_the_cache() 
                 root,
                 &[
                     "open",
+                    "visible=640x480",
+                    "texture=73x51",
                     "label=›",
                     "visible=900x600",
+                    "texture=89x63",
                     "label=‹",
                     "visible=640x480",
+                    "texture=73x51",
                 ],
                 &["detail=3:p0 ", "original=true", "visited=2 "],
             );

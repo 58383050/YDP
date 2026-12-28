@@ -1,0 +1,349 @@
+﻿{
+    "CapturedAt":  "2026-12-28T06:53:46.1945657Z",
+    "Command":  [
+                    "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\bin\\cargo.exe",
+                    "test",
+                    "--release",
+                    "--no-fail-fast"
+                ],
+    "Cwd":  "D:\\tmp\\r275-l2-runner\\native",
+    "ExitCode":  101,
+    "DurationMs":  668294,
+    "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-fix3-20261228\\logs\\rust-test-no-fail-fast.stdout.log",
+    "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-fix3-20261228\\logs\\rust-test-no-fail-fast.stderr.log",
+    "StdoutLineCount":  3496,
+    "StderrLineCount":  32,
+    "HeaderCount":  28,
+    "ResultCount":  28,
+    "SuiteCount":  28,
+    "Passed":  3336,
+    "Failed":  1,
+    "Ignored":  0,
+    "Measured":  0,
+    "Filtered":  0,
+    "Total":  3337,
+    "FailedTests":  [
+                        {
+                            "Suite":  "tests\\latency.rs",
+                            "Test":  "foreground_progress_during_online_backups_and_rescan"
+                        }
+                    ],
+    "FailedBySuite":  [
+                          {
+                              "Suite":  "tests\\latency.rs",
+                              "FailedTests":  [
+                                                  "foreground_progress_during_online_backups_and_rescan"
+                                              ]
+                          }
+                      ],
+    "Suites":  [
+                   {
+                       "Suite":  "unittests src\\lib.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/10567c84e6bbd6cf\\out\\r275_lab-10567c84e6bbd6cf.exe",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  0
+                   },
+                   {
+                       "Suite":  "unittests src\\bin\\native-l0.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/e2a3bda5a6a48f36\\out\\native_l0-e2a3bda5a6a48f36.exe",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  0
+                   },
+                   {
+                       "Suite":  "unittests src\\main.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/92acaba8cdae3143\\out\\r275_lab-92acaba8cdae3143.exe",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  0
+                   },
+                   {
+                       "Suite":  "tests\\authorization.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/eada7ee8dde2f97d\\out\\authorization-eada7ee8dde2f97d.exe",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  0.31
+                   },
+                   {
+                       "Suite":  "tests\\b45.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/b50e21c9bf031572\\out\\b45-b50e21c9bf031572.exe",
+                       "Status":  "ok",
+                       "Passed":  35,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  6.31
+                   },
+                   {
+                       "Suite":  "tests\\combined.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/bd3a625b03c024f9\\out\\combined-bd3a625b03c024f9.exe",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  1.83
+                   },
+                   {
+                       "Suite":  "tests\\crawl.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/1bf99a66b79644c2\\out\\crawl-1bf99a66b79644c2.exe",
+                       "Status":  "ok",
+                       "Passed":  10,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  5.04
+                   },
+                   {
+                       "Suite":  "tests\\crawl_catalog.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/57847498e24244d1\\out\\crawl_catalog-57847498e24244d1.exe",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  7.63
+                   },
+                   {
+                       "Suite":  "tests\\desktop.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/c84659833dc9daa2\\out\\desktop-c84659833dc9daa2.exe",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  2.18
+                   },
+                   {
+                       "Suite":  "tests\\download.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/9cc57003dbbd84b1\\out\\download-9cc57003dbbd84b1.exe",
+                       "Status":  "ok",
+                       "Passed":  96,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  18.13
+                   },
+                   {
+                       "Suite":  "tests\\gallery.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/e735d739933bbed0\\out\\gallery-e735d739933bbed0.exe",
+                       "Status":  "ok",
+                       "Passed":  15,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  4.94
+                   },
+                   {
+                       "Suite":  "tests\\gate.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/3555c631ae76be42\\out\\gate-3555c631ae76be42.exe",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  0.14
+                   },
+                   {
+                       "Suite":  "tests\\latency.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/2df67a19a7b3d1a9\\out\\latency-2df67a19a7b3d1a9.exe",
+                       "Status":  "FAILED",
+                       "Passed":  0,
+                       "Failed":  1,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  12.28
+                   },
+                   {
+                       "Suite":  "tests\\ledger.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/53c5c568863fc8c7\\out\\ledger-53c5c568863fc8c7.exe",
+                       "Status":  "ok",
+                       "Passed":  884,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  19.51
+                   },
+                   {
+                       "Suite":  "tests\\login.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/77e17707f6ed05b0\\out\\login-77e17707f6ed05b0.exe",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  3.98
+                   },
+                   {
+                       "Suite":  "tests\\matrix.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/121d1d2f2a8fa8ed\\out\\matrix-121d1d2f2a8fa8ed.exe",
+                       "Status":  "ok",
+                       "Passed":  9,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  1.23
+                   },
+                   {
+                       "Suite":  "tests\\pairs_pixels.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/e2afb39072ee64ce\\out\\pairs_pixels-e2afb39072ee64ce.exe",
+                       "Status":  "ok",
+                       "Passed":  8,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  2.02
+                   },
+                   {
+                       "Suite":  "tests\\pairs_round.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/f30fdfd8aa32abd8\\out\\pairs_round-f30fdfd8aa32abd8.exe",
+                       "Status":  "ok",
+                       "Passed":  18,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  8.2
+                   },
+                   {
+                       "Suite":  "tests\\parity.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/1836651cb752107a\\out\\parity-1836651cb752107a.exe",
+                       "Status":  "ok",
+                       "Passed":  2160,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  497.69
+                   },
+                   {
+                       "Suite":  "tests\\projection.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/4b71afbedb297efd\\out\\projection-4b71afbedb297efd.exe",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  1.81
+                   },
+                   {
+                       "Suite":  "tests\\review.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/eaf7ee200b376921\\out\\review-eaf7ee200b376921.exe",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  4.54
+                   },
+                   {
+                       "Suite":  "tests\\review_misc.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/4397929e236b5ce0\\out\\review_misc-4397929e236b5ce0.exe",
+                       "Status":  "ok",
+                       "Passed":  34,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  20.95
+                   },
+                   {
+                       "Suite":  "tests\\scale.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/7104825d7cc1cd3d\\out\\scale-7104825d7cc1cd3d.exe",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  1.68
+                   },
+                   {
+                       "Suite":  "tests\\static_formats.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/3a85590e986f403e\\out\\static_formats-3a85590e986f403e.exe",
+                       "Status":  "ok",
+                       "Passed":  2,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  2.69
+                   },
+                   {
+                       "Suite":  "tests\\storage.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/0fcae003d254b0b7\\out\\storage-0fcae003d254b0b7.exe",
+                       "Status":  "ok",
+                       "Passed":  13,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  2.78
+                   },
+                   {
+                       "Suite":  "tests\\storage_full.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/9e43f92f7c533fac\\out\\storage_full-9e43f92f7c533fac.exe",
+                       "Status":  "ok",
+                       "Passed":  5,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  5.2
+                   },
+                   {
+                       "Suite":  "tests\\storage_package.rs",
+                       "Binary":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\build\\r275-lab/bc93bbdc0f1ef2ab\\out\\storage_package-bc93bbdc0f1ef2ab.exe",
+                       "Status":  "ok",
+                       "Passed":  13,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  8.18
+                   },
+                   {
+                       "Suite":  "Doc-tests r275_lab",
+                       "Binary":  null,
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "Filtered":  0,
+                       "DurationSec":  0
+                   }
+               ]
+}

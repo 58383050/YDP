@@ -1,0 +1,27 @@
+﻿{
+    "CapturedAt":  "2026-12-28T07:46:26.0102372Z",
+    "Runs":  [
+                 {
+                     "Name":  "unit",
+                     "StartedUtc":  "2026-12-28T07:45:45.9872467Z",
+                     "EndedUtc":  "2026-12-28T07:45:48.1133113Z",
+                     "Command":  "cargo test --release --lib --bins --no-fail-fast",
+                     "Cwd":  "D:\\tmp\\r275-l2-runner\\native",
+                     "ExitCode":  0,
+                     "DurationMs":  2126,
+                     "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-fix5-rest-20261228-154309\\logs\\rust-test-unit.stdout.log",
+                     "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-fix5-rest-20261228-154309\\logs\\rust-test-unit.stderr.log"
+                 },
+                 {
+                     "Name":  "doc",
+                     "StartedUtc":  "2026-12-28T07:45:48.1353166Z",
+                     "EndedUtc":  "2026-12-28T07:45:50.3216595Z",
+                     "Command":  "cargo test --release --doc --no-fail-fast",
+                     "Cwd":  "D:\\tmp\\r275-l2-runner\\native",
+                     "ExitCode":  0,
+                     "DurationMs":  2186,
+                     "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-fix5-rest-20261228-154309\\logs\\rust-test-doc.stdout.log",
+                     "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b48-fix5-rest-20261228-154309\\logs\\rust-test-doc.stderr.log"
+                 }
+             ]
+}

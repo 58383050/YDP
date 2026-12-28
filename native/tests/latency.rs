@@ -7,7 +7,10 @@ use std::{
     io::{BufRead, BufReader, Write},
     path::Path,
     process::{Command, Stdio},
-    sync::atomic::{AtomicBool, Ordering},
+    sync::{
+        atomic::{AtomicBool, AtomicUsize, Ordering},
+        mpsc,
+    },
     thread,
     time::{Duration, Instant},
 };
@@ -16,19 +19,39 @@ const REPEATS: usize = 25;
 const ROUNDS: usize = 8;
 const EXE: &str = env!("CARGO_BIN_EXE_r275-lab");
 
-fn replay(root: &Path, work: &[String], samples: &mut [Vec<u64>; 6]) -> Result<()> {
+fn replay(
+    root: &Path,
+    work: &[String],
+    samples: &mut [Vec<u64>; 6],
+    load: Option<(mpsc::Receiver<()>, mpsc::Sender<()>, &AtomicUsize)>,
+) -> Result<()> {
     let mut child = Command::new(EXE)
         .current_dir(root)
-        .arg("headless")
+        .args(["headless", "checkpoint"])
+        .stdin(Stdio::piped())
         .args(STEPS.into_iter().cycle().take(REPEATS * STEPS.len()))
         .args(work)
         .stdout(Stdio::piped())
         .spawn()?;
     let mut n = 0;
     let mut last = None;
+    let mut initial_copies = None;
+    let mut input = child.stdin.take().unwrap();
     for line in BufReader::new(child.stdout.take().unwrap()).lines() {
         let now = Instant::now();
         let text = line?;
+        // Hold the real rescan response across the measured views. Exclude
+        // the handshake from both timing series, including the idle control.
+        if text == "checkpoint" {
+            assert!(last.is_some() && n == 0);
+            if let Some((ready, _, copies)) = &load {
+                ready.recv_timeout(Duration::from_secs(10))?;
+                initial_copies = Some(copies.load(Ordering::Acquire));
+            }
+            last = Some(Instant::now());
+            writeln!(input, "continue")?;
+            continue;
+        }
         if text.starts_with('{') {
             continue;
         }
@@ -44,6 +67,12 @@ fn replay(root: &Path, work: &[String], samples: &mut [Vec<u64>; 6]) -> Result<(
             assert!(text.contains(expected), "{text}");
             samples[slot].push(us);
             n += 1;
+            if n == REPEATS * STEPS.len()
+                && let Some((_, release, copies)) = &load
+            {
+                assert!(copies.load(Ordering::Acquire) > initial_copies.unwrap());
+                release.send(())?;
+            }
         } else {
             assert!(text.contains("page=1/4 count=40 first=1"))
         }
@@ -59,10 +88,14 @@ fn stressed(root: &Path, round: usize, samples: &mut [Vec<u64>; 6]) -> Result<us
     let port = listener.local_addr()?.port();
     listener.set_nonblocking(true)?;
     let stop = AtomicBool::new(false);
+    let completed = AtomicUsize::new(0);
     thread::scope(|scope| -> Result<usize> {
-        let server = scope.spawn(|| -> Result<usize> {
+        let (started, ready) = mpsc::channel();
+        let (release, finished) = mpsc::channel();
+        let stop_ref = &stop;
+        let server = scope.spawn(move || -> Result<usize> {
             let mut hits = 0;
-            while !stop.load(Ordering::Acquire) {
+            while !stop_ref.load(Ordering::Acquire) {
                 let mut socket = match listener.accept() {
                     Ok((stream, _)) => stream,
                     Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
@@ -82,7 +115,9 @@ fn stressed(root: &Path, round: usize, samples: &mut [Vec<u64>; 6]) -> Result<us
                         break;
                     }
                 }
-                thread::sleep(Duration::from_millis(25));
+                assert_eq!(hits, 0);
+                started.send(())?;
+                finished.recv_timeout(Duration::from_secs(20))?;
                 socket.write_all(
                     b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n[]",
                 )?;
@@ -90,15 +125,14 @@ fn stressed(root: &Path, round: usize, samples: &mut [Vec<u64>; 6]) -> Result<us
             }
             Ok(hits)
         });
-        let copies = scope.spawn(|| -> Result<usize> {
-            let mut count = 0;
+        let copies = scope.spawn(|| -> Result<()> {
             while !stop.load(Ordering::Acquire) {
                 let temp = tempfile::tempdir_in(root)?;
                 backup(&root.join("sample.db"), &temp.path().join("backup.db"))?;
-                count += 1;
+                completed.fetch_add(1, Ordering::Release);
                 thread::sleep(Duration::from_millis(10));
             }
-            Ok(count)
+            Ok(())
         });
         let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             replay(
@@ -112,12 +146,14 @@ fn stressed(root: &Path, round: usize, samples: &mut [Vec<u64>; 6]) -> Result<us
                     "1".into(),
                 ],
                 samples,
+                Some((ready, release, &completed)),
             )
         }));
         stop.store(true, Ordering::Release);
         outcome.unwrap()?;
         assert_eq!(server.join().unwrap()?, 1);
-        copies.join().unwrap()
+        copies.join().unwrap()?;
+        Ok(completed.load(Ordering::Acquire))
     })
 }
 
@@ -148,7 +184,7 @@ fn foreground_progress_during_online_backups_and_rescan() -> Result<()> {
             if pressure {
                 count += stressed(root, i, &mut busy)?
             } else {
-                replay(root, &[], &mut idle)?
+                replay(root, &[], &mut idle, None)?
             }
         }
     }
@@ -160,6 +196,7 @@ fn foreground_progress_during_online_backups_and_rescan() -> Result<()> {
     )?;
     assert_eq!(completed, ROUNDS as i64);
     println!("snapshots={count} completed_rescans={completed}");
+    let mut regressions = Vec::new();
     for (i, step) in [
         "uncheck",
         "check",
@@ -178,6 +215,10 @@ fn foreground_progress_during_online_backups_and_rescan() -> Result<()> {
         };
         let a = p95(&mut idle[i]);
         let b = p95(&mut busy[i]);
+        assert!(a > 0, "{step}: idle timing below measurement resolution");
+        if b * 5 > a * 6 {
+            regressions.push((*step, a, b));
+        }
         println!(
             "action={step} idle_us={a} busy_us={b} change_pct={:.2} n={} max_busy_us={}",
             (b as f64 / a as f64 - 1.) * 100.,
@@ -185,5 +226,6 @@ fn foreground_progress_during_online_backups_and_rescan() -> Result<()> {
             busy[i].last().unwrap()
         );
     }
+    assert!(regressions.is_empty(), "P95 regression >20% (idle/busy us): {regressions:?}");
     Ok(())
 }

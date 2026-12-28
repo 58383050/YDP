@@ -309,6 +309,7 @@ fn quota_survives_restart_and_does_not_turn_into_empty() {
 fn interrupted_file_settlement_recovers_without_resending() {
     let (root, input) = sample();
     let dir = root.path();
+    let original = fs::read(input.join("a.png")).unwrap();
     scan(dir, &input);
     let db = Connection::open(dir.join("sample.db")).unwrap();
     db.execute_batch(
@@ -325,5 +326,6 @@ fn interrupted_file_settlement_recovers_without_resending() {
     let (after, log) = advance(dir, vec![]);
     assert!(log.is_empty());
     assert_eq!(after["items"][0]["rel"], "not found/a.png");
+    assert_eq!(fs::read(input.join("not found/a.png")).unwrap(), original);
     assert_eq!(after["items"][0]["status"], "no_match");
 }

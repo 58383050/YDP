@@ -41,9 +41,18 @@ fn retry_and_resolution_keep_historical_http_evidence_separate_from_active_alert
         UPDATE crawl_task SET status='done' WHERE id=20;"#,
     );
     let next = feed();
-    let remaining = &next["cards"][0]["items"][0];
-    assert_eq!(remaining["taskId"], 10, "EA-272-02");
-    assert_eq!(remaining["occurrences"], 1, "EA-268-05");
+    assert_eq!(next["cards"].as_array().unwrap().len(), 1, "EA-272-02");
+    let remaining = &next["cards"][0];
+    assert_eq!(remaining["code"], "B04", "EA-272-02");
+    assert_eq!(remaining["count"], 1, "EA-268-05");
+    assert_eq!(
+        remaining["items"],
+        json!([{
+            "id":"1:timeout","taskId":10,"artistId":1,"state":"queued",
+            "reason":"timeout","occurrences":1,"lastAt":2
+        }]),
+        "EA-272-02 EA-268-05"
+    );
     let after = diagnostic();
     assert_eq!(
         after["requests"][0],

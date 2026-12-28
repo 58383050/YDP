@@ -1,0 +1,52 @@
+﻿{
+    "CapturedAt":  "2026-12-28T07:02:05.4908502Z",
+    "RepoNativeFiles":  308,
+    "RunnerNativeFiles":  308,
+    "DiffCount":  2,
+    "ScopeLines":  2,
+    "ScopeSetEqualsDiff":  true,
+    "Scope":  [
+                  {
+                      "Path":  "native/src/cache.rs",
+                      "DeclaredBytes":  7048,
+                      "RepoBytes":  7048,
+                      "DeclaredMatchesRepo":  true,
+                      "RunnerBytes":  6621,
+                      "RepoSha256":  "D4F4D6A364533FCF1BFEF7A260E4B5F3A628B55236627377FD79949A524D7AAC",
+                      "RunnerSha256":  "B1E3EA8D8971286BE87932F0AB5814CC6E5654D0A9E74929139024047B26C023",
+                      "Changed":  true
+                  },
+                  {
+                      "Path":  "native/src/gallery/replay.rs",
+                      "DeclaredBytes":  16607,
+                      "RepoBytes":  16607,
+                      "DeclaredMatchesRepo":  true,
+                      "RunnerBytes":  16339,
+                      "RepoSha256":  "24D41E4A1BD431E5D2BB70F42D4F85B323F24C9628EBCC8BEB33CA94775F085A",
+                      "RunnerSha256":  "168F0BF03C4B372B66242EB721E2638415781F6B264298A8CFEE28C712709197",
+                      "Changed":  true
+                  }
+              ],
+    "Diffs":  [
+                  {
+                      "Path":  "native/src/cache.rs",
+                      "Kind":  "Diff",
+                      "RepoSize":  7048,
+                      "RunnerSize":  6621,
+                      "RepoSha256":  "D4F4D6A364533FCF1BFEF7A260E4B5F3A628B55236627377FD79949A524D7AAC",
+                      "RunnerSha256":  "B1E3EA8D8971286BE87932F0AB5814CC6E5654D0A9E74929139024047B26C023"
+                  },
+                  {
+                      "Path":  "native/src/gallery/replay.rs",
+                      "Kind":  "Diff",
+                      "RepoSize":  16607,
+                      "RunnerSize":  16339,
+                      "RepoSha256":  "24D41E4A1BD431E5D2BB70F42D4F85B323F24C9628EBCC8BEB33CA94775F085A",
+                      "RunnerSha256":  "168F0BF03C4B372B66242EB721E2638415781F6B264298A8CFEE28C712709197"
+                  }
+              ],
+    "ManifestEntries":  308,
+    "ManifestMissing":  0,
+    "ManifestSizeMismatch":  0,
+    "ScopeDeclaredMismatch":  0
+}

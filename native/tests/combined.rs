@@ -26,14 +26,21 @@ fn cross_database_merge_remaps_names_societies_and_manual_accounts_atomically() 
         INSERT INTO society_relation(society_id,artist_id,kind) VALUES(1,1,'verified_member');
         INSERT INTO artist_fetch_scope VALUES(1)").unwrap();
     let args = ["storage", "import-identities", file.to_str().unwrap()];
-    run(a.path(), &args);
-    run(a.path(), &args);
+    let manual = || {
+        let mut query = dst.prepare(
+            "SELECT artist_id,platform,binding_origin FROM account WHERE account_uid='seed'"
+        ).unwrap();
+        query.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?,
+            r.get::<_, String>(2)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+    };
+    let original = manual();
+    assert_eq!(original, [(1, "Y".to_owned(), "manual".to_owned())]);
+    for _ in 0..2 {
+        run(a.path(), &args);
+        assert_eq!(manual(), original);
+    }
     let count = |sql: &str| dst.query_row(sql, [], |r| r.get::<_, i64>(0)).unwrap();
     assert_eq!(count("SELECT count(*) FROM artist"), 2);
-    assert_eq!(
-        count("SELECT count(*) FROM account WHERE binding_origin='manual' AND account_uid='seed'"),
-        1
-    );
     assert_eq!(count("SELECT count(*) FROM artist a JOIN artist_name n ON n.id=json_extract(a.source_names,'$.y') AND n.artist_id=a.id
         JOIN society_relation sr ON sr.artist_id=a.id JOIN society s ON s.id=sr.society_id JOIN artist_fetch_scope f ON f.artist_id=a.id
         WHERE s.name='New' AND n.name='Studio 01' AND a.id<>1 AND n.id<>1"),1);
@@ -43,6 +50,7 @@ fn cross_database_merge_remaps_names_societies_and_manual_accounts_atomically() 
     )
     .unwrap();
     assert!(!command(a.path(), &args).status.success());
+    assert_eq!(manual(), original);
     assert_eq!(
         count("SELECT count(*) FROM artist_name WHERE name='must roll back'"),
         0
