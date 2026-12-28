@@ -122,6 +122,12 @@ macro_rules! clauses {
 }
 
 mod artists;
+mod health;
+mod controls;
+mod attribution;
+mod portability;
+mod covers;
+mod pending;
 mod dashboard;
 mod gallery;
 mod governance;

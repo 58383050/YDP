@@ -124,7 +124,7 @@ fn a_recorded_panel_shortcut_is_local_to_preview() {
     second(&d, "settings", 1);
     frame(
         d.path(),
-        &["settings", "visible=快捷键", "back"],
+        &["viewport=1200x1600", "settings", "visible=快捷键", "back"],
         &["panel=None"],
     );
 }

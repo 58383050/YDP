@@ -16,14 +16,14 @@ pub struct Runtime {
     pub original: r275_lab::download::PreviewCache,
     pub busy: watch::Sender<bool>,
     services: Vec<JoinHandle<Result<()>>>,
-    close: mpsc::Sender<()>,
+    close: [mpsc::Sender<()>; 2],
 }
 
 impl Runtime {
     pub fn open(args: Vec<String>) -> Result<(Snapshot, Self)> {
+        let writer = Arc::new(Writer::open_desktop(Path::new("sample.db"))?);
         r275_lab::media::check_jxl()?;
         let data = Snapshot::open()?;
-        let writer = Arc::new(Writer::open(Path::new("sample.db"))?);
         let (busy, rx) = watch::channel(true);
         let mut services = Vec::new();
         if !args.is_empty() {
@@ -43,6 +43,12 @@ impl Runtime {
                 })
             }));
         }
+        let (end_probes, stop_probes) = mpsc::channel();
+        let shared = writer.clone();
+        let demand = busy.subscribe();
+        services.push(thread::spawn(move || {
+            r275_lab::storage::refresh_pixiv(&shared, demand, stop_probes)
+        }));
         let (close, stop) = mpsc::channel();
         let idle = busy.subscribe();
         services.push(thread::spawn(move || {
@@ -71,7 +77,7 @@ impl Runtime {
                 original: Default::default(),
                 busy,
                 services,
-                close,
+                close: [close, end_probes],
             },
         ))
     }
@@ -84,7 +90,9 @@ impl Runtime {
             result = result.and(completed);
         }
         let writer = Arc::try_unwrap(self.writer).map_err(|_| "outstanding writer owner")?;
-        writer.drain(Duration::from_secs(5))?;
+        if result.is_ok() {
+            writer.drain(Duration::from_secs(5))?;
+        }
         writer.shutdown()?;
         result
     }

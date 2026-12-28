@@ -1,0 +1,93 @@
+{
+  "layer": "l0",
+  "startedAt": "2026-12-28T10:30:43.701Z",
+  "endedAt": "2026-12-28T10:30:44.047Z",
+  "durationMs": 345,
+  "status": "pass",
+  "scope": {
+    "layer": "l0",
+    "paths": [
+      "native/src/cache.rs",
+      "native/src/theme.rs",
+      "native/src/gallery/manage.rs",
+      "native/src/gallery/manage/catalog.rs",
+      "native/src/gallery/manage/drawer.rs",
+      "native/src/gallery/manage/results.rs",
+      "native/src/gallery/manage/results/arrivals.rs",
+      "native/src/gallery/manage/results/behavior.rs",
+      "native/src/gallery/manage/results/behavior/more.rs",
+      "native/src/gallery/manage/results/overview.rs",
+      "native/src/gallery/manage/results/tasks.rs",
+      "native/src/gallery/manage/task_detail.rs",
+      "native/tests/b49_dashboard.rs",
+      "native/tests/contracts/catalog/batch_evidence.rs",
+      "artifacts/refactor/pure-rust-parity/scope-b49.txt",
+      "artifacts/refactor/pure-rust-parity/astra-test-migration-b49.md",
+      "artifacts/refactor/pure-rust-parity/astra-b49/task.csv",
+      "artifacts/refactor/pure-rust-parity/astra-b49/result.csv",
+      "artifacts/refactor/pure-rust-parity/astra-b49/notice.csv",
+      "artifacts/refactor/pure-rust-parity/astra-b49/check.txt",
+      "artifacts/refactor/pure-rust-parity/astra-b49/native-l0.txt"
+    ],
+    "tests": [],
+    "negatives": [],
+    "batches": [],
+    "e2e": [],
+    "e2eNone": false,
+    "snapshot": null,
+    "workdir": null,
+    "manualEvidence": null
+  },
+  "commands": [
+    {
+      "id": "git-diff-check",
+      "command": "git",
+      "args": [
+        "diff",
+        "--check"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 252,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\astra-b49\\l0\\logs\\git-diff-check.log",
+      "parsed": null,
+      "summary": "",
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "git-diff-cached-check",
+      "command": "git",
+      "args": [
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 82,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\astra-b49\\l0\\logs\\git-diff-cached-check.log",
+      "parsed": null,
+      "summary": "",
+      "stdoutTail": "",
+      "stderrTail": ""
+    }
+  ],
+  "checks": [
+    {
+      "id": "code-size",
+      "status": 0,
+      "checked": 0,
+      "violations": []
+    }
+  ],
+  "manual": [
+    "五项最高要求逐项独立核查：功能完整、模块化四子条与 20 KB、单一规则、无空判、修改空间。",
+    "阶段有效义务逐条审阅：seq、条件、禁止事项、例外与负例均可运行，不以结构 PASS 代替。"
+  ],
+  "manualEvidence": null,
+  "workdir": null,
+  "error": null
+}

@@ -83,6 +83,13 @@ pub(super) fn editor(ui: &mut egui::Ui, filters: &mut Filters) -> bool {
             ui.ctx().copy_text(filters.tags().join("\n"));
         }
     });
+    ui.horizontal_wrapped(|ui|{
+        ui.label("已展示图片来源");
+        ui.selectable_value(&mut filters.displayed_source,None,"不限来源");
+        for site in ["Y","P","D"] {
+            ui.selectable_value(&mut filters.displayed_source,Some(site.into()),format!("仅 {site}"));
+        }
+    });
     let tree = &mut filters.tree;
     let mut enabled = tree["enabled"] == true;
     if ui.checkbox(&mut enabled, "按来源版本筛选分辨率").changed() {

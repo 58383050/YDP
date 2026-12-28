@@ -1,12 +1,12 @@
 //! Only explicit loopback fixtures and public image hosts from the selected
 //! source may supply a file. Public access requires a configured anonymous port.
 use super::*;
-use crate::crawl::{clock, public_port};
+use crate::crawl::{clock, public_ports};
 use url::Url;
 
 pub(super) struct Route {
     pub ext: String,
-    proxy: Option<u16>,
+    proxy: Option<(std::path::PathBuf, Vec<u16>)>,
     site: String,
 }
 
@@ -46,7 +46,7 @@ impl Route {
             if !allowed || url.scheme() != "https" || url.port().is_some() {
                 return Err("original host does not match source".into());
             }
-            Some(public_port(db, site, None)?)
+            Some((db.path().ok_or("missing database path")?.into(), public_ports(db, site, None)?))
         };
         Ok(Self {
             ext,
@@ -66,32 +66,32 @@ impl Route {
             .retry(reqwest::retry::never())
             .connect_timeout(Duration::from_secs(10))
             .read_timeout(Duration::from_secs(30));
-        if let Some(port) = self.proxy {
-            builder = builder.proxy(reqwest::Proxy::https(format!("http://127.0.0.1:{port}"))?);
-        }
-        let mut request = builder.build()?.get(url);
-        let lane = if let Some(port) = self.proxy {
-            if self.site == "P" {
-                request = request.header("Referer", "https://www.pixiv.net/")
-            }
-            let lane = clock::key(&self.site, port, true);
+        let lane = if let Some((path, ports)) = self.proxy {
+            let ports = if self.site == "P" {
+                tokio::task::spawn_blocking(move || crate::storage::eligible(&path, ports)).await??
+            } else {
+                ports
+            };
             let spacing = clock::interval(&self.site, true)?;
-            loop {
+            let port = loop {
                 busy.wait_for(|v| !*v).await.map_err(|_| "view closed")?;
-                match clock::try_admit(&lane, spacing) {
-                    Ok(()) => break,
-                    Err(until) => {
-                        tokio::time::sleep(Duration::from_millis(
-                            (until - now()).clamp(1, 60000) as u64
-                        ))
-                        .await
-                    }
+                let routes = ports.iter().map(|&p| (p, clock::key(&self.site, p, true)));
+                match clock::reserve(routes, spacing) {
+                    Ok(port) => break port,
+                    Err(until) => tokio::time::sleep(Duration::from_millis(
+                        (until - now()).clamp(1, 60000) as u64
+                    )).await,
                 }
-            }
-            Some(lane)
+            };
+            builder = builder.proxy(reqwest::Proxy::https(format!("http://127.0.0.1:{port}"))?);
+            Some(clock::key(&self.site, port, true))
         } else {
             None
         };
+        let mut request = builder.build()?.get(url);
+        if lane.is_some() && self.site == "P" {
+            request = request.header("Referer", "https://www.pixiv.net/");
+        }
         let response = request.send().await.map_err(|e| {
             if e.is_timeout() {
                 "download_timeout"
@@ -102,13 +102,8 @@ impl Route {
         let code = response.status().as_u16();
         if code != 200 {
             let at = now();
-            let until = response
-                .headers()
-                .get("retry-after")
-                .and_then(|s| s.to_str().ok())
-                .and_then(|s| clock::deadline(s.trim(), at))
-                .filter(|t| *t > at)
-                .unwrap_or(at + if code == 429 { 60000 } else { 0 });
+            let after = response.headers().get("retry-after").and_then(|s| s.to_str().ok());
+            let until = clock::retry_at(after, at, code);
             if let Some(key) = lane
                 && code == 429
             {

@@ -2,9 +2,12 @@ mod card;
 mod hotkeys;
 mod icons;
 mod manage;
+pub(crate) use manage::reveal::open_location;
 mod navigation;
 mod notices;
 mod preview;
+mod preferences;
+pub(crate) use preferences::preferences;
 mod replay;
 use crate::{
     Result,
@@ -80,6 +83,9 @@ impl Gallery {
         })
     }
     pub fn finish(mut self) -> Result<()> {
+        if let Some((_,args))=self.management.awaiting.take() {
+            self.management.download(&self.runtime,args)?;
+        }
         let owner = std::sync::Arc::into_inner(self.runtime);
         if let Some(runtime) = &owner {
             runtime.busy.send_replace(false);
@@ -463,6 +469,7 @@ impl Gallery {
                     }
                     response.context_menu(|ui| {
                         ui.label(format!("作品 #{id}"));
+                        manage::locate(&mut self.management,&self.runtime,ui,id);
                         if let (Some(site), Some(pid)) = (&data.source, &data.pid)
                             && ui.button("设置历史标记点").clicked()
                         {
@@ -486,17 +493,7 @@ impl Gallery {
         if let Some(id) = chosen.map(|t| t.0).or(download) {
             self.bar.tiers = None;
             self.bar.panel = Some(Panel::Downloads);
-            let angle = u16::from(self.turns.get(&id).copied().unwrap_or_default()) * 90;
-            let mut args = vec![
-                "add".into(),
-                id.work.to_string(),
-                format!("angle={angle}"),
-                format!("page={}", id.page.unwrap_or(0)),
-            ];
-            if let Some((_, tier)) = chosen {
-                args.push(format!("tier={tier}"));
-            }
-            self.management.download(&self.runtime, args)?;
+            manage::submit_original(self,id,chosen.map(|t|t.1))?;
         }
         manage::show(self, ctx)?;
         if old != self.data.display {

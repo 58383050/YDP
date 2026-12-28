@@ -1,0 +1,144 @@
+{
+    "capturedAt":  "2026-12-28T11:28:49.8877486Z",
+    "entries":  [
+                    {
+                        "path":  "native/src/gallery/manage/catalog.rs",
+                        "sourceBytes":  11005,
+                        "beforeSha256":  "EE1120B7E009EEA654393E284CD8E3E2BCC149A7A89ABE57E9A49019C8E2EA6F",
+                        "afterSha256":  "D776B634593D17E4B50C61268784BD6E20FC49D34FA1B1D754AB0C45505F0EF7",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/src/gallery/manage/library.rs",
+                        "sourceBytes":  8575,
+                        "beforeSha256":  "3C5A1ECDB9D0DD79A130591677D27F6FBDADEBE145C6EFE86C05122D3CCBB0C3",
+                        "afterSha256":  "EA7745E634DC5F97649640C2C64D0C1D4639CF7BCFFA7229FBD64FAF800051D9",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/src/gallery/manage/results/arrivals.rs",
+                        "sourceBytes":  8061,
+                        "beforeSha256":  "CB9A3B8EB633B9A427B6D2EC933651589F35C5E1B4C93470D09A55EAFD88BA5A",
+                        "afterSha256":  "7465242841ACD52E5374F01A4F0DE22B1230F99E4D7796C8E404EF3385F02F51",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/src/gallery/manage/results/behavior/more.rs",
+                        "sourceBytes":  7395,
+                        "beforeSha256":  "C710934F672077E03C218126F54C2F47EF421FB27BC03794F9B1C77A442A73FB",
+                        "afterSha256":  "32583DF627BD3606091E3B8D8202614D6726D18A3F9C33511731520B8E21ED45",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/src/gallery/manage/sources.rs",
+                        "sourceBytes":  10526,
+                        "beforeSha256":  "613FB2AC12B29CE4BFE6CA3D794E2AF2CBCB9DDA6FEB8D702B17CD4A5A997679",
+                        "afterSha256":  "257324DB0B3C0F18AA052A6532DC625AD8B8A9845A2447AC2F05FB47C0B7BCD4",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/src/interaction.rs",
+                        "sourceBytes":  13140,
+                        "beforeSha256":  "9805F0579B3F32ABF4B213A6F2B95C82953BEF190E429D261731C83AF3E8DBB9",
+                        "afterSha256":  "F950766D680C557747B531C60C34AF6C0C2BC58B569AC4F4C211C8DC93BFB82C",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/src/sample.rs",
+                        "sourceBytes":  15906,
+                        "beforeSha256":  "B4D38B5811A4A72119021597837FADED8B91586102F718D28E8AD115E533D724",
+                        "afterSha256":  "EE2355EBE1715C64F60304AB67BDC54157B5A34EBD3520275233EB4FD4A03089",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/src/storage/lifecycle.rs",
+                        "sourceBytes":  3148,
+                        "beforeSha256":  "C9EDC5656D288C0084817C1F91538FE6318ADD41B685DF8C3C21C0A3C123BBA6",
+                        "afterSha256":  "EDCA9FC699C1D8D0D0BDAF265BB1C1A522DFC2384DE2770B56DCCE06C62529D2",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/src/storage/snapshot.rs",
+                        "sourceBytes":  9164,
+                        "beforeSha256":  "DAAE6E37F7392BC5D838E384BAAD3B388DB9DE559B3A0E21672BD9CF21098D2F",
+                        "afterSha256":  "327300C9453C994170A13FCB83B8DF35575FB9D01749DF2FC4D02663CA47720A",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/src/theme.rs",
+                        "sourceBytes":  7797,
+                        "beforeSha256":  "29B6FA164BC9A3550603E2C08C5CF0CEBE35F0E9C1A1FFD998815EDB585178F9",
+                        "afterSha256":  "B713529CBEC2DFC4DC47FF7AA2B1C34EDD64FFDCC6926FAC834D76A51F6D3103",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/tests/b45/monitor.rs",
+                        "sourceBytes":  10476,
+                        "beforeSha256":  "60DC63F64AA89E73CE23E77484098ED7FE3394397DE2C9A2308688950F571CAA",
+                        "afterSha256":  "15B6185D002A2A2CAB14BB58A33110DC90A519094E802256E3C4419C30C0CF6C",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/tests/contracts/accounts.rs",
+                        "sourceBytes":  6789,
+                        "beforeSha256":  "EAD16331104366889D7D7A2CD38CE96D14B3059C33ED7152FA8F3B4BFDCC6FD8",
+                        "afterSha256":  "5EFA8B457F8C2585843AD6BDD4B46CFD4A7701D0A0BA96C1CBC031854847E63B",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/tests/contracts/hotkeys/preview.rs",
+                        "sourceBytes":  4277,
+                        "beforeSha256":  "72EDD4A9230B98ADB4C91785BD48771C199F564A2C5225D6C223D054A858A33A",
+                        "afterSha256":  "B9C77943F736E514DE978EB2D0A54A1B4A78538975110D2E553734AE4F2AD3B1",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/tests/contracts/identity.rs",
+                        "sourceBytes":  19828,
+                        "beforeSha256":  "2A229FC20BF9144C4F688492DF80CD0F4F6CAECDF8F3595BA093D8C74576108A",
+                        "afterSha256":  "9E35794BE344B09DC2EABB888C04D0078E185C5B4F984D66CB0863FAD3F8C225",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/tests/effective/controls.rs",
+                        "sourceBytes":  16963,
+                        "beforeSha256":  "D29E68063E98B39F955633B43A57192B17599F1DF83BF9C2AF77DBE0B95A267B",
+                        "afterSha256":  "3145791C460D7626C6ECDA080755F7418CCE1911875EEDB77B6395A091EF9A5E",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/tests/effective/portability.rs",
+                        "sourceBytes":  12069,
+                        "beforeSha256":  "5CE2FEDFF43672FCEE6FFEB85B240B7DEF1C2C43A5AF9EDB99A296CB041ADDB2",
+                        "afterSha256":  "E006F13068883728D40363AE270A89E245536116E7F08B813B95B673BFF58302",
+                        "changed":  true,
+                        "matchesSource":  true
+                    },
+                    {
+                        "path":  "native/tests/ledger/surfaces.rs",
+                        "sourceBytes":  11645,
+                        "beforeSha256":  "4E694FE1006EA0F915000791A65B1C10D865087F62B0C81EA97A94824A1A7579",
+                        "afterSha256":  "0F621FAB3857CA058CF4D7E91BF2FC62D0966DDB6E75F6059B983F7CABEDCADA",
+                        "changed":  true,
+                        "matchesSource":  true
+                    }
+                ],
+    "changedCount":  17,
+    "unchangedCount":  0,
+    "allMatchSource":  true
+}

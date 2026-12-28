@@ -1,0 +1,1260 @@
+{
+    "CapturedAt":  "2026-12-28T11:00:13.3407520Z",
+    "ScopeUnique":  83,
+    "Created":  39,
+    "Updated":  44,
+    "Unchanged":  0,
+    "AllAfterMatchRepo":  true,
+    "SyncEntries":  [
+                        {
+                            "Path":  "native/src/bin/handoff-diff.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  2399,
+                            "RepoSha256":  "69088A529FF59BED4FA9B4612EB7EB1AD29FD5762CB769E95D8F69C39BA6BD07",
+                            "AfterBytes":  2399,
+                            "AfterSha256":  "69088A529FF59BED4FA9B4612EB7EB1AD29FD5762CB769E95D8F69C39BA6BD07",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/cache.rs",
+                            "Batches":  [
+                                            "b49",
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  7048,
+                            "BeforeSha256":  "D4F4D6A364533FCF1BFEF7A260E4B5F3A628B55236627377FD79949A524D7AAC",
+                            "RepoBytes":  9553,
+                            "RepoSha256":  "FBBCED2FC9932DFB5EB0446742FC803EAB3BF88CF147DCE61776BB44F12791A1",
+                            "AfterBytes":  9553,
+                            "AfterSha256":  "FBBCED2FC9932DFB5EB0446742FC803EAB3BF88CF147DCE61776BB44F12791A1",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/catalog.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  4892,
+                            "BeforeSha256":  "7BE0280F41A8EF3BED842221C43911B499632953B1E7EDBE5DB5A981028C496F",
+                            "RepoBytes":  7277,
+                            "RepoSha256":  "571B8B81E992158DE66584D718B9BC5A56DCA6481E4454EEB6B0F7DB132AEAC6",
+                            "AfterBytes":  7277,
+                            "AfterSha256":  "571B8B81E992158DE66584D718B9BC5A56DCA6481E4454EEB6B0F7DB132AEAC6",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/crawl.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  9606,
+                            "BeforeSha256":  "D308DBC4EA8AF1C255F546C55D2D46A59B7289F2C799A49BB70A461B44C56D40",
+                            "RepoBytes":  13039,
+                            "RepoSha256":  "2B2F4E57666E85AB855B06C87093BCA55CB75FADE8EF529C4431F256C9F6C136",
+                            "AfterBytes":  13039,
+                            "AfterSha256":  "2B2F4E57666E85AB855B06C87093BCA55CB75FADE8EF529C4431F256C9F6C136",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/crawl/clock.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  5393,
+                            "BeforeSha256":  "50721EF46B599AAACD846A7ECC0D1F4BB22C46843FAB32C30103E063ED8DF4E9",
+                            "RepoBytes":  8691,
+                            "RepoSha256":  "6C9059919E63ECAE239C528813E398D07F52285E872D474B0FB060E167DD7796",
+                            "AfterBytes":  8691,
+                            "AfterSha256":  "6C9059919E63ECAE239C528813E398D07F52285E872D474B0FB060E167DD7796",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/crawl/pool.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  1315,
+                            "RepoSha256":  "E42471800EC3EB8AD5A1CC44453263DC7C6AAC4A0740530F53BE49BB34F29B83",
+                            "AfterBytes":  1315,
+                            "AfterSha256":  "E42471800EC3EB8AD5A1CC44453263DC7C6AAC4A0740530F53BE49BB34F29B83",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/crawl/protocol.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  9501,
+                            "BeforeSha256":  "EC2C6EE570A0EA96C5A55D616C5309EDC8ED886440EB73FCE19D10EF3A0BE2C4",
+                            "RepoBytes":  9552,
+                            "RepoSha256":  "8A1D5861EE40789284E2DFE08376592BB2A7CC436A913652032DD70A3B45DB67",
+                            "AfterBytes":  9552,
+                            "AfterSha256":  "8A1D5861EE40789284E2DFE08376592BB2A7CC436A913652032DD70A3B45DB67",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/crawl/store.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  15149,
+                            "BeforeSha256":  "DDC2D38781652027B6670C79D3580760D83A9E602A6085967406E2B27C10AC96",
+                            "RepoBytes":  16641,
+                            "RepoSha256":  "C6A37704077DFF856A6AF8B8363EF5259A283AEA7BB297E4BC12A03869B616B7",
+                            "AfterBytes":  16641,
+                            "AfterSha256":  "C6A37704077DFF856A6AF8B8363EF5259A283AEA7BB297E4BC12A03869B616B7",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/desktop.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  5737,
+                            "BeforeSha256":  "77FC620614A95070257F0EB20FFCDE9880C086CD7C5C760F2AAB1AAFB55B6538",
+                            "RepoBytes":  5789,
+                            "RepoSha256":  "AFAF7E93668F0166676192EDEB9ECB98ACBC952AAF343EFBA0B72D73F6CD24B5",
+                            "AfterBytes":  5789,
+                            "AfterSha256":  "AFAF7E93668F0166676192EDEB9ECB98ACBC952AAF343EFBA0B72D73F6CD24B5",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/download.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  8600,
+                            "BeforeSha256":  "7F5C394610AD15A2C0F07484586DE5EB83432E1E041F8EDDC8BCC5035F125BEF",
+                            "RepoBytes":  8689,
+                            "RepoSha256":  "E1E69434B60069CED643035D5B30CCACC54F342DF3C42A998B3A6A46A57382C4",
+                            "AfterBytes":  8689,
+                            "AfterSha256":  "E1E69434B60069CED643035D5B30CCACC54F342DF3C42A998B3A6A46A57382C4",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/download/files.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  12050,
+                            "BeforeSha256":  "98EFE1B2B3121721D4D8A473DEE8DDAFABCF3669C317B334A615575B907D1407",
+                            "RepoBytes":  12565,
+                            "RepoSha256":  "15CA1653E6630D0B805D4979B9DEF8314766C9B9C87932F363E49746C675A342",
+                            "AfterBytes":  12565,
+                            "AfterSha256":  "15CA1653E6630D0B805D4979B9DEF8314766C9B9C87932F363E49746C675A342",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/download/folders.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  3642,
+                            "RepoSha256":  "86044BAF6000836C8B1F256A101B10A174E2CB3D87BD94BC95E4822649222B90",
+                            "AfterBytes":  3642,
+                            "AfterSha256":  "86044BAF6000836C8B1F256A101B10A174E2CB3D87BD94BC95E4822649222B90",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/download/pending.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  5557,
+                            "RepoSha256":  "9981EC4610B2CF9538B2AC77345DE6A621F88213FD548325CF7E5E1F7D15BEF4",
+                            "AfterBytes":  5557,
+                            "AfterSha256":  "9981EC4610B2CF9538B2AC77345DE6A621F88213FD548325CF7E5E1F7D15BEF4",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/download/route.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  4307,
+                            "BeforeSha256":  "1A055029C668949DD04DFE13C51E3948CEAE9D839A981980637F19C20665E8D3",
+                            "RepoBytes":  4396,
+                            "RepoSha256":  "94D5E03F37757F5DAF715693D6A77E712B278386CBC81AB3BFFD498919FA138E",
+                            "AfterBytes":  4396,
+                            "AfterSha256":  "94D5E03F37757F5DAF715693D6A77E712B278386CBC81AB3BFFD498919FA138E",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/download/transfer.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  7086,
+                            "BeforeSha256":  "7E816CD607F5BC5F12957C1FDC676657D803C0AC7AA8C66311E9EE4D1C413072",
+                            "RepoBytes":  7149,
+                            "RepoSha256":  "25BDED69958F16B7F50433BEB150D323CCA56AEA50D6033B9E5B863226369B3D",
+                            "AfterBytes":  7149,
+                            "AfterSha256":  "25BDED69958F16B7F50433BEB150D323CCA56AEA50D6033B9E5B863226369B3D",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/filters.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  4486,
+                            "BeforeSha256":  "969656A78CB7FC2141B3703165D3B507C656D859B48BFB98EAE54FC53F9AF684",
+                            "RepoBytes":  4713,
+                            "RepoSha256":  "7B5121E27202732C88BF85D23207D986F80C53FF9790C75E9A262E0AE9D02239",
+                            "AfterBytes":  4713,
+                            "AfterSha256":  "7B5121E27202732C88BF85D23207D986F80C53FF9790C75E9A262E0AE9D02239",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  19600,
+                            "BeforeSha256":  "F023B9440F57354212EB40133F3EC1BFFA618FBD6E28181E49A2681E160F4418",
+                            "RepoBytes":  19509,
+                            "RepoSha256":  "7931349B433E9D5D28F82A4B032616824C4FFA7FDF593CA7B4C5B94D89663DA0",
+                            "AfterBytes":  19509,
+                            "AfterSha256":  "7931349B433E9D5D28F82A4B032616824C4FFA7FDF593CA7B4C5B94D89663DA0",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/hotkeys.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  7147,
+                            "BeforeSha256":  "12A50C88D70C38AEAE65F63DADF2FA4A52BC566C31CE627DB77A83BFB0E284F3",
+                            "RepoBytes":  7325,
+                            "RepoSha256":  "F6176310A1AA783FEF1A56A76B5F55967647118B70DC3AF5976606BA9F292BEF",
+                            "AfterBytes":  7325,
+                            "AfterSha256":  "F6176310A1AA783FEF1A56A76B5F55967647118B70DC3AF5976606BA9F292BEF",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage.rs",
+                            "Batches":  [
+                                            "b49",
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  17267,
+                            "BeforeSha256":  "84726CFDAABD5A1750A735CAB612ADAF12CECF253FF67118501DD7B5234E01A9",
+                            "RepoBytes":  19968,
+                            "RepoSha256":  "0C2748245400DA768B4DA062B508BD3576E0F8484F9C4F8366E73D8883BD692B",
+                            "AfterBytes":  19968,
+                            "AfterSha256":  "0C2748245400DA768B4DA062B508BD3576E0F8484F9C4F8366E73D8883BD692B",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/accounts.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  9053,
+                            "BeforeSha256":  "90D671B79036683F63386A0BE0DFCBBCC10EE1D2648F80CD1A58A78D57BE5839",
+                            "RepoBytes":  10199,
+                            "RepoSha256":  "41B6FE7FB815EC642EAAEF86CBEE12E3C3B78803D5CC82113D6E3D0695D25E75",
+                            "AfterBytes":  10199,
+                            "AfterSha256":  "41B6FE7FB815EC642EAAEF86CBEE12E3C3B78803D5CC82113D6E3D0695D25E75",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/artists.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  18000,
+                            "BeforeSha256":  "AA6D70A13F4C666A3088E99E8312E9297A607B694D565B58855D6DF141BE52DD",
+                            "RepoBytes":  16260,
+                            "RepoSha256":  "EF679F677019C90B3C076BFDFD26F0658686E8211540975CA4C36EA9AFD93527",
+                            "AfterBytes":  16260,
+                            "AfterSha256":  "EF679F677019C90B3C076BFDFD26F0658686E8211540975CA4C36EA9AFD93527",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/catalog.rs",
+                            "Batches":  [
+                                            "b49"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  4149,
+                            "BeforeSha256":  "5BE36E7E30507A85A4C2EB899FE0728DBCB697765EA3D9E1224F23071B32863E",
+                            "RepoBytes":  10926,
+                            "RepoSha256":  "EE1120B7E009EEA654393E284CD8E3E2BCC149A7A89ABE57E9A49019C8E2EA6F",
+                            "AfterBytes":  10926,
+                            "AfterSha256":  "EE1120B7E009EEA654393E284CD8E3E2BCC149A7A89ABE57E9A49019C8E2EA6F",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/drawer.rs",
+                            "Batches":  [
+                                            "b49",
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  12336,
+                            "BeforeSha256":  "20ED9039255F4B8E7601A0724D9C59930577D00E108CE56DCE623A869A62A231",
+                            "RepoBytes":  13008,
+                            "RepoSha256":  "FFFEF15ED0E1485F0B557E73155C7FBF32DD2900171185CD730B631387AE3357",
+                            "AfterBytes":  13008,
+                            "AfterSha256":  "FFFEF15ED0E1485F0B557E73155C7FBF32DD2900171185CD730B631387AE3357",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/filters.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  3711,
+                            "BeforeSha256":  "32F7D3C50752E9DADFEDFB504C9863FE71CAFF495592CF981CEEAA1CBBCA0E65",
+                            "RepoBytes":  4024,
+                            "RepoSha256":  "9BC011384B75B64ADC4193EE24FD9675A0BDF743F335C913E514F9D288533751",
+                            "AfterBytes":  4024,
+                            "AfterSha256":  "9BC011384B75B64ADC4193EE24FD9675A0BDF743F335C913E514F9D288533751",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/library.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  5764,
+                            "BeforeSha256":  "68DDF0E07B6757CF25676AEF43E05996C3FA9A17A1CDFA2C8E37987C1D57FDB8",
+                            "RepoBytes":  7695,
+                            "RepoSha256":  "3C5A1ECDB9D0DD79A130591677D27F6FBDADEBE145C6EFE86C05122D3CCBB0C3",
+                            "AfterBytes":  7695,
+                            "AfterSha256":  "3C5A1ECDB9D0DD79A130591677D27F6FBDADEBE145C6EFE86C05122D3CCBB0C3",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/results.rs",
+                            "Batches":  [
+                                            "b49",
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  10029,
+                            "BeforeSha256":  "C2D2FC5BCBFDB2C9A3BF9833990B5F8DCD9172C55BB8944B416718EE86B0C83E",
+                            "RepoBytes":  10872,
+                            "RepoSha256":  "9990DEB4A7EDB5202ED3AEC4EBE7A0D842B65F659EA5624919AFC2B965120F5F",
+                            "AfterBytes":  10872,
+                            "AfterSha256":  "9990DEB4A7EDB5202ED3AEC4EBE7A0D842B65F659EA5624919AFC2B965120F5F",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/results/arrivals.rs",
+                            "Batches":  [
+                                            "b49",
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  7818,
+                            "RepoSha256":  "CB9A3B8EB633B9A427B6D2EC933651589F35C5E1B4C93470D09A55EAFD88BA5A",
+                            "AfterBytes":  7818,
+                            "AfterSha256":  "CB9A3B8EB633B9A427B6D2EC933651589F35C5E1B4C93470D09A55EAFD88BA5A",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/results/behavior.rs",
+                            "Batches":  [
+                                            "b49"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  19186,
+                            "RepoSha256":  "85849D5056B426B4201CD4183E8768FE0A261FDA244581CEF6A1407010E7419A",
+                            "AfterBytes":  19186,
+                            "AfterSha256":  "85849D5056B426B4201CD4183E8768FE0A261FDA244581CEF6A1407010E7419A",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/results/behavior/more.rs",
+                            "Batches":  [
+                                            "b49"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  7371,
+                            "RepoSha256":  "C710934F672077E03C218126F54C2F47EF421FB27BC03794F9B1C77A442A73FB",
+                            "AfterBytes":  7371,
+                            "AfterSha256":  "C710934F672077E03C218126F54C2F47EF421FB27BC03794F9B1C77A442A73FB",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/results/overview.rs",
+                            "Batches":  [
+                                            "b49"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  2836,
+                            "RepoSha256":  "AA478F13098EE00C945CB3372B3D3492714D08A446ECEBD40DEC19CDC6E377AE",
+                            "AfterBytes":  2836,
+                            "AfterSha256":  "AA478F13098EE00C945CB3372B3D3492714D08A446ECEBD40DEC19CDC6E377AE",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/results/tasks.rs",
+                            "Batches":  [
+                                            "b49"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  18588,
+                            "RepoSha256":  "0FA392CA3B99F3BF93E4B069144BFF9F96CE1E00652A87E2D1958DE0E0D26839",
+                            "AfterBytes":  18588,
+                            "AfterSha256":  "0FA392CA3B99F3BF93E4B069144BFF9F96CE1E00652A87E2D1958DE0E0D26839",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/results/transitions.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  7065,
+                            "RepoSha256":  "4F6AB0782E5E012CE95170E804BA4B3474E3E116F0B7F5C2C1A4910C5B900328",
+                            "AfterBytes":  7065,
+                            "AfterSha256":  "4F6AB0782E5E012CE95170E804BA4B3474E3E116F0B7F5C2C1A4910C5B900328",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/reveal.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  2168,
+                            "RepoSha256":  "A31F85336CC0A176604CB5AB73C838AA9827AB81608EAAABA606D010FBE4F9A5",
+                            "AfterBytes":  2168,
+                            "AfterSha256":  "A31F85336CC0A176604CB5AB73C838AA9827AB81608EAAABA606D010FBE4F9A5",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/settings.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  8338,
+                            "BeforeSha256":  "6CDBF61429285B769C10DE524EEFF4D98318AD0EE4094051F699B6EE93501EA2",
+                            "RepoBytes":  9706,
+                            "RepoSha256":  "19A9F0F6E245FE1F9A6549FDFE80DB5BA43A1014FE8D4344F626984C345A7562",
+                            "AfterBytes":  9706,
+                            "AfterSha256":  "19A9F0F6E245FE1F9A6549FDFE80DB5BA43A1014FE8D4344F626984C345A7562",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/sources.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  10240,
+                            "RepoSha256":  "613FB2AC12B29CE4BFE6CA3D794E2AF2CBCB9DDA6FEB8D702B17CD4A5A997679",
+                            "AfterBytes":  10240,
+                            "AfterSha256":  "613FB2AC12B29CE4BFE6CA3D794E2AF2CBCB9DDA6FEB8D702B17CD4A5A997679",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/manage/task_detail.rs",
+                            "Batches":  [
+                                            "b49"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  10893,
+                            "RepoSha256":  "9D9AFB917FED31911CE971C3CC4D8B2677DC88AC84B0577FF6B5FD3F17A462EC",
+                            "AfterBytes":  10893,
+                            "AfterSha256":  "9D9AFB917FED31911CE971C3CC4D8B2677DC88AC84B0577FF6B5FD3F17A462EC",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/navigation.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  17860,
+                            "BeforeSha256":  "3BFFB3F21703E688CEB84599E282A48B1D7014E68CBC1F1924D6292D1B0EAB96",
+                            "RepoBytes":  17597,
+                            "RepoSha256":  "F27EF9AD189AE1B5AF28CA8A2D9E9A76A8376D88A2A8328ACB5F22E7F685577C",
+                            "AfterBytes":  17597,
+                            "AfterSha256":  "F27EF9AD189AE1B5AF28CA8A2D9E9A76A8376D88A2A8328ACB5F22E7F685577C",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/navigation/shortcuts_strip.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  5999,
+                            "RepoSha256":  "27B8D8087CBBA6B6E60C0EF97C66EFA924974B32A5D17E50E2C9221779B6C481",
+                            "AfterBytes":  5999,
+                            "AfterSha256":  "27B8D8087CBBA6B6E60C0EF97C66EFA924974B32A5D17E50E2C9221779B6C481",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/notices.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  14429,
+                            "BeforeSha256":  "0924900FFB2E0ECDD67D5BFDB0644CD6BE55A25E23407C071C43E1AEBC8B7600",
+                            "RepoBytes":  15779,
+                            "RepoSha256":  "C2306175BBC12AB915DE69197FEE828C44F121C0B5C8889763F94D8580CD55B0",
+                            "AfterBytes":  15779,
+                            "AfterSha256":  "C2306175BBC12AB915DE69197FEE828C44F121C0B5C8889763F94D8580CD55B0",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/preferences.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  4113,
+                            "RepoSha256":  "D9221F73006EE3EDCBB2B70C45A0C2B146974DE56955283F3C372650774DD25A",
+                            "AfterBytes":  4113,
+                            "AfterSha256":  "D9221F73006EE3EDCBB2B70C45A0C2B146974DE56955283F3C372650774DD25A",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/preview.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  12876,
+                            "BeforeSha256":  "0D1AA2F1E6C0A9E7B190287A8EF02366CFE5021BAC8585C2838A980C07187487",
+                            "RepoBytes":  13085,
+                            "RepoSha256":  "F47E7BCC9E96AEB7BCDBA9F3AE2054E84A134F38652C9CDEB9F5F3B276DE12E2",
+                            "AfterBytes":  13085,
+                            "AfterSha256":  "F47E7BCC9E96AEB7BCDBA9F3AE2054E84A134F38652C9CDEB9F5F3B276DE12E2",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/gallery/replay.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  17313,
+                            "BeforeSha256":  "384932D2CA50D755674F0EDDAF59D24DEF3A5D207354D851A805CDBBB296907B",
+                            "RepoBytes":  18706,
+                            "RepoSha256":  "9DC52F489141C389495D667723D18C5AEE7DB033CC139B928A4B62CA66C36901",
+                            "AfterBytes":  18706,
+                            "AfterSha256":  "9DC52F489141C389495D667723D18C5AEE7DB033CC139B928A4B62CA66C36901",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/interaction.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  12340,
+                            "BeforeSha256":  "B624F0876B3C973490C1956B282AD06E0A578A293714BC06E1AD69CCBA90FEF6",
+                            "RepoBytes":  13065,
+                            "RepoSha256":  "9805F0579B3F32ABF4B213A6F2B95C82953BEF190E429D261731C83AF3E8DBB9",
+                            "AfterBytes":  13065,
+                            "AfterSha256":  "9805F0579B3F32ABF4B213A6F2B95C82953BEF190E429D261731C83AF3E8DBB9",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/main.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  2888,
+                            "BeforeSha256":  "409B1900D1D889CE395D9733337A9B60C5DCB6629A354AADC8B8F564A86A9A36",
+                            "RepoBytes":  3130,
+                            "RepoSha256":  "D4A4FB93D9A9192C81A52E248CED8CC318C512ECDF667AEBA4A721CE2074ABE3",
+                            "AfterBytes":  3130,
+                            "AfterSha256":  "D4A4FB93D9A9192C81A52E248CED8CC318C512ECDF667AEBA4A721CE2074ABE3",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/matrix/round.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  8574,
+                            "BeforeSha256":  "7F2D783AC9312C640DF17742FC1B280B9942B210154F381C72171364922EFEE0",
+                            "RepoBytes":  8802,
+                            "RepoSha256":  "18D3C794BAEF7A834ED89F712665CE536FAD213001925CB3C85E39731A7EABB6",
+                            "AfterBytes":  8802,
+                            "AfterSha256":  "18D3C794BAEF7A834ED89F712665CE536FAD213001925CB3C85E39731A7EABB6",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/matrix/write.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  11233,
+                            "BeforeSha256":  "FD404473310E63156CB0BE73E9EC52912925013829AA5EF60783831B39380633",
+                            "RepoBytes":  11471,
+                            "RepoSha256":  "E030C80CF8C9DB408D74320F1DAEC0F90460D4F42BFF5021975B247D317E68B5",
+                            "AfterBytes":  11471,
+                            "AfterSha256":  "E030C80CF8C9DB408D74320F1DAEC0F90460D4F42BFF5021975B247D317E68B5",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/review.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  4777,
+                            "BeforeSha256":  "76C07242E4D039D1D7428FAC0E31EC42BFA406E26296CC1DF9102CB9892043BE",
+                            "RepoBytes":  6200,
+                            "RepoSha256":  "73CB5B48B369B5D799D5DFC082D74CD3DA3E1DFA8A0430255F5296ADA9D57554",
+                            "AfterBytes":  6200,
+                            "AfterSha256":  "73CB5B48B369B5D799D5DFC082D74CD3DA3E1DFA8A0430255F5296ADA9D57554",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/review/attribution.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  7197,
+                            "RepoSha256":  "303C51409D9145CF18E88D687CA85B0F2DDB94CC49B02DE0CF64EE99370917FF",
+                            "AfterBytes":  7197,
+                            "AfterSha256":  "303C51409D9145CF18E88D687CA85B0F2DDB94CC49B02DE0CF64EE99370917FF",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/review/feed.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  13031,
+                            "BeforeSha256":  "FEFC708B38F1D786414D0696B0DDD22102C9746730360AF6F2F39E6966AB0267",
+                            "RepoBytes":  12893,
+                            "RepoSha256":  "C39EBBE73ABBFF9539BBFB33E7337BC96943649558404AA3CB0852B2AFC3D79B",
+                            "AfterBytes":  12893,
+                            "AfterSha256":  "C39EBBE73ABBFF9539BBFB33E7337BC96943649558404AA3CB0852B2AFC3D79B",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/review/health.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  11728,
+                            "RepoSha256":  "0DD740FF377A9EA364B94C55A39BCD4DC23410CA0E169908C2D8EEC5D2E54C84",
+                            "AfterBytes":  11728,
+                            "AfterSha256":  "0DD740FF377A9EA364B94C55A39BCD4DC23410CA0E169908C2D8EEC5D2E54C84",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/review/moderation.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  12387,
+                            "BeforeSha256":  "A71EE861532072DB6F079A63E28A6077EB0C2574AE789CF000DF75C1E3D6E5F5",
+                            "RepoBytes":  12478,
+                            "RepoSha256":  "3E608EFAE062718C211F0CEB256A741315800260AAB7A6C0FEAD90E8849B5E79",
+                            "AfterBytes":  12478,
+                            "AfterSha256":  "3E608EFAE062718C211F0CEB256A741315800260AAB7A6C0FEAD90E8849B5E79",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/runtime.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  3173,
+                            "BeforeSha256":  "88F60D21E6167C46E0C35F9943011F7D58EA8E2DE3487FA92BEF9F23E8D82BE0",
+                            "RepoBytes":  3516,
+                            "RepoSha256":  "EFC94E7D7CB84DB2335525E7DD8A2C7B6A83AE7CF407053C0D0493F002FF4351",
+                            "AfterBytes":  3516,
+                            "AfterSha256":  "EFC94E7D7CB84DB2335525E7DD8A2C7B6A83AE7CF407053C0D0493F002FF4351",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/sample.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  15151,
+                            "BeforeSha256":  "8D63521CB4E6F64A31FA5CB0470C3AF8AEF832BE4C791E68333263B01C3A4989",
+                            "RepoBytes":  15212,
+                            "RepoSha256":  "B4D38B5811A4A72119021597837FADED8B91586102F718D28E8AD115E533D724",
+                            "AfterBytes":  15212,
+                            "AfterSha256":  "B4D38B5811A4A72119021597837FADED8B91586102F718D28E8AD115E533D724",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/storage.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  10978,
+                            "BeforeSha256":  "7BE72FD4901CF42E3246FB493C780ABC17E62ADCF122F2E8F8A1C2DE5F0213FB",
+                            "RepoBytes":  11708,
+                            "RepoSha256":  "0441DC75B7233A78DC0F1708ED9C141EF5467550CC5CF37FC945E7A8509C1DB7",
+                            "AfterBytes":  11708,
+                            "AfterSha256":  "0441DC75B7233A78DC0F1708ED9C141EF5467550CC5CF37FC945E7A8509C1DB7",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/storage/credentials.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  6129,
+                            "BeforeSha256":  "506D041E0319FB78CA221F3C06D930A19A058163509F14B2D2428CE89F102FF2",
+                            "RepoBytes":  6506,
+                            "RepoSha256":  "6E31101DF96881FB21F93BFDBFCDF7AC375468FFA460F8C667BB5A301927AAF1",
+                            "AfterBytes":  6506,
+                            "AfterSha256":  "6E31101DF96881FB21F93BFDBFCDF7AC375468FFA460F8C667BB5A301927AAF1",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/storage/gallery.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  10236,
+                            "RepoSha256":  "0238D0AB9D681A517CAC77927BEB9485EE1EABAF512C6D453D0F7556B04BA47D",
+                            "AfterBytes":  10236,
+                            "AfterSha256":  "0238D0AB9D681A517CAC77927BEB9485EE1EABAF512C6D453D0F7556B04BA47D",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/storage/lifecycle.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  2844,
+                            "RepoSha256":  "C9EDC5656D288C0084817C1F91538FE6318ADD41B685DF8C3C21C0A3C123BBA6",
+                            "AfterBytes":  2844,
+                            "AfterSha256":  "C9EDC5656D288C0084817C1F91538FE6318ADD41B685DF8C3C21C0A3C123BBA6",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/storage/listener.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  3037,
+                            "RepoSha256":  "221726C1D76C807B985BC03C5C085A3DFA5E565A2AEC936E445A0D3BFDB95F9B",
+                            "AfterBytes":  3037,
+                            "AfterSha256":  "221726C1D76C807B985BC03C5C085A3DFA5E565A2AEC936E445A0D3BFDB95F9B",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/storage/pixiv.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  10520,
+                            "RepoSha256":  "631A32DE7A6FAFC493356C68DBD7343D377FF1BF145C468329F1C85B86014960",
+                            "AfterBytes":  10520,
+                            "AfterSha256":  "631A32DE7A6FAFC493356C68DBD7343D377FF1BF145C468329F1C85B86014960",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/storage/snapshot.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  8578,
+                            "BeforeSha256":  "1BA3268A62470A7C8C5B93AC14EEE27F2B394BBFDE135948E0FFB443E68AD2EF",
+                            "RepoBytes":  9040,
+                            "RepoSha256":  "DAAE6E37F7392BC5D838E384BAAD3B388DB9DE559B3A0E21672BD9CF21098D2F",
+                            "AfterBytes":  9040,
+                            "AfterSha256":  "DAAE6E37F7392BC5D838E384BAAD3B388DB9DE559B3A0E21672BD9CF21098D2F",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/storage/worker.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  3341,
+                            "BeforeSha256":  "2C707B30F0A86D42268C36578DDBEBF16A74D9469066F02D8AB6E9DACFAC5877",
+                            "RepoBytes":  3630,
+                            "RepoSha256":  "68AF32391505FC9747DA87E5A5FDC07B4B5D6CC56AA22039CFC263BC62D3D5D7",
+                            "AfterBytes":  3630,
+                            "AfterSha256":  "68AF32391505FC9747DA87E5A5FDC07B4B5D6CC56AA22039CFC263BC62D3D5D7",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/src/theme.rs",
+                            "Batches":  [
+                                            "b49"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  7142,
+                            "BeforeSha256":  "69E61E00B01504EA0223D6536CBFD68FCD69EA3702B324BEE2806B6D32B02F5D",
+                            "RepoBytes":  7378,
+                            "RepoSha256":  "29B6FA164BC9A3550603E2C08C5CF0CEBE35F0E9C1A1FFD998815EDB585178F9",
+                            "AfterBytes":  7378,
+                            "AfterSha256":  "29B6FA164BC9A3550603E2C08C5CF0CEBE35F0E9C1A1FFD998815EDB585178F9",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/b49_dashboard.rs",
+                            "Batches":  [
+                                            "b49"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  7913,
+                            "RepoSha256":  "38F9C15A4B0AF925DA21CCA460733FC1AE75477342AB141078C1127D62BAADC7",
+                            "AfterBytes":  7913,
+                            "AfterSha256":  "38F9C15A4B0AF925DA21CCA460733FC1AE75477342AB141078C1127D62BAADC7",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/contracts/catalog/batch_evidence.rs",
+                            "Batches":  [
+                                            "b49"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  7519,
+                            "BeforeSha256":  "196B3F117DEBE3D21933000CE98BF9BF9B9BDE4E828B23A081B1DA8A57FDDFFC",
+                            "RepoBytes":  7519,
+                            "RepoSha256":  "3E99CC5B6DAFB6061C74291347748DECCE6A728440DD22975A36A8E2FEDBD6AC",
+                            "AfterBytes":  7519,
+                            "AfterSha256":  "3E99CC5B6DAFB6061C74291347748DECCE6A728440DD22975A36A8E2FEDBD6AC",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/diagnostics.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  3593,
+                            "RepoSha256":  "D4E829CB4BF4FEF40C5974BAF28FCFFFB3DB9FF443EA4D3C91668C4454ECC604",
+                            "AfterBytes":  3593,
+                            "AfterSha256":  "D4E829CB4BF4FEF40C5974BAF28FCFFFB3DB9FF443EA4D3C91668C4454ECC604",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/diagnostics/database_lifecycle.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  5137,
+                            "RepoSha256":  "F70D630A7D3E6328A7431016ABE91234DC4ED192FBA43B666D733518C3E4C11C",
+                            "AfterBytes":  5137,
+                            "AfterSha256":  "F70D630A7D3E6328A7431016ABE91234DC4ED192FBA43B666D733518C3E4C11C",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/diagnostics/failed_account_progress.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  849,
+                            "RepoSha256":  "C632934378B3E8A841F723A59926FB79C2ED36F559CCDE31D4F499AC349194BC",
+                            "AfterBytes":  849,
+                            "AfterSha256":  "C632934378B3E8A841F723A59926FB79C2ED36F559CCDE31D4F499AC349194BC",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/diagnostics/gallery_health_recovery.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  2825,
+                            "RepoSha256":  "85FA37CA8C219164E6953ABE5F87CE880B228A8289A6F8700B4E3D14EFF67EC3",
+                            "AfterBytes":  2825,
+                            "AfterSha256":  "85FA37CA8C219164E6953ABE5F87CE880B228A8289A6F8700B4E3D14EFF67EC3",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/diagnostics/panel_snapshot_refresh.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  1136,
+                            "RepoSha256":  "DDDABE69F76EB3045664EECF9D713A41CF8D7A966EF2F155563C01852C44B801",
+                            "AfterBytes":  1136,
+                            "AfterSha256":  "DDDABE69F76EB3045664EECF9D713A41CF8D7A966EF2F155563C01852C44B801",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/diagnostics/pixiv_exit_recovery.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  3049,
+                            "RepoSha256":  "1B81FABC50DC224F31FB552A53B096B51AB5B27901797912870B0FE6CC81ABA6",
+                            "AfterBytes":  3049,
+                            "AfterSha256":  "1B81FABC50DC224F31FB552A53B096B51AB5B27901797912870B0FE6CC81ABA6",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/diagnostics/rescan_recovery_priority.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  1081,
+                            "RepoSha256":  "4B834579E859C4B72B6E35E0E39863C40B3BF3431346B72E085E67F7A455BDE7",
+                            "AfterBytes":  1081,
+                            "AfterSha256":  "4B834579E859C4B72B6E35E0E39863C40B3BF3431346B72E085E67F7A455BDE7",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/diagnostics/startup_maintenance_fairness.rs",
+                            "Batches":  [
+                                            "b51"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  1457,
+                            "RepoSha256":  "7F8390AE7CC9E3F9BB444C364E763F082896EBD64792ECECED1783CA8493CDD8",
+                            "AfterBytes":  1457,
+                            "AfterSha256":  "7F8390AE7CC9E3F9BB444C364E763F082896EBD64792ECECED1783CA8493CDD8",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/effective/attribution.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  5630,
+                            "RepoSha256":  "799D5B6E994ADBAC03E74B2ECDEB5B3E9748A3BA3E283746014278725D5B20C9",
+                            "AfterBytes":  5630,
+                            "AfterSha256":  "799D5B6E994ADBAC03E74B2ECDEB5B3E9748A3BA3E283746014278725D5B20C9",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/effective/controls.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  16935,
+                            "RepoSha256":  "D29E68063E98B39F955633B43A57192B17599F1DF83BF9C2AF77DBE0B95A267B",
+                            "AfterBytes":  16935,
+                            "AfterSha256":  "D29E68063E98B39F955633B43A57192B17599F1DF83BF9C2AF77DBE0B95A267B",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/effective/covers.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  7806,
+                            "RepoSha256":  "21960B9D51AA1F68662715727ABD1C9F053498683A0302843A394E303D85F784",
+                            "AfterBytes":  7806,
+                            "AfterSha256":  "21960B9D51AA1F68662715727ABD1C9F053498683A0302843A394E303D85F784",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/effective/health.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  16615,
+                            "RepoSha256":  "8395E1D1C8A1EF1E6A16ADBFD59977CD0F5075AF59488A7147A6634C4FB3AFD3",
+                            "AfterBytes":  16615,
+                            "AfterSha256":  "8395E1D1C8A1EF1E6A16ADBFD59977CD0F5075AF59488A7147A6634C4FB3AFD3",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/effective/mod.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  5646,
+                            "BeforeSha256":  "31A7DC223EE574127500342524C20D0450035312BDDEE24E8B514D4FC6F8F53A",
+                            "RepoBytes":  5737,
+                            "RepoSha256":  "DCDE93E130BE77F9DE1C8B9D54BD9691CC79166AE18F54715D0FB991B82D008C",
+                            "AfterBytes":  5737,
+                            "AfterSha256":  "DCDE93E130BE77F9DE1C8B9D54BD9691CC79166AE18F54715D0FB991B82D008C",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/effective/pending.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  4301,
+                            "RepoSha256":  "958048D04CCCA20D652B7E2DF5EE04DE86743B87BE3FF186C994FEED177E2183",
+                            "AfterBytes":  4301,
+                            "AfterSha256":  "958048D04CCCA20D652B7E2DF5EE04DE86743B87BE3FF186C994FEED177E2183",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/effective/portability.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  11953,
+                            "RepoSha256":  "5CE2FEDFF43672FCEE6FFEB85B240B7DEF1C2C43A5AF9EDB99A296CB041ADDB2",
+                            "AfterBytes":  11953,
+                            "AfterSha256":  "5CE2FEDFF43672FCEE6FFEB85B240B7DEF1C2C43A5AF9EDB99A296CB041ADDB2",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/ledger.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "updated",
+                            "BeforeExists":  true,
+                            "BeforeBytes":  17341,
+                            "BeforeSha256":  "4ED04AF53125737145DE565632F177426BF661FC44FB35A425C2A77873CBCE14",
+                            "RepoBytes":  17492,
+                            "RepoSha256":  "D55BE1DBE8AD7A0E25E5E274C0D6CF07CC2EEE4FD2087AD450244D667B881179",
+                            "AfterBytes":  17492,
+                            "AfterSha256":  "D55BE1DBE8AD7A0E25E5E274C0D6CF07CC2EEE4FD2087AD450244D667B881179",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/ledger/arrivals.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  6888,
+                            "RepoSha256":  "AFE6E7C35A209D69EB00EDBC2856F5751EE6798C67BE5E2B6A2F174DC3F047A2",
+                            "AfterBytes":  6888,
+                            "AfterSha256":  "AFE6E7C35A209D69EB00EDBC2856F5751EE6798C67BE5E2B6A2F174DC3F047A2",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/ledger/dashboard.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  4991,
+                            "RepoSha256":  "DB63C54FFABE6BEA9D82B6B72B28038EAB86A68375B488811587F907F07DB48C",
+                            "AfterBytes":  4991,
+                            "AfterSha256":  "DB63C54FFABE6BEA9D82B6B72B28038EAB86A68375B488811587F907F07DB48C",
+                            "AfterMatchesRepo":  true
+                        },
+                        {
+                            "Path":  "native/tests/ledger/handoff_diff.rs",
+                            "Batches":  [
+                                            "b50"
+                                        ],
+                            "Action":  "created",
+                            "BeforeExists":  false,
+                            "BeforeBytes":  null,
+                            "BeforeSha256":  null,
+                            "RepoBytes":  4736,
+                            "RepoSha256":  "89ADF5A64D3CC2295D49E25303FE7B4F452FF50E7BE9BBC28DD849472553DF43",
+                            "AfterBytes":  4736,
+                            "AfterSha256":  "89ADF5A64D3CC2295D49E25303FE7B4F452FF50E7BE9BBC28DD849472553DF43",
+                            "AfterMatchesRepo":  true
+                        }
+                    ]
+}

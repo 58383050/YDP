@@ -347,7 +347,8 @@ fn a_new_person_leaves_the_original_catalog_social_and_pixiv_accounts_in_place()
         let delta = diff(root);
         assert_eq!(delta["account"], json!({"added":1,"removed":0,"changed":0}));
         assert_eq!(delta["artist"]["added"], 1);
-        assert!(delta["artist_folder"].is_null() && delta["local_file"].is_null());
+        assert_eq!(delta["artist_folder"], json!({"added":1,"removed":0,"changed":0}));
+        assert!(delta["local_file"].is_null());
         for query in ["Y/home", "P/710", "D/710", "BILIBILI/902"] {
             frame(root, &["artists", "label=画师名 / 别名 / UID", &format!("paste={query}"),
                 "visible=已选总数 1 · 当前筛选内已选 1"], &["artist=Studio 01 "]);
@@ -383,7 +384,7 @@ fn a_fileless_catalog_split_initializes_the_name_and_leaves_the_next_candidate_p
         AND name='sarena'"), 1);
     assert_eq!(count("SELECT count(*) FROM account WHERE artist_id=? AND platform='Y'
         AND account_uid='41950' AND display_name='sarena'"), 1);
-    assert_eq!(count("SELECT count(*) FROM artist_folder WHERE artist_id=?"), 0);
+    assert_eq!(count("SELECT count(*) FROM artist_folder WHERE artist_id=? AND rel_path='sarena'"), 1);
     assert_eq!(json(root, &["review","binding","18","reject"])["status"], "denied");
 }
 
@@ -417,7 +418,8 @@ fn two_same_name_credits_keep_distinct_owners_and_the_manual_catalog_account() {
         assert_eq!(count("SELECT count(*) FROM account WHERE artist_id=1 AND
             ((platform='P' AND account_uid='710' AND binding_origin='manual') OR
              (platform='BILIBILI' AND account_uid='902' AND binding_origin='auto'))"),2);
-        assert_eq!(count("SELECT count(*) FROM artist_folder WHERE artist_id<>1"),0);
+        assert_eq!(count("SELECT count(*) FROM artist_folder WHERE artist_id<>1"),1);
+        assert_eq!(count("SELECT artist_id FROM artist_folder WHERE rel_path='Orchid'"),a);
         assert_eq!(count("SELECT count(*) FROM artist_selection WHERE artist_id=1"),1);
     }
 }

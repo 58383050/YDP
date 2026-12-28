@@ -1,0 +1,56 @@
+﻿EA,Seq,Rule,OriginalLedgerTest,Status,Cases,Boundary
+EA-423-04,423,G-CAND-440,effective::dashboard::success_only,直接,stale_target_retries_same_identity_without_a_second_notice,
+EA-423-05,423,G-CAND-440,effective::dashboard::long_names,部分,stale_target_retries_same_identity_without_a_second_notice | long_name_single_row_and_hover_reveal,未穷尽失败前后单行边界、超长名称
+EA-423-06,423,G-CAND-440,effective::dashboard::no_restore,直接,stale_target_retries_same_identity_without_a_second_notice,
+EA-424-01,424,G-CAND-441,effective::dashboard::retry_target,直接,stale_target_retries_same_identity_without_a_second_notice,
+EA-424-02,424,G-CAND-441,effective::dashboard::recheck,直接,stale_target_retries_same_identity_without_a_second_notice,
+EA-424-03,424,G-CAND-441,effective::dashboard::retry_success,直接,stale_target_retries_same_identity_without_a_second_notice,
+EA-424-04,424,G-CAND-441,effective::dashboard::no_reset,直接,repeated_failures_do_not_replenish_five_seconds,
+EA-424-05,424,G-CAND-441,effective::dashboard::expired,直接,filter_discards_failure_and_reset_never_replays_it | repeated_failures_do_not_replenish_five_seconds,
+EA-424-06,424,G-CAND-441,effective::dashboard::retry_scope,直接,stale_target_retries_same_identity_without_a_second_notice,
+EA-425-01,425,G-CAND-446,effective::dashboard::hover_target,直接,hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width,
+EA-425-02,425,G-CAND-446,effective::dashboard::contrast,部分,hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width,缺对比度和实机可读性
+EA-425-03,425,G-CAND-446,effective::dashboard::no_shift,直接,hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width,
+EA-425-04,425,G-CAND-446,effective::dashboard::hover_pause,直接,hover_pauses_only_one_owner_and_leaving_resumes_the_remaining_time | wheel_quiet_period_renews_without_resetting_clocks,
+EA-425-06,425,G-CAND-446,effective::dashboard::highlight_motion,部分,addition_grows_inline_without_recentring_the_first_label_or_resetting_its_clock | hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width,未证明全局及系统减少动态效果
+EA-426-01,426,G-CAND-447,effective::dashboard::fade_out,直接,removing_the_first_row_invalidates_it_before_the_survivor_finishes_moving,
+EA-426-02,426,G-CAND-447,effective::dashboard::immediate_removal,直接,removing_the_first_row_invalidates_it_before_the_survivor_finishes_moving,
+EA-426-03,426,G-CAND-447,effective::dashboard::reading_anchor,部分,fourth_owner_waits_for_visible_space_and_scroll_preserves_order | expiration_above_reader_and_successor_keep_anchor,未穷尽滚动中插入与移除的锚点
+EA-426-04,426,G-CAND-447,effective::dashboard::last_notice,部分,removal_closes_gap_and_navigation_clears_instead_of_replaying | inline_cap_and_ease_out,零条回收未测完整时间曲线
+EA-426-07,426,G-CAND-447,effective::dashboard::removal_scope,交接CLI,deferred_sections_and_open_candidates_cannot_be_reissued_as_accepted,篡改验收状态会被拒绝，历史执行仍待核
+EA-427-01,427,G-CAND-448,effective::dashboard::fade_in,直接,only_the_new_label_fades_and_the_original_deadline_stays_in_force | delayed_paint_and_distinct_clocks,
+EA-427-02,427,G-CAND-448,effective::dashboard::independent_start,直接,only_the_new_label_fades_and_the_original_deadline_stays_in_force | delayed_paint_and_distinct_clocks,
+EA-427-03,427,G-CAND-448,effective::dashboard::no_steal,部分,fourth_owner_waits_for_visible_space_and_scroll_preserves_order | expiration_above_reader_and_successor_keep_anchor,未穷尽滚动中插入与移除的锚点
+EA-427-04,427,G-CAND-448,effective::dashboard::first_notice,部分,removal_closes_gap_and_navigation_clears_instead_of_replaying | inline_cap_and_ease_out,零条回收未测完整时间曲线
+EA-427-05,427,G-CAND-448,effective::dashboard::hover_isolation,直接,hover_pauses_only_one_owner_and_leaving_resumes_the_remaining_time | wheel_quiet_period_renews_without_resetting_clocks,
+EA-427-07,427,G-CAND-448,effective::dashboard::insertion_scope,交接CLI,deferred_sections_and_open_candidates_cannot_be_reissued_as_accepted,篡改验收状态会被拒绝，历史执行仍待核
+EA-428-01,428,G-CAND-449,effective::dashboard::grow,直接,addition_grows_inline_without_recentring_the_first_label_or_resetting_its_clock | only_the_new_label_fades_and_the_original_deadline_stays_in_force,
+EA-428-02,428,G-CAND-449,effective::dashboard::parallel_motion,直接,addition_grows_inline_without_recentring_the_first_label_or_resetting_its_clock | only_the_new_label_fades_and_the_original_deadline_stays_in_force,
+EA-428-03,428,G-CAND-449,effective::dashboard::real_time,直接,addition_grows_inline_without_recentring_the_first_label_or_resetting_its_clock | only_the_new_label_fades_and_the_original_deadline_stays_in_force,
+EA-428-04,428,G-CAND-449,effective::dashboard::preserve_scroll,部分,fourth_owner_waits_for_visible_space_and_scroll_preserves_order | expiration_above_reader_and_successor_keep_anchor,未穷尽滚动中插入与移除的锚点
+EA-428-05,428,G-CAND-449,effective::dashboard::thin_thumb,直接,hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width | drag_hit_band_no_track_jump_and_append,
+EA-428-06,428,G-CAND-449,effective::dashboard::withdrawals,交接CLI,deferred_sections_and_open_candidates_cannot_be_reissued_as_accepted,篡改验收状态会被拒绝，历史执行仍待核
+EA-428-07,428,G-CAND-449,effective::dashboard::height_scope,交接CLI,deferred_sections_and_open_candidates_cannot_be_reissued_as_accepted,篡改验收状态会被拒绝，历史执行仍待核
+EA-429-01,429,G-CAND-450,effective::dashboard::reserve_track,直接,hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width,
+EA-429-02,429,G-CAND-450,effective::dashboard::hidden_thumb,直接,hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width,
+EA-429-03,429,G-CAND-450,effective::dashboard::geometry,直接,hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width | drag_hit_band_no_track_jump_and_append,
+EA-429-04,429,G-CAND-450,effective::dashboard::ellipsis,部分,hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width | long_name_single_row_and_hover_reveal,长名与锚点未组合
+EA-429-05,429,G-CAND-450,effective::dashboard::existing_height,直接,addition_grows_inline_without_recentring_the_first_label_or_resetting_its_clock | only_the_new_label_fades_and_the_original_deadline_stays_in_force,
+EA-430-01,430,G-CAND-451,effective::dashboard::result_scope,直接,overview_scrolls_out_of_view_without_a_sticky_duplicate,
+EA-430-02,430,G-CAND-451,effective::dashboard::tab_boundary,部分,overview_scrolls_out_of_view_without_a_sticky_duplicate | tab_order_and_compact_width_preserve_all_four_entries,未同时驱动四页签显隐
+EA-430-04,430,G-CAND-451,effective::dashboard::reading_position,部分,overview_scrolls_out_of_view_without_a_sticky_duplicate | paging_and_identity_on_return | insertion_preserves_reader_until_explicit_jump,缺全部内页滚动记忆
+EA-430-06,430,G-CAND-451,effective::dashboard::overview_limits,部分,overview_scrolls_out_of_view_without_a_sticky_duplicate | overview_geometry_and_theme,未覆盖所有响应式细节
+EA-459-01,459,G-CAND-480,effective::gallery::overflow_hint,直接,overflow_tracks_real_edges_and_snaps_without_activating_a_button,
+EA-460-01,460,G-CAND-481,effective::gallery::snap,直接,overflow_tracks_real_edges_and_snaps_without_activating_a_button,
+EA-460-03,460,G-CAND-481,effective::gallery::snap_motion,部分,overflow_tracks_real_edges_and_snaps_without_activating_a_button,单次环境仅覆盖系统当前动态效果偏好
+EA-461-01,461,G-CAND-482,effective::gallery::hover,直接,actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors,
+EA-461-03,461,G-CAND-482,effective::gallery::affordance,部分,source_shortcuts_use_the_numbered_identity_without_selecting_or_visiting_on_hover | actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors,未覆盖 F13、证据链及逐行位置
+EA-463-01,463,G-CAND-484,effective::gallery::pressed,直接,actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors,
+EA-463-02,463,G-CAND-484,effective::gallery::stable_bounds,直接,actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors,
+EA-463-03,463,G-CAND-484,effective::gallery::cancel_press,直接,actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors,
+EA-464-01,464,G-CAND-485,effective::gallery::no_latch,直接,actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors,
+EA-464-03,464,G-CAND-485,effective::gallery::visual_scope,部分,source_shortcuts_use_the_numbered_identity_without_selecting_or_visiting_on_hover | actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors,未覆盖 F13、证据链及逐行位置
+EA-467-01,467,G-CAND-488,effective::artists::popover_height,部分,additional_sources_require_admission_and_close_without_changing_the_owner,菜单内滚动与重复开关，缺完整锚定与外部点击隔离
+EA-468-01,468,G-CAND-489,effective::artists::popover_side,未转,,逐行锚定、侧栏延时与滚出关闭
+EA-469-01,469,G-CAND-490,effective::artists::close_gestures,部分,additional_sources_require_admission_and_close_without_changing_the_owner,菜单内滚动与重复开关，缺完整锚定与外部点击隔离
+EA-469-02,469,G-CAND-490,effective::artists::delayed_close,未转,,逐行锚定、侧栏延时与滚出关闭

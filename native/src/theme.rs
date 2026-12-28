@@ -17,6 +17,7 @@ pub struct Display {
     pub preload: bool,
     pub ahead: usize,
     pub cache_bytes: usize,
+    pub task_split: Option<u8>,
 }
 
 impl Display {
@@ -26,6 +27,7 @@ impl Display {
                 .optional()
         };
         Ok(Self {
+            task_split: get("crawl_task_split")?.and_then(|s|s.parse().ok()).filter(|n|(1..100).contains(n)),
             dark: get("waterfall_theme")?.as_deref() == Some("dark"),
             horizontal: get("waterfall_masonry_layout")?.as_deref() == Some("justified"),
             columns: get("waterfall_columns")?
@@ -56,6 +58,7 @@ impl Display {
             "INSERT INTO ui_pref(key,value) VALUES(?,?)
             ON CONFLICT(key) DO UPDATE SET value=excluded.value",
         )?;
+        if let Some(n)=self.task_split { set.execute(["crawl_task_split",&n.to_string()])?; }
         for (key, value) in [
             ("managed_backup_keep_daily", &self.keep.to_string() as &str),
             ("waterfall_theme", if self.dark { "dark" } else { "light" }),
@@ -143,6 +146,16 @@ impl Display {
             s.spacing.window_margin = egui::Margin::same(8);
         });
     }
+}
+
+// egui keeps the interaction point for a final release on PointerGone.
+// Preserve that click target without painting or timing a stale hover.
+pub(crate) fn pointer_present(ui: &mut egui::Ui) -> bool {
+    let present = ui.ctx().pointer_hover_pos().is_some();
+    if !present && ui.ctx().pointer_interact_pos().is_some() {
+        ui.visuals_mut().widgets.hovered = ui.visuals().widgets.inactive;
+    }
+    present
 }
 
 pub fn fonts(ctx: &egui::Context) -> Result<()> {

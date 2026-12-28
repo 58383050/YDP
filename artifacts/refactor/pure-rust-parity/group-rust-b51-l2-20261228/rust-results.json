@@ -1,0 +1,131 @@
+{
+    "CapturedAt":  "2026-12-28T11:14:38.7673743Z",
+    "Mode":  "exact",
+    "ExitCode":  101,
+    "DurationMs":  121104,
+    "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b51-l2-20261228\\logs\\rust-test.stdout.log",
+    "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b51-l2-20261228\\logs\\rust-test.stderr.log",
+    "SuiteCountFromStderr":  4,
+    "SegmentCountFromStdout":  4,
+    "SuiteListMatches":  true,
+    "Suites":  [
+                   {
+                       "Suite":  "unittests src\\lib.rs",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\bin\\handoff-diff.rs",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\bin\\native-l0.rs",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\main.rs",
+                       "Status":  "FAILED",
+                       "Passed":  45,
+                       "Failed":  6,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  51,
+                       "DurationSec":  0.04,
+                       "FailedTests":  [
+                                           "gallery::manage::results::behavior::hover_only_freezes_one_remainder",
+                                           "gallery::manage::results::behavior::more::new_failure_below_fold_does_not_scroll_the_task_reader",
+                                           "gallery::manage::results::behavior::more::paused_hover_outlives_scroll_without_extending_siblings",
+                                           "gallery::manage::results::behavior::wheel_quiet_period_renews_without_resetting_clocks",
+                                           "gallery::manage::results::transitions::hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width",
+                                           "gallery::manage::sources::tests::actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors"
+                                       ]
+                   }
+               ],
+    "Totals":  {
+                   "Suites":  4,
+                   "Passed":  45,
+                   "Failed":  6,
+                   "Ignored":  0,
+                   "Measured":  0,
+                   "FilteredOut":  0,
+                   "Total":  51
+               },
+    "FailedSuiteCount":  1,
+    "Failures":  [
+                     {
+                         "Suite":  "unittests src\\main.rs",
+                         "Test":  "gallery::manage::results::behavior::hover_only_freezes_one_remainder",
+                         "PanicLocation":  "src\\gallery\\manage\\results\\behavior.rs:18:9",
+                         "Message":  "unexpected Owner 1已加入",
+                         "Detail":  "thread \u0027gallery::manage::results::behavior::hover_only_freezes_one_remainder\u0027 (45596) panicked at src\\gallery\\manage\\results\\behavior.rs:18:9:\nunexpected Owner 1已加入\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                     },
+                     {
+                         "Suite":  "unittests src\\main.rs",
+                         "Test":  "gallery::manage::results::behavior::more::new_failure_below_fold_does_not_scroll_the_task_reader",
+                         "PanicLocation":  "src\\gallery\\manage\\results\\behavior.rs:18:9",
+                         "Message":  "unexpected D · running",
+                         "Detail":  "thread \u0027gallery::manage::results::behavior::more::new_failure_below_fold_does_not_scroll_the_task_reader\u0027 (7500) panicked at src\\gallery\\manage\\results\\behavior.rs:18:9:\nunexpected D · running"
+                     },
+                     {
+                         "Suite":  "unittests src\\main.rs",
+                         "Test":  "gallery::manage::results::behavior::more::paused_hover_outlives_scroll_without_extending_siblings",
+                         "PanicLocation":  "src\\gallery\\manage\\results\\behavior.rs:18:9",
+                         "Message":  "unexpected Owner 3已加入",
+                         "Detail":  "thread \u0027gallery::manage::results::behavior::more::paused_hover_outlives_scroll_without_extending_siblings\u0027 (50360) panicked at src\\gallery\\manage\\results\\behavior.rs:18:9:\nunexpected Owner 3已加入"
+                     },
+                     {
+                         "Suite":  "unittests src\\main.rs",
+                         "Test":  "gallery::manage::results::behavior::wheel_quiet_period_renews_without_resetting_clocks",
+                         "PanicLocation":  "src\\gallery\\manage\\results\\behavior.rs:18:9",
+                         "Message":  "unexpected Owner 2已加入",
+                         "Detail":  "thread \u0027gallery::manage::results::behavior::wheel_quiet_period_renews_without_resetting_clocks\u0027 (8360) panicked at src\\gallery\\manage\\results\\behavior.rs:18:9:\nunexpected Owner 2已加入"
+                     },
+                     {
+                         "Suite":  "unittests src\\main.rs",
+                         "Test":  "gallery::manage::results::transitions::hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width",
+                         "PanicLocation":  "src\\gallery\\manage\\results\\transitions.rs:102:9",
+                         "Message":  "assertion `left == right` failed",
+                         "Detail":  "thread \u0027gallery::manage::results::transitions::hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width\u0027 (61012) panicked at src\\gallery\\manage\\results\\transitions.rs:102:9:\nassertion `left == right` failed\n  left: ([[8.0 157.1] - [558.0 175.1]], #01_01_01_03)\n right: ([[8.0 157.1] - [558.0 175.1]], #3A_3A_3A_F6)"
+                     },
+                     {
+                         "Suite":  "unittests src\\main.rs",
+                         "Test":  "gallery::manage::sources::tests::actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors",
+                         "PanicLocation":  "src\\gallery\\manage\\sources.rs:265:13",
+                         "Message":  "assertion `left == right` failed",
+                         "Detail":  "thread \u0027gallery::manage::sources::tests::actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors\u0027 (51240) panicked at src\\gallery\\manage\\sources.rs:265:13:\nassertion `left == right` failed\n  left: [([[8.0 8.0] - [36.0 32.0]], #DC_DC_DC_FF), ([[44.0 8.0] - [72.0 32.0]], #E6_E6_E6_FF)]\n right: [([[8.0 8.0] - [36.0 32.0]], #E6_E6_E6_FF), ([[44.0 8.0] - [72.0 32.0]], #E6_E6_E6_FF)]"
+                     }
+                 ],
+    "StderrFailedTargets":  [
+
+                            ]
+}

@@ -11,7 +11,7 @@ use std::{
 
 const MIGRATION: &str = include_str!("../../../src/server/db/migrations/065_similarity_matrix.sql");
 
-fn sibling(path: &Path, suffix: &str) -> PathBuf {
+pub(super) fn sibling(path: &Path, suffix: &str) -> PathBuf {
     let mut name = path.as_os_str().to_owned();
     name.push(suffix);
     name.into()
@@ -41,9 +41,18 @@ fn schema(db: &Connection, accepted: &[i32]) -> Result<i32> {
     Ok(version)
 }
 
-pub(super) fn exclusive(path: &Path, version: i32) -> Result<(Connection, File)> {
+pub(super) fn exclusive(path: &Path, version: i32, desktop: bool) -> Result<(Connection, File)> {
     let path = path.canonicalize()?;
     let lease = writer_lock(&path)?;
+    let clean = super::lifecycle::consume(&path)?;
+    if desktop && !clean {
+        // End the entire inspection session before changing the journal mode.
+        let db = existing(&path)?;
+        let result: String = db.query_row("PRAGMA quick_check", [], |row| row.get(0))?;
+        if result != "ok" {
+            return Err(format!("quick_check failed: {result}").into());
+        }
+    }
     let db = existing(&path)?;
     schema(&db, &[version])?;
     db.busy_timeout(Duration::from_secs(5))?;
@@ -54,9 +63,12 @@ pub(super) fn exclusive(path: &Path, version: i32) -> Result<(Connection, File)>
     db.execute_batch(
         "PRAGMA synchronous=NORMAL;
          PRAGMA foreign_keys=ON;
-         PRAGMA journal_size_limit=67108864;
          PRAGMA cache_size=-4096;",
     )?;
+    db.pragma_update(None, "journal_size_limit", super::lifecycle::WAL_TARGET as i64)?;
+    if desktop && !clean {
+        super::lifecycle::checkpoint(&path, false)?;
+    }
     Ok((db, lease))
 }
 
@@ -82,7 +94,7 @@ pub fn switch_library(selected: &Path, safety: &Path) -> Result<()> {
     super::inspect(&staged, None)?;
     let mut moved = Vec::new();
     let result = (|| -> Result<()> {
-        for suffix in ["-journal", "-shm", "-wal", ""] {
+        for suffix in [".clean", "-journal", "-shm", "-wal", ""] {
             let source = sibling(live, suffix);
             if source.try_exists()? {
                 let saved = safety.join(&source);
@@ -138,9 +150,9 @@ pub(super) fn pages(source: &Connection, out: &mut Connection) -> Result<()> {
 
 fn copy_pages(source: Connection, path: &Path, version: i32) -> Result<()> {
     let mut out = existing(path)?;
-    // This is a fresh, unpublished file. There are no old pages to recover.
-    // Keep the rollback journal off disk; publish still syncs the verified file.
-    out.execute_batch("PRAGMA journal_mode=MEMORY")?;
+    // Defer the fresh partial file's flush to publish(), after verification
+    // and before linking. The live source retains its durability settings.
+    out.execute_batch("PRAGMA journal_mode=MEMORY; PRAGMA synchronous=OFF")?;
     pages(&source, &mut out)?;
     drop(source);
     // Publish a self-contained file. No live -wal or -shm may be required.
@@ -232,7 +244,7 @@ pub(crate) fn upgrade(
     safety: &Path,
     first_slice: fn(&Connection) -> Result<bool>,
 ) -> Result<()> {
-    let (mut db, _lease) = exclusive(path, 64)?;
+    let (mut db, _lease) = exclusive(path, 64, false)?;
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
     snapshot(path, safety, &[64])?;
     tx.execute_batch(MIGRATION)?;

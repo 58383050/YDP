@@ -165,7 +165,6 @@ impl Snapshot {
         }
         let display = crate::theme::Display::read(&db)?;
         let filters = r275_lab::filters::Filters::read(&db)?;
-        let (sizes, blocked) = filters.install(&db)?;
         let policy = crate::catalog::Policy::read(&db)?;
         let mut artists = Vec::new();
         let mut names = db.prepare(
@@ -177,7 +176,50 @@ impl Snapshot {
             artists.push((id, policy.display_name(&db, id)?, selected));
         }
         let new_site = new_site::summaries(&db)?;
-        let boundary = if only.is_none() && display.strict {
+        let mut active=db.prepare(
+            "SELECT work_id,page_index,status FROM download_task WHERE status IN ('pending','running','failed')
+            UNION ALL SELECT work_id,0,'waiting' FROM download_deferred WHERE active=1 AND page_key=''")?;
+        let downloads = active
+            .query_map([], |r| Ok(((r.get(0)?, r.get(1)?), r.get(2)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        let converting = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM similarity_conversion)",
+            [],
+            |r| r.get(0),
+        )?;
+        let completed = completed_sequence(&db)?;
+        // The release query starts from artist_selection. Keep metadata fresh
+        // but avoid compiling the waterfall and cluster queries for an empty scope.
+        let (cards, pages) = if artists.iter().any(|&(id, _, selected)| {
+            selected && only.is_none_or(|v| v == id)
+        }) {
+            Self::load_pages(&db, only, display.strict, &filters, policy.image_order()?)?
+        } else {
+            Default::default()
+        };
+        Ok(Self {
+            completed,
+            new_site,
+            only,
+            cards,
+            downloads,
+            pages,
+            artists,
+            display,
+            converting,
+            filters,
+        })
+    }
+
+    fn load_pages(
+        db: &Connection,
+        only: Option<i64>,
+        strict: bool,
+        filters: &r275_lab::filters::Filters,
+        order: String,
+    ) -> Result<(std::collections::HashMap<CardId, Card>, Vec<Vec<CardId>>)> {
+        let (sizes, blocked) = filters.install(db)?;
+        let boundary = if only.is_none() && strict {
             boundary::STRICT
         } else {
             ""
@@ -229,14 +271,14 @@ impl Snapshot {
                  AND v.source=card.source AND v.source_pid=card.source_pid AND v.page_key IS card.page_key
                  AND (NOT ?3 OR card.original OR allowed_size(v.resolution)) ORDER BY v.id LIMIT 1),card.origin_url,
                  card.page_key,card.posted_at,card.image_count,card.qualified_new,card.is_anchor
-            FROM picked card
+            FROM picked card WHERE ?6 IS NULL OR card.source=?6
             ORDER BY card.posted_at IS NULL,card.posted_at,card.priority,
                 CAST(card.source_pid AS INTEGER),card.work_id,card.page_key IS NULL,
                 CAST(substr(card.page_key,2) AS INTEGER)",new_site::FIRST_SITE,new_site::UNREAD))?;
         let mut cards = std::collections::HashMap::new();
         let mut stream = Vec::new();
         for row in query.query_map(
-            rusqlite::params![display.strict, policy.image_order()?, sizes, blocked, only],
+            rusqlite::params![strict, order, sizes, blocked, only, filters.displayed_source],
             |r| {
                 let source: Option<String> = r.get(2)?;
                 let pid: Option<String> = r.get(3)?;
@@ -269,15 +311,9 @@ impl Snapshot {
             cards.insert(id, card);
             stream.push((id, date, membership));
         }
-        let mut active=db.prepare(
-            "SELECT work_id,page_index,status FROM download_task WHERE status IN ('pending','running','failed')
-            UNION ALL SELECT work_id,0,'waiting' FROM download_deferred WHERE active=1 AND page_key=''")?;
-        let downloads = active
-            .query_map([], |r| Ok(((r.get(0)?, r.get(1)?), r.get(2)?)))?
-            .collect::<rusqlite::Result<_>>()?;
         let mut pages: Vec<Vec<CardId>> = vec![];
         r275_lab::matrix::visit_publications(
-            &db,
+            db,
             stream.len(),
             |i| {
                 let (id, date, membership) = stream[i];
@@ -305,24 +341,7 @@ impl Snapshot {
                 }
             },
         )?;
-        let converting = db.query_row(
-            "SELECT EXISTS(SELECT 1 FROM similarity_conversion)",
-            [],
-            |r| r.get(0),
-        )?;
-        let completed = completed_sequence(&db)?;
-        Ok(Self {
-            completed,
-            new_site,
-            only,
-            cards,
-            downloads,
-            pages,
-            artists,
-            display,
-            converting,
-            filters,
-        })
+        Ok((cards, pages))
     }
 }
 

@@ -12,9 +12,18 @@ use std::{sync::mpsc, thread};
 pub struct Detail {
     pub id: CardId,
     pub tag_source: String,
-    pub tags: Vec<(String, Option<String>)>,
+    pub tags: Vec<(String, Option<String>, Option<&'static str>)>,
     pub artist: String,
     pub peers: Vec<CardId>,
+}
+
+// Parse the registered read-only glossary once, on the inspection worker.
+// Deliver original text and translation together so a live selection never reflows.
+fn translation(tag:&str)->Option<&'static str> {
+    static TERMS:std::sync::LazyLock<std::collections::HashMap<String,String>>=
+        std::sync::LazyLock::new(||serde_json::from_str(include_str!("../../src/server/tag-cn.json"))
+            .unwrap_or_default());
+    TERMS.get(tag).map(String::as_str).filter(|s|*s!=tag)
 }
 
 fn detail(connection: &mut rusqlite::Connection, card: CardId) -> Result<Detail> {
@@ -41,8 +50,9 @@ fn detail(connection: &mut rusqlite::Connection, card: CardId) -> Result<Detail>
         JOIN json_each(CASE WHEN json_valid(m.tags_json) THEN coalesce(json_extract(m.tags_json,'$.tags'),m.tags_json) END) t
         WHERE m.work_id=? AND t.type='text' AND length(t.value)>0
         AND NOT EXISTS (SELECT 1 FROM json_each(m.tags_json,'$.types') category
-            WHERE category.key=t.value AND category.value='general')")?;
-    for row in query.query_map([id], |r| {
+            WHERE category.key=t.value AND (category.value='general'
+                OR (m.meta_source='D' AND category.value='artist' AND ?2)))")?;
+    for row in query.query_map((id,!names.is_empty()), |r| {
         Ok((
             r.get::<_, String>(0)?,
             r.get::<_, Option<String>>(1)?,
@@ -51,7 +61,9 @@ fn detail(connection: &mut rusqlite::Connection, card: CardId) -> Result<Detail>
     })? {
         let (tag, site, domain) = row?;
         let href = tag_url(site.as_deref(), domain.as_deref(), &tag);
-        tags.push((tag, href));
+        if site.as_deref()==Some("D") && names.contains(&tag) {continue;}
+        let chinese=translation(&tag);
+        tags.push((tag, href, chinese));
     }
     Ok(Detail {
         id: card,
@@ -159,13 +171,13 @@ fn serve(
         Request::Bookmark(key, work) => {
             shared.submit(true, move |db| {
                 if let Some(work) = work {
-                    db.execute(
+                    db.prepare_cached(
                         "INSERT INTO ui_pref(key,value) VALUES(?,?)
-                         ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                        (key, work.to_string()),
-                    )?;
+                         ON CONFLICT(key) DO UPDATE SET value=excluded.value
+                         WHERE ui_pref.value IS NOT excluded.value",
+                    )?.execute((key, work.to_string()))?;
                 } else {
-                    db.execute("DELETE FROM ui_pref WHERE key=?", [key])?;
+                    db.prepare_cached("DELETE FROM ui_pref WHERE key=?")?.execute([key])?;
                 }
                 Ok(())
             })?.recv()??;

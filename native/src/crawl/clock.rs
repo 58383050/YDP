@@ -63,17 +63,26 @@ impl Clock {
             self.faults = 0;
         }
         if code == "http_429" {
-            let until = after
-                .and_then(|v| deadline(v.trim(), at))
-                .filter(|t| *t > at)
-                .unwrap_or_else(|| at.saturating_add(60000));
+            let until = retry_at(after, at, 429);
             self.cool = self.cool.max(until);
         }
     }
 }
 
+pub(crate) fn retry_at(after: Option<&str>, at: i64, status: u16) -> i64 {
+    after.and_then(|v| deadline(v.trim(), at)).filter(|t| *t > at)
+        .unwrap_or_else(|| at.saturating_add(if status == 429 { 60000 } else { 0 }))
+}
+
+pub(crate) fn observe_limit(lane: &str, response: &reqwest::blocking::Response) {
+    if response.status().as_u16() == 429 {
+        let after = response.headers().get("retry-after").and_then(|h| h.to_str().ok());
+        cooldown(lane, retry_at(after, super::now(), 429));
+    }
+}
+
 // Retry-After accepts delta-seconds and IMF-fixdate in UTC.
-pub(crate) fn deadline(raw: &str, at: i64) -> Option<i64> {
+fn deadline(raw: &str, at: i64) -> Option<i64> {
     if raw.bytes().all(|b| b.is_ascii_digit()) {
         return Some(at.saturating_add(raw.parse::<i64>().ok()?.saturating_mul(1000)));
     }
@@ -140,17 +149,83 @@ static PERMITS: std::sync::LazyLock<std::sync::Mutex<HashMap<String, i64>>> =
     std::sync::LazyLock::new(Default::default);
 
 pub(crate) fn try_admit(lane: &str, spacing: i64) -> std::result::Result<(), i64> {
+    reserve([((), lane.to_owned())], spacing)
+}
+
+// Select and reserve under one lock so simultaneous downloads cannot all
+// observe the same Pixiv image lane as idle. Explicit catalog routes pass one.
+pub(crate) fn reserve<T>(
+    routes: impl IntoIterator<Item = (T, String)>, spacing: i64,
+) -> std::result::Result<T, i64> {
     let mut map = PERMITS.lock().unwrap();
-    let due = map.entry(lane.into()).or_default();
+    let (route, lane) = routes.into_iter()
+        .min_by_key(|(_, key)| map.get(key).copied().unwrap_or_default())
+        .expect("validated nonempty route set");
+    let due = map.entry(lane).or_default();
     let now = super::now();
     if *due > now {
         return Err(*due);
     }
     *due = now + spacing;
-    Ok(())
+    Ok(route)
 }
 pub(crate) fn cooldown(lane: &str, until: i64) {
     let mut map = PERMITS.lock().unwrap();
     let due = map.entry(lane.into()).or_default();
     *due = (*due).max(until);
+}
+
+// @state-holder Per-writer high-water mark, advanced even when the tail
+// contains no requests. Cache event IDs only. The event remains authoritative.
+pub(super) fn advance(db: &rusqlite::Connection, ceiling: Option<i64>) -> Result<Option<i64>> {
+    db.execute_batch("CREATE TEMP TABLE IF NOT EXISTS catalog_tail(
+        singleton INTEGER PRIMARY KEY, last_id INTEGER NOT NULL);
+        CREATE TEMP TABLE IF NOT EXISTS catalog_latest(
+        lane TEXT PRIMARY KEY, event_id INTEGER NOT NULL)")?;
+    let (cursor, end): (i64, i64) = db.query_row(
+        "SELECT coalesce((SELECT last_id FROM catalog_tail WHERE singleton=1),0),
+            coalesce((SELECT max(id) FROM crawl_task_event),0)", [],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
+    if ceiling.is_some_and(|limit| cursor >= limit) && cursor <= end {
+        return Ok(None);
+    }
+    let end = ceiling.unwrap_or(end).min(end);
+    if end != cursor {
+        let begin = if end < cursor {
+            db.execute("DELETE FROM catalog_latest", [])?;
+            0
+        } else {
+            cursor
+        };
+        let page: Option<i64> = db.query_row(
+            "SELECT max(id) FROM (SELECT id FROM crawl_task_event
+             WHERE id>? AND id<=? ORDER BY id LIMIT 1024)", [begin,end], |r| r.get(0),
+        )?;
+        let page = page.unwrap_or(end);
+        db.execute(
+            "INSERT INTO catalog_latest(lane,event_id)
+             SELECT json_extract(detail_json,'$.lane'),max(id) FROM crawl_task_event
+             WHERE id>? AND id<=? AND kind='native_http'
+             AND json_type(detail_json,'$.lane')='text' GROUP BY 1
+             ON CONFLICT(lane) DO UPDATE SET event_id=excluded.event_id",
+            [begin,page],
+        )?;
+        db.execute("INSERT OR REPLACE INTO catalog_tail VALUES(1,?)", [page])?;
+        return Ok((page < end).then_some(end));
+    }
+    Ok(None)
+}
+
+pub(super) fn restore_lane(db: &rusqlite::Connection, lane: &str) -> Result<Clock> {
+    use rusqlite::OptionalExtension;
+    let raw: Option<String> = db.query_row(
+        "SELECT e.detail_json FROM catalog_latest l JOIN crawl_task_event e ON e.id=l.event_id
+         WHERE l.lane=? AND e.kind='native_http' AND json_extract(e.detail_json,'$.lane')=l.lane",
+        [lane], |r| r.get(0),
+    ).optional()?;
+    match raw {
+        Some(raw) => Ok(Clock::restore(&serde_json::from_str::<Value>(&raw)?["clock"])),
+        None => Ok(Clock::default()),
+    }
 }

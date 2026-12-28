@@ -1,0 +1,1734 @@
+{
+    "capturedAt":  "2026-12-28T11:29:21.6435557Z",
+    "root":  "D:\\tmp\\r275-l2-runner\\native",
+    "checked":  344,
+    "limitBytes":  20000,
+    "overLimitCount":  0,
+    "overLimit":  [
+
+                  ],
+    "maxPath":  "native/src/gallery/manage.rs",
+    "maxBytes":  19968,
+    "files":  [
+                  {
+                      "path":  "native/examples/capture/mod.rs",
+                      "bytes":  4759,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/examples/observe.rs",
+                      "bytes":  8465,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/bin/handoff-diff.rs",
+                      "bytes":  2399,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/bin/native-l0.rs",
+                      "bytes":  5724,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/cache.rs",
+                      "bytes":  9553,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/catalog.rs",
+                      "bytes":  7277,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/crawl.rs",
+                      "bytes":  13039,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/crawl/clock.rs",
+                      "bytes":  8691,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/crawl/feeds.rs",
+                      "bytes":  18003,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/crawl/feeds/galleries.rs",
+                      "bytes":  8308,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/crawl/feeds/social.rs",
+                      "bytes":  6613,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/crawl/pool.rs",
+                      "bytes":  1315,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/crawl/protocol.rs",
+                      "bytes":  9552,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/crawl/store.rs",
+                      "bytes":  16641,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/desktop.rs",
+                      "bytes":  5789,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/dib.rs",
+                      "bytes":  3310,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/download.rs",
+                      "bytes":  8689,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/download/files.rs",
+                      "bytes":  12565,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/download/folders.rs",
+                      "bytes":  3642,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/download/naming.rs",
+                      "bytes":  8334,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/download/pending.rs",
+                      "bytes":  5557,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/download/queue.rs",
+                      "bytes":  17152,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/download/route.rs",
+                      "bytes":  4396,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/download/transfer.rs",
+                      "bytes":  7149,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/filters.rs",
+                      "bytes":  4713,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery.rs",
+                      "bytes":  19509,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/card.rs",
+                      "bytes":  11328,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/hotkeys.rs",
+                      "bytes":  7325,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/icons.rs",
+                      "bytes":  4864,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage.rs",
+                      "bytes":  19968,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/accounts.rs",
+                      "bytes":  10199,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/artists.rs",
+                      "bytes":  16260,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/catalog.rs",
+                      "bytes":  11005,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/drawer.rs",
+                      "bytes":  13008,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/filters.rs",
+                      "bytes":  4024,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/library.rs",
+                      "bytes":  8575,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/marker.rs",
+                      "bytes":  1492,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/results.rs",
+                      "bytes":  10872,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/results/arrivals.rs",
+                      "bytes":  8061,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/results/behavior.rs",
+                      "bytes":  19186,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/results/behavior/more.rs",
+                      "bytes":  7395,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/results/overview.rs",
+                      "bytes":  2836,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/results/tasks.rs",
+                      "bytes":  18588,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/results/transitions.rs",
+                      "bytes":  7065,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/reveal.rs",
+                      "bytes":  2168,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/settings.rs",
+                      "bytes":  9706,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/sources.rs",
+                      "bytes":  10526,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/manage/task_detail.rs",
+                      "bytes":  10893,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/navigation.rs",
+                      "bytes":  17597,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/navigation/shortcuts_strip.rs",
+                      "bytes":  5999,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/notices.rs",
+                      "bytes":  15779,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/preferences.rs",
+                      "bytes":  4113,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/preview.rs",
+                      "bytes":  13085,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/gallery/replay.rs",
+                      "bytes":  18706,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/identities.rs",
+                      "bytes":  8065,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/interaction.rs",
+                      "bytes":  13140,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/interaction/hd.rs",
+                      "bytes":  6768,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/lib.rs",
+                      "bytes":  4225,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/login.rs",
+                      "bytes":  6960,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/login/bilibili.rs",
+                      "bytes":  5930,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/login/window.rs",
+                      "bytes":  6295,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/main.rs",
+                      "bytes":  3130,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/matrix.rs",
+                      "bytes":  7373,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/matrix/admit.rs",
+                      "bytes":  11098,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/matrix/clusters.rs",
+                      "bytes":  12641,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/matrix/dedup.rs",
+                      "bytes":  6447,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/matrix/fingerprint.rs",
+                      "bytes":  5872,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/matrix/round.rs",
+                      "bytes":  8802,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/matrix/strong.rs",
+                      "bytes":  7757,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/matrix/tile.rs",
+                      "bytes":  4671,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/matrix/view.rs",
+                      "bytes":  8133,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/matrix/write.rs",
+                      "bytes":  11471,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/media.rs",
+                      "bytes":  6359,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/present.rs",
+                      "bytes":  3842,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/raster.rs",
+                      "bytes":  11796,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/review.rs",
+                      "bytes":  6200,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/review/attribution.rs",
+                      "bytes":  7197,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/review/feed.rs",
+                      "bytes":  12893,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/review/files.rs",
+                      "bytes":  6892,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/review/health.rs",
+                      "bytes":  11728,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/review/marker.rs",
+                      "bytes":  6328,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/review/misc.rs",
+                      "bytes":  8979,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/review/moderation.rs",
+                      "bytes":  12478,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/review/protocol.rs",
+                      "bytes":  5571,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/review/search.rs",
+                      "bytes":  8571,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/runtime.rs",
+                      "bytes":  3516,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/sample.rs",
+                      "bytes":  15906,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/sample/boundary.rs",
+                      "bytes":  2016,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/sample/new_site.rs",
+                      "bytes":  3614,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/simulation.rs",
+                      "bytes":  2088,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage.rs",
+                      "bytes":  11708,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/credentials.rs",
+                      "bytes":  6506,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/daily.rs",
+                      "bytes":  2978,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/full.rs",
+                      "bytes":  10229,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/gallery.rs",
+                      "bytes":  10236,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/inspect.rs",
+                      "bytes":  3553,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/lifecycle.rs",
+                      "bytes":  3148,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/listener.rs",
+                      "bytes":  3037,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/merge.rs",
+                      "bytes":  8371,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/package.rs",
+                      "bytes":  8758,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/pixiv.rs",
+                      "bytes":  10520,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/records.rs",
+                      "bytes":  11095,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/relations.rs",
+                      "bytes":  8056,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/schema.rs",
+                      "bytes":  7661,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/snapshot.rs",
+                      "bytes":  9164,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/storage/worker.rs",
+                      "bytes":  3630,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/surface.rs",
+                      "bytes":  10479,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/theme.rs",
+                      "bytes":  7797,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/vault.rs",
+                      "bytes":  4245,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/waterfall.rs",
+                      "bytes":  5212,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/src/windows.rs",
+                      "bytes":  6277,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/archive/mod.rs",
+                      "bytes":  10729,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/archive/site_names.rs",
+                      "bytes":  2400,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/archive/tag_names.rs",
+                      "bytes":  2432,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/authorization.rs",
+                      "bytes":  5295,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/b45.rs",
+                      "bytes":  2133,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/b45/archive.rs",
+                      "bytes":  4843,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/b45/monitor.rs",
+                      "bytes":  10476,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/b45/network.rs",
+                      "bytes":  13041,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/b45/panel.rs",
+                      "bytes":  8841,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/b45/reader.rs",
+                      "bytes":  5974,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/b45/storage.rs",
+                      "bytes":  9261,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/b49_dashboard.rs",
+                      "bytes":  7913,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/combined.rs",
+                      "bytes":  8518,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/account_signals.rs",
+                      "bytes":  5087,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/accounts.rs",
+                      "bytes":  6789,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/album_blocks.rs",
+                      "bytes":  3559,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/album_sources.rs",
+                      "bytes":  12182,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/albums.rs",
+                      "bytes":  12735,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/append.rs",
+                      "bytes":  3961,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/arrival_pages.rs",
+                      "bytes":  3360,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/arrivals.rs",
+                      "bytes":  6818,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/artist_boundaries.rs",
+                      "bytes":  9330,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/artists.rs",
+                      "bytes":  7809,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/attribution.rs",
+                      "bytes":  10439,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/backup.rs",
+                      "bytes":  7925,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/barrier.rs",
+                      "bytes":  8126,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/binding_scope.rs",
+                      "bytes":  7193,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/block_pages.rs",
+                      "bytes":  4534,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/blocklist.rs",
+                      "bytes":  4281,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog.rs",
+                      "bytes":  18771,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/admissions.rs",
+                      "bytes":  16948,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/batch_evidence.rs",
+                      "bytes":  7519,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/checkpoints.rs",
+                      "bytes":  6174,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/endpoints.rs",
+                      "bytes":  12713,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/observation.rs",
+                      "bytes":  8093,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/ownership.rs",
+                      "bytes":  7264,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/paged_history.rs",
+                      "bytes":  4205,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/participants.rs",
+                      "bytes":  11840,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/pid_receipts.rs",
+                      "bytes":  6454,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/proxy_routes.rs",
+                      "bytes":  11262,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/receipts.rs",
+                      "bytes":  2066,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog/snapshots.rs",
+                      "bytes":  8193,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/catalog_restart.rs",
+                      "bytes":  10941,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/chronology.rs",
+                      "bytes":  7749,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/clipboard.rs",
+                      "bytes":  3259,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/closure.rs",
+                      "bytes":  7445,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/columns.rs",
+                      "bytes":  5570,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/composition.rs",
+                      "bytes":  2493,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/continuations.rs",
+                      "bytes":  9816,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/decisions.rs",
+                      "bytes":  8438,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/diagnostics.rs",
+                      "bytes":  7952,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions.rs",
+                      "bytes":  6754,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/combined.rs",
+                      "bytes":  9794,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/editor.rs",
+                      "bytes":  5485,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/measurements.rs",
+                      "bytes":  4064,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/nested.rs",
+                      "bytes":  2302,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/pages.rs",
+                      "bytes":  4208,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/predicates.rs",
+                      "bytes":  3351,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/dimensions/reflow.rs",
+                      "bytes":  2838,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/display.rs",
+                      "bytes":  3147,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/dpy.rs",
+                      "bytes":  9159,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/failure_groups.rs",
+                      "bytes":  3609,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/fault_history.rs",
+                      "bytes":  7334,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/feed.rs",
+                      "bytes":  10801,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/filtered_counts.rs",
+                      "bytes":  5339,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/focus.rs",
+                      "bytes":  8060,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/folding.rs",
+                      "bytes":  6790,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/foreground_catalog.rs",
+                      "bytes":  18075,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/fresh_filter.rs",
+                      "bytes":  5273,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/frozen_views.rs",
+                      "bytes":  4182,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/gestures.rs",
+                      "bytes":  4940,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/grant_scope.rs",
+                      "bytes":  7258,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/groups.rs",
+                      "bytes":  5771,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/hd.rs",
+                      "bytes":  9393,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/hotkeys.rs",
+                      "bytes":  3771,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/hotkeys/persisted.rs",
+                      "bytes":  5510,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/hotkeys/preview.rs",
+                      "bytes":  4277,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/identity.rs",
+                      "bytes":  19828,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/identity/occupied.rs",
+                      "bytes":  1626,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/identity/split_ownership.rs",
+                      "bytes":  1776,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/import_selection.rs",
+                      "bytes":  5429,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inflight.rs",
+                      "bytes":  7272,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory.rs",
+                      "bytes":  8460,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/adjudication.rs",
+                      "bytes":  5676,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/archives.rs",
+                      "bytes":  4650,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/artist_scope.rs",
+                      "bytes":  6830,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/authorization.rs",
+                      "bytes":  3711,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/browsing.rs",
+                      "bytes":  9102,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/controls.rs",
+                      "bytes":  9286,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/dashboard.rs",
+                      "bytes":  10596,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/directory.rs",
+                      "bytes":  4648,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/incident.rs",
+                      "bytes":  8322,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/inspection.rs",
+                      "bytes":  4788,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/login_switch.rs",
+                      "bytes":  2913,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/operations.rs",
+                      "bytes":  9868,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/original_files.rs",
+                      "bytes":  7242,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/ownership.rs",
+                      "bytes":  15062,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/preferences.rs",
+                      "bytes":  5648,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/reading.rs",
+                      "bytes":  12465,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/selected_task.rs",
+                      "bytes":  9158,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/separation.rs",
+                      "bytes":  9886,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/surface_boundaries.rs",
+                      "bytes":  8890,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/targeting.rs",
+                      "bytes":  7031,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/task_history.rs",
+                      "bytes":  6170,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/inventory/toolbar.rs",
+                      "bytes":  3829,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/issue_boundaries.rs",
+                      "bytes":  6183,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/issue_counts.rs",
+                      "bytes":  6892,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/layout.rs",
+                      "bytes":  9896,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/library_copy.rs",
+                      "bytes":  6881,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/links.rs",
+                      "bytes":  5314,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/live_search.rs",
+                      "bytes":  4344,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/live_view.rs",
+                      "bytes":  7829,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/local_image.rs",
+                      "bytes":  6308,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/login_formats.rs",
+                      "bytes":  4220,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/lookup.rs",
+                      "bytes":  6046,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/marker_actions.rs",
+                      "bytes":  10720,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/marker_events.rs",
+                      "bytes":  5449,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/mixed_arrivals.rs",
+                      "bytes":  2219,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/mod.rs",
+                      "bytes":  3142,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/notices.rs",
+                      "bytes":  5831,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/packages.rs",
+                      "bytes":  10358,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/page_input.rs",
+                      "bytes":  3202,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/paging.rs",
+                      "bytes":  4764,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/panel_reset.rs",
+                      "bytes":  5719,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/placement.rs",
+                      "bytes":  7979,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/platform_boundaries.rs",
+                      "bytes":  4017,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/portable_snapshots.rs",
+                      "bytes":  6043,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/post_owners.rs",
+                      "bytes":  5102,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/preview.rs",
+                      "bytes":  4752,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/preview_lifetime.rs",
+                      "bytes":  7085,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/priority_boundaries.rs",
+                      "bytes":  9823,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/progress.rs",
+                      "bytes":  7794,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/range_selection.rs",
+                      "bytes":  6655,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/reader.rs",
+                      "bytes":  9482,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/receipts.rs",
+                      "bytes":  5873,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/recovery.rs",
+                      "bytes":  4826,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/reminders.rs",
+                      "bytes":  5794,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/remote_boundary.rs",
+                      "bytes":  6073,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/restored_reader.rs",
+                      "bytes":  4585,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/reviews.rs",
+                      "bytes":  6475,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/revoke.rs",
+                      "bytes":  4130,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/roster.rs",
+                      "bytes":  9275,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/route_limits.rs",
+                      "bytes":  10322,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/scheduler_hold.rs",
+                      "bytes":  6180,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/scope_changes.rs",
+                      "bytes":  6318,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/seeking.rs",
+                      "bytes":  7187,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/selection.rs",
+                      "bytes":  7343,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/settings.rs",
+                      "bytes":  7080,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/shell_state.rs",
+                      "bytes":  3519,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/similarity.rs",
+                      "bytes":  13075,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/source_integrity.rs",
+                      "bytes":  8698,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/sources.rs",
+                      "bytes":  11899,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/stale_grants.rs",
+                      "bytes":  3536,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/startup_switch.rs",
+                      "bytes":  4359,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/sustained.rs",
+                      "bytes":  4581,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/switch_wal.rs",
+                      "bytes":  4724,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/task_history.rs",
+                      "bytes":  7279,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/transfer.rs",
+                      "bytes":  3577,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/transport.rs",
+                      "bytes":  2501,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/version_choice.rs",
+                      "bytes":  3784,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/viewer.rs",
+                      "bytes":  7577,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/contracts/watermark.rs",
+                      "bytes":  5248,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/crawl.rs",
+                      "bytes":  15543,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/crawl_catalog.rs",
+                      "bytes":  19566,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/desktop.rs",
+                      "bytes":  6776,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/desktop_fixture/mod.rs",
+                      "bytes":  765,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/diagnostics.rs",
+                      "bytes":  3593,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/diagnostics/database_lifecycle.rs",
+                      "bytes":  5137,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/diagnostics/failed_account_progress.rs",
+                      "bytes":  849,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/diagnostics/gallery_health_recovery.rs",
+                      "bytes":  2825,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/diagnostics/panel_snapshot_refresh.rs",
+                      "bytes":  1136,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/diagnostics/pixiv_exit_recovery.rs",
+                      "bytes":  3049,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/diagnostics/rescan_recovery_priority.rs",
+                      "bytes":  1081,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/diagnostics/startup_maintenance_fairness.rs",
+                      "bytes":  1457,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/download.rs",
+                      "bytes":  19768,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/artists.rs",
+                      "bytes":  10260,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/attribution.rs",
+                      "bytes":  5630,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/b42_3.rs",
+                      "bytes":  825,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/b42_4.rs",
+                      "bytes":  8309,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/controls.rs",
+                      "bytes":  16963,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/covers.rs",
+                      "bytes":  7806,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/dashboard.rs",
+                      "bytes":  7792,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/gallery.rs",
+                      "bytes":  10659,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/governance.rs",
+                      "bytes":  5835,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/health.rs",
+                      "bytes":  16615,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/mod.rs",
+                      "bytes":  5737,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/pending.rs",
+                      "bytes":  4301,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/portability.rs",
+                      "bytes":  12069,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/effective/rulings.rs",
+                      "bytes":  14679,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/gallery.rs",
+                      "bytes":  13763,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/gate.rs",
+                      "bytes":  1462,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/handoff/mod.rs",
+                      "bytes":  3485,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/interrupted/mod.rs",
+                      "bytes":  5700,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/interrupted/recovery.rs",
+                      "bytes":  6042,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/latency.rs",
+                      "bytes":  8265,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/ledger.rs",
+                      "bytes":  17492,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/ledger/arrivals.rs",
+                      "bytes":  6888,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/ledger/dashboard.rs",
+                      "bytes":  4991,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/ledger/handoff_diff.rs",
+                      "bytes":  4736,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/ledger/reader.rs",
+                      "bytes":  5840,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/ledger/surfaces.rs",
+                      "bytes":  11645,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/login.rs",
+                      "bytes":  5782,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/loopback/mod.rs",
+                      "bytes":  591,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/matrix.rs",
+                      "bytes":  12437,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/notice_rules/b42_0.rs",
+                      "bytes":  11402,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/notice_rules/mod.rs",
+                      "bytes":  17255,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/originals/mod.rs",
+                      "bytes":  10622,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/pairs_pixels.rs",
+                      "bytes":  3709,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/pairs_pixels/decoding.rs",
+                      "bytes":  4845,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/pairs_pixels/reencoding.rs",
+                      "bytes":  3692,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/pairs_round.rs",
+                      "bytes":  17534,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/pairs_round/history.rs",
+                      "bytes":  10716,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/pairs_round/recovery.rs",
+                      "bytes":  3651,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/parity.rs",
+                      "bytes":  218,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/portability/mod.rs",
+                      "bytes":  6591,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/projection.rs",
+                      "bytes":  5582,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/receipts/mod.rs",
+                      "bytes":  10068,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/reconciliation/mod.rs",
+                      "bytes":  15511,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/result_rules/b42_2.rs",
+                      "bytes":  11378,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/result_rules/mod.rs",
+                      "bytes":  14345,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/result_rules/paging.rs",
+                      "bytes":  5341,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/reverse_search/handoff.rs",
+                      "bytes":  6371,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/reverse_search/mod.rs",
+                      "bytes":  4053,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/reverse_search/resume.rs",
+                      "bytes":  9387,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/review.rs",
+                      "bytes":  10765,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/review_misc.rs",
+                      "bytes":  12477,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/scale.rs",
+                      "bytes":  3607,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/static_formats.rs",
+                      "bytes":  7804,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/storage.rs",
+                      "bytes":  16100,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/storage_full.rs",
+                      "bytes":  11222,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/storage_package.rs",
+                      "bytes":  19093,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/task_rules/b42_1.rs",
+                      "bytes":  12922,
+                      "overLimit":  false
+                  },
+                  {
+                      "path":  "native/tests/task_rules/mod.rs",
+                      "bytes":  9284,
+                      "overLimit":  false
+                  }
+              ]
+}

@@ -1,4 +1,4 @@
-use super::{Connection, Result, Value, Writer, commit, json, now, rows};
+use super::{attribution, Connection, Result, Value, Writer, commit, json, now, rows};
 use rusqlite::{OptionalExtension, params};
 
 pub(super) fn pending(db: &Connection) -> Result<Vec<Value>> {
@@ -28,6 +28,8 @@ pub(super) fn decide(db: &Connection, id: i64, action: &str, mut payload: Value)
         "reject" => "reject",
         "confirm" => {
             match kind.as_str() {
+                "source_link" => attribution::link(db,&key,&evidence,&payload,&mut before)?,
+                "society_tag_conflict" => attribution::society(db,&key,&evidence,&payload,&mut before)?,
                 "source_conflict" if !evidence.is_empty() => {}
                 "work_owner_pending" | "work_coop" => {
                     if kind == "work_owner_pending"
@@ -41,33 +43,11 @@ pub(super) fn decide(db: &Connection, id: i64, action: &str, mut payload: Value)
                         return Err("missing source evidence".into());
                     }
                     let pid = key.parse::<i64>()?;
-                    if pid <= 0
-                        || db.query_row(
-                            "SELECT EXISTS(SELECT 1 FROM review_item
-                        WHERE kind='source_conflict' AND subject_key=? AND status='open')",
-                            [pid.to_string()],
-                            |r| r.get::<_, bool>(0),
-                        )?
-                    {
-                        return Err("ownership blocked".into());
-                    }
+                    attribution::allowed(db,pid)?;
                     let artist = payload["mainArtistId"]
                         .as_i64()
                         .ok_or("mainArtistId required")?;
-                    let previous = rows(
-                        db,
-                        "SELECT json_object('pid',pid,'yid',yid,
-                        'mainArtistId',main_artist_id,'archiveSocietyId',archive_society_id,
-                        'pLinkState',p_link_state) FROM work_attribution WHERE pid=?",
-                        [pid],
-                    )?;
-                    let members = rows(
-                        db,
-                        "SELECT json(artist_id) FROM work_participant WHERE pid=?",
-                        [pid],
-                    )?;
-                    before["ownership"] =
-                        json!([{"pid":pid,"attribution":previous.first(),"participants":members}]);
+                    before["ownership"]=attribution::capture(db,&[pid])?;
                     let mut participants = match payload.get("participants") {
                         None => vec![],
                         Some(v) => serde_json::from_value::<Vec<i64>>(v.clone())?,
@@ -98,11 +78,18 @@ pub(super) fn decide(db: &Connection, id: i64, action: &str, mut payload: Value)
         "UPDATE review_item SET status=? WHERE id=?",
         params![status, id],
     )?;
+    let reversible=before.get("ownership").is_some();
+    if reversible {
+        before["appliedOwnership"]=attribution::current(db,&before)?;
+    }
     payload["operator"] = json!("local");
     db.execute("INSERT INTO review_decision(item_id,verdict,payload,\"before\",supersedes)
         VALUES(?1,?2,?3,?4,(SELECT max(id) FROM review_decision WHERE item_id=?1 AND status='applied'))",
         params![id,verdict,payload.to_string(),before.to_string()])?;
-    Ok(json!({"id":id,"decisionId":db.last_insert_rowid(),"status":status,"verdict":verdict}))
+    let decision=db.last_insert_rowid();
+    let mut receipt=json!({"id":id,"decisionId":decision,"status":status,"verdict":verdict});
+    if reversible { receipt["undo"]=json!(["review","undo",decision.to_string()]); }
+    Ok(receipt)
 }
 
 fn decision(action: &str) -> Result<bool> {
@@ -147,7 +134,7 @@ pub(super) fn archive(writer: &Writer, id: i64, action: &str) -> Result<Value> {
 pub(super) fn binding(writer: &Writer, id: i64, action: &str) -> Result<Value> {
     let split = action == "split";
     let confirm = !split && decision(action)?;
-    commit(writer, move |db| {
+    let mut receipt = commit(writer, move |db| {
         let status = if confirm { "confirmed" } else { "denied" };
         let (artist, site, uid): (i64, String, String) = db.query_row(
             "UPDATE binding_candidate SET status=? WHERE id=? AND status='pending'
@@ -220,8 +207,21 @@ pub(super) fn binding(writer: &Writer, id: i64, action: &str) -> Result<Value> {
                 if split { "split" } else { status }
             ],
         )?;
-        Ok(json!({"id":id,"status":status,"accountId":account,"artistId":owner}))
-    })
+        let mut receipt = json!({"id":id,"status":status,"accountId":account,"artistId":owner});
+        if let Some(artist) = owner {
+            receipt["displayName"] = json!(crate::catalog::Policy::read(db)?.display_name(db,artist)?);
+        }
+        Ok(receipt)
+    })?;
+    if split {
+        let artist = receipt["artistId"].as_i64().ok_or("missing artist")?;
+        let name = receipt["displayName"].as_str().ok_or("missing name")?;
+        match crate::download::folders::create(writer, artist, name) {
+            Ok(folder) => receipt["folder"] = json!(folder),
+            Err(error) => receipt["folderWarning"] = json!(format!("身份已保存，目录未创建 {error}")),
+        }
+    }
+    Ok(receipt)
 }
 
 fn missing(db: &Connection, artist: i64) -> Result<Vec<String>> {

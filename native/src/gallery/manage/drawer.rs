@@ -5,7 +5,7 @@ use egui::{Align2, Frame, ScrollArea};
 #[derive(Default)]
 pub(super) struct State {
     shown: Option<Panel>,
-    loaded: bool,
+    pub(super) loaded: bool,
     parent: Option<Panel>,
     entered: bool,
     leave: Option<Instant>,
@@ -13,6 +13,9 @@ pub(super) struct State {
 
 pub(in crate::gallery) fn dismiss(g: &mut Gallery, ctx: &egui::Context) {
     let m = &mut g.management;
+    if g.bar.panel == Some(Panel::Artists) && m.sources.take().is_some() {
+        return;
+    }
     if g.bar.panel == Some(Panel::Accounts) && m.accounts.cancel_remove() {
         return;
     }
@@ -44,7 +47,7 @@ fn load(g: &mut Gallery, ctx: &egui::Context, panel: Panel) {
                     .iter()
                     .map(|(id, name, _)| (*id, name.clone()))
                     .collect();
-                m.job = Some(thread::spawn(move || artists::index(names)));
+                m.job = Some(thread::spawn(move || sources::load(names)));
                 return;
             }
             Panel::Accounts => vec!["accounts".into()],
@@ -185,6 +188,7 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
         }
         return Ok(());
     };
+    let source_modal = panel == Panel::Artists && m.sources.is_some();
     let opening = m.drawer.shown != Some(panel);
     if opening {
         if m.drawer.shown == Some(Panel::Settings) && panel == Panel::Accounts {
@@ -199,7 +203,8 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
         m.review_panel = None;
         if panel == Panel::Crawl {
             m.catalog.tab = usize::from(!m.target.task.is_null() || m.drawer.parent == Some(Panel::Notices));
-            m.catalog.group = None;
+            m.catalog.details = Default::default();
+            m.catalog.hide_tabs=false;
             m.next = None;
         }
         m.results.leave();
@@ -230,6 +235,7 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
     let width = match panel {
         Panel::Artists => screen.width() * 0.5,
         Panel::Settings => 400.,
+        Panel::Crawl if g.management.catalog.tab==1 => (screen.width()*0.75).clamp(500.,1200.),
         Panel::Accounts => 680.,
         Panel::Exit => 360.,
         _ => 500.,
@@ -281,10 +287,13 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
                         ui.label("处理中…");
                     }
                     let contents: fn(&mut Gallery, &mut egui::Ui) = match panel {
-                        Panel::Artists => return artists::show(g, ui),
+                        Panel::Artists => {
+                            sources::show(g,ui);
+                            return artists::show(g, ui);
+                        }
                         Panel::Misc => |g, ui| review(g, ui, Panel::Misc),
                         Panel::Notices => |g, ui| review(g, ui, Panel::Notices),
-                        Panel::Crawl => catalog::show,
+                        Panel::Crawl => {catalog::show(g,ui); return Ok(());},
                         Panel::Downloads => board,
                         Panel::Settings => settings::show,
                         Panel::Accounts => accounts::show,
@@ -312,6 +321,11 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
                 .inner
         });
     window.inner?;
+    if source_modal || (panel==Panel::Artists && g.management.sources.is_some()) {
+        g.management.drawer.leave=None;
+        ctx.request_repaint_after(Duration::from_millis(80));
+        return Ok(());
+    }
     let m = &mut g.management;
     if !m.ready() {
         ctx.request_repaint_after(Duration::from_millis(40));

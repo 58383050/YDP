@@ -1,7 +1,10 @@
 //! Single-page original downloads for the isolated 065 desktop.
 //! GUI callers share Runtime's writer and poll receipts without blocking a frame.
 mod files;
+pub(crate) mod folders;
+pub use files::{original,original_path};
 mod naming;
+pub(crate) mod pending;
 mod queue;
 mod route;
 mod transfer;

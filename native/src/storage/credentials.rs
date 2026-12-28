@@ -36,7 +36,7 @@ fn decode(s: &str) -> Result<Vec<u8>> {
     Ok(buf)
 }
 
-fn verify(key: &[u8], cipher: &str, iv: &str) -> Result<()> {
+fn decrypt(key: &[u8], cipher: &str, iv: &str) -> Result<Vec<u8>> {
     let mut bytes = decode(cipher)?;
     let mut nonce = decode(iv)?;
     if bytes.len() <= 16 || nonce.len() != 12 {
@@ -86,11 +86,21 @@ fn verify(key: &[u8], cipher: &str, iv: &str) -> Result<()> {
         BCryptDestroyKey(handle);
         status
     };
-    wipe(&mut output);
     if status != 0 || length as usize != body.len() {
+        wipe(&mut output);
         return Err("credential authentication failed".into());
     }
-    Ok(())
+    Ok(output)
+}
+
+pub(super) fn session<T>(path: &Path, cipher: &str, iv: &str, read: impl FnOnce(&[u8]) -> Result<T>) -> Result<T> {
+    let mut raw = fs::read(path.with_file_name("credential.key"))?;
+    let key = Sha256::digest(&raw);
+    wipe(&mut raw);
+    let mut bytes = decrypt(&key, cipher, iv)?;
+    let auth = read(&bytes);
+    wipe(&mut bytes);
+    auth
 }
 
 fn wipe(bytes: &mut [u8]) {
@@ -116,7 +126,7 @@ fn legacy(db: &Connection, raw: &[u8]) -> Result<()> {
         UNION ALL SELECT json_extract(email,'$.cipher'),json_extract(email,'$.iv') FROM port_account WHERE email IS NOT NULL AND email<>''")?;
     let mut rows = q.query([])?;
     while let Some(row) = rows.next()? {
-        verify(&key, &row.get::<_, String>(0)?, &row.get::<_, String>(1)?)?;
+        wipe(&mut decrypt(&key, &row.get::<_, String>(0)?, &row.get::<_, String>(1)?)?);
     }
     Ok(())
 }

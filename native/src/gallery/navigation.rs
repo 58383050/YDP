@@ -1,3 +1,4 @@
+mod shortcuts_strip;
 use super::icons::{self, Icon};
 use super::*;
 use egui::{Align, Align2, FontId, pos2};
@@ -23,6 +24,7 @@ pub struct Bar {
     page_field: Option<egui::Id>,
     hidden: bool,
     travel: f32,
+    snap: Option<(f64,f32,f32)>,
     composing: bool,
     pub(super) pending: Option<(usize, u64)>,
     pub fullscreen: bool,
@@ -297,38 +299,44 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context, popup: bool) -> f32 {
                     );
                     left = 208.;
                 }
-                let width = (w - left - 368.).clamp(0., 480.);
-                if width > 0. {
-                    let rect = area(left, 8., width, 48.);
-                    let p = ui.painter().with_clip_rect(rect);
-                    p.rect_filled(rect, 24, field);
-                    icons::paint(&p, pos2(left + 20., 32.), Icon::Search, icon);
-                    let mut selected = g.data.artists.iter().filter(|a| a.2);
-                    if let Some(a) = selected.next()
-                        && selected.next().is_none()
-                    {
-                        p.text(
-                            pos2(left + 36., 32.),
-                            Align2::LEFT_CENTER,
-                            &a.1,
-                            FontId::proportional(16.),
-                            icon,
-                        );
-                    }
-                    left += width + 4.;
+                // The local reverse-image search belongs to the search field.
+                // Only the seven global actions participate in horizontal scrolling.
+                let width = (w - left - 324.).clamp(44., 680.);
+                let rect = area(left, 8., width, 48.);
+                let p = ui.painter().with_clip_rect(rect);
+                p.rect_filled(rect, 24, field);
+                let hit=area(rect.right()-40.,12.,40.,40.);
+                let lookup=ui.interact(hit,ui.id().with("reverse-image-search"),egui::Sense::click());
+                icons::paint(&p,hit.center(),Icon::Misc,icon);
+                let trigger=lookup.id;
+                if lookup.on_hover_text("杂图反查").clicked() {
+                    g.bar.opener=Some(trigger);
+                    g.bar.panel=if g.bar.panel==Some(Panel::Misc) {None} else {Some(Panel::Misc)};
                 }
+                let p=p.with_clip_rect(Rect::from_min_max(rect.min,hit.left_bottom()));
+                if width>=80. {icons::paint(&p,pos2(left+20.,32.),Icon::Search,icon);}
+                let mut selected = g.data.artists.iter().filter(|a| a.2);
+                if let Some(a) = selected.next()
+                    && selected.next().is_none()
+                {
+                    p.text(
+                        pos2(left + 36., 32.),
+                        Align2::LEFT_CENTER,
+                        &a.1,
+                        FontId::proportional(16.),
+                        icon,
+                    );
+                }
+                left += width + 4.;
             }
-            let x = (w - 364.).max(left);
+            let x = (w - 320.).max(left);
             let strip = area(x, 12., (w - 16. - x).max(1.), 40.);
             ui.scope_builder(egui::UiBuilder::new().max_rect(strip), |ui| {
                 ui.set_clip_rect(strip);
                 ui.spacing_mut().item_spacing.x = 4.;
-                let scroll = egui::ScrollArea::horizontal()
-                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
-                    .show(ui, |ui| {
+                shortcuts_strip::show(ui,strip,bg,&mut g.bar.snap,|ui| {
                         ui.horizontal(|ui| {
                             for (glyph, label, panel) in [
-                                (Icon::Misc, "杂图反查", Some(Panel::Misc)),
                                 (Icon::Artists, "画师列表", Some(Panel::Artists)),
                                 (Icon::Download, "下载", Some(Panel::Downloads)),
                                 (Icon::Split, "仪表盘", Some(Panel::Crawl)),
@@ -376,23 +384,7 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context, popup: bool) -> f32 {
                                 }
                             }
                         });
-                    });
-                let remaining = scroll.content_size.x - strip.width() - scroll.state.offset.x;
-                for (x, sign, overflow) in [
-                    (strip.left(), 1., scroll.state.offset.x),
-                    (strip.right(), -1., remaining),
-                ] {
-                    if overflow > 1. {
-                        for i in 0..24 {
-                            let tint = bg.gamma_multiply(1. - i as f32 / 24.);
-                            ui.painter().vline(
-                                x + sign * (i as f32 + 0.5),
-                                strip.y_range(),
-                                egui::Stroke::new(1.0f32, tint),
-                            );
-                        }
-                    }
-                }
+                });
             });
             let status = if g.bar.pending.is_some() {
                 "正在准备目标页"

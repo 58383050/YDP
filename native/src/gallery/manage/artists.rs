@@ -58,43 +58,10 @@ pub(super) fn ranks(names: Vec<(i64, String)>) -> HashMap<i64, usize> {
 pub(super) fn index(names: Vec<(i64, String)>) -> Result<Value> {
     let ranks = ranks(names);
     let db = crate::sample::reader()?;
-    let mut q=db.prepare("SELECT a.id,f.rel_path,
-        (SELECT json_group_array(name) FROM artist_name WHERE artist_id=a.id AND is_falsified=0),
-        (SELECT group_concat(platform||':'||account_uid,' ') FROM account WHERE artist_id=a.id AND status!='archived'),
-        EXISTS(SELECT 1 FROM account c WHERE c.artist_id=a.id AND (c.status='pending_archive'
-            OR EXISTS(SELECT 1 FROM account_fault h WHERE h.account_id=c.id AND h.state='open'))),
-        (SELECT max(i.id) FROM account c JOIN review_item i ON i.subject_key='identity:'||lower(c.platform)||':'||c.account_uid
-            WHERE c.artist_id=a.id AND i.status='open')
-        FROM artist a LEFT JOIN artist_folder f ON f.artist_id=a.id")?;
-    let mut data = HashMap::new();
-    let rows = q
-        .query_map([], |r| {
-            Ok((
-                r.get::<_, i64>(0)?,
-                r.get::<_, Option<String>>(1)?,
-                r.get::<_, String>(2)?,
-                json!({
-                    "accounts":r.get::<_,Option<String>>(3)?,
-                    "issue":r.get::<_,bool>(4)?,"todo":r.get::<_,Option<i64>>(5)?
-                }),
-            ))
-        })?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    for (id, path, raw_names, mut row) in rows {
-        row["names"] = serde_json::from_str(&raw_names)?;
-        search_keys(&mut row);
-        if let Some(path) =
-            path.filter(|s| !s.is_empty() && !s.contains(['/', '\\', ':']) && s != "." && s != "..")
-            && let Ok(meta) =
-                std::fs::symlink_metadata(std::path::Path::new("originals").join(path))
-            && meta.is_dir()
-            && let Ok(time) = meta.modified()
-            && let Ok(duration) = time.duration_since(std::time::UNIX_EPOCH)
-        {
-            row["date"] = json!(duration.as_millis() as u64);
-        }
-        row["rank"] = json!(ranks.get(&id));
-        data.insert(id, row);
+    let mut data = r275_lab::catalog::directory(&db)?;
+    for (id, row) in &mut data {
+        search_keys(row);
+        row["rank"] = json!(ranks.get(id));
     }
     Ok(json!({"directory":data}))
 }

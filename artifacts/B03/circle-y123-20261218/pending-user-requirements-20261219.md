@@ -1370,3 +1370,19 @@
 - **已修改**　[原生范围](../../refactor/pure-rust-parity/scope-b48-fix5.txt)仅含 replay.rs。任务历史、画师快滚及输入中滚动改按 egui 消费位移前记录的滚动时间判断稳定。审核依据展开时，点击后在主题动画时长内跟随即时重绘。保留单调时钟、首帧直出和 W90 阈值。
 - **静态验证**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b48-fix5/check.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b48-fix5/native-l0.txt) 308/308 通过。[路径 L0 结果](../../refactor/pure-rust-parity/astra-b48-fix5/l0/validation.json)。
 - **WARNING / 未验收 / 未发布**　[fix4 报告](../../refactor/pure-rust-parity/group-rust-b48-fix4-report.md)四例失败、W90 通过。本轮限静态验证，四例与 W90 六项 P95、备份进度及 8 次重扫均待隔离行为复验。
+
+## 2026-12-28 B50 · effective 与 ledger 行为转化
+- **部分完成**　[报告和逐项映射](../../refactor/pure-rust-parity/astra-test-migration-b50.md)覆盖 B42 中本批 302 条。[45 个 Rust 路径](../../refactor/pure-rust-parity/scope-b50.txt)。52 个本批场景，另引用 B49 的 12 个。effective 68 条直接、65 条部分、47 条未转、14 条交接、2 条治理待核。ledger 106 条交接校验不计产品验收。
+- **静态验证**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b50/check-b50.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b50/native-l0-b50.txt) 347/347 OK。[路径 L0 结果](../../refactor/pure-rust-parity/astra-b50/l0/validation.json)。
+- **WARNING / 未验收 / 未发布**　未运行行为测试。剩余包括多端口和详情调度、画师行及社团、目录生命周期、重扫、自动巡检、浏览器断线与收口门禁。需按逐项边界补齐并隔离复验，未改 B51 或三个并行规则模块。
+
+## 2026-12-28 B52-db · 数据库生命周期、备份与前台延迟
+- **完成静态整改**　[B51 报告](../../refactor/pure-rust-parity/group-rust-b51-l2-report.md)中的 26 项 SQLITE_LOCKED 已含 diagnostics 两项和 storage_full 一项。按新建及恢复库启动路径，分离 quick_check、写连接和 PASSIVE 检查点，限定 main。空选择跳过作品查询，复用阅读位置语句，备份临时文件在校验后、发布前统一同步。[四个 Rust 文件](../../refactor/pure-rust-parity/scope-b52-db.txt)。
+- **静态验证通过**　[隔离 cargo check --tests](../../refactor/pure-rust-parity/astra-b52-db/check-final.txt)、[native-l0 347/347](../../refactor/pure-rust-parity/astra-b52-db/native-l0.txt)、[路径 L0](../../refactor/pure-rust-parity/astra-b52-db/l0/validation.json)。
+- **WARNING / 未验收 / 未发布**　仅做静态检查。锁错触发点及耗时归因待行为复验。下轮隔离复测 26 项及 W90 六动作、备份进度和 8 次重扫，重点核对 uncheck 和 back，P95 阈值仍为 20%。
+
+
+## 2026-12-28 B52-ui · 通知、任务分栏与回放
+- **已完成静态整改**　[B51 非锁库 24 项对应处理](../../refactor/pure-rust-parity/astra-b52-ui.md)覆盖 main 6、b45 1、ledger 10、parity 7。[13 个 Rust 路径](../../refactor/pure-rust-parity/scope-b52-ui.txt)。锁库和延迟归 B52-db。
+- **静态验证通过**　[隔离 cargo check --tests](../../refactor/pure-rust-parity/astra-b52-ui/check-final.txt)、[native-l0 347/347](../../refactor/pure-rust-parity/astra-b52-ui/native-l0.txt)、[路径 L0](../../refactor/pure-rust-parity/astra-b52-ui/l0/validation.json)。
+- **WARNING / 未验收 / 未发布**　本轮未运行行为测试。下轮按报告编号隔离复验，重点观察悬停剩余时间、第四条滚入、分栏边界、下载完成回执与同名目录归属。

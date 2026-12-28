@@ -137,3 +137,54 @@ impl Policy {
             .unwrap_or_else(|| "-".into()))
     }
 }
+
+// Materialize the SQL snapshot before filesystem work. Only dates, never
+// local paths, cross the desktop worker boundary.
+pub fn directory(db: &Connection) -> Result<HashMap<i64, serde_json::Value>> {
+    use serde_json::json;
+    let mut q=db.prepare("SELECT a.id,f.rel_path,
+        (SELECT json_group_array(name) FROM artist_name WHERE artist_id=a.id AND is_falsified=0),
+        (SELECT group_concat(platform||':'||account_uid,' ') FROM account WHERE artist_id=a.id AND status!='archived'),
+        EXISTS(SELECT 1 FROM account c WHERE c.artist_id=a.id AND (c.status='pending_archive'
+            OR EXISTS(SELECT 1 FROM account_fault h WHERE h.account_id=c.id AND h.state='open'))),
+        (SELECT max(i.id) FROM account c JOIN review_item i ON i.subject_key='identity:'||lower(c.platform)||':'||c.account_uid
+            WHERE c.artist_id=a.id AND i.status='open')
+        FROM artist a LEFT JOIN artist_folder f ON f.artist_id=a.id")?;
+    let mut data = HashMap::new();
+    let rows = q
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, i64>(0)?,
+                r.get::<_, Option<String>>(1)?,
+                r.get::<_, String>(2)?,
+                json!({
+                    "accounts":r.get::<_,Option<String>>(3)?,
+                    "issue":r.get::<_,bool>(4)?,"todo":r.get::<_,Option<i64>>(5)?
+                }),
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    drop(q);
+    let root = std::path::Path::new(db.path().ok_or("missing database path")?)
+        .with_file_name("originals");
+    let mut slice = std::time::Instant::now();
+    for (id, path, raw_names, mut row) in rows {
+        if slice.elapsed() >= std::time::Duration::from_millis(4) {
+            std::thread::yield_now();
+            slice = std::time::Instant::now();
+        }
+        row["names"] = serde_json::from_str(&raw_names)?;
+        if let Some(path) =
+            path.filter(|s| !s.is_empty() && !s.contains(['/', '\\', ':']) && s != "." && s != "..")
+            && let Ok(meta) =
+                std::fs::symlink_metadata(root.join(path))
+            && meta.is_dir()
+            && let Ok(time) = meta.modified()
+            && let Ok(duration) = time.duration_since(std::time::UNIX_EPOCH)
+        {
+            row["date"] = json!(duration.as_millis() as u64);
+        }
+        data.insert(id, row);
+    }
+    Ok(data)
+}

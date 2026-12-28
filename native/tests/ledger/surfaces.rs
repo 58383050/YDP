@@ -90,7 +90,8 @@ fn batch(live: bool, steps: &[&str]) {
         if live {
             // Switch in the very next frame, before waiting for a settled job.
             actions.extend(["first-frame=label=完整重扫","label=抓取成果","visible=抓取来源",
-                "visible=North已加入","absent=Outside已加入"]);
+                "wait-visible=North已加入","wait-visible=South已加入",
+                "advance-ms=180","absent=Outside已加入"]);
         } else {
             actions.extend(["label=完整重扫","visible=Y   done   1 项   失败 0 次",
                 "visible=D   done   1 项   失败 0 次","label=抓取成果","visible=抓取来源",

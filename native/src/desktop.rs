@@ -67,6 +67,7 @@ impl Desktop {
         let gallery = self.gallery.as_mut().unwrap();
         if self.mode == "browse" {
             gallery.paint(ctx, None)?;
+            crate::gallery::open_location(gallery);
             self.finished = gallery.bar.exit;
             return Ok(());
         }

@@ -8,6 +8,7 @@ use std::collections::HashSet;
 pub struct Filters {
     pub words: String,
     pub tree: Value,
+    pub displayed_source: Option<String>,
 }
 
 pub fn comparison() -> Value {
@@ -67,6 +68,7 @@ impl Filters {
             }
         };
         Ok(Self {
+            displayed_source:pref("waterfall_displayed_source")?.filter(|s|!s.is_empty()),
             words: words.join("\n"),
             tree,
         })
@@ -82,6 +84,7 @@ impl Filters {
     pub fn save(&self, db: &Connection) -> Result<()> {
         let words = self.tags();
         for (key, value) in [
+            ("waterfall_displayed_source",self.displayed_source.clone().unwrap_or_default()),
             ("waterfall_blacklist", serde_json::to_string(&words)?),
             ("waterfall_resolution_filter", self.tree.to_string()),
         ] {

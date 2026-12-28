@@ -12,7 +12,7 @@ fn health_belongs_to_each_uid_and_only_lapsed_supported_platforms_raise_a02() {
         VALUES(1,'P','100','Valid',1),(2,'P','200','Expired',1),
               (3,'D','300','Unknown',1),(4,'Y','400','Port',1);
         INSERT INTO gallery_account_health(account_id,login_state,checked_at)
-        VALUES(1,'valid',900),(2,'lapsed',700),(3,'unknown',800),(4,'lapsed',600);",
+        VALUES(1,'valid',unixepoch()),(2,'lapsed',700),(3,'unknown',800),(4,'lapsed',600);",
     );
     let root = dir.path();
     frame(

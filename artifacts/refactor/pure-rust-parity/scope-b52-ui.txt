@@ -1,0 +1,13 @@
+native/src/gallery/manage/catalog.rs 11005
+native/src/gallery/manage/library.rs 8575
+native/src/gallery/manage/results/arrivals.rs 8061
+native/src/gallery/manage/results/behavior/more.rs 7395
+native/src/gallery/manage/sources.rs 10526
+native/src/theme.rs 7797
+native/tests/b45/monitor.rs 10476
+native/tests/contracts/accounts.rs 6789
+native/tests/contracts/hotkeys/preview.rs 4277
+native/tests/contracts/identity.rs 19828
+native/tests/effective/controls.rs 16963
+native/tests/effective/portability.rs 12069
+native/tests/ledger/surfaces.rs 11645

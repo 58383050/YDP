@@ -1,0 +1,1946 @@
+{
+    "capturedAt":  "2026-12-28T11:28:38.0204396Z",
+    "repo":  "D:\\program files\\tools\\codeg-YDP",
+    "runner":  "D:\\tmp\\r275-l2-runner",
+    "branch":  "## main...origin/main",
+    "head":  "56586780dd96f6ee94d7d4b262fc0ff44dbda83e",
+    "scopeLists":  [
+                       {
+                           "path":  "artifacts/refactor/pure-rust-parity/scope-b52-db.txt",
+                           "bytes":  136,
+                           "sha256":  "FBDBAACAF0CDA78F333ED18240F9D6E103BC351764A381F602AFCA129E8AD6FC",
+                           "entries":  [
+                                           {
+                                               "path":  "native/src/interaction.rs",
+                                               "declaredBytes":  13140,
+                                               "repoBytes":  13140,
+                                               "repoSha256":  "F950766D680C557747B531C60C34AF6C0C2BC58B569AC4F4C211C8DC93BFB82C",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  13065,
+                                               "runnerSha256":  "9805F0579B3F32ABF4B213A6F2B95C82953BEF190E429D261731C83AF3E8DBB9",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/src/sample.rs",
+                                               "declaredBytes":  15906,
+                                               "repoBytes":  15906,
+                                               "repoSha256":  "EE2355EBE1715C64F60304AB67BDC54157B5A34EBD3520275233EB4FD4A03089",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  15212,
+                                               "runnerSha256":  "B4D38B5811A4A72119021597837FADED8B91586102F718D28E8AD115E533D724",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/src/storage/lifecycle.rs",
+                                               "declaredBytes":  3148,
+                                               "repoBytes":  3148,
+                                               "repoSha256":  "EDCA9FC699C1D8D0D0BDAF265BB1C1A522DFC2384DE2770B56DCCE06C62529D2",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  2844,
+                                               "runnerSha256":  "C9EDC5656D288C0084817C1F91538FE6318ADD41B685DF8C3C21C0A3C123BBA6",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/src/storage/snapshot.rs",
+                                               "declaredBytes":  9164,
+                                               "repoBytes":  9164,
+                                               "repoSha256":  "327300C9453C994170A13FCB83B8DF35575FB9D01749DF2FC4D02663CA47720A",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  9040,
+                                               "runnerSha256":  "DAAE6E37F7392BC5D838E384BAAD3B388DB9DE559B3A0E21672BD9CF21098D2F",
+                                               "same":  false
+                                           }
+                                       ]
+                       },
+                       {
+                           "path":  "artifacts/refactor/pure-rust-parity/scope-b52-ui.txt",
+                           "bytes":  558,
+                           "sha256":  "20BB5E96D0E148D27BCC46644A2B96D9010C6C173995AA7DE99222BC650C3A31",
+                           "entries":  [
+                                           {
+                                               "path":  "native/src/gallery/manage/catalog.rs",
+                                               "declaredBytes":  11005,
+                                               "repoBytes":  11005,
+                                               "repoSha256":  "D776B634593D17E4B50C61268784BD6E20FC49D34FA1B1D754AB0C45505F0EF7",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  10926,
+                                               "runnerSha256":  "EE1120B7E009EEA654393E284CD8E3E2BCC149A7A89ABE57E9A49019C8E2EA6F",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/src/gallery/manage/library.rs",
+                                               "declaredBytes":  8575,
+                                               "repoBytes":  8575,
+                                               "repoSha256":  "EA7745E634DC5F97649640C2C64D0C1D4639CF7BCFFA7229FBD64FAF800051D9",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  7695,
+                                               "runnerSha256":  "3C5A1ECDB9D0DD79A130591677D27F6FBDADEBE145C6EFE86C05122D3CCBB0C3",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/src/gallery/manage/results/arrivals.rs",
+                                               "declaredBytes":  8061,
+                                               "repoBytes":  8061,
+                                               "repoSha256":  "7465242841ACD52E5374F01A4F0DE22B1230F99E4D7796C8E404EF3385F02F51",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  7818,
+                                               "runnerSha256":  "CB9A3B8EB633B9A427B6D2EC933651589F35C5E1B4C93470D09A55EAFD88BA5A",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/src/gallery/manage/results/behavior/more.rs",
+                                               "declaredBytes":  7395,
+                                               "repoBytes":  7395,
+                                               "repoSha256":  "32583DF627BD3606091E3B8D8202614D6726D18A3F9C33511731520B8E21ED45",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  7371,
+                                               "runnerSha256":  "C710934F672077E03C218126F54C2F47EF421FB27BC03794F9B1C77A442A73FB",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/src/gallery/manage/sources.rs",
+                                               "declaredBytes":  10526,
+                                               "repoBytes":  10526,
+                                               "repoSha256":  "257324DB0B3C0F18AA052A6532DC625AD8B8A9845A2447AC2F05FB47C0B7BCD4",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  10240,
+                                               "runnerSha256":  "613FB2AC12B29CE4BFE6CA3D794E2AF2CBCB9DDA6FEB8D702B17CD4A5A997679",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/src/theme.rs",
+                                               "declaredBytes":  7797,
+                                               "repoBytes":  7797,
+                                               "repoSha256":  "B713529CBEC2DFC4DC47FF7AA2B1C34EDD64FFDCC6926FAC834D76A51F6D3103",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  7378,
+                                               "runnerSha256":  "29B6FA164BC9A3550603E2C08C5CF0CEBE35F0E9C1A1FFD998815EDB585178F9",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/tests/b45/monitor.rs",
+                                               "declaredBytes":  10476,
+                                               "repoBytes":  10476,
+                                               "repoSha256":  "15B6185D002A2A2CAB14BB58A33110DC90A519094E802256E3C4419C30C0CF6C",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  10465,
+                                               "runnerSha256":  "60DC63F64AA89E73CE23E77484098ED7FE3394397DE2C9A2308688950F571CAA",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/tests/contracts/accounts.rs",
+                                               "declaredBytes":  6789,
+                                               "repoBytes":  6789,
+                                               "repoSha256":  "5EFA8B457F8C2585843AD6BDD4B46CFD4A7701D0A0BA96C1CBC031854847E63B",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  6781,
+                                               "runnerSha256":  "EAD16331104366889D7D7A2CD38CE96D14B3059C33ED7152FA8F3B4BFDCC6FD8",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/tests/contracts/hotkeys/preview.rs",
+                                               "declaredBytes":  4277,
+                                               "repoBytes":  4277,
+                                               "repoSha256":  "B9C77943F736E514DE978EB2D0A54A1B4A78538975110D2E553734AE4F2AD3B1",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  4255,
+                                               "runnerSha256":  "72EDD4A9230B98ADB4C91785BD48771C199F564A2C5225D6C223D054A858A33A",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/tests/contracts/identity.rs",
+                                               "declaredBytes":  19828,
+                                               "repoBytes":  19828,
+                                               "repoSha256":  "9E35794BE344B09DC2EABB888C04D0078E185C5B4F984D66CB0863FAD3F8C225",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  19662,
+                                               "runnerSha256":  "2A229FC20BF9144C4F688492DF80CD0F4F6CAECDF8F3595BA093D8C74576108A",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/tests/effective/controls.rs",
+                                               "declaredBytes":  16963,
+                                               "repoBytes":  16963,
+                                               "repoSha256":  "3145791C460D7626C6ECDA080755F7418CCE1911875EEDB77B6395A091EF9A5E",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  16935,
+                                               "runnerSha256":  "D29E68063E98B39F955633B43A57192B17599F1DF83BF9C2AF77DBE0B95A267B",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/tests/effective/portability.rs",
+                                               "declaredBytes":  12069,
+                                               "repoBytes":  12069,
+                                               "repoSha256":  "E006F13068883728D40363AE270A89E245536116E7F08B813B95B673BFF58302",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  11953,
+                                               "runnerSha256":  "5CE2FEDFF43672FCEE6FFEB85B240B7DEF1C2C43A5AF9EDB99A296CB041ADDB2",
+                                               "same":  false
+                                           },
+                                           {
+                                               "path":  "native/tests/ledger/surfaces.rs",
+                                               "declaredBytes":  11645,
+                                               "repoBytes":  11645,
+                                               "repoSha256":  "0F621FAB3857CA058CF4D7E91BF2FC62D0966DDB6E75F6059B983F7CABEDCADA",
+                                               "runnerExists":  true,
+                                               "runnerBytes":  11575,
+                                               "runnerSha256":  "4E694FE1006EA0F915000791A65B1C10D865087F62B0C81EA97A94824A1A7579",
+                                               "same":  false
+                                           }
+                                       ]
+                       }
+                   ],
+    "scopeUniqueCount":  17,
+    "runnerNativeCount":  347,
+    "runnerNative":  [
+                         {
+                             "path":  "Cargo.lock",
+                             "bytes":  104760,
+                             "sha256":  "1EE80E5A9D6B83962238FB45E4930EA68045AA2A0F6D998128368F0438E6A901"
+                         },
+                         {
+                             "path":  "Cargo.toml",
+                             "bytes":  1689,
+                             "sha256":  "03D080963BB7869A22C048541B8E0715CED5CD4E3F102B1CE13ABBEF0F50A762"
+                         },
+                         {
+                             "path":  "examples/capture/mod.rs",
+                             "bytes":  4759,
+                             "sha256":  "E15DFCF83E1EF3429168988235B7DC52E5366AAA76CCE7FC2D611A62F7D7FFDE"
+                         },
+                         {
+                             "path":  "examples/observe.rs",
+                             "bytes":  8465,
+                             "sha256":  "5EA50CF047325C230A0B6786A0EF95C2E77AD613B6B08C88D5DD0AADDCDDF6E8"
+                         },
+                         {
+                             "path":  "sites.tsv",
+                             "bytes":  1428,
+                             "sha256":  "D68F5EEFBD0DCDB345E5B4A660D6E82942A4608663E36DF8FA93FFDAA45C6ACE"
+                         },
+                         {
+                             "path":  "src/bin/handoff-diff.rs",
+                             "bytes":  2399,
+                             "sha256":  "69088A529FF59BED4FA9B4612EB7EB1AD29FD5762CB769E95D8F69C39BA6BD07"
+                         },
+                         {
+                             "path":  "src/bin/native-l0.rs",
+                             "bytes":  5724,
+                             "sha256":  "E7F7ABEF2CB5F98D2E92E8B07BE7398D3AFCE547C91697B5FD940DFC9B51C355"
+                         },
+                         {
+                             "path":  "src/cache.rs",
+                             "bytes":  9553,
+                             "sha256":  "FBBCED2FC9932DFB5EB0446742FC803EAB3BF88CF147DCE61776BB44F12791A1"
+                         },
+                         {
+                             "path":  "src/catalog.rs",
+                             "bytes":  7277,
+                             "sha256":  "571B8B81E992158DE66584D718B9BC5A56DCA6481E4454EEB6B0F7DB132AEAC6"
+                         },
+                         {
+                             "path":  "src/crawl.rs",
+                             "bytes":  13039,
+                             "sha256":  "2B2F4E57666E85AB855B06C87093BCA55CB75FADE8EF529C4431F256C9F6C136"
+                         },
+                         {
+                             "path":  "src/crawl/clock.rs",
+                             "bytes":  8691,
+                             "sha256":  "6C9059919E63ECAE239C528813E398D07F52285E872D474B0FB060E167DD7796"
+                         },
+                         {
+                             "path":  "src/crawl/feeds.rs",
+                             "bytes":  18003,
+                             "sha256":  "7A95065C398C0938EA5C817DFFAF457CCB86D949BA232BD38EB6DB12FDA1A57F"
+                         },
+                         {
+                             "path":  "src/crawl/feeds/galleries.rs",
+                             "bytes":  8308,
+                             "sha256":  "7E62EDD7C0B27E7F92B418D912B2C371BD68F2DBA2E050B30F1FD7FE468EC9A0"
+                         },
+                         {
+                             "path":  "src/crawl/feeds/social.rs",
+                             "bytes":  6613,
+                             "sha256":  "868DCA47E2C3D95536BCEDDBCB8A2B31D74CAFDB6A95DCD5864CD1D56CB8F8E1"
+                         },
+                         {
+                             "path":  "src/crawl/pool.rs",
+                             "bytes":  1315,
+                             "sha256":  "E42471800EC3EB8AD5A1CC44453263DC7C6AAC4A0740530F53BE49BB34F29B83"
+                         },
+                         {
+                             "path":  "src/crawl/protocol.rs",
+                             "bytes":  9552,
+                             "sha256":  "8A1D5861EE40789284E2DFE08376592BB2A7CC436A913652032DD70A3B45DB67"
+                         },
+                         {
+                             "path":  "src/crawl/store.rs",
+                             "bytes":  16641,
+                             "sha256":  "C6A37704077DFF856A6AF8B8363EF5259A283AEA7BB297E4BC12A03869B616B7"
+                         },
+                         {
+                             "path":  "src/desktop.rs",
+                             "bytes":  5789,
+                             "sha256":  "AFAF7E93668F0166676192EDEB9ECB98ACBC952AAF343EFBA0B72D73F6CD24B5"
+                         },
+                         {
+                             "path":  "src/dib.rs",
+                             "bytes":  3310,
+                             "sha256":  "64ED18B4BB43F64D543296972C9D62A24C8F9A42B13107BF2EA422E07D48E767"
+                         },
+                         {
+                             "path":  "src/download.rs",
+                             "bytes":  8689,
+                             "sha256":  "E1E69434B60069CED643035D5B30CCACC54F342DF3C42A998B3A6A46A57382C4"
+                         },
+                         {
+                             "path":  "src/download/files.rs",
+                             "bytes":  12565,
+                             "sha256":  "15CA1653E6630D0B805D4979B9DEF8314766C9B9C87932F363E49746C675A342"
+                         },
+                         {
+                             "path":  "src/download/folders.rs",
+                             "bytes":  3642,
+                             "sha256":  "86044BAF6000836C8B1F256A101B10A174E2CB3D87BD94BC95E4822649222B90"
+                         },
+                         {
+                             "path":  "src/download/naming.rs",
+                             "bytes":  8334,
+                             "sha256":  "2D4FA8AC9F3E8A4E31F3CE8D310DFB5391713D1673066A7AB6B78464FE210854"
+                         },
+                         {
+                             "path":  "src/download/pending.rs",
+                             "bytes":  5557,
+                             "sha256":  "9981EC4610B2CF9538B2AC77345DE6A621F88213FD548325CF7E5E1F7D15BEF4"
+                         },
+                         {
+                             "path":  "src/download/queue.rs",
+                             "bytes":  17152,
+                             "sha256":  "5C0AB23F87637EBA240BE810456640A64A9323CEFDBD26E7C27E92E62DD621B8"
+                         },
+                         {
+                             "path":  "src/download/route.rs",
+                             "bytes":  4396,
+                             "sha256":  "94D5E03F37757F5DAF715693D6A77E712B278386CBC81AB3BFFD498919FA138E"
+                         },
+                         {
+                             "path":  "src/download/transfer.rs",
+                             "bytes":  7149,
+                             "sha256":  "25BDED69958F16B7F50433BEB150D323CCA56AEA50D6033B9E5B863226369B3D"
+                         },
+                         {
+                             "path":  "src/filters.rs",
+                             "bytes":  4713,
+                             "sha256":  "7B5121E27202732C88BF85D23207D986F80C53FF9790C75E9A262E0AE9D02239"
+                         },
+                         {
+                             "path":  "src/gallery.rs",
+                             "bytes":  19509,
+                             "sha256":  "7931349B433E9D5D28F82A4B032616824C4FFA7FDF593CA7B4C5B94D89663DA0"
+                         },
+                         {
+                             "path":  "src/gallery/card.rs",
+                             "bytes":  11328,
+                             "sha256":  "ED48AD4FE8E0CC2AEB2214E46CE83C20B0FB8C108726E64FF2DFD3CD5DDE38FA"
+                         },
+                         {
+                             "path":  "src/gallery/hotkeys.rs",
+                             "bytes":  7325,
+                             "sha256":  "F6176310A1AA783FEF1A56A76B5F55967647118B70DC3AF5976606BA9F292BEF"
+                         },
+                         {
+                             "path":  "src/gallery/icons.rs",
+                             "bytes":  4864,
+                             "sha256":  "41AB6551D5B95AF3F92BB1DE1B09F426F7003CC6FCAE5ED32EAE7F63C908FB6E"
+                         },
+                         {
+                             "path":  "src/gallery/manage.rs",
+                             "bytes":  19968,
+                             "sha256":  "0C2748245400DA768B4DA062B508BD3576E0F8484F9C4F8366E73D8883BD692B"
+                         },
+                         {
+                             "path":  "src/gallery/manage/accounts.rs",
+                             "bytes":  10199,
+                             "sha256":  "41B6FE7FB815EC642EAAEF86CBEE12E3C3B78803D5CC82113D6E3D0695D25E75"
+                         },
+                         {
+                             "path":  "src/gallery/manage/artists.rs",
+                             "bytes":  16260,
+                             "sha256":  "EF679F677019C90B3C076BFDFD26F0658686E8211540975CA4C36EA9AFD93527"
+                         },
+                         {
+                             "path":  "src/gallery/manage/catalog.rs",
+                             "bytes":  10926,
+                             "sha256":  "EE1120B7E009EEA654393E284CD8E3E2BCC149A7A89ABE57E9A49019C8E2EA6F"
+                         },
+                         {
+                             "path":  "src/gallery/manage/drawer.rs",
+                             "bytes":  13008,
+                             "sha256":  "FFFEF15ED0E1485F0B557E73155C7FBF32DD2900171185CD730B631387AE3357"
+                         },
+                         {
+                             "path":  "src/gallery/manage/filters.rs",
+                             "bytes":  4024,
+                             "sha256":  "9BC011384B75B64ADC4193EE24FD9675A0BDF743F335C913E514F9D288533751"
+                         },
+                         {
+                             "path":  "src/gallery/manage/library.rs",
+                             "bytes":  7695,
+                             "sha256":  "3C5A1ECDB9D0DD79A130591677D27F6FBDADEBE145C6EFE86C05122D3CCBB0C3"
+                         },
+                         {
+                             "path":  "src/gallery/manage/marker.rs",
+                             "bytes":  1492,
+                             "sha256":  "5EB1FB6FAB307722D8E7EC963C8A894A7625AA769762D0B0A2DC61961575DB4F"
+                         },
+                         {
+                             "path":  "src/gallery/manage/results.rs",
+                             "bytes":  10872,
+                             "sha256":  "9990DEB4A7EDB5202ED3AEC4EBE7A0D842B65F659EA5624919AFC2B965120F5F"
+                         },
+                         {
+                             "path":  "src/gallery/manage/results/arrivals.rs",
+                             "bytes":  7818,
+                             "sha256":  "CB9A3B8EB633B9A427B6D2EC933651589F35C5E1B4C93470D09A55EAFD88BA5A"
+                         },
+                         {
+                             "path":  "src/gallery/manage/results/behavior.rs",
+                             "bytes":  19186,
+                             "sha256":  "85849D5056B426B4201CD4183E8768FE0A261FDA244581CEF6A1407010E7419A"
+                         },
+                         {
+                             "path":  "src/gallery/manage/results/behavior/more.rs",
+                             "bytes":  7371,
+                             "sha256":  "C710934F672077E03C218126F54C2F47EF421FB27BC03794F9B1C77A442A73FB"
+                         },
+                         {
+                             "path":  "src/gallery/manage/results/overview.rs",
+                             "bytes":  2836,
+                             "sha256":  "AA478F13098EE00C945CB3372B3D3492714D08A446ECEBD40DEC19CDC6E377AE"
+                         },
+                         {
+                             "path":  "src/gallery/manage/results/tasks.rs",
+                             "bytes":  18588,
+                             "sha256":  "0FA392CA3B99F3BF93E4B069144BFF9F96CE1E00652A87E2D1958DE0E0D26839"
+                         },
+                         {
+                             "path":  "src/gallery/manage/results/transitions.rs",
+                             "bytes":  7065,
+                             "sha256":  "4F6AB0782E5E012CE95170E804BA4B3474E3E116F0B7F5C2C1A4910C5B900328"
+                         },
+                         {
+                             "path":  "src/gallery/manage/reveal.rs",
+                             "bytes":  2168,
+                             "sha256":  "A31F85336CC0A176604CB5AB73C838AA9827AB81608EAAABA606D010FBE4F9A5"
+                         },
+                         {
+                             "path":  "src/gallery/manage/settings.rs",
+                             "bytes":  9706,
+                             "sha256":  "19A9F0F6E245FE1F9A6549FDFE80DB5BA43A1014FE8D4344F626984C345A7562"
+                         },
+                         {
+                             "path":  "src/gallery/manage/sources.rs",
+                             "bytes":  10240,
+                             "sha256":  "613FB2AC12B29CE4BFE6CA3D794E2AF2CBCB9DDA6FEB8D702B17CD4A5A997679"
+                         },
+                         {
+                             "path":  "src/gallery/manage/task_detail.rs",
+                             "bytes":  10893,
+                             "sha256":  "9D9AFB917FED31911CE971C3CC4D8B2677DC88AC84B0577FF6B5FD3F17A462EC"
+                         },
+                         {
+                             "path":  "src/gallery/navigation.rs",
+                             "bytes":  17597,
+                             "sha256":  "F27EF9AD189AE1B5AF28CA8A2D9E9A76A8376D88A2A8328ACB5F22E7F685577C"
+                         },
+                         {
+                             "path":  "src/gallery/navigation/shortcuts_strip.rs",
+                             "bytes":  5999,
+                             "sha256":  "27B8D8087CBBA6B6E60C0EF97C66EFA924974B32A5D17E50E2C9221779B6C481"
+                         },
+                         {
+                             "path":  "src/gallery/notices.rs",
+                             "bytes":  15779,
+                             "sha256":  "C2306175BBC12AB915DE69197FEE828C44F121C0B5C8889763F94D8580CD55B0"
+                         },
+                         {
+                             "path":  "src/gallery/preferences.rs",
+                             "bytes":  4113,
+                             "sha256":  "D9221F73006EE3EDCBB2B70C45A0C2B146974DE56955283F3C372650774DD25A"
+                         },
+                         {
+                             "path":  "src/gallery/preview.rs",
+                             "bytes":  13085,
+                             "sha256":  "F47E7BCC9E96AEB7BCDBA9F3AE2054E84A134F38652C9CDEB9F5F3B276DE12E2"
+                         },
+                         {
+                             "path":  "src/gallery/replay.rs",
+                             "bytes":  18706,
+                             "sha256":  "9DC52F489141C389495D667723D18C5AEE7DB033CC139B928A4B62CA66C36901"
+                         },
+                         {
+                             "path":  "src/identities.rs",
+                             "bytes":  8065,
+                             "sha256":  "7B41DCAFC4F818101A67E8D4B667958A013954FA3C3B24F1F794CCB88DAC22A4"
+                         },
+                         {
+                             "path":  "src/interaction.rs",
+                             "bytes":  13065,
+                             "sha256":  "9805F0579B3F32ABF4B213A6F2B95C82953BEF190E429D261731C83AF3E8DBB9"
+                         },
+                         {
+                             "path":  "src/interaction/hd.rs",
+                             "bytes":  6768,
+                             "sha256":  "B5D60CED0BDAC070FB51B93CD033568B05F57601D7A9D50FCCB9A0195EA56F61"
+                         },
+                         {
+                             "path":  "src/lib.rs",
+                             "bytes":  4225,
+                             "sha256":  "389560BBF569816BD79EA041994A07E733FB7D718A70DB4D605AF676EEB95309"
+                         },
+                         {
+                             "path":  "src/login.rs",
+                             "bytes":  6960,
+                             "sha256":  "46E184EB6395DCF1AAFF841834F3C7A2FB3B0479716A018C32AC181FD49E245F"
+                         },
+                         {
+                             "path":  "src/login/bilibili.rs",
+                             "bytes":  5930,
+                             "sha256":  "5756DAB632EACBF7CE448317DF4A6142D24CE7E1B24DE4C0EB404424711DD430"
+                         },
+                         {
+                             "path":  "src/login/window.rs",
+                             "bytes":  6295,
+                             "sha256":  "308A9E741A1831F66DA52E21E2078231EDF373C1FBDF1BA1F7D743D8A771FDB3"
+                         },
+                         {
+                             "path":  "src/main.rs",
+                             "bytes":  3130,
+                             "sha256":  "D4A4FB93D9A9192C81A52E248CED8CC318C512ECDF667AEBA4A721CE2074ABE3"
+                         },
+                         {
+                             "path":  "src/matrix.rs",
+                             "bytes":  7373,
+                             "sha256":  "9773141EDF8ACF362CBB8C658316B63B0EBD553C81C1059EC1C1F5B527428A18"
+                         },
+                         {
+                             "path":  "src/matrix/admit.rs",
+                             "bytes":  11098,
+                             "sha256":  "4008449A013A6D82349C8998A04AFB0A4CB92984CDCEC9F93A13BE8831F2B48C"
+                         },
+                         {
+                             "path":  "src/matrix/clusters.rs",
+                             "bytes":  12641,
+                             "sha256":  "1939ACCD3B8F5AE660E6AA828475228CDB3D22AEF4D3AEA2189A303E2E80FB2D"
+                         },
+                         {
+                             "path":  "src/matrix/dedup.rs",
+                             "bytes":  6447,
+                             "sha256":  "1427334599651D0E5A16184A107AABDD8E212DA294CCDF25F086C80CF1358F5A"
+                         },
+                         {
+                             "path":  "src/matrix/fingerprint.rs",
+                             "bytes":  5872,
+                             "sha256":  "841287905B593A8B69913F6139A1B8E5FA22D17F7986DCC772FB4B12B5772802"
+                         },
+                         {
+                             "path":  "src/matrix/round.rs",
+                             "bytes":  8802,
+                             "sha256":  "18D3C794BAEF7A834ED89F712665CE536FAD213001925CB3C85E39731A7EABB6"
+                         },
+                         {
+                             "path":  "src/matrix/strong.rs",
+                             "bytes":  7757,
+                             "sha256":  "2441ECF50C61A30BDA5097C1985B4CD1FB5CF095FF22C12A1FCAA2629B4ACBD3"
+                         },
+                         {
+                             "path":  "src/matrix/tile.rs",
+                             "bytes":  4671,
+                             "sha256":  "2A99F6F859C9AD9EB73CDDE167810F03ADA569BBD08C0431EE59270851801ED8"
+                         },
+                         {
+                             "path":  "src/matrix/view.rs",
+                             "bytes":  8133,
+                             "sha256":  "50400EEC1CE4584B9F27E27580CEB3648A3A9E9898D01BA994A8B0A0097347FA"
+                         },
+                         {
+                             "path":  "src/matrix/write.rs",
+                             "bytes":  11471,
+                             "sha256":  "E030C80CF8C9DB408D74320F1DAEC0F90460D4F42BFF5021975B247D317E68B5"
+                         },
+                         {
+                             "path":  "src/media.rs",
+                             "bytes":  6359,
+                             "sha256":  "101294E3025A0368F12657B1FF94176797CF4C723EF565D2316D4627E2285E12"
+                         },
+                         {
+                             "path":  "src/present.rs",
+                             "bytes":  3842,
+                             "sha256":  "C2C7776274696D743003D65B573DC9410B9A622F3CD5EFCDA5045C5D4BD8E51B"
+                         },
+                         {
+                             "path":  "src/raster.rs",
+                             "bytes":  11796,
+                             "sha256":  "9C8EC026DAEAA185532C6F37591E79FEAD84F8E6D863DABCD41D1CF47D8E9993"
+                         },
+                         {
+                             "path":  "src/review.rs",
+                             "bytes":  6200,
+                             "sha256":  "73CB5B48B369B5D799D5DFC082D74CD3DA3E1DFA8A0430255F5296ADA9D57554"
+                         },
+                         {
+                             "path":  "src/review/attribution.rs",
+                             "bytes":  7197,
+                             "sha256":  "303C51409D9145CF18E88D687CA85B0F2DDB94CC49B02DE0CF64EE99370917FF"
+                         },
+                         {
+                             "path":  "src/review/feed.rs",
+                             "bytes":  12893,
+                             "sha256":  "C39EBBE73ABBFF9539BBFB33E7337BC96943649558404AA3CB0852B2AFC3D79B"
+                         },
+                         {
+                             "path":  "src/review/files.rs",
+                             "bytes":  6892,
+                             "sha256":  "88E395438E3BB7E6BF084F3F9218CCD932452D041CE3E924ACF7FA0B9BF86EEA"
+                         },
+                         {
+                             "path":  "src/review/health.rs",
+                             "bytes":  11728,
+                             "sha256":  "0DD740FF377A9EA364B94C55A39BCD4DC23410CA0E169908C2D8EEC5D2E54C84"
+                         },
+                         {
+                             "path":  "src/review/marker.rs",
+                             "bytes":  6328,
+                             "sha256":  "95B99628B9C48E2BBBE106DC9E946EC41FB457F73302CC5B39517A6D009A0297"
+                         },
+                         {
+                             "path":  "src/review/misc.rs",
+                             "bytes":  8979,
+                             "sha256":  "F325822108F580522CE281909A0884B611E1D6591C883313C43A3EE824B4EDC9"
+                         },
+                         {
+                             "path":  "src/review/moderation.rs",
+                             "bytes":  12478,
+                             "sha256":  "3E608EFAE062718C211F0CEB256A741315800260AAB7A6C0FEAD90E8849B5E79"
+                         },
+                         {
+                             "path":  "src/review/protocol.rs",
+                             "bytes":  5571,
+                             "sha256":  "E99945556537D75C43E66AE6AEF3EC0B3C1C629D6D48F51FD3DC8F4CBEE16B89"
+                         },
+                         {
+                             "path":  "src/review/search.rs",
+                             "bytes":  8571,
+                             "sha256":  "DD07C92E326317DA567FF18AE33AD8638B78E9E8BC82EBD5B2EC8B0156C6316A"
+                         },
+                         {
+                             "path":  "src/runtime.rs",
+                             "bytes":  3516,
+                             "sha256":  "EFC94E7D7CB84DB2335525E7DD8A2C7B6A83AE7CF407053C0D0493F002FF4351"
+                         },
+                         {
+                             "path":  "src/sample.rs",
+                             "bytes":  15212,
+                             "sha256":  "B4D38B5811A4A72119021597837FADED8B91586102F718D28E8AD115E533D724"
+                         },
+                         {
+                             "path":  "src/sample/boundary.rs",
+                             "bytes":  2016,
+                             "sha256":  "3404DC84D6068546D8D6DBE975D8362739A7C49D7A13810C6F2FD33A24622132"
+                         },
+                         {
+                             "path":  "src/sample/new_site.rs",
+                             "bytes":  3614,
+                             "sha256":  "5A694524DA6F5DF1D65527D6FEE2AD9AEA80C5C53626A93D719C04335A49FCE8"
+                         },
+                         {
+                             "path":  "src/simulation.rs",
+                             "bytes":  2088,
+                             "sha256":  "220EB5A468BC9E91029DE68AAD8315A4F1016003EDB899B72AA567A76805C9B5"
+                         },
+                         {
+                             "path":  "src/storage.rs",
+                             "bytes":  11708,
+                             "sha256":  "0441DC75B7233A78DC0F1708ED9C141EF5467550CC5CF37FC945E7A8509C1DB7"
+                         },
+                         {
+                             "path":  "src/storage/credentials.rs",
+                             "bytes":  6506,
+                             "sha256":  "6E31101DF96881FB21F93BFDBFCDF7AC375468FFA460F8C667BB5A301927AAF1"
+                         },
+                         {
+                             "path":  "src/storage/daily.rs",
+                             "bytes":  2978,
+                             "sha256":  "D221FEFD85603565ABB1FA167FC66408DF66356030BA8FB37CC267439777B6D1"
+                         },
+                         {
+                             "path":  "src/storage/full.rs",
+                             "bytes":  10229,
+                             "sha256":  "11E2968F5C68209B9BEF1CD646900171F2F8B556B2BD3AA30D6E402308EA9AB5"
+                         },
+                         {
+                             "path":  "src/storage/gallery.rs",
+                             "bytes":  10236,
+                             "sha256":  "0238D0AB9D681A517CAC77927BEB9485EE1EABAF512C6D453D0F7556B04BA47D"
+                         },
+                         {
+                             "path":  "src/storage/inspect.rs",
+                             "bytes":  3553,
+                             "sha256":  "A10666FAC539435186140BAB655608CD201A87C54104F48E533DFDDD7FA5FED3"
+                         },
+                         {
+                             "path":  "src/storage/lifecycle.rs",
+                             "bytes":  2844,
+                             "sha256":  "C9EDC5656D288C0084817C1F91538FE6318ADD41B685DF8C3C21C0A3C123BBA6"
+                         },
+                         {
+                             "path":  "src/storage/listener.rs",
+                             "bytes":  3037,
+                             "sha256":  "221726C1D76C807B985BC03C5C085A3DFA5E565A2AEC936E445A0D3BFDB95F9B"
+                         },
+                         {
+                             "path":  "src/storage/merge.rs",
+                             "bytes":  8371,
+                             "sha256":  "79AFAFB5D9F7C81B2FD88155BE33BD23924659BE707DFCC8256EB50005A7E3C0"
+                         },
+                         {
+                             "path":  "src/storage/package.rs",
+                             "bytes":  8758,
+                             "sha256":  "E8877F10C95C0EACE1FF44E76B88E1433D9D36ACB8351A1B3DC9B3253DE91CF4"
+                         },
+                         {
+                             "path":  "src/storage/pixiv.rs",
+                             "bytes":  10520,
+                             "sha256":  "631A32DE7A6FAFC493356C68DBD7343D377FF1BF145C468329F1C85B86014960"
+                         },
+                         {
+                             "path":  "src/storage/records.rs",
+                             "bytes":  11095,
+                             "sha256":  "8F4CB2F069FEEFA6A0C7C780930F949A8B91F5A597553742B0A0BD179585EFCE"
+                         },
+                         {
+                             "path":  "src/storage/relations.rs",
+                             "bytes":  8056,
+                             "sha256":  "889B409ABCCA097A63B1F138842459C6D659B3F73DE429C652AF152152771A3C"
+                         },
+                         {
+                             "path":  "src/storage/schema.rs",
+                             "bytes":  7661,
+                             "sha256":  "44DA594ECEFF2488ABEE7EFD253C9E29EA8DEAB466FC241AA4BA80D44F4DA2F9"
+                         },
+                         {
+                             "path":  "src/storage/snapshot.rs",
+                             "bytes":  9040,
+                             "sha256":  "DAAE6E37F7392BC5D838E384BAAD3B388DB9DE559B3A0E21672BD9CF21098D2F"
+                         },
+                         {
+                             "path":  "src/storage/worker.rs",
+                             "bytes":  3630,
+                             "sha256":  "68AF32391505FC9747DA87E5A5FDC07B4B5D6CC56AA22039CFC263BC62D3D5D7"
+                         },
+                         {
+                             "path":  "src/surface.rs",
+                             "bytes":  10479,
+                             "sha256":  "57FDE18B873EE12A0D5B7AA65F19FBD33CF7BFB82BF24D1745BF45D4FA0B37DF"
+                         },
+                         {
+                             "path":  "src/theme.rs",
+                             "bytes":  7378,
+                             "sha256":  "29B6FA164BC9A3550603E2C08C5CF0CEBE35F0E9C1A1FFD998815EDB585178F9"
+                         },
+                         {
+                             "path":  "src/vault.rs",
+                             "bytes":  4245,
+                             "sha256":  "5D6EF830082CBDEDA2D0FC98E15BF7D22750AAAB34FE9F080C2D9DB53EEB6899"
+                         },
+                         {
+                             "path":  "src/waterfall.rs",
+                             "bytes":  5212,
+                             "sha256":  "75C8E540E7318C7050F183D2D47C63E9D21C9DB64B27691ED473D60FF010C7AC"
+                         },
+                         {
+                             "path":  "src/windows.rs",
+                             "bytes":  6277,
+                             "sha256":  "4FBAC460E2E97F915B4AB32F3BF78A164A6959A58748AE251873349E41CA3E7C"
+                         },
+                         {
+                             "path":  "tests/archive/mod.rs",
+                             "bytes":  10729,
+                             "sha256":  "3C3555D2FF6FEC724876F6FF857656FCD2934A17A70EA69AF4C634C20842300E"
+                         },
+                         {
+                             "path":  "tests/archive/site_names.rs",
+                             "bytes":  2400,
+                             "sha256":  "8AA966B8849D358FC6E17997E72FA86604DAD4651F4C1D8D82E0D3EF706A6DB7"
+                         },
+                         {
+                             "path":  "tests/archive/tag_names.rs",
+                             "bytes":  2432,
+                             "sha256":  "0E0102300E7564A872C262DB2EBD38C85BD14CF40A54AFD58A5468429801F4F6"
+                         },
+                         {
+                             "path":  "tests/authorization.rs",
+                             "bytes":  5295,
+                             "sha256":  "D7F4572E0F6582048A12831F1D423EA79A11FA1F8599E85B8D5DF08EFA6CC9B5"
+                         },
+                         {
+                             "path":  "tests/b45.rs",
+                             "bytes":  2133,
+                             "sha256":  "292FB2246A41811AA9F7278559599468DB244A0A067ECF1C587AE8CEC0DB4593"
+                         },
+                         {
+                             "path":  "tests/b45/archive.rs",
+                             "bytes":  4843,
+                             "sha256":  "B7E4EF28046962D7AF563EF0A5127ACA3C11CCEB4F5BB1BCDD15B63250786E20"
+                         },
+                         {
+                             "path":  "tests/b45/monitor.rs",
+                             "bytes":  10465,
+                             "sha256":  "60DC63F64AA89E73CE23E77484098ED7FE3394397DE2C9A2308688950F571CAA"
+                         },
+                         {
+                             "path":  "tests/b45/network.rs",
+                             "bytes":  13041,
+                             "sha256":  "CDBF1F87CE5E04E889940BD482C1F53EE5A3055F9F369AA3B845BE6C6F946A2C"
+                         },
+                         {
+                             "path":  "tests/b45/panel.rs",
+                             "bytes":  8841,
+                             "sha256":  "BA282CABC91308FEA25B2E34C0C01172203FE3C8FEB5BDC08959EF47240CE8A7"
+                         },
+                         {
+                             "path":  "tests/b45/reader.rs",
+                             "bytes":  5974,
+                             "sha256":  "790258B34041F94DF672716AF74E267E95C6731F44BDB26EA9B00475977EFFEE"
+                         },
+                         {
+                             "path":  "tests/b45/storage.rs",
+                             "bytes":  9261,
+                             "sha256":  "6314E1B220ABC0615AB65E8CD9B7131B7B4EFBF78CB46D16E37609B2683FE3B1"
+                         },
+                         {
+                             "path":  "tests/b49_dashboard.rs",
+                             "bytes":  7913,
+                             "sha256":  "38F9C15A4B0AF925DA21CCA460733FC1AE75477342AB141078C1127D62BAADC7"
+                         },
+                         {
+                             "path":  "tests/combined.rs",
+                             "bytes":  8518,
+                             "sha256":  "80E1DB7A6B6A91B156AF1B458082781F9A738EC8C80A952998517688DF7FC49C"
+                         },
+                         {
+                             "path":  "tests/contracts/account_signals.rs",
+                             "bytes":  5087,
+                             "sha256":  "C1EAB73053F2D08AFCB5B51EFB0B265ACB7565CD91AD18EA27B9E516FC2021FA"
+                         },
+                         {
+                             "path":  "tests/contracts/accounts.rs",
+                             "bytes":  6781,
+                             "sha256":  "EAD16331104366889D7D7A2CD38CE96D14B3059C33ED7152FA8F3B4BFDCC6FD8"
+                         },
+                         {
+                             "path":  "tests/contracts/album_blocks.rs",
+                             "bytes":  3559,
+                             "sha256":  "D7D43115C6BBFB63160F6F5DA121205F28AE978D27E992EEECADFC747E1A9DDF"
+                         },
+                         {
+                             "path":  "tests/contracts/album_sources.rs",
+                             "bytes":  12182,
+                             "sha256":  "B42289AE216607FBD2904AAF079E2F1BD9E075CD813836E1BB560958E53CAF81"
+                         },
+                         {
+                             "path":  "tests/contracts/albums.rs",
+                             "bytes":  12735,
+                             "sha256":  "B89A24A2BEFEBA21ED120067EE7507AB90FB7C3B7BD19C0BE6F54AC60C14C05D"
+                         },
+                         {
+                             "path":  "tests/contracts/append.rs",
+                             "bytes":  3961,
+                             "sha256":  "451EFC6A7F91D03B75FA36E68440A2927D78F11C33DCAC2112734C51514CF9A5"
+                         },
+                         {
+                             "path":  "tests/contracts/arrival_pages.rs",
+                             "bytes":  3360,
+                             "sha256":  "AFECFB78943894B18C1CC5E81613B5F6010186438643C344E35CF7ADEDAB541D"
+                         },
+                         {
+                             "path":  "tests/contracts/arrivals.rs",
+                             "bytes":  6818,
+                             "sha256":  "574EB4E1D744BC61FA684F8087B546E43DD9D1587107EB1604A451B7CDAFCCD4"
+                         },
+                         {
+                             "path":  "tests/contracts/artist_boundaries.rs",
+                             "bytes":  9330,
+                             "sha256":  "4C26F6A8771BA63E64DB7262962A8225392B6FE8C15030FDD2715107C53F28AD"
+                         },
+                         {
+                             "path":  "tests/contracts/artists.rs",
+                             "bytes":  7809,
+                             "sha256":  "48E6C14B71A960ED017234577E1231A60CE701F06938D7359D295DB8605188EB"
+                         },
+                         {
+                             "path":  "tests/contracts/attribution.rs",
+                             "bytes":  10439,
+                             "sha256":  "7B9AA8F561A0FA40A17A2233A235BE108239CC35F43F94079A4CF501545AAD25"
+                         },
+                         {
+                             "path":  "tests/contracts/backup.rs",
+                             "bytes":  7925,
+                             "sha256":  "A5FF2684B54893E3F5D6198BFC0BAE86F71B2E9B9C8F90614116543AE057CAA9"
+                         },
+                         {
+                             "path":  "tests/contracts/barrier.rs",
+                             "bytes":  8126,
+                             "sha256":  "AF3C8B2FC4697A46B8CA6DE3A5D45BFD74F4AE455710434E1B5DE6D41368CC8B"
+                         },
+                         {
+                             "path":  "tests/contracts/binding_scope.rs",
+                             "bytes":  7193,
+                             "sha256":  "58E2260D2000E65AE23304544ADBEC282A686613F3CBC6FA0E3F71EC08460C65"
+                         },
+                         {
+                             "path":  "tests/contracts/block_pages.rs",
+                             "bytes":  4534,
+                             "sha256":  "60775540D45ED68567BCCFC23946D151E1CC87D6436ACA3A68AD7EC88822D179"
+                         },
+                         {
+                             "path":  "tests/contracts/blocklist.rs",
+                             "bytes":  4281,
+                             "sha256":  "1E94A36487BB9FA4F193B22BBB9E34BB0FC477DE8336E38CEE0BA0EB44603AAC"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog.rs",
+                             "bytes":  18771,
+                             "sha256":  "4C16ED640B92CD1AC8DE8DC74107525240036A1DC72129B259B6FD89B535ABF6"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog/admissions.rs",
+                             "bytes":  16948,
+                             "sha256":  "3233858617D88105A43515E118981F44B9E5D2F115DDBC91245C0BE1C37478E8"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog/batch_evidence.rs",
+                             "bytes":  7519,
+                             "sha256":  "3E99CC5B6DAFB6061C74291347748DECCE6A728440DD22975A36A8E2FEDBD6AC"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog/checkpoints.rs",
+                             "bytes":  6174,
+                             "sha256":  "80974EE77B6FD75951DBBFC86B9CF7DB43E2E79AF5610A05C7A2EA51D93555BA"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog/endpoints.rs",
+                             "bytes":  12713,
+                             "sha256":  "05EAA6F232B9936308099BA38D465E457D9B081968D6EC90DF8F70C7589C7B87"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog/observation.rs",
+                             "bytes":  8093,
+                             "sha256":  "887AA748EE39E41A9241BDB55A3DA3445494C97C8687774DE8EB3E5443778EE1"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog/ownership.rs",
+                             "bytes":  7264,
+                             "sha256":  "46AA729D51B7FD8E02B9D23BE4C04A8A4474FDED6C8B7576B1E5B3B1015FF51C"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog/paged_history.rs",
+                             "bytes":  4205,
+                             "sha256":  "516B840C7AD4989DAC2804FA5674F948599779005F75A7D8787EFF20613308D9"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog/participants.rs",
+                             "bytes":  11840,
+                             "sha256":  "B18165625FB046A93033662A7F253432403ED403AAFD1118177C3F032D1130C7"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog/pid_receipts.rs",
+                             "bytes":  6454,
+                             "sha256":  "56462CF476C9283B02579C796A6E8C6078101DEEEF8183EDF9856B97EC8F6FCF"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog/proxy_routes.rs",
+                             "bytes":  11262,
+                             "sha256":  "10317C197EA641D1C6F8EF8BFCBB59CDBBEFAC4C59513CE2D2A7C1E26EA1F85A"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog/receipts.rs",
+                             "bytes":  2066,
+                             "sha256":  "DD6CB27315BDD80421A86314D700082ACA50D7AB62946DB777DB26F0D5398413"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog/snapshots.rs",
+                             "bytes":  8193,
+                             "sha256":  "E16918DDDAD87D187A04833B258B10E9A9BB77ABD30AE40A675E6DD41F6E12FA"
+                         },
+                         {
+                             "path":  "tests/contracts/catalog_restart.rs",
+                             "bytes":  10941,
+                             "sha256":  "907851DBA5347BACC988FA72A0F48D46BB28BE16A8D2449EC919E4D35FA3768F"
+                         },
+                         {
+                             "path":  "tests/contracts/chronology.rs",
+                             "bytes":  7749,
+                             "sha256":  "EF7339963A8EC939CA9ABB6636AB617BAC5A6D7743E5E9A8EE5A4239395DCD57"
+                         },
+                         {
+                             "path":  "tests/contracts/clipboard.rs",
+                             "bytes":  3259,
+                             "sha256":  "09EF3F4CBD384D13F43C9CB8AA841E14CDA5E9B56CE719B12B9FCE30552422CA"
+                         },
+                         {
+                             "path":  "tests/contracts/closure.rs",
+                             "bytes":  7445,
+                             "sha256":  "FB8D632E122FB9E0626C2D5EA7836BCE6D9B450C196986AADB10EB32AE27C4A9"
+                         },
+                         {
+                             "path":  "tests/contracts/columns.rs",
+                             "bytes":  5570,
+                             "sha256":  "2CEA4A5380B21A830835B12BF89A8268B82075027BA1BB01368EF4DA126D5A34"
+                         },
+                         {
+                             "path":  "tests/contracts/composition.rs",
+                             "bytes":  2493,
+                             "sha256":  "82C447E8A6FD19714D9D36F08EDD14CC823F2BD0D5FE8C5394352EF9FF144E2E"
+                         },
+                         {
+                             "path":  "tests/contracts/continuations.rs",
+                             "bytes":  9816,
+                             "sha256":  "1372F93C8340535296840020634A630F10FF0629C100F2A62BB4DE7F0DF4CD1A"
+                         },
+                         {
+                             "path":  "tests/contracts/decisions.rs",
+                             "bytes":  8438,
+                             "sha256":  "36AE9D0E6A37DF9D70AF2BC58BC74E6F844A732822F7FBF719852CCDC7DA0DFE"
+                         },
+                         {
+                             "path":  "tests/contracts/diagnostics.rs",
+                             "bytes":  7952,
+                             "sha256":  "83B093AC7072F43DF2862AB99E88EDFBA83608556479858E7BED28592D8CE709"
+                         },
+                         {
+                             "path":  "tests/contracts/dimensions.rs",
+                             "bytes":  6754,
+                             "sha256":  "2653337B04A27992DB7E43345EAA77991A3BD0C5301AA80C3D6DFF37B4C33097"
+                         },
+                         {
+                             "path":  "tests/contracts/dimensions/combined.rs",
+                             "bytes":  9794,
+                             "sha256":  "452AADF413F6C69BC65C056D9A6384D6AAC93CAA2A1539A983D0E62842364A67"
+                         },
+                         {
+                             "path":  "tests/contracts/dimensions/editor.rs",
+                             "bytes":  5485,
+                             "sha256":  "F4314FFBB94C304EAB747BE52B2C01EB51AC34B466FE6074AC39022C580483F0"
+                         },
+                         {
+                             "path":  "tests/contracts/dimensions/measurements.rs",
+                             "bytes":  4064,
+                             "sha256":  "AC1004E53FD7DC7866B3DF51A1CCCAA9CE88046FE305B27A29F6AE9EF947F557"
+                         },
+                         {
+                             "path":  "tests/contracts/dimensions/nested.rs",
+                             "bytes":  2302,
+                             "sha256":  "D316B7DE4BDB2F822F3E793247E1C75C41465FDE8D9DAAD88795927B0068376C"
+                         },
+                         {
+                             "path":  "tests/contracts/dimensions/pages.rs",
+                             "bytes":  4208,
+                             "sha256":  "66009383120241E0043A8C5FBF58D68E71D3B5A0C5374CF6437621072367E448"
+                         },
+                         {
+                             "path":  "tests/contracts/dimensions/predicates.rs",
+                             "bytes":  3351,
+                             "sha256":  "CAD3AB5F770D161EFA8B7840BF8271E9BC403C54B61ED9148A49BD26EDD22536"
+                         },
+                         {
+                             "path":  "tests/contracts/dimensions/reflow.rs",
+                             "bytes":  2838,
+                             "sha256":  "A3E011CE32386DFC3C04FDE1EACD263B12533F8309E7651919B548DEAA77E3BE"
+                         },
+                         {
+                             "path":  "tests/contracts/display.rs",
+                             "bytes":  3147,
+                             "sha256":  "68851895C3534BDF51F91CBDA4A9F0CB981687A3DE9006183149A866B8EB30C8"
+                         },
+                         {
+                             "path":  "tests/contracts/dpy.rs",
+                             "bytes":  9159,
+                             "sha256":  "9C350459AE618E9F3D249DEF7FEA12CFC5BD5D23BD1CC62EABB80523E54306BD"
+                         },
+                         {
+                             "path":  "tests/contracts/failure_groups.rs",
+                             "bytes":  3609,
+                             "sha256":  "4E81B0F42BF0E76333B8C74BF82062AA1A39F01881D3075B5F3D534D054BA319"
+                         },
+                         {
+                             "path":  "tests/contracts/fault_history.rs",
+                             "bytes":  7334,
+                             "sha256":  "C5A3962A29244B3A43B9A59997B34A8AC55942713A31A148934648E1EF10C419"
+                         },
+                         {
+                             "path":  "tests/contracts/feed.rs",
+                             "bytes":  10801,
+                             "sha256":  "8503CA1CB61E4F008B8C4E6520E53AB16788F883AA4C14BBF5359DE49716087E"
+                         },
+                         {
+                             "path":  "tests/contracts/filtered_counts.rs",
+                             "bytes":  5339,
+                             "sha256":  "4115741C9F4C609E3AE15E055F4B3ADEA7C63B8EF05E3B7D4889E242CD2341CE"
+                         },
+                         {
+                             "path":  "tests/contracts/focus.rs",
+                             "bytes":  8060,
+                             "sha256":  "B03DB9C18AC8030AE4280A5D93BDF478B32171DC0E2ABE039FE239A194140586"
+                         },
+                         {
+                             "path":  "tests/contracts/folding.rs",
+                             "bytes":  6790,
+                             "sha256":  "072B16E5BB617B23CE3D1E482514F1DC545514DD48B319DDCBA8915E43C74B6E"
+                         },
+                         {
+                             "path":  "tests/contracts/foreground_catalog.rs",
+                             "bytes":  18075,
+                             "sha256":  "F9767DB72D51B2BDDEA87C01234575EE259049DF786BC791E2E0F68848B55223"
+                         },
+                         {
+                             "path":  "tests/contracts/fresh_filter.rs",
+                             "bytes":  5273,
+                             "sha256":  "F257FDEBD3B3D9E0315F81DD5231F99762240C18DE272EC73C181E9D4A576409"
+                         },
+                         {
+                             "path":  "tests/contracts/frozen_views.rs",
+                             "bytes":  4182,
+                             "sha256":  "85B0ECBA1450AF4B77E824F9825012265A2D3FCF527A5D934D69585E9C224982"
+                         },
+                         {
+                             "path":  "tests/contracts/gestures.rs",
+                             "bytes":  4940,
+                             "sha256":  "05B814C46A80B0CF7395DA6D3A06486A39BF9330BD0DFBCBDF6C527072972D86"
+                         },
+                         {
+                             "path":  "tests/contracts/grant_scope.rs",
+                             "bytes":  7258,
+                             "sha256":  "246F4A869C89FDF48696EA056CCE4E436047FF75E77A0147B393F8E678F5C14B"
+                         },
+                         {
+                             "path":  "tests/contracts/groups.rs",
+                             "bytes":  5771,
+                             "sha256":  "47C6FFEDB2E6ECBF2AA4244E3402F42C320B0321A749EB509DB3EB54ABFEB12C"
+                         },
+                         {
+                             "path":  "tests/contracts/hd.rs",
+                             "bytes":  9393,
+                             "sha256":  "8A41591FADF310F888E9B037536093852A2BA7CF211E97C8453399CEE359FE72"
+                         },
+                         {
+                             "path":  "tests/contracts/hotkeys.rs",
+                             "bytes":  3771,
+                             "sha256":  "1F5CF81442D221B0F981F393E6110A98CC47C39D244D88785765951CC968089E"
+                         },
+                         {
+                             "path":  "tests/contracts/hotkeys/persisted.rs",
+                             "bytes":  5510,
+                             "sha256":  "1EA052BE215F5E237F375B7BE6A4B8DF51EF7CC4A2CC3600D19A1E0C82A40093"
+                         },
+                         {
+                             "path":  "tests/contracts/hotkeys/preview.rs",
+                             "bytes":  4255,
+                             "sha256":  "72EDD4A9230B98ADB4C91785BD48771C199F564A2C5225D6C223D054A858A33A"
+                         },
+                         {
+                             "path":  "tests/contracts/identity.rs",
+                             "bytes":  19662,
+                             "sha256":  "2A229FC20BF9144C4F688492DF80CD0F4F6CAECDF8F3595BA093D8C74576108A"
+                         },
+                         {
+                             "path":  "tests/contracts/identity/occupied.rs",
+                             "bytes":  1626,
+                             "sha256":  "68F9DE20BE3A8D1A1375CC18E00BFEE473A807C246B040FDFC21B23E14F220C6"
+                         },
+                         {
+                             "path":  "tests/contracts/identity/split_ownership.rs",
+                             "bytes":  1776,
+                             "sha256":  "83C2C9E12C8216A34BC9F99B91CC49ED20503569EAD66167CC3C9BAB7FDCEBFD"
+                         },
+                         {
+                             "path":  "tests/contracts/import_selection.rs",
+                             "bytes":  5429,
+                             "sha256":  "723B6ED5835CC2E1C9B93D81F92DAE2CF3609F63794874A4C16C3C9B3E4598FC"
+                         },
+                         {
+                             "path":  "tests/contracts/inflight.rs",
+                             "bytes":  7272,
+                             "sha256":  "F12C9D6555F5031AD3F2755EA5F98241801D03C78925B2F8474ADE774FBE4C62"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory.rs",
+                             "bytes":  8460,
+                             "sha256":  "201C2549CD008B5A5E5A0371ACF7F39557ED7E7BCE3C9E21103BF5287429CABC"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/adjudication.rs",
+                             "bytes":  5676,
+                             "sha256":  "286394B618A67869833C6AEC8F5F49C8E0FC73D59DD689D3C9182DEFB64F791E"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/archives.rs",
+                             "bytes":  4650,
+                             "sha256":  "0DEE9A45C524CC4FF3FDBD9A523AF573CF736A5DC5533665D001D6EB0A00FB6D"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/artist_scope.rs",
+                             "bytes":  6830,
+                             "sha256":  "C235E189BA00ED08CB95FAB4E98A96D9013413F45FBF514D1CE28D505C843BD1"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/authorization.rs",
+                             "bytes":  3711,
+                             "sha256":  "05BC8118BE420CE69ECFA0C207EADE2BB3E6FC32D76DDD91C0D817C6DF7656B8"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/browsing.rs",
+                             "bytes":  9102,
+                             "sha256":  "33989AE75CC5D59B3048DD81D49AE85BBBCA3A803968AAF2CD61BB6705D433A8"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/controls.rs",
+                             "bytes":  9286,
+                             "sha256":  "7E05EBCD668561C950DAD477DC19BB5DEE5FCB6DC5CC4A02ED53FEE031EB99BA"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/dashboard.rs",
+                             "bytes":  10596,
+                             "sha256":  "7952CCA08BB20276E56B971E957AFF9F14243D88F8F24155D54B9856B9B60217"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/directory.rs",
+                             "bytes":  4648,
+                             "sha256":  "FE3A6CF929F8D3E86950D908B509126368045670B95315E47C303F988DA49FB7"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/incident.rs",
+                             "bytes":  8322,
+                             "sha256":  "945D544C4E602B2D4AD95877EBB3BC0117A2BC639D2648BA412F465C9C3AE339"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/inspection.rs",
+                             "bytes":  4788,
+                             "sha256":  "A6FA89A583EE91B8378EB763C70C5AF7B62CA52ADC4AF2B3FBEAFDBA74044961"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/login_switch.rs",
+                             "bytes":  2913,
+                             "sha256":  "FAFC627750039690A815C2133676C942D6964994398AEF15C134A67BEA3BF4A1"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/operations.rs",
+                             "bytes":  9868,
+                             "sha256":  "5A03F123DC39B8A83368E21AE07DCF37420600390FF7511A979F8DEB0194F432"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/original_files.rs",
+                             "bytes":  7242,
+                             "sha256":  "0062DDB7ACF5D8F5F4CFA8DD128C92C5CDEC30F8C434DC36DEC4C4F6D92D582C"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/ownership.rs",
+                             "bytes":  15062,
+                             "sha256":  "B9A9A4BD2C85AE1E55D4AA0BF70CE28559F2D7296783DCA14F7A75657EBE11F1"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/preferences.rs",
+                             "bytes":  5648,
+                             "sha256":  "DE640EF9CCAD39A81280013687100E9512A158BF78BF7022B2C1598BFAF854FC"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/reading.rs",
+                             "bytes":  12465,
+                             "sha256":  "58767AFA27F66FB01D64EFA9D4BF97DDDBD204E0BEEC1CD05B2F775C4F133CA6"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/selected_task.rs",
+                             "bytes":  9158,
+                             "sha256":  "BA973351889CD9CC646DEC3148BB8F726D448F34B2B768BBEA2B000AA5D72D5F"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/separation.rs",
+                             "bytes":  9886,
+                             "sha256":  "B4BBC40B29222C01E961AC7E38570E975494F627AC42C5B7C4FC5372C7C27360"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/surface_boundaries.rs",
+                             "bytes":  8890,
+                             "sha256":  "57CFAF11DE8444D6DE4143713BA4BC33772D73ABC66E4DE077BE854B61BA62CF"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/targeting.rs",
+                             "bytes":  7031,
+                             "sha256":  "923D7A18F50BB4266CAD25A734189D270595F061DFEB2EC7A08300F90FECB956"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/task_history.rs",
+                             "bytes":  6170,
+                             "sha256":  "FBE58BDA7DCA133D3C3585BA18C3A71D2B71DFAFC301AC14A352E01FC067712E"
+                         },
+                         {
+                             "path":  "tests/contracts/inventory/toolbar.rs",
+                             "bytes":  3829,
+                             "sha256":  "8235B5F16303F9A3349EB62FD497CBF8ABEE4A936AF9E74FC24E7ECBC0E92D0E"
+                         },
+                         {
+                             "path":  "tests/contracts/issue_boundaries.rs",
+                             "bytes":  6183,
+                             "sha256":  "97751DDBAE20666EFE8BE9AC140EEEADEED33B4C251D214567F63943D3D83A43"
+                         },
+                         {
+                             "path":  "tests/contracts/issue_counts.rs",
+                             "bytes":  6892,
+                             "sha256":  "7C0BC41CB453A288F853F757E168B9BB353FC28ABBED285D288E86E07ABBDADB"
+                         },
+                         {
+                             "path":  "tests/contracts/layout.rs",
+                             "bytes":  9896,
+                             "sha256":  "6F91117BBCE74685F126A673BE97A15DB94AC111AB04D50D558D2D3E297EF121"
+                         },
+                         {
+                             "path":  "tests/contracts/library_copy.rs",
+                             "bytes":  6881,
+                             "sha256":  "A9C09B0A113FD02490C57FA7C995555CC0B4779F85272384DC34932C74809F3E"
+                         },
+                         {
+                             "path":  "tests/contracts/links.rs",
+                             "bytes":  5314,
+                             "sha256":  "E70D1CEB9B4FDE183FC4D9CB89E9015BFB0327299F832BB1B8BFC911F8C04C29"
+                         },
+                         {
+                             "path":  "tests/contracts/live_search.rs",
+                             "bytes":  4344,
+                             "sha256":  "E8E0D749C2929CAE5B99820CD6953DB17F4AF22143E72CC5218B40AC2BCAA21D"
+                         },
+                         {
+                             "path":  "tests/contracts/live_view.rs",
+                             "bytes":  7829,
+                             "sha256":  "EC05C01A8010C429CB20C0D1CB59B266D859F770A71115561DCE417D95ADAACB"
+                         },
+                         {
+                             "path":  "tests/contracts/local_image.rs",
+                             "bytes":  6308,
+                             "sha256":  "0B977DF2B181B288735A087DB7E3741EB0361BBC7EA496A74EC3D6869C6C5E5E"
+                         },
+                         {
+                             "path":  "tests/contracts/login_formats.rs",
+                             "bytes":  4220,
+                             "sha256":  "8BE7A064A5C2AEFE5B37DBB0E29302968747D43467C9165F28D93C18F703DCED"
+                         },
+                         {
+                             "path":  "tests/contracts/lookup.rs",
+                             "bytes":  6046,
+                             "sha256":  "D30B394D230EEBBF054408B188D0BFE7066E5A5DA39B251780374E2113D924EA"
+                         },
+                         {
+                             "path":  "tests/contracts/marker_actions.rs",
+                             "bytes":  10720,
+                             "sha256":  "73C9C2060FCFC6A2776434146221A947B9542D9F6672FD57E63E8EAC8F865A44"
+                         },
+                         {
+                             "path":  "tests/contracts/marker_events.rs",
+                             "bytes":  5449,
+                             "sha256":  "7CFB42CC1C1F515E55DBAE661BC29C0649BDDEA0CE5C335EA9914775DA13A4DB"
+                         },
+                         {
+                             "path":  "tests/contracts/mixed_arrivals.rs",
+                             "bytes":  2219,
+                             "sha256":  "CA69C56AA223DF3500F6A8EAE18EB0A2EA5B2EEB363EDC17889AFF9A319211FD"
+                         },
+                         {
+                             "path":  "tests/contracts/mod.rs",
+                             "bytes":  3142,
+                             "sha256":  "574C8CC53D0B527973DA90898F911C967A33A519626C5F2CED13315FB7850CE1"
+                         },
+                         {
+                             "path":  "tests/contracts/notices.rs",
+                             "bytes":  5831,
+                             "sha256":  "96FD8EF5E323B0798D7EA2E790DDA303EE22C9CC12B085504AC64F2CC675B6F7"
+                         },
+                         {
+                             "path":  "tests/contracts/packages.rs",
+                             "bytes":  10358,
+                             "sha256":  "7E877C86C1B0D96A94F568A6855075F7F30814AB07A875EDBE5D7E0F31E49694"
+                         },
+                         {
+                             "path":  "tests/contracts/page_input.rs",
+                             "bytes":  3202,
+                             "sha256":  "41C4EEF4FA95E65254ED4AEB1C5741B68CA038EBC869ECFFA705CE2C7FCA16D2"
+                         },
+                         {
+                             "path":  "tests/contracts/paging.rs",
+                             "bytes":  4764,
+                             "sha256":  "B7E0435177888897F00ABDAAB17E9DB63162D465DB0E1DD2412AE097AA4F5E11"
+                         },
+                         {
+                             "path":  "tests/contracts/panel_reset.rs",
+                             "bytes":  5719,
+                             "sha256":  "65BCC57494FA594C3B84CA8B03B40CB1BBEA7A203D92F377487D5FA7E85499E3"
+                         },
+                         {
+                             "path":  "tests/contracts/placement.rs",
+                             "bytes":  7979,
+                             "sha256":  "BA89BD5DE0E7B29DFB451AA3B10DB7E440425906CD616AE15206EF0F1944EFC3"
+                         },
+                         {
+                             "path":  "tests/contracts/platform_boundaries.rs",
+                             "bytes":  4017,
+                             "sha256":  "80D65B193CA8AD4DE4CA529DD57B59085BB202544B4EAC0C614ADD97D7A8ACEE"
+                         },
+                         {
+                             "path":  "tests/contracts/portable_snapshots.rs",
+                             "bytes":  6043,
+                             "sha256":  "D068C4C440D6535706DD32E8D49A358AED3DCA53D962C221B261D825678EA217"
+                         },
+                         {
+                             "path":  "tests/contracts/post_owners.rs",
+                             "bytes":  5102,
+                             "sha256":  "1DA4D0CD3B295D9D7EE619A766B08C7792CF95D71F459C2DD2C3B3C8D2E8B423"
+                         },
+                         {
+                             "path":  "tests/contracts/preview.rs",
+                             "bytes":  4752,
+                             "sha256":  "B5986AD8DA84971C33012701648E306CAF68A55BCD61B0A6A224CD5BF638A803"
+                         },
+                         {
+                             "path":  "tests/contracts/preview_lifetime.rs",
+                             "bytes":  7085,
+                             "sha256":  "17E00B4EB874CA9234910A5CCCC7C076C55F21A158501ADB6DC7D87B4715B111"
+                         },
+                         {
+                             "path":  "tests/contracts/priority_boundaries.rs",
+                             "bytes":  9823,
+                             "sha256":  "1E354046913F0DFF8647D77E739ABB81EFA53811EDFFFEE0628F6C5510107A99"
+                         },
+                         {
+                             "path":  "tests/contracts/progress.rs",
+                             "bytes":  7794,
+                             "sha256":  "8B833EEEB85316B537125F6BDFCC7A2451F38D8A4B7C7683F07F78DC5911CDBB"
+                         },
+                         {
+                             "path":  "tests/contracts/range_selection.rs",
+                             "bytes":  6655,
+                             "sha256":  "BC769E6CE32F5AD879464125151A52D4CE6022549BEE979DAA37644A81BB3716"
+                         },
+                         {
+                             "path":  "tests/contracts/reader.rs",
+                             "bytes":  9482,
+                             "sha256":  "D58AF4E35986AD7E1B5EDCB526D3B40D52735DFD4E7F387EA3859103C1CAA1AD"
+                         },
+                         {
+                             "path":  "tests/contracts/receipts.rs",
+                             "bytes":  5873,
+                             "sha256":  "DA78012116E094EAF69C1CD4F2A4924AC0A3BAFF708F7DF3C9769E97247E1D86"
+                         },
+                         {
+                             "path":  "tests/contracts/recovery.rs",
+                             "bytes":  4826,
+                             "sha256":  "057C280AA4DF203DA144EA249444A14C89969A51AC39A841DBACA21CCB15873E"
+                         },
+                         {
+                             "path":  "tests/contracts/reminders.rs",
+                             "bytes":  5794,
+                             "sha256":  "A21AF20BB77D3B6B6DA933A89A252A5923577AA378FE8C2618A596E0FACBED83"
+                         },
+                         {
+                             "path":  "tests/contracts/remote_boundary.rs",
+                             "bytes":  6073,
+                             "sha256":  "C2CCC54FD9F9A0AE39A39556CAA11B48C8CD09A001AEB3A3A3494B6F7E80AA48"
+                         },
+                         {
+                             "path":  "tests/contracts/restored_reader.rs",
+                             "bytes":  4585,
+                             "sha256":  "03F9B11393034529F631488A133903608BF29BB8C3FA2416D2AE24ED253DD3D7"
+                         },
+                         {
+                             "path":  "tests/contracts/reviews.rs",
+                             "bytes":  6475,
+                             "sha256":  "8E40EEFE4E927314A678CF6B5FD0FBD30F0DE3D984EE0DFE61F4249534469A9C"
+                         },
+                         {
+                             "path":  "tests/contracts/revoke.rs",
+                             "bytes":  4130,
+                             "sha256":  "3258764CA4FE88DE18D3CC8D3B13E1F7F3F3537BF8CD32C9F74AD0FEC287F2F3"
+                         },
+                         {
+                             "path":  "tests/contracts/roster.rs",
+                             "bytes":  9275,
+                             "sha256":  "7AB4CA6C17CEC17B573BD1CFA089ABC66008DA08F788A0ACDC8E49B4016D8254"
+                         },
+                         {
+                             "path":  "tests/contracts/route_limits.rs",
+                             "bytes":  10322,
+                             "sha256":  "B3FDA223F735C2E5D9DDDCDD21990429C2EAD261DA6413A2B6C64747D90D90D9"
+                         },
+                         {
+                             "path":  "tests/contracts/scheduler_hold.rs",
+                             "bytes":  6180,
+                             "sha256":  "7DD0ACCF3185135E53D221F1F742DB2A750FB68E91324AF9866EA39AB0970C6C"
+                         },
+                         {
+                             "path":  "tests/contracts/scope_changes.rs",
+                             "bytes":  6318,
+                             "sha256":  "0C65A8C66BE5691549CA6ED2DD31278D118CBEBC4E0A3EAB626E9E5009D95A5B"
+                         },
+                         {
+                             "path":  "tests/contracts/seeking.rs",
+                             "bytes":  7187,
+                             "sha256":  "0B29244211F6205D4805AD9B0FBFB024DB091F6EDEBB90641537722695200313"
+                         },
+                         {
+                             "path":  "tests/contracts/selection.rs",
+                             "bytes":  7343,
+                             "sha256":  "3A90432067CB4E1AA3A9C5EBAD73BD20E14B34527AE0F6A506CEF4D6AC975B91"
+                         },
+                         {
+                             "path":  "tests/contracts/settings.rs",
+                             "bytes":  7080,
+                             "sha256":  "04A8FC011D540015CF6163329C2AD232238EFB9F86F3E88FD968D60FD8FFA8EA"
+                         },
+                         {
+                             "path":  "tests/contracts/shell_state.rs",
+                             "bytes":  3519,
+                             "sha256":  "25C915C195B75D4F54C7C30F5A6A84B41952358F11357B333EFCCE7BBFB8168F"
+                         },
+                         {
+                             "path":  "tests/contracts/similarity.rs",
+                             "bytes":  13075,
+                             "sha256":  "4F08DBA06565B3B0BA37E534FB717032D7C4D053F3C1F47271E9A12EBCA99CD6"
+                         },
+                         {
+                             "path":  "tests/contracts/source_integrity.rs",
+                             "bytes":  8698,
+                             "sha256":  "7D8FC79FA37D1B52A1B50BA196EEC793A524E2829153FF5CAA68724413AEE752"
+                         },
+                         {
+                             "path":  "tests/contracts/sources.rs",
+                             "bytes":  11899,
+                             "sha256":  "90E1AA70EEE0EC9A678842C80EE6081A05A6A699015C236EEC9759496382F989"
+                         },
+                         {
+                             "path":  "tests/contracts/stale_grants.rs",
+                             "bytes":  3536,
+                             "sha256":  "7784A70661BE888EDE7FC7A3FCBADCB43CE9E092D24C0427C1DD0C69C1BA3A1C"
+                         },
+                         {
+                             "path":  "tests/contracts/startup_switch.rs",
+                             "bytes":  4359,
+                             "sha256":  "8383F46F02B123A8032730B82ED3B992A8D58D86843CFE75041F4ACBEF480361"
+                         },
+                         {
+                             "path":  "tests/contracts/sustained.rs",
+                             "bytes":  4581,
+                             "sha256":  "B51792B8AD75257B2C189FF22B8A0ADAAB5E051C07D8276B9A9AC48621B61E81"
+                         },
+                         {
+                             "path":  "tests/contracts/switch_wal.rs",
+                             "bytes":  4724,
+                             "sha256":  "3F5C441FF69FA62C479163186C159F3A47FA77C124543A3A0451E7CC0F096FC3"
+                         },
+                         {
+                             "path":  "tests/contracts/task_history.rs",
+                             "bytes":  7279,
+                             "sha256":  "A8315FB4D5E1517CFA3E8885A2A698C43F80BDFBFDDF16328A79C3C2F0AF0D6A"
+                         },
+                         {
+                             "path":  "tests/contracts/transfer.rs",
+                             "bytes":  3577,
+                             "sha256":  "54AF0469862ECB3BBD0691897AEE453C6FF8CE88AA57CE519D9855EF650E8BC3"
+                         },
+                         {
+                             "path":  "tests/contracts/transport.rs",
+                             "bytes":  2501,
+                             "sha256":  "4D29B14D5187A8A3A97EA363070FF34B53C424C8DA7CC6351F13D6075AC5F6A1"
+                         },
+                         {
+                             "path":  "tests/contracts/version_choice.rs",
+                             "bytes":  3784,
+                             "sha256":  "7F2E788F42540E67384F4662E1C4A7F4CEA97D5D1056046C9F5B3D9E0B47966F"
+                         },
+                         {
+                             "path":  "tests/contracts/viewer.rs",
+                             "bytes":  7577,
+                             "sha256":  "82FE2C515E25822D5F25F1CC7FFA5CF7F02958D98EDE8A1F6F9091F7511009AB"
+                         },
+                         {
+                             "path":  "tests/contracts/watermark.rs",
+                             "bytes":  5248,
+                             "sha256":  "21CF48E061DC70F0FEF380E2020F565789D2DD49AFC7703DB8EC5981608B77E6"
+                         },
+                         {
+                             "path":  "tests/crawl.rs",
+                             "bytes":  15543,
+                             "sha256":  "823C8B65F925D2B80E01113D9A34BDE74E3763564A7B73A89768D9647351EBAF"
+                         },
+                         {
+                             "path":  "tests/crawl_catalog.rs",
+                             "bytes":  19566,
+                             "sha256":  "2CCE4068E10DEFBBBE392A392E60728077AC6AC1F0C8F5316EA5B2E5C7A722EA"
+                         },
+                         {
+                             "path":  "tests/desktop.rs",
+                             "bytes":  6776,
+                             "sha256":  "55A64D2DE7DBEEFBF7737B5E5F3126BD3FCC5DCD53D9354B38B38F95C44A10F5"
+                         },
+                         {
+                             "path":  "tests/desktop_fixture/mod.rs",
+                             "bytes":  765,
+                             "sha256":  "4C5D60ED37DDC3E6B24BF9F50EFDC8372A501448C7FD66B84C60096B04DDEDD5"
+                         },
+                         {
+                             "path":  "tests/diagnostics.rs",
+                             "bytes":  3593,
+                             "sha256":  "D4E829CB4BF4FEF40C5974BAF28FCFFFB3DB9FF443EA4D3C91668C4454ECC604"
+                         },
+                         {
+                             "path":  "tests/diagnostics/database_lifecycle.rs",
+                             "bytes":  5137,
+                             "sha256":  "F70D630A7D3E6328A7431016ABE91234DC4ED192FBA43B666D733518C3E4C11C"
+                         },
+                         {
+                             "path":  "tests/diagnostics/failed_account_progress.rs",
+                             "bytes":  849,
+                             "sha256":  "C632934378B3E8A841F723A59926FB79C2ED36F559CCDE31D4F499AC349194BC"
+                         },
+                         {
+                             "path":  "tests/diagnostics/gallery_health_recovery.rs",
+                             "bytes":  2825,
+                             "sha256":  "85FA37CA8C219164E6953ABE5F87CE880B228A8289A6F8700B4E3D14EFF67EC3"
+                         },
+                         {
+                             "path":  "tests/diagnostics/panel_snapshot_refresh.rs",
+                             "bytes":  1136,
+                             "sha256":  "DDDABE69F76EB3045664EECF9D713A41CF8D7A966EF2F155563C01852C44B801"
+                         },
+                         {
+                             "path":  "tests/diagnostics/pixiv_exit_recovery.rs",
+                             "bytes":  3049,
+                             "sha256":  "1B81FABC50DC224F31FB552A53B096B51AB5B27901797912870B0FE6CC81ABA6"
+                         },
+                         {
+                             "path":  "tests/diagnostics/rescan_recovery_priority.rs",
+                             "bytes":  1081,
+                             "sha256":  "4B834579E859C4B72B6E35E0E39863C40B3BF3431346B72E085E67F7A455BDE7"
+                         },
+                         {
+                             "path":  "tests/diagnostics/startup_maintenance_fairness.rs",
+                             "bytes":  1457,
+                             "sha256":  "7F8390AE7CC9E3F9BB444C364E763F082896EBD64792ECECED1783CA8493CDD8"
+                         },
+                         {
+                             "path":  "tests/download.rs",
+                             "bytes":  19768,
+                             "sha256":  "7209B0CBD1553CE374462701ED32CC2747B6AE4B2A9BA306DBFF1EB8619CF067"
+                         },
+                         {
+                             "path":  "tests/effective/artists.rs",
+                             "bytes":  10260,
+                             "sha256":  "74C2F86F46F8EC065D5AEE653C0F7270C42693F798DE99960A8CF87143EDCE39"
+                         },
+                         {
+                             "path":  "tests/effective/attribution.rs",
+                             "bytes":  5630,
+                             "sha256":  "799D5B6E994ADBAC03E74B2ECDEB5B3E9748A3BA3E283746014278725D5B20C9"
+                         },
+                         {
+                             "path":  "tests/effective/b42_3.rs",
+                             "bytes":  825,
+                             "sha256":  "6FBA12516F7FF89587EC360747AF32594D39357FA464A16E9007BF8D67B0440F"
+                         },
+                         {
+                             "path":  "tests/effective/b42_4.rs",
+                             "bytes":  8309,
+                             "sha256":  "255934F9E8383B4260A336D60EBC4BCDB5C3C8EA10DD642501F0475726A82717"
+                         },
+                         {
+                             "path":  "tests/effective/controls.rs",
+                             "bytes":  16935,
+                             "sha256":  "D29E68063E98B39F955633B43A57192B17599F1DF83BF9C2AF77DBE0B95A267B"
+                         },
+                         {
+                             "path":  "tests/effective/covers.rs",
+                             "bytes":  7806,
+                             "sha256":  "21960B9D51AA1F68662715727ABD1C9F053498683A0302843A394E303D85F784"
+                         },
+                         {
+                             "path":  "tests/effective/dashboard.rs",
+                             "bytes":  7792,
+                             "sha256":  "85A3D4864B0E697C39AC254E701FF101441EE3134DEE243CBF22F71CD0150183"
+                         },
+                         {
+                             "path":  "tests/effective/gallery.rs",
+                             "bytes":  10659,
+                             "sha256":  "1683CB8D69488DC0DAADDE6D4145DC5F7207E6D355C0EB4928C3B36DFEB9E155"
+                         },
+                         {
+                             "path":  "tests/effective/governance.rs",
+                             "bytes":  5835,
+                             "sha256":  "080C8290C45B0DAAAACA3880269268F1E770DFEF21CB88070BD8E7983FB5AD4B"
+                         },
+                         {
+                             "path":  "tests/effective/health.rs",
+                             "bytes":  16615,
+                             "sha256":  "8395E1D1C8A1EF1E6A16ADBFD59977CD0F5075AF59488A7147A6634C4FB3AFD3"
+                         },
+                         {
+                             "path":  "tests/effective/mod.rs",
+                             "bytes":  5737,
+                             "sha256":  "DCDE93E130BE77F9DE1C8B9D54BD9691CC79166AE18F54715D0FB991B82D008C"
+                         },
+                         {
+                             "path":  "tests/effective/pending.rs",
+                             "bytes":  4301,
+                             "sha256":  "958048D04CCCA20D652B7E2DF5EE04DE86743B87BE3FF186C994FEED177E2183"
+                         },
+                         {
+                             "path":  "tests/effective/portability.rs",
+                             "bytes":  11953,
+                             "sha256":  "5CE2FEDFF43672FCEE6FFEB85B240B7DEF1C2C43A5AF9EDB99A296CB041ADDB2"
+                         },
+                         {
+                             "path":  "tests/effective/rulings.rs",
+                             "bytes":  14679,
+                             "sha256":  "1317B89B71789EAAE68968223643D984F230D730C59FB155A8306B8C3A9DF661"
+                         },
+                         {
+                             "path":  "tests/gallery.rs",
+                             "bytes":  13763,
+                             "sha256":  "24081E8362C88921F6DA8289640CC0E19703FA5A260E435BDD2F63531217EE5A"
+                         },
+                         {
+                             "path":  "tests/gate.rs",
+                             "bytes":  1462,
+                             "sha256":  "882D4CF60DC8C05089616B29D3DFC7CE104409D3875123DF354D5968E91E3C7D"
+                         },
+                         {
+                             "path":  "tests/handoff/mod.rs",
+                             "bytes":  3485,
+                             "sha256":  "E64AD31B3B93C4B496442269A03A93BFC5711C556E9801678A95D096B5CDED1F"
+                         },
+                         {
+                             "path":  "tests/interrupted/mod.rs",
+                             "bytes":  5700,
+                             "sha256":  "997F4D1434716685308593F420A2BEA00D6CDAD3F27FD029893F935AD6229E2D"
+                         },
+                         {
+                             "path":  "tests/interrupted/recovery.rs",
+                             "bytes":  6042,
+                             "sha256":  "11097DC8E8499D1724937C6D01AF27E2B5FDE37BEAE7AC20C139773FC0B2ACD3"
+                         },
+                         {
+                             "path":  "tests/latency.rs",
+                             "bytes":  8265,
+                             "sha256":  "613C9ED37962AD057CC83A2558EF5740C5B003E8B263D338B792A56BBADC5847"
+                         },
+                         {
+                             "path":  "tests/ledger.rs",
+                             "bytes":  17492,
+                             "sha256":  "D55BE1DBE8AD7A0E25E5E274C0D6CF07CC2EEE4FD2087AD450244D667B881179"
+                         },
+                         {
+                             "path":  "tests/ledger/arrivals.rs",
+                             "bytes":  6888,
+                             "sha256":  "AFE6E7C35A209D69EB00EDBC2856F5751EE6798C67BE5E2B6A2F174DC3F047A2"
+                         },
+                         {
+                             "path":  "tests/ledger/dashboard.rs",
+                             "bytes":  4991,
+                             "sha256":  "DB63C54FFABE6BEA9D82B6B72B28038EAB86A68375B488811587F907F07DB48C"
+                         },
+                         {
+                             "path":  "tests/ledger/handoff_diff.rs",
+                             "bytes":  4736,
+                             "sha256":  "89ADF5A64D3CC2295D49E25303FE7B4F452FF50E7BE9BBC28DD849472553DF43"
+                         },
+                         {
+                             "path":  "tests/ledger/reader.rs",
+                             "bytes":  5840,
+                             "sha256":  "057211E1B87BD0DD4F191651A6F85AC0343F3A615D58FE57CC496B949ECFD9CE"
+                         },
+                         {
+                             "path":  "tests/ledger/surfaces.rs",
+                             "bytes":  11575,
+                             "sha256":  "4E694FE1006EA0F915000791A65B1C10D865087F62B0C81EA97A94824A1A7579"
+                         },
+                         {
+                             "path":  "tests/login.rs",
+                             "bytes":  5782,
+                             "sha256":  "C6E0970CC0171C218CBB65E895935A82C0FC41970532C9CDCE8843C3ADFD9BAE"
+                         },
+                         {
+                             "path":  "tests/loopback/mod.rs",
+                             "bytes":  591,
+                             "sha256":  "A0A2110F0847F31C9C0A07AE1697194AC37DD407181A308E2DA8998F83BA0DF7"
+                         },
+                         {
+                             "path":  "tests/matrix.rs",
+                             "bytes":  12437,
+                             "sha256":  "E93B70DCD862B36D8019D494A847AD4AD71E0EB32DD0DD916549ED4EC8FBFDBF"
+                         },
+                         {
+                             "path":  "tests/notice_rules/b42_0.rs",
+                             "bytes":  11402,
+                             "sha256":  "36113800E7781E7051F1E1E6BF83B40981EF5B4E0F07E05A5DEF629FD517602C"
+                         },
+                         {
+                             "path":  "tests/notice_rules/mod.rs",
+                             "bytes":  17255,
+                             "sha256":  "633D05402FA1FA979527A074897E42B2FC8385880D11CD9354CA3C08598435B0"
+                         },
+                         {
+                             "path":  "tests/originals/mod.rs",
+                             "bytes":  10622,
+                             "sha256":  "BEF6E6015924A57D53B86DCD7FD2AF77C9FD88B67B5D454F4F59C35B4D6D644A"
+                         },
+                         {
+                             "path":  "tests/pairs_pixels.rs",
+                             "bytes":  3709,
+                             "sha256":  "09F02EC87C37F2B4CCF19587E2B69007F14E2824641A2023C343AB9BAD95A76E"
+                         },
+                         {
+                             "path":  "tests/pairs_pixels/decoding.rs",
+                             "bytes":  4845,
+                             "sha256":  "BBAADAF72207C4F64463CBD3A0A62E8E2CFA6C321D67C14B874ED9ECA48968C2"
+                         },
+                         {
+                             "path":  "tests/pairs_pixels/reencoding.rs",
+                             "bytes":  3692,
+                             "sha256":  "84C342B136425611D5F362F47F263DFE7C850C8431FAD12CC7724AA4E875C987"
+                         },
+                         {
+                             "path":  "tests/pairs_round.rs",
+                             "bytes":  17534,
+                             "sha256":  "698A49A32907ABD96FCC594CF7B5DF123BD8806CB09116527B2762DA8211527D"
+                         },
+                         {
+                             "path":  "tests/pairs_round/history.rs",
+                             "bytes":  10716,
+                             "sha256":  "AFEF858C410C89E569B34BA519FFABAE52891F224AB20A15C27DB36825C8210E"
+                         },
+                         {
+                             "path":  "tests/pairs_round/recovery.rs",
+                             "bytes":  3651,
+                             "sha256":  "F1BB609E5E3A3D59DB806924CAF8DBE33AAE16689E9D0D79360E790D316D293E"
+                         },
+                         {
+                             "path":  "tests/parity.rs",
+                             "bytes":  218,
+                             "sha256":  "DCFA79D6C59EBB71156B27CAC9D823B293F4B6C9799EC236C8A3ADFCEFA28A66"
+                         },
+                         {
+                             "path":  "tests/portability/mod.rs",
+                             "bytes":  6591,
+                             "sha256":  "F0521FA6E607A1EE73ACE95F25772EA7BA247A559977BE33F9DE214D8B10BBF1"
+                         },
+                         {
+                             "path":  "tests/projection.rs",
+                             "bytes":  5582,
+                             "sha256":  "B4EB47A3CBF77018F16507004941E6BC5EA151214B327C9C7A8DC38C3C448818"
+                         },
+                         {
+                             "path":  "tests/receipts/mod.rs",
+                             "bytes":  10068,
+                             "sha256":  "BB47AA7E99C01F771B56B2F4B956938B8C43AA0BAFAB6B222833F6DB284C9A77"
+                         },
+                         {
+                             "path":  "tests/reconciliation/mod.rs",
+                             "bytes":  15511,
+                             "sha256":  "1C6D076D3E2688BB2EBE6191B6BF6FFBE229AEC8A125F186B82B8D8C135BCFB5"
+                         },
+                         {
+                             "path":  "tests/result_rules/b42_2.rs",
+                             "bytes":  11378,
+                             "sha256":  "9A6068B8FFFBBC6E71239DD00AB9FB13BE192AC33CA38634B139F77F849F9AFB"
+                         },
+                         {
+                             "path":  "tests/result_rules/mod.rs",
+                             "bytes":  14345,
+                             "sha256":  "E66DB711568DF1A3C1EEF51AEA1FFCE02B8B5E4DB66FC870EB23DA216B1B69EA"
+                         },
+                         {
+                             "path":  "tests/result_rules/paging.rs",
+                             "bytes":  5341,
+                             "sha256":  "2C4AD62AA68F80F2F7C551CFF2677FE697F51BD0DEAE6767812D81A4AB39EA1A"
+                         },
+                         {
+                             "path":  "tests/reverse_search/handoff.rs",
+                             "bytes":  6371,
+                             "sha256":  "0791E8EE287A711A5D7547D78134F2CD8B9B56C2218C8CBA9D3352216ADB5684"
+                         },
+                         {
+                             "path":  "tests/reverse_search/mod.rs",
+                             "bytes":  4053,
+                             "sha256":  "D9CB5F2B29C881A6C7936773DA2BABA0E93C0A8DB868D5E74E58D10D489BE28A"
+                         },
+                         {
+                             "path":  "tests/reverse_search/resume.rs",
+                             "bytes":  9387,
+                             "sha256":  "1169214FD18033AC58E7C19D99B114C70EA67FFA56D66751CAA20292F378966D"
+                         },
+                         {
+                             "path":  "tests/review.rs",
+                             "bytes":  10765,
+                             "sha256":  "D1DA3E181C3F3C53F100B6641F4A58DFDF95416A8C23EE675479256122981CD4"
+                         },
+                         {
+                             "path":  "tests/review_misc.rs",
+                             "bytes":  12477,
+                             "sha256":  "5F0B8FD8DB7776BC41F6F91CE71761715038727EF3C26152D36DD3C42A88B721"
+                         },
+                         {
+                             "path":  "tests/scale.rs",
+                             "bytes":  3607,
+                             "sha256":  "779A241E9D8BD82AC9326A49B45B2A346849EE553B9365EB75EA9C721BAC9633"
+                         },
+                         {
+                             "path":  "tests/static_formats.rs",
+                             "bytes":  7804,
+                             "sha256":  "D95516E1F86220FA3FB2BEADF405424D118E31D3550AD1DCDA4D3DC587B64F0F"
+                         },
+                         {
+                             "path":  "tests/storage.rs",
+                             "bytes":  16100,
+                             "sha256":  "C61C65FB6197A0DD1910BE5E2BD80E5B9FADC4952D4FF5C62FAB2862C2D1C138"
+                         },
+                         {
+                             "path":  "tests/storage_full.rs",
+                             "bytes":  11222,
+                             "sha256":  "3EA60E577584DE076C238885C5F1CAB9CA0CF4BE2FDAF1C605171E650934C1B4"
+                         },
+                         {
+                             "path":  "tests/storage_package.rs",
+                             "bytes":  19093,
+                             "sha256":  "08B676F4BBB5A982DA64CDC20CEC3F3E8E8569B397A7BA3E133F3389F045B841"
+                         },
+                         {
+                             "path":  "tests/task_rules/b42_1.rs",
+                             "bytes":  12922,
+                             "sha256":  "6EC0A8C3C8C6505AA2EBCF003F98B129F2F5149095A11626526E4D5C82873C22"
+                         },
+                         {
+                             "path":  "tests/task_rules/mod.rs",
+                             "bytes":  9284,
+                             "sha256":  "4AD5AF472291623DD8F20CBF0C85F05788BA01BD1FF7B193407D6E20D4094927"
+                         }
+                     ],
+    "targetBefore":  {
+                         "path":  "D:\\tmp\\r275-l2-runner\\target",
+                         "exists":  true,
+                         "files":  2115,
+                         "bytes":  634911180,
+                         "latestUtc":  "2026-12-27T11:02:15.4458649Z"
+                     },
+    "compileCacheBefore":  {
+                               "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                               "exists":  true,
+                               "files":  7004,
+                               "bytes":  4246794682,
+                               "latestUtc":  "2026-12-28T11:03:56.5037973Z"
+                           }
+}

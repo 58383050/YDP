@@ -113,12 +113,17 @@ fn traverse(writer: &Writer, scope: Scope, inv: &Inventory, focus: Option<Page>)
         }
         Ok(())
     };
+    let mut slice = std::time::Instant::now();
     for band in rows.chunks((65536 / pages.len()).max(1)) {
         let left = band.iter().map(|&i| peers[i]).collect::<Vec<_>>();
         let bits = snapshot.project(&left, &peers)?;
         for (n, &i) in band.iter().enumerate() {
             seen[i] = true;
             for (j, other) in pages.iter().enumerate() {
+                if first != Some(i) && slice.elapsed() >= std::time::Duration::from_millis(4) {
+                    std::thread::yield_now();
+                    slice = std::time::Instant::now();
+                }
                 if seen[j] || (!required[i] && !required[j]) {
                     continue;
                 }
@@ -164,7 +169,6 @@ fn traverse(writer: &Writer, scope: Scope, inv: &Inventory, focus: Option<Page>)
                 flush(&mut batch, true)?;
             }
         }
-        std::thread::yield_now();
     }
     flush(&mut batch, false)?;
     Ok(stats)

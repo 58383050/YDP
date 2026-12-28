@@ -1,0 +1,56 @@
+﻿EA,Seq,Rule,OriginalLedgerTest,Status,Cases,Boundary
+EA-41,41,G-CAND-46,effective::gallery::translation,部分,asynchronous_glosses_stay_beside_originals_through_a_text_drag,未映射保留原文，缺旧版实机重现
+EA-84,84,G-CAND-90,effective::governance::preferences,部分,independent_settings_transfer_rejects_ambiguous_packages_before_any_write | portable_order_needs_matching_active_sites_and_preserves_fixed_subsequences,未迁移新图源开关
+EA-94,94,G-CAND-100,effective::gallery::foreground_transfer,未转,,多端口共享槽、独立详情与离页 LIFO 调度
+EA-95,95,G-CAND-101,effective::gallery::dedicated_details,未转,,多端口共享槽、独立详情与离页 LIFO 调度
+EA-96,96,G-CAND-102,effective::gallery::isolated_details,未转,,多端口共享槽、独立详情与离页 LIFO 调度
+EA-97,97；1085,G-CAND-103；R09-DETAIL-BG-01,effective::gallery::lifo_budget,未转,,多端口共享槽、独立详情与离页 LIFO 调度
+EA-98,98,G-CAND-104,effective::gallery::background_limits,未转,,多端口共享槽、独立详情与离页 LIFO 调度
+EA-123,123,G-CAND-130,effective::artists::normal_row,未转,,画师行到具体任务的深链
+EA-126,126,G-CAND-133,effective::artists::manage_sources,部分,source_modal_closes_before_sidebar_and_disable_only_hides_that_link,侧栏选择器，缺行内入口和居中几何断言
+EA-146-01,146,G-CAND-153,effective::artists::disabled_schedule,直接,persisted_confirmation_stage_and_cooldown_are_account_local | credible_absence_advances_once_and_offline_catchup_uses_total_age,
+EA-146-02,146,G-CAND-153,effective::artists::calendar_example,部分,credible_absence_advances_once_and_offline_catchup_uses_total_age,模拟到期后主动调度，缺自动唤醒
+EA-146-03,146,G-CAND-153,effective::artists::same_identity,直接,only_matching_profile_and_api_restore_without_works_or_manual_cooldown | status_alone_wrong_identity_and_offsite_redirect_do_not_restore,
+EA-147,147,G-CAND-154,effective::artists::intervals,直接,persisted_confirmation_stage_and_cooldown_are_account_local | credible_absence_advances_once_and_offline_catchup_uses_total_age,
+EA-148,148,G-CAND-155,effective::artists::verified_response,直接,only_matching_profile_and_api_restore_without_works_or_manual_cooldown | status_alone_wrong_identity_and_offsite_redirect_do_not_restore,
+EA-149,149,G-CAND-156,effective::artists::inconclusive,部分,status_alone_wrong_identity_and_offsite_redirect_do_not_restore | credible_absence_advances_once_and_offline_catchup_uses_total_age,仅 Pixiv，拒绝跳转，缺完整网络和认证分支
+EA-150,150,G-CAND-157,effective::artists::offline_replay,部分,credible_absence_advances_once_and_offline_catchup_uses_total_age,模拟到期后主动调度，缺自动唤醒
+EA-151,151,G-CAND-158,effective::artists::retry_clock,部分,status_alone_wrong_identity_and_offsite_redirect_do_not_restore | credible_absence_advances_once_and_offline_catchup_uses_total_age,仅 Pixiv，拒绝跳转，缺完整网络和认证分支
+EA-152,152,G-CAND-159,effective::artists::real_request,部分,status_alone_wrong_identity_and_offsite_redirect_do_not_restore | credible_absence_advances_once_and_offline_catchup_uses_total_age,仅 Pixiv，拒绝跳转，缺完整网络和认证分支
+EA-153,153,G-CAND-160,effective::artists::missed_checks,部分,credible_absence_advances_once_and_offline_catchup_uses_total_age,模拟到期后主动调度，缺自动唤醒
+EA-154,154,G-CAND-161,effective::artists::first_wait,直接,persisted_confirmation_stage_and_cooldown_are_account_local,
+EA-155,155,G-CAND-162,effective::artists::redirect,部分,status_alone_wrong_identity_and_offsite_redirect_do_not_restore | credible_absence_advances_once_and_offline_catchup_uses_total_age,仅 Pixiv，拒绝跳转，缺完整网络和认证分支
+EA-156,156,G-CAND-163,effective::artists::final_identity,部分,status_alone_wrong_identity_and_offsite_redirect_do_not_restore | credible_absence_advances_once_and_offline_catchup_uses_total_age,仅 Pixiv，拒绝跳转，缺完整网络和认证分支
+EA-157,157,G-CAND-164,effective::artists::lawful_session,未转,,受限主页的合法登录态复核
+EA-158,158,G-CAND-165,effective::artists::platform_specific,部分,only_matching_profile_and_api_restore_without_works_or_manual_cooldown | status_alone_wrong_identity_and_offsite_redirect_do_not_restore,未逐站核验
+EA-159,159,G-CAND-166,effective::artists::normal_commit,部分,human_override_during_get_invalidates_the_old_result | persisted_confirmation_stage_and_cooldown_are_account_local,版本冲突以 SQLite 并发变更模拟
+EA-161,161,G-CAND-168,effective::artists::already_disabled,直接,persisted_confirmation_stage_and_cooldown_are_account_local,
+EA-164,164,G-CAND-172,effective::artists::latest_disable,部分,human_override_during_get_invalidates_the_old_result | persisted_confirmation_stage_and_cooldown_are_account_local,版本冲突以 SQLite 并发变更模拟
+EA-167,167,G-CAND-175,effective::artists::rolling_day,部分,persisted_confirmation_stage_and_cooldown_are_account_local | only_matching_profile_and_api_restore_without_works_or_manual_cooldown,缺后台自动巡检的 24 小时门控
+EA-169,169,G-CAND-177,effective::artists::durable_gate,部分,persisted_confirmation_stage_and_cooldown_are_account_local | only_matching_profile_and_api_restore_without_works_or_manual_cooldown,缺后台自动巡检的 24 小时门控
+EA-171,171,G-CAND-179,effective::artists::probe_scope,部分,persisted_confirmation_stage_and_cooldown_are_account_local | only_matching_profile_and_api_restore_without_works_or_manual_cooldown,缺后台自动巡检的 24 小时门控
+EA-225,225,G-CAND-233,effective::dashboard::expand_card,部分,enabled_ports_expand_in_place_and_disabled_neighbors_stay_hidden,端口真实详情字段不足
+EA-240,240,G-CAND-252,effective::dashboard::regular_width,部分,enabled_ports_expand_in_place_and_disabled_neighbors_stay_hidden | port_order_and_gaps_do_not_inherit_metric_dividers,常宽两列、窄屏单列，缺实际三区全部字段
+EA-245,245,G-CAND-257,effective::dashboard::narrow_width,部分,enabled_ports_expand_in_place_and_disabled_neighbors_stay_hidden | port_order_and_gaps_do_not_inherit_metric_dividers,常宽两列、窄屏单列，缺实际三区全部字段
+EA-253,253,G-CAND-266,effective::dashboard::footer_area,交接CLI,deferred_sections_and_open_candidates_cannot_be_reissued_as_accepted,篡改验收状态会被拒绝，历史执行仍待核
+EA-254,254,G-CAND-267,effective::dashboard::footer_content,部分,enabled_ports_expand_in_place_and_disabled_neighbors_stay_hidden,端口真实详情字段不足
+EA-256,256,G-CAND-269,effective::dashboard::interview_gate,交接CLI,deferred_sections_and_open_candidates_cannot_be_reissued_as_accepted,篡改验收状态会被拒绝，历史执行仍待核
+EA-257,257,G-CAND-270,effective::dashboard::defer_html,交接CLI,deferred_sections_and_open_candidates_cannot_be_reissued_as_accepted,篡改验收状态会被拒绝，历史执行仍待核
+EA-420-03,420,G-CAND-437,effective::dashboard::filters,直接,filter_discards_failure_and_reset_never_replays_it | filtered_arrival_uses_all_terms_and_exact_account,
+EA-420-04,420,G-CAND-437,effective::dashboard::container,直接,removal_closes_gap_and_navigation_clears_instead_of_replaying | fourth_owner_waits_for_visible_space_and_scroll_preserves_order,
+EA-420-06,420,G-CAND-437,effective::dashboard::close_scope,交接CLI,deferred_sections_and_open_candidates_cannot_be_reissued_as_accepted,篡改验收状态会被拒绝，历史执行仍待核
+EA-421-01,421,G-CAND-438,effective::dashboard::locate_failure,直接,stale_target_retries_same_identity_without_a_second_notice,
+EA-421-02,421,G-CAND-438,effective::dashboard::click_required,直接,stale_target_retries_same_identity_without_a_second_notice,
+EA-421-03,421,G-CAND-438,effective::dashboard::original_clock,直接,repeated_failures_do_not_replenish_five_seconds,
+EA-421-04,421,G-CAND-438,effective::dashboard::visible_only,直接,filter_discards_failure_and_reset_never_replays_it | filtered_arrival_uses_all_terms_and_exact_account,
+EA-421-05,421,G-CAND-438,effective::dashboard::failure_controls,直接,stale_target_retries_same_identity_without_a_second_notice,
+EA-421-07,421,G-CAND-438,effective::dashboard::feedback_scope,交接CLI,deferred_sections_and_open_candidates_cannot_be_reissued_as_accepted,篡改验收状态会被拒绝，历史执行仍待核
+EA-422-01,422,G-CAND-439,effective::dashboard::replace_text,直接,stale_target_retries_same_identity_without_a_second_notice,
+EA-422-02,422,G-CAND-439,effective::dashboard::one_line,部分,stale_target_retries_same_identity_without_a_second_notice | long_name_single_row_and_hover_reveal,未穷尽失败前后单行边界、超长名称
+EA-422-03,422,G-CAND-439,effective::dashboard::nonblocking,直接,stale_target_retries_same_identity_without_a_second_notice,
+EA-422-04,422,G-CAND-439,effective::dashboard::preserve_lifetime,直接,repeated_failures_do_not_replenish_five_seconds,
+EA-422-05,422,G-CAND-439,effective::dashboard::layout_scope,部分,stale_target_retries_same_identity_without_a_second_notice | long_name_single_row_and_hover_reveal,未穷尽失败前后单行边界、超长名称
+EA-422-06,422,G-CAND-439,effective::dashboard::motion,部分,addition_grows_inline_without_recentring_the_first_label_or_resetting_its_clock | hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width,未证明全局及系统减少动态效果
+EA-423-01,423,G-CAND-440,effective::dashboard::hold_failure,直接,stale_target_retries_same_identity_without_a_second_notice,
+EA-423-02,423,G-CAND-440,effective::dashboard::three_seconds,直接,repeated_failures_do_not_replenish_five_seconds,
+EA-423-03,423,G-CAND-440,effective::dashboard::validity,直接,filter_discards_failure_and_reset_never_replays_it | repeated_failures_do_not_replenish_five_seconds,

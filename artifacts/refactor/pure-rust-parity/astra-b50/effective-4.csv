@@ -1,0 +1,32 @@
+﻿EA,Seq,Rule,OriginalLedgerTest,Status,Cases,Boundary
+EA-803,803,GM-271,effective::gallery::single_retry,直接,missing_originals_submit_only_checked_files_and_never_duplicate_a_present_neighbor,
+EA-809,809,GM-278,effective::gallery::no_reconfirm,直接,missing_originals_submit_only_checked_files_and_never_duplicate_a_present_neighbor,
+EA-813,813,GM-135,effective::gallery::resume_login,未转,,登录恢复、浏览器、监听和断线机制
+EA-814,814,GM-174,effective::gallery::multi_client,未转,,登录恢复、浏览器、监听和断线机制
+EA-815,815,GM-178,effective::gallery::disconnected_view,未转,,登录恢复、浏览器、监听和断线机制
+EA-816,816,GM-179,effective::gallery::failed_actions,未转,,登录恢复、浏览器、监听和断线机制
+EA-818,818,GM-188,effective::gallery::foreground_priority,未转,,多端口共享槽、独立详情与离页 LIFO 调度
+EA-822,822,GM-212,effective::gallery::loopback,未转,,登录恢复、浏览器、监听和断线机制
+EA-823,823,GM-214,effective::gallery::manual_launch,未转,,登录恢复、浏览器、监听和断线机制
+EA-824,824,GM-215,effective::gallery::browser_start,未转,,登录恢复、浏览器、监听和断线机制
+EA-825,825,GM-164,effective::dashboard::retention,部分,journal_filters_literal_terms_without_pruning_management_history,查询时清理，缺后台定时清理
+EA-827,827,GM-166,effective::dashboard::log_search,直接,journal_filters_literal_terms_without_pruning_management_history,
+EA-830,830,PF-002,effective::governance::home_evidence,部分,source_shortcuts_use_the_numbered_identity_without_selecting_or_visiting_on_hover | actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors,未覆盖 F13、证据链及逐行位置
+EA-863,863,PF-035,effective::governance::incremental,部分,startup_incremental_keeps_cached_navigation_live_and_never_replays_a_closed_batch,显式启动参数启动增量轮次，缺默认自动选账号
+EA-894,894,PF-066,effective::governance::selection_translation,直接,asynchronous_glosses_stay_beside_originals_through_a_text_drag,
+EA-896,896,PF-068,effective::governance::creator_tags,直接,danbooru_profile_suppresses_duplicate_and_conflicting_artist_tags_only,
+EA-898,898,PF-070,effective::governance::missing_bulk,直接,missing_originals_submit_only_checked_files_and_never_duplicate_a_present_neighbor,
+EA-917,917,PF-089,effective::governance::source_filter,部分,source_filter_uses_the_visible_winner_without_promoting_a_lower_priority_copy,按已展示来源单选，未核全部 Q245 范围
+EA-920,920,PF-092,effective::governance::feedback_position,未转,,图片右键反馈位置
+EA-943,943,PF-115,effective::governance::new_directory,部分,split_creates_an_empty_library_folder_without_claiming_existing_files,新建独立画师，未覆盖全部导入入口
+EA-985,985,FS037,effective::governance::health_recovery,未转,,登录恢复、浏览器、监听和断线机制
+EA-1009,1009,F17-UI04-SOURCE-UI01,effective::artists::centered_modal,部分,source_modal_closes_before_sidebar_and_disable_only_hides_that_link,侧栏选择器，缺行内入口和居中几何断言
+EA-1084,1084,R09-IMAGE-SHARED-03,effective::gallery::shared_pool,未转,,多端口共享槽、独立详情与离页 LIFO 调度
+EA-1095,1095,S08,effective::gallery::split_login,交接CLI,deferred_sections_and_open_candidates_cannot_be_reissued_as_accepted,篡改验收状态会被拒绝，历史执行仍待核
+EA-LAT-ADJ-03,LAT-ADJ-03,LAT-ADJ-03,effective::rulings::lat_adj_03,部分,four_successful_bindings_survive_a_conflict_and_retry_uses_the_committed_name,五次 CLI 提交，未断言批量勾选、回执位置或读失败
+EA-LAT-ADJ-16,LAT-ADJ-16,LAT-ADJ-16,effective::rulings::lat_adj_16,未转,,完整性检查期间受理与放行
+EA-LAT-M06-04,LAT-M06-04,LAT-M06-04,effective::rulings::lat_m06_04,治理待核,,历史范围、交接或收口门禁，未据此计产品覆盖
+EA-LAT-GATE,LAT-GATE,LAT-GATE,effective::rulings::lat_gate,治理待核,,历史范围、交接或收口门禁，未据此计产品覆盖
+EA-124-02,124,G-CAND-131,effective::gallery::keep_features,交接CLI,deferred_sections_and_open_candidates_cannot_be_reissued_as_accepted,篡改验收状态会被拒绝，历史执行仍待核
+EA-125-01,125,G-CAND-132,effective::gallery::exclude_shell,交接CLI,deferred_sections_and_open_candidates_cannot_be_reissued_as_accepted,篡改验收状态会被拒绝，历史执行仍待核
+EA-LAT-ACCT-03,LAT-ACCT-03,LAT-ACCT-03,effective::rulings::lat_acct_03,部分,four_successful_bindings_survive_a_conflict_and_retry_uses_the_committed_name,五次 CLI 提交，未断言批量勾选、回执位置或读失败

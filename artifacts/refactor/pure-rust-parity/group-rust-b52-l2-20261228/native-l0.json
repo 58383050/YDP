@@ -1,0 +1,28 @@
+{
+    "capturedAt":  "2026-12-28T11:28:56.9002900Z",
+    "command":  [
+                    "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe",
+                    "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b52-l2-20261228\\native-manifest.txt"
+                ],
+    "cwd":  "D:\\tmp\\r275-l2-runner",
+    "exitCode":  0,
+    "durationMs":  201,
+    "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b52-l2-20261228\\logs\\native-l0.stdout.log",
+    "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b52-l2-20261228\\logs\\native-l0.stderr.log",
+    "stdoutLineCount":  347,
+    "okLineCount":  347,
+    "nonOkLineCount":  0,
+    "nonOkLines":  [
+
+                   ],
+    "stderrLineCount":  0,
+    "stderr":  [
+
+               ],
+    "binary":  {
+                   "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe",
+                   "length":  908288,
+                   "lastWriteTimeUtc":  "2026-12-28T11:01:07.6759638Z",
+                   "sha256":  "05CB34E9889486B0247A1D1D341C4B45B2FB378B41116966D4C8F11A590E16F8"
+               }
+}

@@ -82,9 +82,9 @@ fn evidence(ea: &str, pages: Option<i64>, other: i64, wide: bool, fault: &str) {
         if !wide && let Some(n @ 10_000_000..) = pages {
             // Candidate pages are not released works. Exercise the long integer
             // separately as a known failure count, which the monitor does expose.
-            let absent = format!("absent={n} 件");
+            let absent = format!("absent={n} 个");
             gui(root, &[screen, "crawl", "label=抓取成果", "visible=当前批次总览",
-                "visible=待核实", "visible=新收录图片页", "visible=0 件",
+                "visible=待核实", "visible=新收录图片页", "visible=0 个",
                 "visible=完整收录作品", "visible=部分收录作品", &absent]);
             let fixture = seeded(&format!(
                 "INSERT INTO crawl_task(id,round_id,artist_id,status,created_at,updated_at,fail_count)

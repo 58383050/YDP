@@ -1,0 +1,8 @@
+﻿cargo :     Checking r275-lab v0.1.0 (D:\program files\tools\codeg-YDP\native)
+所在位置 行:2 字符: 531
++ ... astra-b50"; cargo check --tests --manifest-path native/Cargo.toml --l ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Checking r2...deg-YDP\native):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.23s

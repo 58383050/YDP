@@ -1,0 +1,34 @@
+﻿cargo :     Checking r275-lab v0.1.0 (D:\program files\tools\codeg-YDP\native)
+所在位置 行:2 字符: 531
++ ... astra-b50"; cargo check --tests --manifest-path native/Cargo.toml --l ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Checking r2...deg-YDP\native):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+error[E0433]: cannot find type `Event` in this scope
+ --> src\gallery\manage\results\tasks.rs:9:31
+  |
+9 |         draw(ctx,t,width,vec![Event::PointerMoved(point),pointer(point,true)],&mut render);
+  |                               ^^^^^ use of undeclared type `Event`
+
+error[E0433]: cannot find type `Event` in this scope
+  --> src\gallery\manage\results\tasks.rs:11:38
+   |
+11 |         return draw(ctx,t,width,vec![Event::PointerGone],render);
+   |                                      ^^^^^ use of undeclared type `Event`
+
+error[E0500]: closure requires unique access to `*sites` but it is already borrowed
+  --> src\gallery\manage\library.rs:66:63
+   |
+66 |                 ui.push_id((title,sites[i].as_str().unwrap()),|ui| {
+   |                    -------        ----- borrow occurs here    ^^^^ closure construction occurs here
+   |                    |
+   |                    first borrow later used by call
+...
+80 |                             sites.swap(i,if up {i-1} else {i+1});
+   |                             ----- second borrow occurs due to use of `*sites` in closure
+
+Some errors have detailed explanations: E0433, E0500.
+For more information about an error, try `rustc --explain E0433`.
+error: could not compile `r275-lab` (bin "r275-lab" test) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...

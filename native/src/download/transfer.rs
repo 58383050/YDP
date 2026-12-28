@@ -78,6 +78,7 @@ impl Job {
                 let mut file = File::create_new(files::part(id))?;
                 file.write_all(&original.bytes)?;
                 file.sync_all()?;
+                drop(file);
                 original.bytes.len() as u64
             } else {
                 fetch(route, id, &url, &p, busy).await?
@@ -110,6 +111,7 @@ async fn fetch(
     let mut file = File::create_new(files::part(id))?;
     let size = receive(&mut response, &mut file, p, &mut busy).await?;
     file.sync_all()?;
+    drop(file);
     Ok(size)
 }
 
@@ -223,5 +225,6 @@ fn verify(mut file: File, ext: &str) -> Result<(String, (u32, u32))> {
     let dims = (image.width(), image.height());
     drop(image);
     file.rewind()?;
-    Ok((digest(file)?, dims))
+    let key = digest(file)?;
+    Ok((key, dims))
 }

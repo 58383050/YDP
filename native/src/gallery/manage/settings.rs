@@ -1,4 +1,10 @@
 use super::*;
+
+pub(super) fn preview(source:&str)->Result<Value> {
+    let mut plan=storage::preview("sample.db".as_ref(),source.as_ref())?;
+    plan["source"]=json!(source);
+    Ok(plan)
+}
 pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
     let style = &mut g.data.display;
     let m = &mut g.management;
@@ -11,6 +17,24 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
             m.run(&g.runtime, vec!["logs".into()]);
         }
     });
+    ui.horizontal_wrapped(|ui| {
+        if ui.add(egui::TextEdit::singleline(&mut m.log_term).hint_text("搜索日志内容")).changed(){
+            m.journal=Value::Null;
+        }
+        if ui.add_enabled(m.job.is_none(),egui::Button::new("搜索日志")).clicked(){
+            m.run(&g.runtime,vec!["journal".into(),m.log_term.clone(),String::new()]);
+        }
+    });
+    if let Some(entries)=m.journal.as_array(){
+        ui.label(format!("近 30 天 · {} 条（最多 200 条）",entries.len()));
+        egui::ScrollArea::vertical().id_salt("journal").max_height(200.).show(ui,|ui|{
+            for item in entries{
+                ui.label(format!("{} · {} · {}",item["ts"],item["category"].as_str().unwrap(),
+                    item["level"].as_str().unwrap()));
+                ui.label(item["message"].as_str().unwrap());
+            }
+        });
+    }
     if let Some(log) = m.diagnostics.as_object() {
         ui.collapsing("运行日志", |ui| {
             for (section, items) in log {
@@ -73,20 +97,18 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
     let mut action = None;
     ui.separator();
     ui.heading("数据管理");
+    if ui.add_enabled(m.job.is_none(),egui::Button::new("发现新画师文件夹")).clicked() {
+        action=Some(vec!["discover-folders".into()]);
+    }
     if let Some(request) = library::show(ui, &mut m.library, &g.cache) {
         action = Some(request);
     }
-    if let Some(pages) = library::recovery(ui, &m.library) {
+    if let Some(pages) = library::recovery(ui, &mut m.library) {
         m.recovery.extend(pages);
         g.bar.panel = Some(Panel::Downloads);
     }
     ui.label("源文件或备份目录");
-    if ui
-        .add(egui::TextEdit::singleline(&mut m.input).hint_text("源路径"))
-        .changed()
-    {
-        m.outcome = Value::Null
-    }
+    ui.add(egui::TextEdit::singleline(&mut m.input).hint_text("源路径"));
     ui.label("新文件或目录（不覆盖已有内容）");
     ui.add(egui::TextEdit::singleline(&mut m.output).hint_text("输出路径"));
     ui.horizontal_wrapped(|ui| {
@@ -190,6 +212,11 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
         }
     });
     if let Some(token) = m.outcome["token"].as_str() {
+        let source=m.outcome["source"].as_str().unwrap();
+        if source!=m.input {
+            if ui.button("返回上次有效预览").clicked() {m.input=source.to_owned();}
+        } else {
+        ui.label(format!("待合并文件 · {source}"));
         if let Some(counts) = m.outcome["counts"].as_object() {
             for (name, c) in counts {
                 if c["added"] != 0 || c["merged"] != 0 {
@@ -210,6 +237,7 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
                 m.safety.clone(),
             ])
         }
+        }
     }
     if let Some(msg) = m.outcome["saved"].as_str() {
         ui.label(msg);
@@ -218,7 +246,6 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
     ui.label("可将文件拖入窗口填写源路径。导入前先预览并指定安全副本。");
     if let Some(file) = ui.input(|i| i.raw.dropped_files.first().and_then(|f| f.path.clone())) {
         m.input = file.to_string_lossy().into_owned();
-        m.outcome = Value::Null;
         action = None;
     }
     if let Some(args) = action {

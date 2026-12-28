@@ -44,6 +44,11 @@ fn main() -> Result<()> {
             let input = runtime::Runtime::open(split.next().unwrap_or_default().to_vec())?;
             gallery::replay(input, actions, mode == "render")?
         }
+        "covers" => match &args[1..] {
+            [op,owner] if op=="clear" => cache::clear(owner.parse()?)?,
+            _=>return Err("covers clear ARTIST_ID".into()),
+        },
+        "preferences" => gallery::preferences(&args[1..])?,
         "storage" => match &args[1..] {
             [op, input] if op == "import-identities" => {
                 let writer = r275_lab::storage::Writer::open("sample.db".as_ref())?;

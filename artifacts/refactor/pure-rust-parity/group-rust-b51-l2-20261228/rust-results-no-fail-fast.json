@@ -1,0 +1,868 @@
+{
+    "CapturedAt":  "2026-12-28T11:14:38.8889039Z",
+    "Mode":  "full",
+    "ExitCode":  101,
+    "DurationMs":  634141,
+    "StdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b51-l2-20261228\\logs\\rust-test-no-fail-fast.stdout.log",
+    "StderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b51-l2-20261228\\logs\\rust-test-no-fail-fast.stderr.log",
+    "SuiteCountFromStderr":  31,
+    "SegmentCountFromStdout":  31,
+    "SuiteListMatches":  true,
+    "Suites":  [
+                   {
+                       "Suite":  "unittests src\\lib.rs",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\bin\\handoff-diff.rs",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\bin\\native-l0.rs",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "unittests src\\main.rs",
+                       "Status":  "FAILED",
+                       "Passed":  45,
+                       "Failed":  6,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  51,
+                       "DurationSec":  0.04,
+                       "FailedTests":  [
+                                           "gallery::manage::results::behavior::hover_only_freezes_one_remainder",
+                                           "gallery::manage::results::behavior::more::new_failure_below_fold_does_not_scroll_the_task_reader",
+                                           "gallery::manage::results::behavior::more::paused_hover_outlives_scroll_without_extending_siblings",
+                                           "gallery::manage::results::behavior::wheel_quiet_period_renews_without_resetting_clocks",
+                                           "gallery::manage::results::transitions::hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width",
+                                           "gallery::manage::sources::tests::actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors"
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\authorization.rs",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  3,
+                       "DurationSec":  0.23,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\b45.rs",
+                       "Status":  "FAILED",
+                       "Passed":  33,
+                       "Failed":  2,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  35,
+                       "DurationSec":  5.7,
+                       "FailedTests":  [
+                                           "monitor::scrolling_an_overflowing_task_history_keeps_the_target_expanded",
+                                           "network::restore_reads_committed_wal_without_rewriting_either_candidate_file"
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\b49_dashboard.rs",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  6,
+                       "DurationSec":  1.76,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\combined.rs",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  4,
+                       "DurationSec":  1.8,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\crawl.rs",
+                       "Status":  "ok",
+                       "Passed":  10,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  10,
+                       "DurationSec":  4.81,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\crawl_catalog.rs",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  6,
+                       "DurationSec":  7.88,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\desktop.rs",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  6,
+                       "DurationSec":  1.53,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\diagnostics.rs",
+                       "Status":  "FAILED",
+                       "Passed":  11,
+                       "Failed":  2,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  13,
+                       "DurationSec":  3.07,
+                       "FailedTests":  [
+                                           "diagnostics::database_lifecycle::idle_checkpoint_reclaims_oversize_log_after_reader_releases",
+                                           "diagnostics::database_lifecycle::clean_exit_is_single_use_and_offline_check_violations_fail_closed"
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\download.rs",
+                       "Status":  "ok",
+                       "Passed":  96,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  96,
+                       "DurationSec":  15.85,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\gallery.rs",
+                       "Status":  "ok",
+                       "Passed":  15,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  15,
+                       "DurationSec":  4.71,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\gate.rs",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  1,
+                       "DurationSec":  0.7,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\latency.rs",
+                       "Status":  "FAILED",
+                       "Passed":  0,
+                       "Failed":  1,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  1,
+                       "DurationSec":  10.7,
+                       "FailedTests":  [
+                                           "foreground_progress_during_online_backups_and_rescan"
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\ledger.rs",
+                       "Status":  "FAILED",
+                       "Passed":  918,
+                       "Failed":  11,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  929,
+                       "DurationSec":  28.28,
+                       "FailedTests":  [
+                                           "arrivals::fourth_owner_waits_for_visible_space_and_scroll_preserves_order",
+                                           "effective::controls::additional_sources_require_admission_and_close_without_changing_the_owner",
+                                           "effective::controls::keyboard_priority_edits_are_drafts_until_explicit_commit",
+                                           "effective::controls::formal_download_joins_an_inflight_preview_and_preserves_the_cover",
+                                           "effective::portability::missing_originals_submit_only_checked_files_and_never_duplicate_a_present_neighbor",
+                                           "effective::rulings::lat_adj_15",
+                                           "surfaces::embedded_notices_have_no_extra_close_or_read_controls",
+                                           "surfaces::excluding_an_announced_owner_removes_the_notice_without_backfill",
+                                           "surfaces::leaving_results_discards_a_previously_visible_notice",
+                                           "surfaces::successful_notice_click_removes_only_the_addressed_owner",
+                                           "surfaces::visible_arrival_expires_without_removing_the_artist"
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\login.rs",
+                       "Status":  "ok",
+                       "Passed":  3,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  3,
+                       "DurationSec":  3.99,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\matrix.rs",
+                       "Status":  "ok",
+                       "Passed":  9,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  9,
+                       "DurationSec":  1.06,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\pairs_pixels.rs",
+                       "Status":  "ok",
+                       "Passed":  8,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  8,
+                       "DurationSec":  1.86,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\pairs_round.rs",
+                       "Status":  "ok",
+                       "Passed":  18,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  18,
+                       "DurationSec":  7.87,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\parity.rs",
+                       "Status":  "FAILED",
+                       "Passed":  2132,
+                       "Failed":  28,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  2160,
+                       "DurationSec":  450.67,
+                       "FailedTests":  [
+                                           "contracts::accounts::health_belongs_to_each_uid_and_only_lapsed_supported_platforms_raise_a02",
+                                           "contracts::backup::live_reader_exports_committed_wal_state_and_next_export_observes_commit",
+                                           "contracts::backup::same_day_changes_do_not_replace_the_first_recoverable_snapshot",
+                                           "contracts::dimensions::combined::snapshots_before_and_after_filter_commit_restore_distinct_complete_views",
+                                           "contracts::foreground_catalog::confirmed_startup_switch_routes_background_requests_to_selected_library",
+                                           "contracts::hotkeys::preview::a_recorded_panel_shortcut_is_local_to_preview",
+                                           "contracts::identity::a_fileless_catalog_split_initializes_the_name_and_leaves_the_next_candidate_pending",
+                                           "contracts::identity::a_new_person_leaves_the_original_catalog_social_and_pixiv_accounts_in_place",
+                                           "contracts::identity::two_same_name_credits_keep_distinct_owners_and_the_manual_catalog_account",
+                                           "contracts::inventory::archives::snapshot_restores_links_tags_and_cluster_without_the_donor",
+                                           "contracts::inventory::selected_task::scroll_target",
+                                           "contracts::inventory::selected_task::wheel_before_return",
+                                           "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                                           "contracts::packages::settings_export_excludes_credentials_and_jobs_and_never_overwrites",
+                                           "contracts::packages::confirmed_merge_refreshes_the_list_and_safety_copy_restores_the_premerge_view",
+                                           "contracts::packages::mid_merge_write_failure_rolls_back_management_data_and_keeps_a_recoverable_copy",
+                                           "contracts::portable_snapshots::daily_alone_restores_artist_selection_alias_and_uid",
+                                           "contracts::receipts::receipt_is_in_the_backup_and_later_arrivals_are_not_consumed_on_restore",
+                                           "contracts::recovery::selected_snapshot_recovers_into_a_fresh_library_and_preserves_the_damaged_one",
+                                           "contracts::restored_reader::a_read_batch_stays_read_and_a_newer_batch_survives_both_backup_paths",
+                                           "contracts::startup_switch::explicit_startup_uses_selected_snapshot_and_next_start_keeps_it",
+                                           "contracts::startup_switch::previous_safety_directory_cannot_be_reused_for_second_switch",
+                                           "contracts::startup_switch::unreadable_main_and_its_journal_survive_in_safety_directory",
+                                           "contracts::startup_switch::live_writer_blocks_switch_and_retry_after_exit_succeeds",
+                                           "contracts::switch_wal::failed_switch_can_retry_with_a_fresh_safety_location",
+                                           "contracts::switch_wal::safety_copy_can_reconstruct_committed_changes_without_shm",
+                                           "contracts::switch_wal::selected_database_with_its_own_wal_is_restored_as_one_snapshot",
+                                           "contracts::switch_wal::successful_switch_does_not_replay_old_wal_on_selected_database"
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\projection.rs",
+                       "Status":  "ok",
+                       "Passed":  4,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  4,
+                       "DurationSec":  1.7,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\review.rs",
+                       "Status":  "ok",
+                       "Passed":  6,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  6,
+                       "DurationSec":  2.9,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\review_misc.rs",
+                       "Status":  "ok",
+                       "Passed":  34,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  34,
+                       "DurationSec":  19.74,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\scale.rs",
+                       "Status":  "ok",
+                       "Passed":  1,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  1,
+                       "DurationSec":  1.46,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\static_formats.rs",
+                       "Status":  "ok",
+                       "Passed":  2,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  2,
+                       "DurationSec":  2.53,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage.rs",
+                       "Status":  "ok",
+                       "Passed":  13,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  13,
+                       "DurationSec":  2.54,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage_full.rs",
+                       "Status":  "FAILED",
+                       "Passed":  4,
+                       "Failed":  1,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  5,
+                       "DurationSec":  4.53,
+                       "FailedTests":  [
+                                           "restored_instance_can_browse_and_detects_tampered_covers"
+                                       ]
+                   },
+                   {
+                       "Suite":  "tests\\storage_package.rs",
+                       "Status":  "ok",
+                       "Passed":  13,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  13,
+                       "DurationSec":  7.63,
+                       "FailedTests":  [
+
+                                       ]
+                   },
+                   {
+                       "Suite":  "Doc-tests r275_lab",
+                       "Status":  "ok",
+                       "Passed":  0,
+                       "Failed":  0,
+                       "Ignored":  0,
+                       "Measured":  0,
+                       "FilteredOut":  0,
+                       "Total":  0,
+                       "DurationSec":  0,
+                       "FailedTests":  [
+
+                                       ]
+                   }
+               ],
+    "Totals":  {
+                   "Suites":  31,
+                   "Passed":  3401,
+                   "Failed":  51,
+                   "Ignored":  0,
+                   "Measured":  0,
+                   "FilteredOut":  0,
+                   "Total":  3452
+               },
+    "FailedSuiteCount":  7,
+    "Failures":  [
+                     {
+                         "Suite":  "unittests src\\main.rs",
+                         "Test":  "gallery::manage::results::behavior::hover_only_freezes_one_remainder",
+                         "PanicLocation":  "src\\gallery\\manage\\results\\behavior.rs:18:9",
+                         "Message":  "unexpected Owner 1已加入",
+                         "Detail":  "thread \u0027gallery::manage::results::behavior::hover_only_freezes_one_remainder\u0027 (38028) panicked at src\\gallery\\manage\\results\\behavior.rs:18:9:\nunexpected Owner 1已加入\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                     },
+                     {
+                         "Suite":  "unittests src\\main.rs",
+                         "Test":  "gallery::manage::results::behavior::more::new_failure_below_fold_does_not_scroll_the_task_reader",
+                         "PanicLocation":  "src\\gallery\\manage\\results\\behavior.rs:18:9",
+                         "Message":  "unexpected D · running",
+                         "Detail":  "thread \u0027gallery::manage::results::behavior::more::new_failure_below_fold_does_not_scroll_the_task_reader\u0027 (55420) panicked at src\\gallery\\manage\\results\\behavior.rs:18:9:\nunexpected D · running"
+                     },
+                     {
+                         "Suite":  "unittests src\\main.rs",
+                         "Test":  "gallery::manage::results::behavior::more::paused_hover_outlives_scroll_without_extending_siblings",
+                         "PanicLocation":  "src\\gallery\\manage\\results\\behavior.rs:18:9",
+                         "Message":  "unexpected Owner 3已加入",
+                         "Detail":  "thread \u0027gallery::manage::results::behavior::more::paused_hover_outlives_scroll_without_extending_siblings\u0027 (55776) panicked at src\\gallery\\manage\\results\\behavior.rs:18:9:\nunexpected Owner 3已加入"
+                     },
+                     {
+                         "Suite":  "unittests src\\main.rs",
+                         "Test":  "gallery::manage::results::behavior::wheel_quiet_period_renews_without_resetting_clocks",
+                         "PanicLocation":  "src\\gallery\\manage\\results\\behavior.rs:18:9",
+                         "Message":  "unexpected Owner 2已加入",
+                         "Detail":  "thread \u0027gallery::manage::results::behavior::wheel_quiet_period_renews_without_resetting_clocks\u0027 (60516) panicked at src\\gallery\\manage\\results\\behavior.rs:18:9:\nunexpected Owner 2已加入"
+                     },
+                     {
+                         "Suite":  "unittests src\\main.rs",
+                         "Test":  "gallery::manage::results::transitions::hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width",
+                         "PanicLocation":  "src\\gallery\\manage\\results\\transitions.rs:102:9",
+                         "Message":  "assertion `left == right` failed",
+                         "Detail":  "thread \u0027gallery::manage::results::transitions::hover_changes_only_the_pointed_background_and_the_fourth_row_never_steals_width\u0027 (58364) panicked at src\\gallery\\manage\\results\\transitions.rs:102:9:\nassertion `left == right` failed\n  left: ([[8.0 157.1] - [558.0 175.1]], #01_01_01_03)\n right: ([[8.0 157.1] - [558.0 175.1]], #3A_3A_3A_F6)"
+                     },
+                     {
+                         "Suite":  "unittests src\\main.rs",
+                         "Test":  "gallery::manage::sources::tests::actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors",
+                         "PanicLocation":  "src\\gallery\\manage\\sources.rs:265:13",
+                         "Message":  "assertion `left == right` failed",
+                         "Detail":  "thread \u0027gallery::manage::sources::tests::actual_link_hover_press_release_and_cancel_do_not_latch_or_move_neighbors\u0027 (27732) panicked at src\\gallery\\manage\\sources.rs:265:13:\nassertion `left == right` failed\n  left: [([[8.0 8.0] - [36.0 32.0]], #DC_DC_DC_FF), ([[44.0 8.0] - [72.0 32.0]], #E6_E6_E6_FF)]\n right: [([[8.0 8.0] - [36.0 32.0]], #E6_E6_E6_FF), ([[44.0 8.0] - [72.0 32.0]], #E6_E6_E6_FF)]"
+                     },
+                     {
+                         "Suite":  "tests\\b45.rs",
+                         "Test":  "monitor::scrolling_an_overflowing_task_history_keeps_the_target_expanded",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                         "Detail":  "thread \u0027monitor::scrolling_an_overflowing_task_history_keeps_the_target_expanded\u0027 (48976) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Notices) fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \n\nError: \"没有可见控件 目录任务\"\n\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                     },
+                     {
+                         "Suite":  "tests\\b45.rs",
+                         "Test":  "network::restore_reads_committed_wal_without_rewriting_either_candidate_file",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027network::restore_reads_committed_wal_without_rewriting_either_candidate_file\u0027 (57868) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\diagnostics.rs",
+                         "Test":  "diagnostics::database_lifecycle::idle_checkpoint_reclaims_oversize_log_after_reader_releases",
+                         "PanicLocation":  null,
+                         "Message":  "",
+                         "Detail":  "Error: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\diagnostics.rs",
+                         "Test":  "diagnostics::database_lifecycle::clean_exit_is_single_use_and_offline_check_violations_fail_closed",
+                         "PanicLocation":  null,
+                         "Message":  "",
+                         "Detail":  "Error: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\latency.rs",
+                         "Test":  "foreground_progress_during_online_backups_and_rescan",
+                         "PanicLocation":  "tests\\latency.rs:229:5",
+                         "Message":  "P95 regression \u003e20% (idle/busy us): [(\"uncheck\", 3403, 4509), (\"back\", 935, 1159)]",
+                         "Detail":  "snapshots=127 completed_rescans=8\naction=uncheck idle_us=3403 busy_us=4509 change_pct=32.50 n=200 max_busy_us=6789\naction=check idle_us=5374 busy_us=5719 change_pct=6.42 n=200 max_busy_us=7071\naction=next idle_us=1119 busy_us=1103 change_pct=-1.43 n=200 max_busy_us=24096\naction=previous idle_us=844 busy_us=878 change_pct=4.03 n=200 max_busy_us=1331\naction=detail_and_related idle_us=5572 busy_us=6069 change_pct=8.92 n=200 max_busy_us=9353\naction=back idle_us=935 busy_us=1159 change_pct=23.96 n=200 max_busy_us=1467\n\nthread \u0027foreground_progress_during_online_backups_and_rescan\u0027 (49524) panicked at tests\\latency.rs:229:5:\nP95 regression \u003e20% (idle/busy us): [(\"uncheck\", 3403, 4509), (\"back\", 935, 1159)]\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                     },
+                     {
+                         "Suite":  "tests\\ledger.rs",
+                         "Test":  "arrivals::fourth_owner_waits_for_visible_space_and_scroll_preserves_order",
+                         "PanicLocation":  "tests\\ledger\\arrivals.rs:63:5",
+                         "Message":  "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=40 visited=0 ",
+                         "Detail":  "thread \u0027arrivals::fourth_owner_waits_for_visible_space_and_scroll_preserves_order\u0027 (49992) panicked at tests\\ledger\\arrivals.rs:63:5:\npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=40 visited=0 \nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                     },
+                     {
+                         "Suite":  "tests\\ledger.rs",
+                         "Test":  "effective::controls::additional_sources_require_admission_and_close_without_changing_the_owner",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                         "Detail":  "thread \u0027effective::controls::additional_sources_require_admission_and_close_without_changing_the_owner\u0027 (17536) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Artists) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \n\nError: \"没有可见控件 其他来源\""
+                     },
+                     {
+                         "Suite":  "tests\\ledger.rs",
+                         "Test":  "effective::controls::keyboard_priority_edits_are_drafts_until_explicit_commit",
+                         "PanicLocation":  "tests\\effective\\controls.rs:166:9",
+                         "Message":  "assertion `left == right` failed",
+                         "Detail":  "thread \u0027effective::controls::keyboard_priority_edits_are_drafts_until_explicit_commit\u0027 (54276) panicked at tests\\effective\\controls.rs:166:9:\nassertion `left == right` failed\n  left: \"Y,P,S,D\"\n right: \"S,Y,P,D\""
+                     },
+                     {
+                         "Suite":  "tests\\ledger.rs",
+                         "Test":  "effective::controls::formal_download_joins_an_inflight_preview_and_preserves_the_cover",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=184320 uploads=1 offset=0 page=1/1 count=1 first=3 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=1 visited=0 ",
+                         "Detail":  "thread \u0027effective::controls::formal_download_joins_an_inflight_preview_and_preserves_the_cover\u0027 (61352) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=184320 uploads=1 offset=0 page=1/1 count=1 first=3 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=1 visited=0 \nfirst page=1/1 count=1 first=3 painted=true detail=3 similar= artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=1 visited=1 \npeak=184320 uploads=1 offset=0 page=1/1 count=1 first=3 painted=true detail=3 similar= artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=1 visited=1 \nfirst page=1/1 count=1 first=3 painted=true detail=3 similar= artist=Studio 01 theme=light layout=masonry panel=Some(Downloads) fullscreen=false visible=1 visited=1 \npeak=184320 uploads=1 offset=0 page=1/1 count=1 first=3 painted=true detail=3 similar= artist=Studio 01 theme=light layout=masonry panel=Some(Downloads) fullscreen=false visible=1 visited=1 \npeak=184320 uploads=1 offset=0 page=1/1 count=1 first=3 painted=true detail=3 similar= image=Y tags=Y original=true pixels=192x144 artist=Studio 01 theme=light layout=masonry panel=Some(Downloads) fullscreen=false visible=1 visited=1 \n\nError: \"没有可见控件 Y 3\""
+                     },
+                     {
+                         "Suite":  "tests\\ledger.rs",
+                         "Test":  "effective::portability::missing_originals_submit_only_checked_files_and_never_duplicate_a_present_neighbor",
+                         "PanicLocation":  "tests\\effective\\portability.rs:148:5",
+                         "Message":  "assertion `left == right` failed",
+                         "Detail":  "thread \u0027effective::portability::missing_originals_submit_only_checked_files_and_never_duplicate_a_present_neighbor\u0027 (24060) panicked at tests\\effective\\portability.rs:148:5:\nassertion `left == right` failed\n  left: 0\n right: 1"
+                     },
+                     {
+                         "Suite":  "tests\\ledger.rs",
+                         "Test":  "effective::rulings::lat_adj_15",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027effective::rulings::lat_adj_15\u0027 (45616) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\ledger.rs",
+                         "Test":  "surfaces::embedded_notices_have_no_extra_close_or_read_controls",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                         "Detail":  "thread \u0027surfaces::embedded_notices_have_no_extra_close_or_read_controls\u0027 (56012) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \nfirst page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \n{\"batch\":\"native/surface\",\"tasks\":[{\"artist\":4,\"failures\":0,\"last\":{\"clock\":{\"cool\":0,\"faults\":0,\"next\":1798455937095},\"count\":0,\"end\":1798455936615,\"lane\":\"Y/1/api\",\"result\":\"ok\",\"start\":1798455936295,\"status\":\"done\"},\"requests\":1,\"round\":\"settling\",\"site\":\"Y\",\"status\":\"done\",\"task\":1,\"updated\":1798455936615},{\"artist\":2,\"failures\":0,\"last\":{\"clock\":{\"cool\":0,\"faults\":0,\"next\":1798455937105},\"count\":0,\"end\":1798455936916,\"lane\":\"D/1/api\",\"result\":\"ok\",\"start\":1798455936305,\"status\":\"done\"},\"requests\":1,\"round\":\"settling\",\"site\":\"D\",\"status\":\"done\",\"task\":2,\"updated\":1798455936916}]}\npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \n\nError: \"没有可见控件 North已加入\""
+                     },
+                     {
+                         "Suite":  "tests\\ledger.rs",
+                         "Test":  "surfaces::excluding_an_announced_owner_removes_the_notice_without_backfill",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                         "Detail":  "thread \u0027surfaces::excluding_an_announced_owner_removes_the_notice_without_backfill\u0027 (56988) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \nfirst page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \n{\"batch\":\"native/surface\",\"tasks\":[{\"artist\":4,\"failures\":0,\"last\":{\"clock\":{\"cool\":0,\"faults\":0,\"next\":1798455937215},\"count\":0,\"end\":1798455936727,\"lane\":\"Y/1/api\",\"result\":\"ok\",\"start\":1798455936415,\"status\":\"done\"},\"requests\":1,\"round\":\"settling\",\"site\":\"Y\",\"status\":\"done\",\"task\":1,\"updated\":1798455936727},{\"artist\":2,\"failures\":0,\"last\":{\"clock\":{\"cool\":0,\"faults\":0,\"next\":1798455937223},\"count\":0,\"end\":1798455937027,\"lane\":\"D/1/api\",\"result\":\"ok\",\"start\":1798455936423,\"status\":\"done\"},\"requests\":1,\"round\":\"settling\",\"site\":\"D\",\"status\":\"done\",\"task\":2,\"updated\":1798455937027}]}\npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \n\nError: \"没有可见控件 North已加入\""
+                     },
+                     {
+                         "Suite":  "tests\\ledger.rs",
+                         "Test":  "surfaces::leaving_results_discards_a_previously_visible_notice",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                         "Detail":  "thread \u0027surfaces::leaving_results_discards_a_previously_visible_notice\u0027 (35908) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \nfirst page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \n{\"batch\":\"native/surface\",\"tasks\":[{\"artist\":4,\"failures\":0,\"last\":{\"clock\":{\"cool\":0,\"faults\":0,\"next\":1798455937542},\"count\":0,\"end\":1798455937051,\"lane\":\"Y/1/api\",\"result\":\"ok\",\"start\":1798455936742,\"status\":\"done\"},\"requests\":1,\"round\":\"settling\",\"site\":\"Y\",\"status\":\"done\",\"task\":1,\"updated\":1798455937051},{\"artist\":2,\"failures\":0,\"last\":{\"clock\":{\"cool\":0,\"faults\":0,\"next\":1798455937551},\"count\":0,\"end\":1798455937354,\"lane\":\"D/1/api\",\"result\":\"ok\",\"start\":1798455936751,\"status\":\"done\"},\"requests\":1,\"round\":\"settling\",\"site\":\"D\",\"status\":\"done\",\"task\":2,\"updated\":1798455937354}]}\npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \n\nError: \"没有可见控件 North已加入\""
+                     },
+                     {
+                         "Suite":  "tests\\ledger.rs",
+                         "Test":  "surfaces::successful_notice_click_removes_only_the_addressed_owner",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                         "Detail":  "thread \u0027surfaces::successful_notice_click_removes_only_the_addressed_owner\u0027 (60812) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \nfirst page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \n{\"batch\":\"native/surface\",\"tasks\":[{\"artist\":4,\"failures\":0,\"last\":{\"clock\":{\"cool\":0,\"faults\":0,\"next\":1798455939316},\"count\":0,\"end\":1798455938832,\"lane\":\"Y/1/api\",\"result\":\"ok\",\"start\":1798455938516,\"status\":\"done\"},\"requests\":1,\"round\":\"settling\",\"site\":\"Y\",\"status\":\"done\",\"task\":1,\"updated\":1798455938832},{\"artist\":2,\"failures\":0,\"last\":{\"clock\":{\"cool\":0,\"faults\":0,\"next\":1798455939325},\"count\":0,\"end\":1798455939136,\"lane\":\"D/1/api\",\"result\":\"ok\",\"start\":1798455938525,\"status\":\"done\"},\"requests\":1,\"round\":\"settling\",\"site\":\"D\",\"status\":\"done\",\"task\":2,\"updated\":1798455939136}]}\npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \n\nError: \"没有可见控件 North已加入\""
+                     },
+                     {
+                         "Suite":  "tests\\ledger.rs",
+                         "Test":  "surfaces::visible_arrival_expires_without_removing_the_artist",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                         "Detail":  "thread \u0027surfaces::visible_arrival_expires_without_removing_the_artist\u0027 (53348) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \nfirst page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \n{\"batch\":\"native/surface\",\"tasks\":[{\"artist\":4,\"failures\":0,\"last\":{\"clock\":{\"cool\":0,\"faults\":0,\"next\":1798455939342},\"count\":0,\"end\":1798455938852,\"lane\":\"Y/1/api\",\"result\":\"ok\",\"start\":1798455938542,\"status\":\"done\"},\"requests\":1,\"round\":\"settling\",\"site\":\"Y\",\"status\":\"done\",\"task\":1,\"updated\":1798455938852},{\"artist\":2,\"failures\":0,\"last\":{\"clock\":{\"cool\":0,\"faults\":0,\"next\":1798455939350},\"count\":0,\"end\":1798455939154,\"lane\":\"D/1/api\",\"result\":\"ok\",\"start\":1798455938550,\"status\":\"done\"},\"requests\":1,\"round\":\"settling\",\"site\":\"D\",\"status\":\"done\",\"task\":2,\"updated\":1798455939154}]}\npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \n\nError: \"没有可见控件 North已加入\""
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::accounts::health_belongs_to_each_uid_and_only_lapsed_supported_platforms_raise_a02",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                         "Detail":  "thread \u0027contracts::accounts::health_belongs_to_each_uid_and_only_lapsed_supported_platforms_raise_a02\u0027 (52020) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=40 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Settings) fullscreen=false visible=40 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Accounts) fullscreen=false visible=40 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Accounts) fullscreen=false visible=40 visited=0 \n\nError: \"没有可见控件 上次校验有效\"\n\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::backup::live_reader_exports_committed_wal_state_and_next_export_observes_commit",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::backup::live_reader_exports_committed_wal_state_and_next_export_observes_commit\u0027 (2152) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::backup::same_day_changes_do_not_replace_the_first_recoverable_snapshot",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::backup::same_day_changes_do_not_replace_the_first_recoverable_snapshot\u0027 (61300) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::dimensions::combined::snapshots_before_and_after_filter_commit_restore_distinct_complete_views",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::dimensions::combined::snapshots_before_and_after_filter_commit_restore_distinct_complete_views\u0027 (52344) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::foreground_catalog::confirmed_startup_switch_routes_background_requests_to_selected_library",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::foreground_catalog::confirmed_startup_switch_routes_background_requests_to_selected_library\u0027 (60680) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::hotkeys::preview::a_recorded_panel_shortcut_is_local_to_preview",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                         "Detail":  "thread \u0027contracts::hotkeys::preview::a_recorded_panel_shortcut_is_local_to_preview\u0027 (55396) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Settings) fullscreen=false visible=18 visited=0 \n\nError: \"没有可见控件 快捷键\""
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::identity::a_fileless_catalog_split_initializes_the_name_and_leaves_the_next_candidate_pending",
+                         "PanicLocation":  "tests\\contracts\\identity.rs:386:5",
+                         "Message":  "assertion `left == right` failed",
+                         "Detail":  "thread \u0027contracts::identity::a_fileless_catalog_split_initializes_the_name_and_leaves_the_next_candidate_pending\u0027 (53432) panicked at tests\\contracts\\identity.rs:386:5:\nassertion `left == right` failed\n  left: 1\n right: 0"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::identity::a_new_person_leaves_the_original_catalog_social_and_pixiv_accounts_in_place",
+                         "PanicLocation":  "tests\\contracts\\identity.rs:350:9",
+                         "Message":  "assertion failed: delta[\"artist_folder\"].is_null() \u0026\u0026 delta[\"local_file\"].is_null()",
+                         "Detail":  "thread \u0027contracts::identity::a_new_person_leaves_the_original_catalog_social_and_pixiv_accounts_in_place\u0027 (29156) panicked at tests\\contracts\\identity.rs:350:9:\nassertion failed: delta[\"artist_folder\"].is_null() \u0026\u0026 delta[\"local_file\"].is_null()"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::identity::two_same_name_credits_keep_distinct_owners_and_the_manual_catalog_account",
+                         "PanicLocation":  "tests\\contracts\\identity.rs:420:9",
+                         "Message":  "assertion `left == right` failed",
+                         "Detail":  "thread \u0027contracts::identity::two_same_name_credits_keep_distinct_owners_and_the_manual_catalog_account\u0027 (53332) panicked at tests\\contracts\\identity.rs:420:9:\nassertion `left == right` failed\n  left: 1\n right: 0"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::inventory::archives::snapshot_restores_links_tags_and_cluster_without_the_donor",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::inventory::archives::snapshot_restores_links_tags_and_cluster_without_the_donor\u0027 (60460) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::inventory::selected_task::scroll_target",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                         "Detail":  "EA-280-01 [\"next\", \"click=1170,415\", \"label=查看任务 #73\", \"visible=任务 #73 · 画师 #1\", \"visible=状态 failed_retryable · 失败 3 次\", \"visible=Y   failed_retryable   1 项   失败 3 次\", \"viewport=1500x960\", \"hover=730,340\", \"scroll=-140\", \"visible=任务 #73 · 画师 #1\", \"visible=状态 failed_retryable · 失败 3 次\", \"visible=Y   failed_retryable   1 项   失败 3 次\", \"visible=目录任务\", \"url=\"]\n\nthread \u0027contracts::inventory::selected_task::scroll_target\u0027 (19412) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Notices) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=24 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=24 visited=0 \npeak=10481664 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=24 visited=0 \n\nError: \"没有可见控件 任务 #73 · 画师 #1\""
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::inventory::selected_task::wheel_before_return",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                         "Detail":  "EA-274-04 [\"next\", \"click=1170,415\", \"label=查看任务 #73\", \"visible=任务 #73 · 画师 #1\", \"visible=状态 failed_retryable · 失败 3 次\", \"visible=Y   failed_retryable   1 项   失败 3 次\", \"hover=730,340\", \"scroll=-140\", \"click=988,32\", \"absent=任务 #73 · 画师 #1\", \"click=988,32\", \"visible=任务 #73 · 画师 #1\", \"visible=状态 failed_retryable · 失败 3 次\", \"visible=目录任务\", \"url=\"]\n\nthread \u0027contracts::inventory::selected_task::wheel_before_return\u0027 (59992) panicked at tests\\desktop_fixture\\mod.rs:12:5:\npeak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Notices) fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 \npeak=10457088 uploads=80 offset=0 page=2/4 count=40 first=41 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 \n\nError: \"没有可见控件 任务 #73 · 画师 #1\""
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::library_copy::restore_rebases_both_roots_and_the_default_backup_directory\u0027 (56924) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::packages::settings_export_excludes_credentials_and_jobs_and_never_overwrites",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::packages::settings_export_excludes_credentials_and_jobs_and_never_overwrites\u0027 (60320) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::packages::confirmed_merge_refreshes_the_list_and_safety_copy_restores_the_premerge_view",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::packages::confirmed_merge_refreshes_the_list_and_safety_copy_restores_the_premerge_view\u0027 (19468) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::packages::mid_merge_write_failure_rolls_back_management_data_and_keeps_a_recoverable_copy",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::packages::mid_merge_write_failure_rolls_back_management_data_and_keeps_a_recoverable_copy\u0027 (60520) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::portable_snapshots::daily_alone_restores_artist_selection_alias_and_uid",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::portable_snapshots::daily_alone_restores_artist_selection_alias_and_uid\u0027 (50992) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::receipts::receipt_is_in_the_backup_and_later_arrivals_are_not_consumed_on_restore",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::receipts::receipt_is_in_the_backup_and_later_arrivals_are_not_consumed_on_restore\u0027 (12356) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::recovery::selected_snapshot_recovers_into_a_fresh_library_and_preserves_the_damaged_one",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::recovery::selected_snapshot_recovers_into_a_fresh_library_and_preserves_the_damaged_one\u0027 (55316) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::restored_reader::a_read_batch_stays_read_and_a_newer_batch_survives_both_backup_paths",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::restored_reader::a_read_batch_stays_read_and_a_newer_batch_survives_both_backup_paths\u0027 (58212) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::startup_switch::explicit_startup_uses_selected_snapshot_and_next_start_keeps_it",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::startup_switch::explicit_startup_uses_selected_snapshot_and_next_start_keeps_it\u0027 (55356) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::startup_switch::previous_safety_directory_cannot_be_reused_for_second_switch",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::startup_switch::previous_safety_directory_cannot_be_reused_for_second_switch\u0027 (14192) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::startup_switch::unreadable_main_and_its_journal_survive_in_safety_directory",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::startup_switch::unreadable_main_and_its_journal_survive_in_safety_directory\u0027 (48192) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::startup_switch::live_writer_blocks_switch_and_retry_after_exit_succeeds",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::startup_switch::live_writer_blocks_switch_and_retry_after_exit_succeeds\u0027 (57772) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::switch_wal::failed_switch_can_retry_with_a_fresh_safety_location",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::switch_wal::failed_switch_can_retry_with_a_fresh_safety_location\u0027 (38240) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::switch_wal::safety_copy_can_reconstruct_committed_changes_without_shm",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::switch_wal::safety_copy_can_reconstruct_committed_changes_without_shm\u0027 (60636) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::switch_wal::selected_database_with_its_own_wal_is_restored_as_one_snapshot",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::switch_wal::selected_database_with_its_own_wal_is_restored_as_one_snapshot\u0027 (52584) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\parity.rs",
+                         "Test":  "contracts::switch_wal::successful_switch_does_not_replay_old_wal_on_selected_database",
+                         "PanicLocation":  "tests\\desktop_fixture\\mod.rs:12:5",
+                         "Message":  "",
+                         "Detail":  "thread \u0027contracts::switch_wal::successful_switch_does_not_replay_old_wal_on_selected_database\u0027 (50632) panicked at tests\\desktop_fixture\\mod.rs:12:5:\n\nError: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))"
+                     },
+                     {
+                         "Suite":  "tests\\storage_full.rs",
+                         "Test":  "restored_instance_can_browse_and_detects_tampered_covers",
+                         "PanicLocation":  "tests\\storage_full.rs:108:5",
+                         "Message":  "assertion `left == right` failed: [\"headless\", \"open\", \"back\", \"next\", \"previous\"]: Error: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))",
+                         "Detail":  "thread \u0027restored_instance_can_browse_and_detects_tampered_covers\u0027 (55136) panicked at tests\\storage_full.rs:108:5:\nassertion `left == right` failed: [\"headless\", \"open\", \"back\", \"next\", \"previous\"]: Error: SqliteFailure(Error { code: DatabaseLocked, extended_code: 6 }, Some(\"database table is locked\"))\n\n  left: false\n right: true\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                     }
+                 ],
+    "StderrFailedTargets":  [
+                                "b45",
+                                "diagnostics",
+                                "latency",
+                                "ledger",
+                                "parity",
+                                "storage_full"
+                            ]
+}

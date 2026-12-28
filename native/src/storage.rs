@@ -1,6 +1,14 @@
 //! Single writer per canonical database path. Submit short SQL operations only.
 //! Put causally related changes in one closure, or await their commit receipts.
 mod credentials;
+mod gallery;
+mod pixiv;
+mod listener;
+pub use listener::listener_alias;
+pub use pixiv::{verify_pixiv, refresh_pixiv};
+pub(crate) use pixiv::eligible;
+pub use gallery::verify_gallery;
+pub(crate) use gallery::{catalog_headers, verify_bound};
 mod daily;
 pub use daily::{daily_keep, maintain};
 mod full;
@@ -13,6 +21,7 @@ mod relations;
 mod schema;
 mod snapshot;
 mod worker;
+mod lifecycle;
 
 use crate::Result;
 use rusqlite::Connection;
@@ -67,6 +76,7 @@ struct Queue {
     outstanding: usize,
     phase: Phase,
     imports_closed: bool,
+    drained: bool,
 }
 
 enum Work {
@@ -111,20 +121,28 @@ struct Shared {
 pub struct Writer {
     pub(crate) path: std::path::PathBuf,
     shared: Arc<Shared>,
-    worker: Option<JoinHandle<Result<()>>>,
+    worker: Option<JoinHandle<Result<Option<std::fs::File>>>>,
 }
 
 impl Writer {
     pub fn open(path: &Path) -> Result<Self> {
-        let (db, lease) = snapshot::exclusive(path, 65)?;
+        Self::start(path, false)
+    }
+
+    pub fn open_desktop(path: &Path) -> Result<Self> {
+        Self::start(path, true)
+    }
+
+    fn start(path: &Path, desktop: bool) -> Result<Self> {
+        let (db, lease) = snapshot::exclusive(path, 65, desktop)?;
         let path = std::path::PathBuf::from(db.path().ok_or("missing database path")?);
         let shared = Arc::new(Shared::default());
         let queue = shared.clone();
         let worker = thread::Builder::new()
             .name("sqlite-writer".into())
             .spawn(move || {
-                let _lease = lease;
-                worker::serve(db, &queue)
+                let drained = worker::serve(db, &queue)?;
+                Ok((desktop && drained).then_some(lease))
             })?;
         Ok(Self {
             path,
@@ -215,6 +233,7 @@ impl Writer {
             queue.phase = Phase::Open;
             return Err("503 drain timed out".into());
         }
+        queue.drained = true;
         queue.phase = Phase::Closed;
         self.shared.changed.notify_one();
         Ok(())
@@ -227,11 +246,15 @@ impl Writer {
 
     pub fn shutdown(mut self) -> Result<()> {
         self.seal();
-        self.worker
+        let lease = self.worker
             .take()
             .unwrap()
             .join()
-            .map_err(|_| "writer panicked")?
+            .map_err(|_| "writer panicked")??;
+        if let Some(_lease) = lease && self.shared.queue.lock().unwrap().drained {
+            lifecycle::certify(&self.path)?;
+        }
+        Ok(())
     }
 }
 

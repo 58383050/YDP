@@ -1,4 +1,4 @@
-//! Anonymous directory protocols. No redirects, implicit retries, cookies or arbitrary target URLs.
+//! Fixed directory origins. A bound session is restricted to one site and port.
 use super::{Job, feeds};
 use crate::Result;
 use reqwest::{Client, Proxy, redirect, retry};
@@ -33,9 +33,10 @@ fn failure(code: impl Into<String>) -> Reply {
     }
 }
 
-pub(super) fn client(proxy: Option<u16>) -> Result<Client> {
+pub(super) fn client(proxy: Option<u16>, headers: reqwest::header::HeaderMap) -> Result<Client> {
     let mut builder = Client::builder()
         .no_proxy()
+        .default_headers(headers)
         .user_agent("R275/0.1 (public catalog)")
         .redirect(redirect::Policy::none())
         .retry(retry::never())

@@ -209,7 +209,7 @@ fn scrolling_an_overflowing_task_history_keeps_the_target_expanded() {
         "absent=端口监控",
         "visible=状态 failed_retryable · 失败 3 次|轮次 #51",
         "scroll=-5000", "absent=轮次 #51",
-        "visible=轮次 #2|轮次 #1|收起详情|目录任务", "absent=手动重试",
+        "visible=轮次 #2|轮次 #1|收起详情", "visible=目录任务", "absent=手动重试",
         "visible=Y   failed_retryable   1 项   失败 3 次",
         "scroll=5000", "visible=任务 #73 · 画师 #1|状态 failed_retryable · 失败 3 次|轮次 #51",
         "absent=轮次 #1", "absent=手动重试", "url=",

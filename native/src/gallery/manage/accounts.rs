@@ -23,6 +23,7 @@ impl Accounts {
 }
 
 pub(super) fn read(writer: &storage::Writer, action: &[String]) -> Result<Value> {
+    let mut pixiv = Vec::new();
     let verified = if let [op, site, uid, id] = action
         && op == "revoke"
     {
@@ -61,6 +62,12 @@ pub(super) fn read(writer: &storage::Writer, action: &[String]) -> Result<Value>
             })?
             .recv()??;
         None
+    } else if let [op, id] = action && op == "pixiv" {
+        pixiv = storage::verify_pixiv(writer, id.parse()?)?;
+        None
+    } else if let [op, id] = action && op == "probe" {
+        storage::verify_gallery(writer, id.parse()?)?;
+        None
     } else if action.is_empty() {
         None
     } else {
@@ -68,7 +75,9 @@ pub(super) fn read(writer: &storage::Writer, action: &[String]) -> Result<Value>
     };
     let db = crate::sample::reader()?;
     let mut q = db.prepare(
-        "SELECT upper(a.platform),account_uid,platform_username,a.status,h.login_state,a.id
+        "SELECT upper(a.platform),account_uid,platform_username,a.status,
+            CASE WHEN h.login_state='valid' AND h.checked_at<unixepoch('now','-30 minutes')
+            THEN 'unknown' ELSE h.login_state END,a.id
         FROM platform_account a LEFT JOIN gallery_account_health h ON h.account_id=a.id
         UNION ALL SELECT 'Y',account_uid,username,'active',NULL,NULL FROM port_account
             WHERE saved_account_id IS NULL AND account_uid IS NOT NULL
@@ -82,7 +91,7 @@ pub(super) fn read(writer: &storage::Writer, action: &[String]) -> Result<Value>
         let uid = id.to_string();
         rows.push(json!({"site":"BILIBILI","uid":uid,"revision":revision,"native":true,"verified":verified==Some(id)}));
     }
-    Ok(json!({"accounts":rows,"removed":action.first().is_some_and(|v|v=="forget" || v=="revoke")}))
+    Ok(json!({"accounts":rows,"pixiv":pixiv,"removed":action.first().is_some_and(|v|v=="forget" || v=="revoke")}))
 }
 
 pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
@@ -91,6 +100,9 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
     let mut request = None;
     if ui.button("刷新账号状态").clicked() {
         request = Some(vec!["accounts".into()]);
+    }
+    if state.data["pixiv"].as_array().is_some_and(|ports| !ports.is_empty()) {
+        ui.label(format!("Pixiv 已校验 {}", state.data["pixiv"]));
     }
     if state.data["removed"] == true {
         ui.label("已移除本机授权，远端账号未变更");
@@ -177,8 +189,17 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
                         if ui.button("重新登录").clicked() {
                             request = Some(vec!["accounts".into(), site.into(), uid.into()]);
                         }
+                    } else if site == "P" && revoke {
+                        if ui.button("校验").clicked() {
+                            request = Some(vec!["accounts".into(), "pixiv".into(), account["id"].to_string()]);
+                        }
                     } else if account["health"].is_string() {
                         let disabled = account["status"] == "disabled";
+                        if !disabled && matches!(site, "WEIBO" | "DEVIANTART" | "SKEB")
+                            && ui.button("校验").clicked()
+                        {
+                            request = Some(vec!["accounts".into(), "probe".into(), account["id"].to_string()]);
+                        }
                         if ui.button(if disabled { "启用" } else { "停用" }).clicked() {
                             request = Some(vec![
                                 "accounts".into(),

@@ -1,6 +1,8 @@
 //! R7. GUI calls run on a service thread using its live Writer.
 //! The CLI owns one short-lived session in the isolated working directory.
+mod attribution;
 mod feed;
+mod health;
 mod files;
 mod marker;
 mod misc;
@@ -91,6 +93,26 @@ fn dispatch(writer: &Writer, db: &Connection, args: &[&str]) -> Result<Value> {
         ["retry-marker", batch, "confirm"] => marker::retry(writer, batch.parse()?),
         ["feed", visible @ ..] => feed::read(writer, db, visible, None),
         ["clear", key] => feed::read(writer, db, &[], Some(key)),
+        ["undo", id] => {
+            let id=id.parse()?;
+            commit(writer,move |db|attribution::undo(db,id))
+        }
+        ["discover-folders"] => crate::download::folders::discover(writer),
+        ["journal", term, category] => {
+            let cutoff=now()-30*86_400_000i64;
+            commit(writer,move |conn| {
+                conn.execute("DELETE FROM log_entry WHERE ts < ?",[cutoff])?;
+                Ok(())
+            })?;
+            let items=rows(db,"SELECT json_object('id',id,'ts',ts,'category',category,
+                'level',level,'message',message) FROM log_entry WHERE ts>=?1
+                AND (?2='' OR category=?2) AND (instr(lower(message),lower(?3))>0
+                OR instr(lower(detail_json),lower(?3))>0) ORDER BY ts DESC,id DESC LIMIT 200",
+                (cutoff,category,term))?;
+            Ok(json!({"journal":items}))
+        }
+        ["candidate",id] => crate::download::pending::review(writer,db,id.parse()?,None),
+        ["approve-image",id,token] => crate::download::pending::review(writer,db,id.parse()?,Some(token)),
         ["pending"] => Ok(json!({"items":moderation::pending(db)?})),
         ["decide", id, action, rest @ ..] if rest.len() <= 1 => {
             let id = id.parse()?;
@@ -104,6 +126,10 @@ fn dispatch(writer: &Writer, db: &Connection, args: &[&str]) -> Result<Value> {
                 moderation::decide(db, id, &action, payload)
             })
         }
+        ["health", id, action @ ("disable" | "normal")] =>
+            health::manual(writer, id.parse()?, *action == "disable"),
+        ["health", id, "probe", route] => health::probe(writer, db, id.parse()?, route),
+        ["archive", id, "probe", route] => health::archived(writer, db, id.parse()?, route),
         ["archive", id, action] => moderation::archive(writer, id.parse()?, action),
         ["binding", id, action] => moderation::binding(writer, id.parse()?, action),
         ["reminders", artist] => moderation::reminders(db, artist.parse()?),

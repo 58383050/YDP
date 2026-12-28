@@ -73,23 +73,29 @@ fn batch(db: &mut Connection, shared: &Shared, first: Work) -> usize {
     count
 }
 
-pub(super) fn serve(mut db: Connection, shared: &Shared) -> Result<()> {
-    let mut last_checkpoint = Instant::now();
+pub(super) fn serve(mut db: Connection, shared: &Shared) -> Result<bool> {
+    let path = std::path::PathBuf::from(db.path().ok_or("missing database path")?);
+    let (stop, rx) = std::sync::mpsc::channel::<()>();
+    let maintenance = std::thread::Builder::new().name("wal-maintenance".into()).spawn(move || {
+        while let Err(std::sync::mpsc::RecvTimeoutError::Timeout) =
+            rx.recv_timeout(Duration::from_secs(1))
+        {
+            if let Err(error) = super::lifecycle::maintain(&path) {
+                eprintln!("WAL maintenance: {error}");
+            }
+        }
+    })?;
     while let Some(first) = take(shared) {
         let completed = batch(&mut db, shared, first);
         let mut queue = shared.queue.lock().unwrap();
         queue.outstanding -= completed;
         if queue.outstanding == 0 {
             shared.changed.notify_all();
-            drop(queue);
-            if last_checkpoint.elapsed() >= Duration::from_secs(1) {
-                if let Err(error) = db.execute_batch("PRAGMA wal_checkpoint(PASSIVE)") {
-                    eprintln!("passive checkpoint: {error}");
-                }
-                last_checkpoint = Instant::now();
-            }
         }
     }
+    drop(stop);
+    maintenance.join().map_err(|_| "WAL maintenance panicked")?;
+    let drained = super::lifecycle::truncate(&db)?;
     db.close().map_err(|(_, error)| error)?;
-    Ok(())
+    Ok(drained)
 }

@@ -14,9 +14,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const ROOT: &str = "originals";
+pub(super) const ROOT: &str = "originals";
 
-fn checked(root: &str, rel: &str, create: bool) -> Result<PathBuf> {
+pub(super) fn checked(root: &str, rel: &str, create: bool) -> Result<PathBuf> {
     let mut full = PathBuf::new();
     let mut parts = std::iter::once(root).chain(rel.split('/')).peekable();
     while let Some(name) = parts.next() {
@@ -86,7 +86,7 @@ pub(super) fn free(m: &Manager, path: &str, own: Option<&str>) -> Result<String>
 
 // @state-holder Undo log for a single image, rotation and matching package.
 #[derive(Default)]
-struct Changes {
+pub(super) struct Changes {
     added: Vec<PathBuf>,
     saved: Vec<(PathBuf, PathBuf)>,
 }
@@ -118,7 +118,16 @@ impl Changes {
         Ok(())
     }
 
-    fn commit(mut self) {
+    pub(super) fn create(&mut self,path:&Path,bytes:&[u8])->Result<()> {
+        use std::io::Write;
+        let mut file=File::create_new(path)?;
+        self.added.push(path.to_owned());
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        Ok(())
+    }
+
+    pub(super) fn commit(mut self) {
         self.added.clear();
         for (_, backup) in self.saved.drain(..) {
             if let Err(e) = fs::remove_file(backup) {
@@ -301,11 +310,16 @@ pub(super) fn sync(m: &Manager) -> Result<Value> {
 
 /// Resolve only a completed local download. A URL or an arbitrary relative
 /// path supplied by the view is never a valid source for the detail viewer.
-pub(super) fn original(
+pub fn original(
     db: &Connection,
     work: u32,
     index: u32,
 ) -> Result<Option<image::DynamicImage>> {
+    let Some(absolute)=original_path(db,work,index)? else {return Ok(None)};
+    Ok(Some(crate::media::load(&absolute,8192)?))
+}
+
+pub fn original_path(db:&Connection,work:u32,index:u32)->Result<Option<PathBuf>>{
     let path: Option<String> = db
         .query_row(
             "SELECT path FROM (
@@ -325,6 +339,6 @@ pub(super) fn original(
         .optional()?;
     let Some(path) = path else { return Ok(None) };
     let absolute = checked(ROOT, &path, false)?;
-    // Once a local original is selected, a read failure must not switch sources.
-    Ok(Some(crate::media::load(&absolute, 8192)?))
+    if !absolute.is_file() {return Err("本地原图已不存在".into());}
+    Ok(Some(std::env::current_dir()?.join(absolute)))
 }

@@ -1,0 +1,8 @@
+﻿cargo :     Checking r275-lab v0.1.0 (D:\program files\tools\codeg-YDP\native)
+所在位置 行:2 字符: 702
++ ... flavor=ld.lld"; Set-Location native; cargo check --tests 2>&1 | Out-F ...
++                                          ~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Checking r2...deg-YDP\native):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.70s

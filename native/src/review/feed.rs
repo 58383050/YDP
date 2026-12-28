@@ -112,9 +112,7 @@ fn snapshot(db: &Connection, previous: &[Value]) -> Result<(Vec<Value>, &'static
             [],
         )?,
     );
-    group(&mut out,"A06","可疑图片待审核",rows(db,
-        "SELECT json_object('id',id,'workId',work_id,'artistId',artist_id,'page',page_key,'reason',reason)
-        FROM restore_pending WHERE status='pending'",[])?);
+    group(&mut out,"A06","可疑图片待审核",crate::download::pending::list(db)?);
     group(&mut out,"G174","账号主页故障待处理",rows(db,
         "SELECT json_object('id',f.id,'accountId',f.account_id,'artistId',a.artist_id,'uid',a.account_uid,'platform',a.platform,
         'kind',f.kind,'occurrences',count(e.id),

@@ -5,6 +5,7 @@ use serde_json::Value;
 // @state-holder Focus is always a stable domain ID, never a sorted row index.
 #[derive(Default)]
 pub(super) struct Target {
+    candidate: Option<(String,egui::TextureHandle)>,
     pub marker: Option<Marker>,
     pub jump: Option<Jump>,
     pub review: Option<i64>,
@@ -46,6 +47,24 @@ pub(super) fn show(
             }
         }
     });
+    if let Some(id)=view["candidate"].as_i64() {
+        let token=view["token"].as_str().unwrap();
+        if target.candidate.as_ref().is_none_or(|c| c.0!=token) {
+            let size=["width","height"].map(|k|view[k].as_u64().unwrap() as usize);
+            let rgba=view["pixels"].as_array().unwrap().iter()
+                .map(|v|v.as_u64().unwrap() as u8).collect::<Vec<_>>();
+            let image=egui::ColorImage::from_rgba_unmultiplied(size,&rgba);
+            target.candidate=Some((token.into(),ui.ctx().load_texture("待确认",image,egui::TextureOptions::LINEAR)));
+        }
+        let tex=&target.candidate.as_ref().unwrap().1;
+        ui.label(format!("待确认图片 #{id}"));
+        ui.image((tex.id(),tex.size_vec2()));
+        ui.label(view["reason"].as_str().unwrap());
+        if ui.button("确认保存该图片").clicked() {
+            action=Some(vec!["approve-image".into(),id.to_string(),token.into()]);
+        }
+        if ui.button("暂不保存").clicked() {action=Some(vec!["feed".into()]);}
+    } else {target.candidate=None;}
     let mut visible = vec!["feed".to_string()];
     if let Some(rows) = view["cards"].as_array() {
         if rows.iter().any(|c| c["resolved"] == true) && ui.button("清除全部已解决").clicked()
@@ -207,6 +226,9 @@ pub(super) fn show(
                                 }
                             }
                             "A06" => {
+                                if let Some(id)=id && ui.button(format!("审核图片 #{id}")).clicked(){
+                                    action=Some(vec!["candidate".into(),id.to_string()]);
+                                }
                                 if let Some(n) = item["workId"].as_u64()
                                     && ui.button(format!("查看作品 #{n}")).clicked()
                                 {

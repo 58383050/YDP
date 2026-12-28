@@ -72,6 +72,12 @@ fn checked(input: &Table) -> Option<Table> {
     Some(result)
 }
 
+pub(super) fn portable(raw: &str) -> bool {
+    serde_json::from_str::<Table>(raw).is_ok_and(|table| {
+        table.len()==DEFAULTS.len() && checked(&table).is_some()
+    })
+}
+
 fn token(key: Key, m: egui::Modifiers) -> String {
     let base = match key {
         Key::Num0

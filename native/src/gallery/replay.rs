@@ -155,6 +155,11 @@ fn window(
             }
             continue;
         }
+        if let Some(expected)=action.strip_prefix("located=") {
+            let wanted=if expected.is_empty(){None}else{Some(std::env::current_dir()?.join(expected))};
+            if manage::reveal::take_location(&mut gallery)!=wanted {return Err("原图定位目标不符".into());}
+            continue;
+        }
         if let Some(expected) = action.strip_prefix("copied=") {
             if copied.take().as_deref() != Some(expected) {
                 return Err("clipboard output differs".into());
@@ -172,7 +177,7 @@ fn window(
         };
         let key = match action {
             "start" => None,
-            s if s.starts_with("wait-visible=") => None,
+            s if s.starts_with("wait-visible=") || s.starts_with("painted=") => None,
             "idle" => {
                 skipped += 4.;
                 None
@@ -191,6 +196,14 @@ fn window(
                     Pos2::ZERO,
                     vec2(width as _, height as _),
                 ));
+                None
+            }
+            _ if action.starts_with("hover-label=") => {
+                input.events.push(egui::Event::PointerMoved(locate(&action[12..])?));
+                None
+            }
+            _ if action.starts_with("advance-ms=") => {
+                skipped += f64::from(action[11..].parse::<u32>()?) / 1000.;
                 None
             }
             _ if action.starts_with("hover=") => {
@@ -263,12 +276,23 @@ fn window(
                     .push(egui::Event::Paste(action[6..].to_string()));
                 None
             }
+            _ if action.starts_with("press-label=") || action.starts_with("release-label=") => {
+                let (kind,label)=action.split_once('=').unwrap();
+                let pos=locate(label)?;
+                input.events.push(egui::Event::PointerMoved(pos));
+                input.events.push(egui::Event::PointerButton {
+                    pos,button:egui::PointerButton::Primary,pressed:kind=="press-label",
+                    modifiers:input.modifiers,
+                });
+                None
+            }
             _ if action.starts_with("click=")
                 || action.starts_with("shift-click=")
                 || action.starts_with("right-click=")
+                || action.starts_with("right-label=")
                 || action.starts_with("label=") =>
             {
-                let pos = if let Some(text) = action.strip_prefix("label=") {
+                let pos = if let Some(text) = action.strip_prefix("label=").or_else(||action.strip_prefix("right-label=")) {
                     locate(text)?
                 } else {
                     let click = if let Some(click) = action.strip_prefix("shift-") {
@@ -347,7 +371,7 @@ fn window(
             let animating = clicked
                 && output.viewport_output[&egui::ViewportId::ROOT].repaint_delay.is_zero()
                 && start.elapsed().as_secs_f32() < ctx.style().animation_time;
-            if first_frame.is_some()
+            if first_frame.is_some() || action.starts_with("painted=")
                 || gallery.ready()
                     && gallery.management.ready()
                     && before == gallery.actions.detail.as_ref().map(|d| d.id)
@@ -364,7 +388,7 @@ fn window(
                 for item in &output.shapes {
                     collect(&item.shape, item.clip_rect, &mut labels);
                 }
-                if let Some(name) = action.strip_prefix("wait-visible=")
+                if let Some(name) = action.strip_prefix("wait-visible=").or_else(|| action.strip_prefix("painted="))
                     && !labels.iter().any(|(label,_)| label == name)
                 {
                     if start.elapsed().as_secs() > 4 {

@@ -260,7 +260,9 @@ pub fn migrate_slice(db: &Connection) -> Result<bool> {
     };
     let mut dirty = Dirty::new();
     let mut remove = vec![];
+    let start = std::time::Instant::now();
     let mut scanned = 0;
+    let mut paused = false;
     {
         let mut q = db.prepare_cached(
             "SELECT rowid,*,pair_state='completed' AND pair_result='no_match'
@@ -269,6 +271,10 @@ pub fn migrate_slice(db: &Connection) -> Result<bool> {
         )?;
         let mut rows = q.query([cursor, ceiling])?;
         while let Some(r) = rows.next()? {
+            if scanned > 0 && start.elapsed() >= std::time::Duration::from_millis(4) {
+                paused = true;
+                break;
+            }
             cursor = r.get("rowid")?;
             scanned += 1;
             if r.get::<_, Option<bool>>("dense")? != Some(true) {
@@ -295,7 +301,7 @@ pub fn migrate_slice(db: &Connection) -> Result<bool> {
     for row in remove {
         delete.execute([row])?;
     }
-    let more = scanned == 128 && cursor < ceiling;
+    let more = paused || (scanned == 128 && cursor < ceiling);
     if more {
         db.execute("UPDATE similarity_conversion SET cursor=?", [cursor])?;
     } else {

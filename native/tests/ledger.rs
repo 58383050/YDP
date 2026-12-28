@@ -7,6 +7,12 @@ mod transport;
 mod reader;
 #[path = "ledger/surfaces.rs"]
 mod surfaces;
+#[path = "ledger/arrivals.rs"]
+mod arrivals;
+#[path = "ledger/dashboard.rs"]
+mod dashboard;
+#[path = "ledger/handoff_diff.rs"]
+mod handoff_diff;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{collections::HashSet, fs, path::Path};

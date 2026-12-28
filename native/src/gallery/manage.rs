@@ -9,13 +9,18 @@ use std::{
 
 mod accounts;
 mod artists;
+mod sources;
 mod catalog;
 mod drawer;
 mod filters;
 mod marker;
+pub(crate) mod reveal;
+pub(super) use reveal::button as locate;
 mod settings;
 mod results;
+mod task_detail;
 mod library;
+pub(super) use library::submit_original;
 type Reply = mpsc::Receiver<Result<Value>>;
 
 // @state-holder One pending administrative action per window. Workers borrow
@@ -25,6 +30,7 @@ pub(super) struct Management {
     service: Option<Service>,
     downloads: Vec<Reply>,
     recovery: std::collections::VecDeque<CardId>,
+    pub(super) awaiting: Option<(CardId,Vec<String>)>,
     board: Value,
     history: bool,
     next: Option<(Panel, Instant)>,
@@ -35,12 +41,19 @@ pub(super) struct Management {
     comparison: String,
     draft: Option<r275_lab::filters::Filters>,
     artists: artists::List,
+    sources: Option<i64>,
+    source_owner: Option<i64>,
+    source_account: Option<i64>,
+    links: std::collections::HashMap<i64,Vec<Value>>,
     accounts: accounts::Accounts,
     drawer: drawer::State,
     pub(super) target: notices::Target,
     notices_due: Option<f64>,
     pub(super) unread: u64,
     diagnostics: Value,
+    journal: Value,
+    log_term: String,
+    location: Option<std::path::PathBuf>,
     safety: String,
     review: Value,
     review_panel: Option<Panel>,
@@ -50,6 +63,7 @@ pub(super) struct Management {
     owner: Option<(i64, String)>,
     crawl: Value,
     ports: Value,
+    tasks: Value,
     results: results::View,
     library: library::Editor,
     catalog: catalog::Form,
@@ -59,7 +73,7 @@ pub(super) struct Management {
 
 impl Management {
     pub(super) fn ready(&self) -> bool {
-        self.scan.is_none() && self.job.is_none() && self.downloads.is_empty() && self.recovery.is_empty()
+        self.scan.is_none() && self.job.is_none() && self.downloads.is_empty() && self.recovery.is_empty() && self.awaiting.is_none()
     }
     pub fn finish(self) -> Result<()> {
         let work = self
@@ -87,7 +101,7 @@ impl Management {
     }
     fn run(&mut self, rt: &crate::runtime::Runtime, args: Vec<String>) {
         let writer = rt.writer.clone();
-        if args[0] == "preview" || args[0] == "import" || args[0] == "inspect" {
+        if args[0] == "import" || args[0] == "inspect" {
             self.outcome = Value::Null;
         }
         if args[0] != "monitor" && args.get(1).is_none_or(|op| op != "feed") {
@@ -99,7 +113,7 @@ impl Management {
                 ["inspect", path, other @ ..] => {
                     storage::inspect(path.as_ref(), other.first().map(std::path::Path::new))
                 }
-                ["preview", source] => storage::preview("sample.db".as_ref(), source.as_ref()),
+                ["preview", source] => settings::preview(source),
                 ["import", source, token, safety] => {
                     storage::import_package(&writer, source.as_ref(), token, safety.as_ref())?;
                     Ok(json!({"saved":"管理包已导入，作品已刷新","refresh":true}))
@@ -109,6 +123,8 @@ impl Management {
                     let completed = crate::sample::completed_sequence(&crate::sample::reader()?)?;
                     Ok(json!({"badge_only":true,"unread":feed["unread"],"completed":completed}))
                 }
+                ["locate",id,page] => reveal::lookup(id,page),
+                ["journal", ..] | ["discover-folders"] => r275_lab::review::run(&writer,&args),
                 ["library", view] => library::load(view),
                 ["priorities", draft] => library::save(&writer,draft),
                 ["find", term] => artists::find(term),
@@ -118,10 +134,7 @@ impl Management {
                 ),
                 ["task", id] => {
                     let db = crate::sample::reader()?;
-                    let row=db.query_row("SELECT artist_id,status,fail_count,updated_at FROM crawl_task WHERE id=?",[id],|r|Ok(json!({
-                        "artist":r.get::<_,Option<i64>>(0)?,"state":r.get::<_,String>(1)?,"failures":r.get::<_,i64>(2)?,"updated":r.get::<_,i64>(3)?
-                    })))?;
-                    Ok(json!({"task":row,"id":id,"details":results::task(&db,id)?}))
+                    task_detail::load(&db,id,&HashSet::new())
                 }
                 ["monitor", pages @ ..] => {
                     let db = crate::sample::reader()?;
@@ -133,8 +146,21 @@ impl Management {
                     let enabled = ports.query_map([], |r| Ok(format!("{} · {}",
                         r.get::<_,String>(0)?, r.get::<_,i64>(1)?)))?
                         .collect::<rusqlite::Result<Vec<_>>>()?;
-                    let results = if pages.is_empty() { Value::Null } else { results::snapshot(&db)? };
-                    Ok(json!({"crawl":rows,"ports":enabled,"results":results}))
+                    let mut snapshot=json!({"crawl":rows,"ports":enabled});
+                    match pages {
+                        ["results"]=>snapshot["results"]=results::snapshot(&db)?,
+                        ["tasks", selected @ ..]=>{
+                            let now=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_millis() as i64;
+                            let list=task_detail::index(&db,now)?;
+                            if let [id,rounds @ ..]=selected && list.iter().any(|r|r["id"].to_string()==*id) {
+                                let open=rounds.iter().map(|r|r.parse()).collect::<std::result::Result<HashSet<i64>,_>>()?;
+                                snapshot["selected"]=task_detail::load(&db,id,&open)?;
+                            }
+                            snapshot["tasks"]=Value::Array(list);
+                        }
+                        _=>{}
+                    }
+                    Ok(snapshot)
                 }
                 ["review", op, ..] => {
                     let invoke = |cmd: &[String]| r275_lab::review::run(&writer, cmd);
@@ -145,21 +171,23 @@ impl Management {
                         }
                         return Ok(json!({"reminders":view,"artist":args[2]}));
                     }
+                    if *op=="health" { return Ok(json!({"health":view})); }
                     if matches!(*op, "resolve" | "close") {
                         view = invoke(&["batches".into()])?;
                     }
                     if *op == "decide" {
                         view = invoke(&["pending".into()])?;
                     }
-                    let changed = matches!(*op, "archive" | "binding" | "decide");
+                    let changed = matches!(*op, "archive" | "binding" | "decide" | "approve-image");
                     if matches!(*op, "mark" | "retry-marker") {
                         let feed = invoke(&["feed".into()])?;
                         return Ok(json!({"review":feed,"marker":view["status"]}));
                     }
-                    if matches!(*op, "archive" | "binding") {
+                    let warn = view.get("folderWarning").cloned();
+                    if matches!(*op, "archive" | "binding" | "approve-image") {
                         view = invoke(&["feed".into()])?;
                     }
-                    Ok(json!({"review":view,"refresh":changed}))
+                    Ok(json!({"review":view,"refresh":changed,"warn":warn}))
                 }
                 _ => {
                     storage::command(&args)?;
@@ -245,7 +273,9 @@ fn board(g: &mut Gallery, ui: &mut egui::Ui) {
             });
         }
     }
-    if count == 0 {
+    if let Some((id,_))=&m.awaiting {
+        ui.label(format!("作品 #{id} · 等待高清原图"));
+    } else if count == 0 {
         ui.weak(if m.board["badge"]["completed"].as_u64().unwrap_or_default() > 0 {
             "本次下载已完成"
         } else {
@@ -277,13 +307,19 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
             .map_err(|_| "management failed")?
         {
             Err(e) => m.error = e.to_string(),
+            Ok(v) if v["reveal"].is_string() => m.location=v["reveal"].as_str().map(Into::into),
             Ok(v) if v["library"].is_string() => {
                 if g.bar.panel == Some(Panel::Settings) {
                     m.library = library::Editor::from(v);
                 }
             }
+            Ok(v) if v["journal"].is_array() => m.journal = v["journal"].clone(),
+            Ok(v) if v["health"].is_object() => m.drawer.loaded=false,
             Ok(v) if v["found"].is_array() => m.artists.found(v)?,
-            Ok(mut v) if v["directory"].is_object() => m.artists.load(v["directory"].take())?,
+            Ok(mut v) if v["directory"].is_object() => {
+                m.links=serde_json::from_value(v["links"].take())?;
+                m.artists.load(v["directory"].take())?;
+            }
             Ok(v) if v["accounts"].is_array() => m.accounts.loaded(v),
             Ok(v) if v["diagnostics"].is_object() => m.diagnostics = v["diagnostics"].clone(),
             Ok(v) if v["task"].is_object() => m.target.task = v,
@@ -307,6 +343,12 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
             Ok(mut v) if v["crawl"].is_array() => {
                 m.crawl = v["crawl"].take();
                 m.ports = v["ports"].take();
+                if v["tasks"].is_array() {
+                    m.tasks=v["tasks"].take();
+                    if !m.target.task.is_null() && v["selected"]["id"]==m.target.task["id"] {
+                        m.target.task=v["selected"].take();
+                    }
+                }
                 if g.bar.panel == Some(Panel::Crawl) && m.catalog.tab == 2 && v["results"].is_object() {
                     m.results.update(v["results"].take(), ctx.input(|i| i.time));
                 }
@@ -324,6 +366,7 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
                         _ => "历史标记点计算失败，请在通知中重试",
                     }.into();
                 }
+                if let Some(w) = v["warn"].as_str() { m.error = w.into(); }
                 m.review = v["review"].take();
             }
             Ok(v) => {
@@ -372,10 +415,17 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
         }
         false
     });
+    if m.awaiting.as_ref().is_some_and(|(id,_)|g.detail!=Some(*id) || !g.actions.hd.pending) {
+        let (_,args)=m.awaiting.take().unwrap();
+        m.download(&g.runtime,args)?;
+    }
     // Feed the same bounded service as a detail click, without filling its channel.
     while m.downloads.len() < 8 && let Some(card) = m.recovery.pop_front() {
         m.download(&g.runtime,vec!["add".into(),card.work.to_string(),
             format!("page={}",card.page.unwrap_or(0))])?;
+    }
+    if m.job.is_none() && let Some(id)=m.catalog.request.take() {
+        if g.bar.panel==Some(Panel::Crawl) {m.run(&g.runtime,vec!["task".into(),id]);}
     }
     let watching = m.service.is_some()
         && g.bar.panel.is_none()
@@ -396,6 +446,13 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
             } else {
                 let mut args = vec!["monitor".into()];
                 if m.catalog.tab == 2 { args.push("results".into()); }
+                if m.catalog.tab == 1 {
+                    args.push("tasks".into());
+                    if let Some(id)=m.target.task["id"].as_str() {
+                        args.push(id.into());
+                        args.extend(m.catalog.details.prior.iter().map(i64::to_string));
+                    }
+                }
                 m.run(&g.runtime, args)
             }
             m.next = Some((panel, Instant::now() + Duration::from_millis(500)));

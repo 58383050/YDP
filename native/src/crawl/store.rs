@@ -38,7 +38,8 @@ fn account(db: &Connection, id: i64) -> Result<(i64, String, String, bool, bool)
         .ok_or("400 unmanaged artist or inactive account")?)
 }
 
-pub(crate) fn public_port(db: &Connection, site: &str, wanted: Option<u16>) -> Result<u16> {
+pub(crate) fn public_ports(db: &Connection, site: &str, wanted: Option<u16>) -> Result<Vec<u16>> {
+    let mut ports = Vec::new();
     let mut stmt=db.prepare("SELECT port FROM site_port WHERE source=?1 AND enabled=1 AND gallery_account_id IS NULL AND (?2 IS NULL OR port=?2) ORDER BY port")?;
     for p in stmt.query_map(params![site, wanted], |r| r.get::<_, u16>(0))? {
         let port = p?;
@@ -48,10 +49,34 @@ pub(crate) fn public_port(db: &Connection, site: &str, wanted: Option<u16>) -> R
             "P" => (7911..=7918).contains(&port),
             _ => !matches!(port, 0 | 3001 | 7907 | 7911..=7918 | 8377),
         } {
-            return Ok(port);
+            ports.push(port);
         }
     }
-    Err("public port not enabled for anonymous catalog".into())
+    if ports.is_empty() {
+        return Err("public port not enabled for anonymous catalog".into());
+    }
+    Ok(ports)
+}
+
+fn session(db: &Connection, site: &str, port: u16) -> Result<Option<(i64, String, bool)>> {
+    if matches!(site, "WEIBO" | "DEVIANTART" | "SKEB")
+        && !matches!(port, 0 | 3001 | 7907 | 7911..=7918 | 8377)
+    {
+        let bound = db.query_row(
+            "SELECT a.id,c.iv,h.login_state!='valid' OR coalesce(h.checked_at,0)<unixepoch()-1800
+             FROM site_port p JOIN platform_account a ON a.id=p.gallery_account_id
+             JOIN platform_credential c ON c.account_id=a.id
+             JOIN gallery_account_health h ON h.account_id=a.id
+             WHERE p.enabled=1 AND p.source=? AND p.port=? AND upper(a.platform)=p.source
+             AND a.status='active' AND h.login_state!='lapsed'",
+            (site,port), |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?)),
+        ).optional()?;
+        if bound.is_some() {
+            return Ok(bound);
+        }
+    }
+    public_ports(db, site, Some(port))?;
+    Ok(None)
 }
 
 fn same_binding(progress: &Value, expected: &Value) -> bool {
@@ -121,6 +146,11 @@ pub(super) fn prepare(
     // @state-holder A writer can serve the dashboard and startup concurrently. Its TEMP
     // table dies with the connection, unlike the durable running status.
     db.execute_batch("CREATE TEMP TABLE IF NOT EXISTS catalog_claim(id INTEGER PRIMARY KEY)")?;
+    // Include events committed between the final page and this transaction.
+    let mut tail = clock::advance(db, None)?;
+    while tail.is_some() {
+        tail = clock::advance(db, tail)?;
+    }
     let at = now();
     let kind = if opt.rescan {
         "full-rescan"
@@ -169,9 +199,11 @@ pub(super) fn prepare(
         }
         let (artist, site, uid, full, selected) = account(db, id)?;
         protocol::validate(&site, &uid)?;
-        if opt.fixture.is_none() {
-            public_port(db, &site, Some(port))?;
-        }
+        let session = if opt.fixture.is_none() {
+            session(db, &site, port)?
+        } else {
+            None
+        };
         let lane = clock::key(&site, port, false);
         let spacing = clock::interval(&site, false)?;
         let binding = json!({"account":id,"site":site,"uid":uid,"lane":lane,
@@ -205,18 +237,7 @@ pub(super) fn prepare(
             (db.last_insert_rowid(), p, fails, interrupted)
         };
         if !clocks.contains_key(&lane) {
-            let last = db
-                .query_row(
-                    "SELECT detail_json FROM crawl_task_event WHERE kind='native_http'
-                AND json_extract(detail_json,'$.lane')=? ORDER BY id DESC LIMIT 1",
-                    [&lane],
-                    |r| r.get::<_, String>(0),
-                )
-                .optional()?;
-            let clock = match last {
-                Some(raw) => Clock::restore(&serde_json::from_str::<Value>(&raw)?["clock"]),
-                None => Clock::default(),
-            };
+            let clock = super::clock::restore_lane(db, &lane)?;
             clocks.insert(lane.clone(), clock);
         }
         if running {
@@ -224,6 +245,7 @@ pub(super) fn prepare(
             clock.next = clock.next.max(at + spacing)
         }
         jobs.push(Job {
+            session,
             task,
             round,
             artist,
@@ -250,7 +272,11 @@ fn check_binding(db: &Connection, j: &Job, public: bool) -> Result<()> {
         return Err("binding changed".into());
     }
     if public {
-        public_port(db, &site, Some(j.port))?;
+        let current = session(db, &site, j.port)?;
+        if current.as_ref().map(|(id, iv, _)| (id, iv)) !=
+            j.session.as_ref().map(|(id, iv, _)| (id, iv)) {
+            return Err("catalog session changed".into());
+        }
     }
     Ok(())
 }
@@ -406,5 +432,16 @@ fn settle(db: &Connection, round: i64) -> Result<()> {
         (SELECT 1 FROM crawl_task WHERE round_id=?1 AND status NOT IN ('done','failed_terminal'))",
         [round],
     )?;
+    Ok(())
+}
+
+// A failed drain may leave several requests in flight. Release just its
+// temporary ownership after cancellation, preserving durable running cursors
+// so prepare applies the normal interrupted-request spacing on the next wake.
+pub(super) fn release(db: &Connection, claims: std::collections::HashSet<i64>) -> Result<()> {
+    let mut delete = db.prepare_cached("DELETE FROM catalog_claim WHERE id=?")?;
+    for task in claims {
+        delete.execute([task])?;
+    }
     Ok(())
 }

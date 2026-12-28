@@ -1,0 +1,21 @@
+{
+    "CapturedAt":  "2026-12-28T11:00:14.0328382Z",
+    "RunnerNativeCount":  347,
+    "RepoNativeCount":  347,
+    "DiffAfterSync":  [
+
+                      ],
+    "RunnerOnlyAfterSync":  [
+
+                            ],
+    "RepoOnlyAfterSync":  [
+
+                          ],
+    "DiffZero":  true,
+    "Manifest":  {
+                     "Path":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b51-l2-20261228\\native-manifest.txt",
+                     "Count":  347,
+                     "Bytes":  14153,
+                     "Sha256":  "B76AFC50700A3C29CEEE07EC11823C2E5D8890704FD9E04E0ACD915AF948C311"
+                 }
+}

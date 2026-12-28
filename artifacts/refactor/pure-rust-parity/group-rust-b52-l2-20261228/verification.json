@@ -1,0 +1,68 @@
+{
+    "capturedAt":  "2026-12-28T11:43:47.1647014Z",
+    "runnerNativeCount":  347,
+    "snapshotCount":  347,
+    "changedCount":  0,
+    "addedCount":  0,
+    "removedCount":  0,
+    "changed":  [
+
+                ],
+    "added":  [
+
+              ],
+    "removed":  [
+
+                ],
+    "manifest":  {
+                     "path":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b52-l2-20261228\\native-manifest.txt",
+                     "sha256":  "EC272D9597F47E5E4B3C350FD6713AECE7B83CE151A178BE817ABBC9EBAB9271",
+                     "bytes":  13806,
+                     "count":  347
+                 },
+    "repoScopeStable":  true,
+    "repoScopeMismatchCount":  0,
+    "repoScopeMismatch":  [
+
+                          ],
+    "targetBefore":  {
+                         "path":  "D:\\tmp\\r275-l2-runner\\target",
+                         "exists":  true,
+                         "files":  2115,
+                         "bytes":  634911180,
+                         "latestUtc":  "2026-12-27T11:02:15.4458649Z"
+                     },
+    "targetAfter":  {
+                        "path":  "D:\\tmp\\r275-l2-runner\\target",
+                        "exists":  true,
+                        "files":  2115,
+                        "bytes":  634911180,
+                        "latestUtc":  "2026-12-27T11:02:15.4458649Z"
+                    },
+    "compileCacheBefore":  {
+                               "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                               "exists":  true,
+                               "files":  7004,
+                               "bytes":  4246794682,
+                               "latestUtc":  "2026-12-28T11:03:56.5037973Z"
+                           },
+    "compileCacheAfter":  {
+                              "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                              "exists":  true,
+                              "files":  7004,
+                              "bytes":  4246968372,
+                              "latestUtc":  "2026-12-28T11:32:41.0959331Z"
+                          },
+    "sizeFinal":  {
+                      "checked":  344,
+                      "overLimit":  0,
+                      "maxBytes":  19968,
+                      "maxPath":  "native/src/gallery/manage.rs"
+                  },
+    "nativeL0Final":  {
+                          "stderrLineCount":  0,
+                          "exitCode":  0,
+                          "binarySha256":  "F27345F707F10FCF2534C80D1ADDCA25941BD86341B12EC23A82B534F62ABE1D",
+                          "okLineCount":  347
+                      }
+}

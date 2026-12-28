@@ -302,11 +302,14 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) -> Option<CardId> {
                                             next = at;
                                         }
                                     }
-                                    for (tag, link) in &info.tags {
+                                    for (tag, link, chinese) in &info.tags {
                                         if let Some(url) = link {
                                             ui.hyperlink_to(tag, url);
                                         } else {
                                             ui.label(tag);
+                                        }
+                                        if let Some(cn)=chinese {
+                                            ui.add(egui::Label::new(*cn).selectable(true));
                                         }
                                     }
                                 });
