@@ -21,7 +21,7 @@ macro_rules! passive {
                 let batch = json(root, &["crawl","rescan","history",&route,"1",$uid]);
                 assert_eq!(batch["tasks"][0]["status"], "queued", "{}", $ea);
                 assert_eq!(batch["tasks"][0]["requests"], 1, "{}", $ea);
-                let last = gui(root, &[$($step),+, "visible=完整重扫", "url="]);
+                let last = gui(root, &[$($step),+, "label=抓取任务", "visible=完整重扫", "url="]);
                 assert!(last.contains("panel=Some(Crawl)"), "{} {last}", $ea);
                 assert_eq!(monitor(root), batch, "{}", $ea);
                 no_download(root, $ea);

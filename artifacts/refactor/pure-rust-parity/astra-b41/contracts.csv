@@ -1,0 +1,18 @@
+ID,SourceKeys,Rust,Line,Test,Expected
+B41-01,F462:90 F099:148,native/tests/contracts/catalog.rs,461,live_reselection_drains_all_forty_owners_once_in_one_rescan,同轮第5位接纳40号，40个标签各请求一次，全部完成并重读监控
+B41-02,F303:273 F303:140,native/tests/contracts/catalog/proxy_routes.rs,78,weibo_quarantine_does_not_disable_deviantart_on_the_same_listener,同监听器微博连续两次CONNECT失败后DA仍独立发起首次连接
+B41-03,F256:273 F256:339,native/tests/contracts/catalog/proxy_routes.rs,107,disabling_a_failed_proxy_prevents_retry_even_with_a_live_alternate,显式路由在重试前被禁用，拒绝请求，监控不变且不碰备用口
+B41-04,F180:185 F179:41,native/tests/contracts/identity.rs,463,a_new_catalog_artist_cannot_take_over_a_shared_pixiv_uid,新人确认已被占用的P被拒，原手工或自动归属不变，候选仍待审
+B41-05,F331:172,native/tests/contracts/album_sources.rs,156,recorded_non_pixiv_pairs_spare_the_sibling_and_reopen_after_separation,五种非P组合按已有同图裁决归并，邻图保留，手工分离后恢复
+B41-06,940:70 940:88 940:106 940:124,native/tests/contracts/album_sources.rs,178,archived_url_forms_survive_reopening_with_their_exact_page_and_size,已分配页号的三种链接逐页筛选，核对原站跳转、原串、尺寸和页键
+B41-07,84U:130,native/tests/contracts/hotkeys/preview.rs,158,conflicting_close_binding_cannot_replace_the_saved_preview_controls,关闭键与左右任一方向重复时显示冲突、无保存入口，重开仍可使用旧键
+B41-08,F039:51 F039:103,native/tests/contracts/foreground_catalog.rs,354,leaving_a_similarity_result_allows_page_and_detail_changes_before_network_completion,目录请求在途时从相似图退出并翻页，邻图先完成绘制
+B41-09,F039:103 F462:7,native/tests/contracts/foreground_catalog.rs,364,returning_to_the_first_page_reloads_the_similarity_target_while_catalog_is_held,目录请求在途时切换两页详情后回首页，相似目标先绘制
+B41-10,84H:74 F024:102,native/tests/contracts/dimensions/combined.rs,148,snapshots_before_and_after_filter_commit_restore_distinct_complete_views,完整数据库快照恢复保存前后两组筛选，核名单、方向、精确阈值及详情
+B41-11,F024:80 84U:203,native/tests/contracts/dimensions/combined.rs,175,closing_an_unchanged_editor_after_external_commit_emits_no_preference_write,外部提交后关闭未改筛选，另一窗口立即读取，审计两键无重复写入
+B41-12,F260:189 F260:223,native/tests/contracts/catalog/proxy_routes.rs,128,one_revoked_listener_prevents_partial_dispatch_in_either_argument_order,启用与停用端口混合提交，正反序均整批拒绝且零连接
+B41-13,F099:148,native/tests/contracts/catalog/admissions.rs,256,reselected_d_owner_finishes_while_all_y_slots_are_still_busy,Y和D各占四槽，仅释放D，改选尾部D先完成，Y仍在途
+B41-14,F180:34 F180:143 F179:41,native/tests/contracts/import_selection.rs,73,catalog_split_carries_only_the_chosen_credit_into_the_new_fetch_scope,显式拆分Y或D后核目录署名证据、抓取范围、原主手工与社交账号及旁支待审
+B41-15,F331:172 F332:89,native/tests/pairs_round/history.rs,138,a_gallery_cover_matches_only_its_pixiv_sibling_and_is_not_reverified,G或R34封面与P两页逐对比较，自动产生唯一正确强同图页，下一轮不重复比较
+B41-16,F332:205 F331:172,native/tests/pairs_round/history.rs,172,a_manual_decision_during_the_missing_cover_gap_stops_automatic_reconciliation,缺封面期间手工分离，补齐后两轮保持分离和原相似关系
+B41-17,F480:36 F480:206 F256:224,native/tests/contracts/catalog/proxy_routes.rs,154,a_persisted_rate_limit_spares_the_other_site_on_the_same_endpoint,同一回环端点Y和D互换429来源，下一批仅另一站发请求

@@ -1,0 +1,12 @@
+﻿{
+    "checkedAt":  "2026-12-28T10:49:04.0818224+08:00",
+    "root":  "D:\\tmp\\r275-l2-runner\\native",
+    "rustFileCount":  305,
+    "limitBytes":  20000,
+    "overLimitCount":  0,
+    "maxBytes":  19804,
+    "maxFile":  "native/tests/download.rs",
+    "overLimit":  [
+
+                  ]
+}

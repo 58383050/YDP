@@ -1,0 +1,14 @@
+[
+    {
+        "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\r275-lab.exe",
+        "length":  42246656,
+        "lastWriteTimeUtc":  "2026-12-28T00:59:49.7439501Z",
+        "sha256":  "301FF16E63B169E2629568949DE74A3EC71600ABE5066E110DD13E449288A0B2"
+    },
+    {
+        "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe",
+        "length":  1549824,
+        "lastWriteTimeUtc":  "2026-12-28T00:59:20.1537348Z",
+        "sha256":  "DA72AFB9FD9A440EAB46B68EFEED604A75D4CC903F91D5054700307C0C80892E"
+    }
+]

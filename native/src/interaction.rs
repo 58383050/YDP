@@ -40,7 +40,9 @@ fn detail(card: CardId) -> Result<Detail> {
     let mut query=db.prepare("SELECT DISTINCT t.value,m.meta_source,a.target_domain
         FROM work_meta m LEFT JOIN source_adapter a ON a.source=m.meta_source AND a.state='active'
         JOIN json_each(CASE WHEN json_valid(m.tags_json) THEN coalesce(json_extract(m.tags_json,'$.tags'),m.tags_json) END) t
-        WHERE m.work_id=? AND t.type='text' AND length(t.value)>0")?;
+        WHERE m.work_id=? AND t.type='text' AND length(t.value)>0
+        AND NOT EXISTS (SELECT 1 FROM json_each(m.tags_json,'$.types') category
+            WHERE category.key=t.value AND category.value='general')")?;
     for row in query.query_map([id], |r| {
         Ok((
             r.get::<_, String>(0)?,
@@ -92,6 +94,7 @@ pub enum Request {
     Select(Vec<(i64, bool)>, Option<i64>),
     Ack(i64, i64),
     Hotkeys(String),
+    Bookmark(String, Option<u32>),
     Display(Display, bool),
     Filter(r275_lab::filters::Filters),
     Refresh,
@@ -150,6 +153,21 @@ fn serve(shared: &Writer, request: Request, only: &mut Option<i64>) -> Result<Re
             }
             *only = scope;
         }
+        Request::Bookmark(key, work) => {
+            shared.submit(true, move |db| {
+                if let Some(work) = work {
+                    db.execute(
+                        "INSERT INTO ui_pref(key,value) VALUES(?,?)
+                         ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                        (key, work.to_string()),
+                    )?;
+                } else {
+                    db.execute("DELETE FROM ui_pref WHERE key=?", [key])?;
+                }
+                Ok(())
+            })?.recv()??;
+            return Ok(Reply::Saved);
+        }
         Request::Hotkeys(raw) => {
             shared.submit(true,move |db|{
                 db.execute("INSERT INTO ui_pref(key,value) VALUES('waterfall_hotkeys',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",[raw])?;
@@ -186,8 +204,8 @@ pub struct Actions {
 }
 
 impl Actions {
-    pub fn new(ctx: egui::Context, shared: std::sync::Arc<Writer>) -> Self {
-        let hd = hd::Loader::new(ctx.clone());
+    pub fn new(ctx: egui::Context, shared: std::sync::Arc<Writer>, original: r275_lab::download::PreviewCache) -> Self {
+        let hd = hd::Loader::new(ctx.clone(), original);
         let (send, rx) = mpsc::channel::<Request>();
         let (tx, done) = mpsc::channel();
         let worker = thread::spawn(move || {

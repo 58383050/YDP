@@ -246,6 +246,10 @@ fn clearing_one_resolved_card_preserves_the_other_and_restart_drops_both_histori
     }
     let resolved = live(&writer, &["feed"]);
     assert_eq!(resolved["unread"], 2);
+    let mut codes: Vec<_> = resolved["cards"].as_array().unwrap().iter()
+        .map(|c| c["code"].as_str().unwrap()).collect();
+    codes.sort_unstable();
+    assert_eq!(codes, ["G499", "S10-2"]);
     assert!(
         resolved["cards"]
             .as_array()
@@ -256,8 +260,11 @@ fn clearing_one_resolved_card_preserves_the_other_and_restart_drops_both_histori
     let cleared = live(&writer, &["clear", "G499"]);
     assert_eq!(cleared["cards"].as_array().unwrap().len(), 1);
     assert_eq!(cleared["cards"][0]["code"], "S10-2");
+    assert_eq!(cleared["cards"][0]["resolved"], true);
     writer.shutdown().unwrap();
-    assert_eq!(feed(root)["cards"], json!([]));
+    let restarted = feed(root);
+    assert_eq!(restarted["cards"], json!([]));
+    assert_eq!(restarted["unread"], 0);
     assert_eq!(json(root, &["review", "pending"])["items"], json!([]));
 }
 

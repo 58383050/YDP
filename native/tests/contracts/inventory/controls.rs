@@ -15,15 +15,15 @@ screens! {
     no_bulk_admission, "EA-10", "",
     ["artists","visible=画师名 / 别名 / UID","absent=批量识别","absent=批量导入画师","absent=粘贴多个主页"], "panel=Some(Artists)";
     no_per_artist_timer, "EA-13", "",
-    ["artists",ART,"absent=暂停自动查新","absent=恢复自动查新","back","crawl",SCAN], "panel=Some(Crawl)";
+    ["artists",ART,"absent=暂停自动查新","absent=恢复自动查新","back","crawl","label=抓取任务", SCAN], "panel=Some(Crawl)";
     counters_without_statistics, "EA-16", TASK,
-    ["crawl","visible=目录任务","absent=图库统计","absent=按来源统计","back",BELL,"visible=发生 3 次"], "panel=Some(Notices)";
+    ["crawl","label=抓取任务", "visible=目录任务","absent=图库统计","absent=按来源统计","back",BELL,"visible=发生 3 次"], "panel=Some(Notices)";
     no_quota_guard, "EA-23", FAILED,
     [TALL,"settings",VIEW,"absent=剩余空间保护","absent=自动清理原图","back","downloads",RETRY], "panel=Some(Downloads)";
     no_cloud_sync, "EA-27", "",
     [TALL,"settings",DATA,"visible=导出管理包","visible=预览导入","absent=自动同步","absent=跨电脑同步"], "panel=Some(Settings)";
     no_sleep_after_tasks, "EA-28", "",
-    ["crawl",SCAN,"absent=完成后休眠","back",EXIT,PROMPT,"absent=自动休眠",STAY], "panel=None";
+    ["crawl","label=抓取任务", SCAN,"absent=完成后休眠","back",EXIT,PROMPT,"absent=自动休眠",STAY], "panel=None";
     no_password_prompt, "EA-29", "",
     [TALL,"settings",DATA,"visible=备份数据库","visible=还原到新库","absent=备份密码","absent=加密口令"], "panel=Some(Settings)";
     no_bandwidth_slider, "EA-30", FAILED,
@@ -65,7 +65,7 @@ screens! {
     no_updater, "EA-82", "",
     [TALL,"settings",VIEW,"absent=自动升级","absent=检测新版本","absent=发布提醒","absent=立即更新"], "panel=Some(Settings)";
     no_eta, "EA-83", FAILED,
-    ["downloads",RETRY,"absent=预计剩余时间","absent=ETA","back","crawl",SCAN,"absent=倒计时","absent=ETA"], "panel=Some(Crawl)";
+    ["downloads",RETRY,"absent=预计剩余时间","absent=ETA","back","crawl","label=抓取任务", SCAN,"absent=倒计时","absent=ETA"], "panel=Some(Crawl)";
     no_master_reset, "EA-86", "",
     [TALL,"settings",VIEW,"absent=恢复全部默认值","absent=重置所有偏好","label=深色主题","back"], "theme=dark ";
     no_parallel_binding, "EA-555", CANDIDATE,
@@ -85,15 +85,15 @@ screens! {
     no_patch_replay_ui, "EA-987", "",
     [TALL,"settings",DATA,"absent=补丁回放","absent=Codex 审核","absent=开发诊断"], "panel=Some(Settings)";
     dashboard_task, "EA-1092", TASK,
-    ["crawl",SCAN,"visible=目录任务","back",BELL,"label=查看任务 #73","visible=状态 failed_retryable · 失败 3 次"], "panel=Some(Crawl)";
+    ["crawl","label=抓取任务", SCAN,"visible=目录任务","back",BELL,"label=查看任务 #73","visible=状态 failed_retryable · 失败 3 次"], "panel=Some(Crawl)";
     immutable_login_identity, "EA-1096", P,
     [TALL,"settings",MANAGE,"label=刷新账号状态","visible=100  Valid|200  Expired","absent=修改备注","absent=编辑昵称","absent=重命名"], "panel=Some(Accounts)";
     integrated_login, "EA-1099", "",
     [TALL,"settings","absent=登录浏览器",MANAGE,"visible=登录 Bilibili","absent=登录浏览器","absent=登录 Y"], "panel=Some(Accounts)";
     no_daily_round, "EA-1100", "",
-    [TALL,"settings",VIEW,"absent=06:00","absent=每日查新","back","crawl",SCAN,"absent=新一轮查新","absent=重建待取队列"], "panel=Some(Crawl)";
+    [TALL,"settings",VIEW,"absent=06:00","absent=每日查新","back","crawl","label=抓取任务", SCAN,"absent=新一轮查新","absent=重建待取队列"], "panel=Some(Crawl)";
     coverage_without_statistics, "EA-1102", CANDIDATE,
-    ["crawl",SCAN,"absent=来源覆盖统计","absent=核对进度","back",BELL,"visible=确认关联","visible=拒绝关联"], "panel=Some(Notices)";
+    ["crawl","label=抓取任务", SCAN,"absent=来源覆盖统计","absent=核对进度","back",BELL,"visible=确认关联","visible=拒绝关联"], "panel=Some(Notices)";
     exit_confirmation, "EA-1105", "",
     ["next",EXIT,PROMPT,"visible=安全退出","next",STAY,"absent=等待写入结束并退出程序？"], "page=2/4 count=40 first=41 ";
     exit_without_restart, "EA-1106", "",

@@ -1,0 +1,31 @@
+﻿{
+    "capturedAt":  "2026-12-28T10:28:05.7611489+08:00",
+    "runnerNativeCount":  308,
+    "snapshotCount":  308,
+    "changedCount":  0,
+    "addedCount":  0,
+    "removedCount":  0,
+    "changed":  [
+
+                ],
+    "added":  [
+
+              ],
+    "removed":  [
+
+                ],
+    "target":  {
+                   "path":  "D:\\tmp\\r275-l2-runner\\target",
+                   "exists":  true,
+                   "files":  2115,
+                   "bytes":  634911180,
+                   "latestUtc":  "2026-12-27T11:02:15.4458649Z"
+               },
+    "compileCache":  {
+                         "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                         "exists":  true,
+                         "files":  6539,
+                         "bytes":  3628640981,
+                         "latestUtc":  "2026-12-28T02:19:00.4085386Z"
+                     }
+}

@@ -73,6 +73,13 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
     let mut action = None;
     ui.separator();
     ui.heading("数据管理");
+    if let Some(request) = library::show(ui, &mut m.library, &g.cache) {
+        action = Some(request);
+    }
+    if let Some(pages) = library::recovery(ui, &m.library) {
+        m.recovery.extend(pages);
+        g.bar.panel = Some(Panel::Downloads);
+    }
     ui.label("源文件或备份目录");
     if ui
         .add(egui::TextEdit::singleline(&mut m.input).hint_text("源路径"))

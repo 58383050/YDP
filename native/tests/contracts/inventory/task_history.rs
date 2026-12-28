@@ -15,7 +15,7 @@ const P_FAILED: &str = "visible=P   failed_retryable   1 项   失败 2 次";
 
 screens! {
     default_attention, "EA-131", PAIR,
-    ["crawl",RUN,Y,P_FAILED,"absent=暂无抓取任务"], "panel=Some(Crawl)";
+    ["crawl","label=抓取任务", RUN,Y,P_FAILED,"absent=暂无抓取任务"], "panel=Some(Crawl)";
     target_summary, "EA-132", TASK,
     [BELL,TARGET,TITLE,STATE,"visible=收起详情"], "panel=Some(Crawl)";
     dashboard_route, "EA-130-03", TASK,
@@ -33,7 +33,7 @@ screens! {
     queued_alongside_failure, "EA-260-01", PAIR,
     ["next","crawl",Y,P_FAILED,"back"], "page=2/4 count=40 first=41 ";
     no_cover_misdiagnosis, "EA-261-05", operations::FAILED,
-    ["downloads","visible=连接失败，稍后自动重试","absent=封面下载失败","back","crawl",RUN,"absent=封面下载失败"], "panel=Some(Crawl)";
+    ["downloads","visible=连接失败，稍后自动重试","absent=封面下载失败","back","crawl","label=抓取任务", RUN,"absent=封面下载失败"], "panel=Some(Crawl)";
     target_not_site_total, "EA-278-02", PAIR,
     [BELL,"label=查看任务 #20","visible=任务 #20 · 画师 #1","visible=状态 failed_retryable · 失败 2 次","absent=任务 #10 · 画师 #1"], "panel=Some(Crawl)";
 }

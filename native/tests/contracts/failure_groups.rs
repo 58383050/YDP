@@ -107,4 +107,8 @@ fn recovery_and_recurrence_change_only_the_affected_group() {
         ],
         &["panel=Some(Crawl)"],
     );
+    inject(d.path(), "UPDATE crawl_task SET status='done' WHERE id=20");
+    let feed = json(d.path(), &["review", "feed"]);
+    assert!(feed["cards"].as_array().unwrap().iter().all(|c| c["code"] != "B04"));
+    frame(d.path(), &["click=1170,415", "absent=抓取失败", "absent=查看任务 #20"], &["panel=Some(Notices)"]);
 }

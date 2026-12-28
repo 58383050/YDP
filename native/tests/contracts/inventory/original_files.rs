@@ -132,3 +132,15 @@ fn missing_page_never_opens_another_original() {
         assert_eq!(json(d.path(), &["download","panel"])["running"], json!([]), "EA-796");
     }
 }
+
+#[test]
+fn local_original_rotates_clockwise_and_returns_to_its_initial_orientation() {
+    let d = super::super::local_image::originals();
+    let root = d.path();
+    let file = root.join("originals/studio/saved.png");
+    eprintln!("EA-903");
+    super::super::viewer::check_turns(root, &file, (37, 29),
+        &["next", "label=只看新站", "open", "visible=Y 1"]);
+    assert_eq!(fs::read_dir(file.parent().unwrap()).unwrap().count(), 1);
+    assert_eq!(json(root, &["download","history"])["history"], json!([]));
+}

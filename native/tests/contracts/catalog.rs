@@ -1,4 +1,5 @@
 use super::*;
+mod receipts;
 use crate::loopback;
 mod observation;
 mod endpoints;
@@ -95,7 +96,7 @@ fn dashboard_full_rescan_commits_history_without_replacing_the_current_page() {
             &[
                 "next",
                 "crawl",
-                "label=输入批次名",
+                "label=抓取任务", "label=输入批次名",
                 "paste=history",
                 "label=多个编号用空格分开",
                 "paste=1",
@@ -340,17 +341,16 @@ fn a_forty_artist_rescan_rechecks_selection_before_claiming_the_next_slot() {
     let root = dir.path();
     let ids = accounts.iter().map(String::as_str).collect::<Vec<_>>();
     let listener = loopback::listen().unwrap();
+    let mut previous = None;
     for (index, (owner, tag)) in [(1,"picked"),(40,"guest40"),(2,"second")].into_iter().enumerate() {
         inject(root, &format!("BEGIN; DELETE FROM artist_selection;
             INSERT INTO artist_selection VALUES({owner}); COMMIT"));
         let (line, batch) = once(root, &listener, &ids, "[]");
-        assert!(line.contains(&format!("tags={tag}")), "{line}");
+        assert_eq!(line.split_whitespace().nth(1).unwrap(),
+            format!("/post.json?page=1&limit=100&tags={tag}"));
         let tasks = batch["tasks"].as_array().unwrap();
-        assert_eq!(tasks.len(), 40);
-        assert_eq!(tasks.iter().filter(|t| t["status"] == "done").count(), index+1);
-        assert_eq!(tasks.iter().map(|t| t["requests"].as_u64().unwrap()).sum::<u64>(),
-            (index+1) as u64);
-        assert!(tasks.iter().any(|t| t["artist"] == owner && t["requests"] == 1));
+        let ids_by_artist = receipts::roster(tasks, &[1,40,2][..=index]);
+        assert_eq!(previous.get_or_insert(ids_by_artist.clone()), &ids_by_artist);
     }
 }
 
@@ -399,12 +399,7 @@ fn live_selection_claims_the_first_released_slot_in_the_same_rescan() {
         task.join().unwrap()
     });
     let tasks = batch["tasks"].as_array().unwrap();
-    assert_eq!(tasks.len(), 40);
-    for t in tasks {
-        let served = matches!(t["artist"].as_i64().unwrap(), 1..=4 | 40);
-        assert_eq!(t["requests"], u8::from(served), "{t}");
-        assert_eq!(t["status"] == "done", served, "{t}");
-    }
+    receipts::roster(tasks, &[1,2,3,4,40]);
     assert_eq!(monitor(root), batch);
 }
 
@@ -430,7 +425,7 @@ fn origin_errors_leave_the_next_catalog_owner_eligible_on_the_same_route() {
         assert_eq!(rows[0]["last"]["result"], format!("http_{code}"));
         assert_eq!(rows[0]["last"]["clock"]["cool"], 0);
         assert_eq!(rows[1]["status"], "done");
-        assert_eq!(rows[0]["last"]["lane"], rows[1]["last"]["lane"]);
+        proxy_routes::check_route_reuse(&d, &listener, rows);
     }
 }
 
@@ -454,4 +449,51 @@ fn a_rate_limited_route_defers_even_a_newly_selected_peer_across_reopen() {
     inject(d.path(), "UPDATE artist_selection SET artist_id=2 WHERE artist_id=1");
     assert_eq!(drain(), batch);
     assert_eq!(listener.accept().unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
+    receipts::resume_selected(d.path(), &listener, &batch);
+}
+
+// B41-01 / F462:90. Count wire requests as well as final task receipts.
+#[test]
+fn live_reselection_drains_all_forty_owners_once_in_one_rescan() {
+    let (d, accounts) = forty_artists();
+    let root = d.path();
+    let listener = loopback::listen().unwrap();
+    let endpoint = route(&listener);
+    let mut args = vec!["crawl","rescan","history",&endpoint,"40"];
+    args.extend(accounts.iter().map(String::as_str));
+    let mut unseen = std::collections::BTreeSet::from(["picked".to_owned(),"second".to_owned()]);
+    unseen.extend((3..=40).map(|n| format!("guest{n}")));
+    let batch = thread::scope(|s| {
+        let task = s.spawn(|| json(root, &args));
+        let mut held = Vec::new();
+        for slot in 1..=40 {
+            let (line, socket) = accept(&listener);
+            let tag = line.split_once("tags=").unwrap().1.split_whitespace().next().unwrap();
+            assert!(unseen.remove(tag), "{line}");
+            if slot == 5 {
+                assert_eq!(tag, "guest40");
+            }
+            held.push(socket);
+            if slot == 4 {
+                inject(root, "BEGIN; DELETE FROM artist_selection;
+                    INSERT INTO artist_selection VALUES(40); COMMIT");
+                reply(held.pop().unwrap(), "200 OK", "[]");
+            } else if slot >= 5 {
+                for socket in held.drain(..) {
+                    reply(socket, "200 OK", "[]");
+                }
+            }
+        }
+        task.join().unwrap()
+    });
+    assert!(unseen.is_empty());
+    let mut owners = Vec::new();
+    for t in batch["tasks"].as_array().unwrap() {
+        assert_eq!(t["status"], "done", "{t}");
+        assert_eq!(t["requests"], 1);
+        owners.push(t["artist"].as_i64().unwrap());
+    }
+    owners.sort_unstable();
+    assert_eq!(owners, (1..=40).collect::<Vec<_>>());
+    assert_eq!(monitor(root), batch);
 }

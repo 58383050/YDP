@@ -1,0 +1,14 @@
+﻿{
+    "scopeFile":  "artifacts/refactor/pure-rust-parity/scope-b46-fix.txt",
+    "scopeRaw":  "native/tests/b45/monitor.rs 10465\n",
+    "source":  "native/tests/b45/monitor.rs",
+    "destination":  "D:\\tmp\\r275-l2-runner\\native\\tests\\b45\\monitor.rs",
+    "sourceBytes":  10465,
+    "runnerBeforeBytes":  10223,
+    "runnerAfterBytes":  10465,
+    "sourceSha256":  "60DC63F64AA89E73CE23E77484098ED7FE3394397DE2C9A2308688950F571CAA",
+    "runnerBeforeSha256":  "77FD1311DB99C3BAC14AD93B4E867575E09AD606FD235B3A97ADB40AC6F20111",
+    "runnerAfterSha256":  "60DC63F64AA89E73CE23E77484098ED7FE3394397DE2C9A2308688950F571CAA",
+    "runnerTargetFiles":  2115,
+    "runnerTargetBytes":  634911180
+}

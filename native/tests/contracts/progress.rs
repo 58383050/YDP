@@ -37,26 +37,32 @@ fn the_empty_drawer_offers_no_queue_wide_or_destructive_action() {
 fn expanding_current_successes_keeps_active_failures_visible_across_toggles() {
     let dir = seeded(FAILED);
     inject(dir.path(), SAVED);
-    frame(
-        dir.path(),
-        &[
-            "downloads",
-            "visible=cold.png",
-            "absent=old.png",
-            "label=本次完成记录",
-            "visible=失败",
-            "visible=cold.png",
-            "absent=old.png",
-            "label=本次完成记录",
-            "visible=停止",
-            "absent=已完成",
-        ],
-        &["panel=Some(Downloads)"],
+    let root = dir.path();
+    let image = std::fs::read(root.join("covers/8.webp")).unwrap();
+    let calls = transport::observe(
+        move |_, _| (200, image.clone()),
+        |port| {
+            Connection::open(root.join("sample.db")).unwrap().execute(
+                "UPDATE work_source SET origin_url=? WHERE work_id=1",
+                [format!("http://127.0.0.1:{port}/current.webp")],
+            ).unwrap();
+            frame(root, &[
+                "open", "visible=Y 1", "label=下载原图",
+                "visible=cold.png", "absent=已完成", "absent=old.png",
+                "label=本次完成记录", "wait-visible=已完成", "visible=#1 · Y",
+                "visible=失败", "visible=cold.png", "absent=old.png",
+                "label=本次完成记录", "visible=停止", "visible=cold.png",
+                "absent=已完成", "absent=#1 · Y", "absent=old.png",
+                "label=本次完成记录", "visible=#1 · Y", "visible=已完成", "visible=cold.png",
+            ], &["panel=Some(Downloads)"]);
+        },
     );
-    assert_eq!(
-        json(dir.path(), &["download", "history"])["history"][0]["fileRelPath"],
-        "old.png"
-    );
+    assert_eq!(calls, ["/current.webp"]);
+    let history = json(root, &["download", "history"]);
+    let rows = history["history"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    assert!(rows.iter().any(|r| r["workId"] == 1 && r["present"] == true));
+    assert!(rows.iter().any(|r| r["workId"] == 4 && r["fileRelPath"] == "old.png"));
 }
 
 #[test]

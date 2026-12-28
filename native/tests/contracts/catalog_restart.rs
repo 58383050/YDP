@@ -65,14 +65,46 @@ fn each_site_can_be_the_only_remaining_request_after_a_three_site_restart() {
         for path in paths {
             assert_eq!(calls.iter().filter(|s| s.contains(path)).count(), 1);
         }
+        let mut ids = std::collections::HashSet::new();
+        assert_eq!(before["tasks"].as_array().unwrap().len(), 3);
+        for (i, site) in ["Y","D","P"].iter().enumerate() {
+            let row = &before["tasks"][i];
+            let id = row["task"].as_i64().unwrap();
+            assert!(id > 0 && ids.insert(id));
+            assert_eq!(row["site"], *site);
+            assert_eq!(row["requests"], 1);
+            let event = &row["last"];
+            if paths[i] == blocked {
+                assert_eq!(row["status"], "failed_retryable");
+                assert_eq!(event["result"], "http_429");
+                assert_eq!(event["clock"]["cool"].as_i64().unwrap()
+                    - event["end"].as_i64().unwrap(), 60_000);
+            } else {
+                assert_eq!(row["status"], "done");
+                assert_eq!(event["result"], "ok");
+            }
+        }
         let (held, calls) = drain(false);
         assert!(calls.is_empty(), "{blocked}: {calls:?}");
         assert_eq!(held, before);
         inject(d.path(), "UPDATE crawl_task_event SET detail_json=
-            json_set(detail_json,'$.clock.cool',1,'$.clock.next',1) WHERE kind='native_http'");
+            json_set(detail_json,'$.clock.next',1) WHERE kind='native_http'");
+        let (cooling, calls) = drain(false);
+        assert!(calls.is_empty(), "{calls:?}");
+        for i in 0..3 {
+            let row = &cooling["tasks"][i];
+            assert_eq!(row["task"], before["tasks"][i]["task"]);
+            assert_eq!(row["requests"], 1);
+            assert_eq!(row["last"]["clock"]["next"], 1);
+            assert_eq!(row["last"]["clock"]["cool"], before["tasks"][i]["last"]["clock"]["cool"]);
+        }
+        inject(d.path(), "UPDATE crawl_task_event SET detail_json=
+            json_set(detail_json,'$.clock.cool',1) WHERE kind='native_http'
+            AND json_extract(detail_json,'$.result')='http_429' ");
         let (done, calls) = drain(false);
         assert_eq!(calls.len(), 1);
         assert!(calls[0].contains(blocked));
+        assert_eq!(done["tasks"].as_array().unwrap().len(), 3);
         for (i, path) in paths.iter().enumerate() {
             let row = &done["tasks"][i];
             assert_eq!(row["task"], before["tasks"][i]["task"]);

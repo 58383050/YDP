@@ -12,6 +12,18 @@ use std::{
 };
 use tempfile::TempDir;
 
+fn completed(batch: &Value, expected: &[(&str, i64, u64)]) {
+    let tasks = batch["tasks"].as_array().unwrap();
+    assert_eq!(tasks.len(), expected.len(), "{batch}");
+    for &(site, artist, requests) in expected {
+        let matches: Vec<_> = tasks.iter()
+            .filter(|t| t["site"] == site && t["artist"] == artist).collect();
+        assert_eq!(matches.len(), 1, "{batch}");
+        assert_eq!(matches[0]["status"], "done");
+        assert_eq!(matches[0]["requests"], requests);
+    }
+}
+
 fn sample() -> TempDir {
     let dir = tempfile::tempdir().unwrap();
     let db = Connection::open(dir.path().join("sample.db")).unwrap();
@@ -125,13 +137,7 @@ fn selected_artist_precedes_fifo_and_resume_is_page_atomic() {
     assert_eq!(first["tasks"][1]["last"]["count"], 1);
     let args = ["rescan", "first", &route, "10", "1", "2"];
     let done = run(dir.path(), &args);
-    assert!(
-        done["tasks"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .all(|t| t["status"] == "done")
-    );
+    completed(&done, &[("Y", 1, 1), ("Y", 2, 2)]);
     assert_eq!(run(dir.path(), &args), done);
     assert_eq!(run(dir.path(), &["monitor", "first"]), done);
     let requests = stop(&route, worker);
@@ -168,13 +174,7 @@ fn pixiv_index_to_batch_and_danbooru_pagination() {
         ("200 OK", body)
     });
     let done = run(dir.path(), &["run", "dual", &route, "4", "3", "4"]);
-    assert!(
-        done["tasks"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .all(|t| t["status"] == "done")
-    );
+    completed(&done, &[("P", 1, 2), ("D", 1, 2)]);
     let calls = stop(&route, worker);
     assert_eq!(calls.len(), 4);
     assert!(calls[0].contains("/ajax/user/77/profile/all"));
@@ -396,6 +396,12 @@ fn public_artist_feeds_resolve_accounts_keep_post_keys_and_exclude_wrong_owners(
     let out = run(dir.path(), &["run", "mismatch", &route, "1", "15"]);
     assert_eq!(out["tasks"][0]["last"]["result"], "invalid_catalog");
     assert_eq!(stop(&route, worker).len(), 9);
-    let count:i64=db.query_row("SELECT count(*) FROM work_source WHERE source_pid IN ('example.test~k1','31','7x','99','h1')",[],|r|r.get(0)).unwrap();
-    assert_eq!(count, 5);
+    let mut query = db.prepare("SELECT s.source,s.source_pid,c.artist_id FROM work_source s
+        LEFT JOIN crawl_work c USING(work_id,source) ORDER BY s.source,s.source_pid").unwrap();
+    let rows = query.query_map([], |r| Ok((r.get::<_,String>(0)?, r.get::<_,String>(1)?, r.get::<_,i64>(2)?)))
+        .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap();
+    assert_eq!(rows, [
+        ("ARTSTATION", "h1"), ("BILIBILI", "31"), ("BLUESKY", "example.test~k1"),
+        ("MISSKEY", "7x"), ("PAWOO", "99"),
+    ].map(|(site, pid)| (site.to_owned(), pid.to_owned(), 1)));
 }

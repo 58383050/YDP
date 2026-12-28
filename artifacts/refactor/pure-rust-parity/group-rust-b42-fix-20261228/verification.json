@@ -1,0 +1,179 @@
+{
+    "capturedAtUtc":  "2026-12-28T01:16:30.9895740Z",
+    "runnerNativeCount":  298,
+    "runnerNativeMissing":  [
+
+                            ],
+    "runnerNativeExtras":  [
+
+                           ],
+    "runnerNativeHashDiffs":  [
+
+                              ],
+    "runnerNativeEqual":  true,
+    "targetBefore":  {
+                         "path":  "D:\\tmp\\r275-l2-runner\\target",
+                         "exists":  true,
+                         "files":  2115,
+                         "bytes":  634911180,
+                         "latestWriteTimeUtc":  "2026-12-27T11:02:15.4458649Z"
+                     },
+    "targetAfter":  {
+                        "path":  "D:\\tmp\\r275-l2-runner\\target",
+                        "exists":  true,
+                        "files":  2115,
+                        "bytes":  634911180,
+                        "latestWriteTimeUtc":  "2026-12-27T11:02:15.4458649Z"
+                    },
+    "targetRawEqual":  true,
+    "parityTargetBefore":  {
+                               "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                               "exists":  true,
+                               "files":  6234,
+                               "bytes":  3111680226,
+                               "latestWriteTimeUtc":  "2026-12-28T00:23:55.6489975Z"
+                           },
+    "parityTargetAfter":  {
+                              "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                              "exists":  true,
+                              "files":  6468,
+                              "bytes":  3540162557,
+                              "latestWriteTimeUtc":  "2026-12-28T01:01:55.5803191Z"
+                          },
+    "productionDbBefore":  {
+                               "exists":  true,
+                               "length":  8794329088,
+                               "lastWriteTimeUtc":  "2026-12-28T00:33:49.3215658Z"
+                           },
+    "productionDbAfter":  {
+                              "exists":  true,
+                              "length":  8794329088,
+                              "lastWriteTimeUtc":  "2026-12-28T00:33:49.3215658Z"
+                          },
+    "productionDbRawEqual":  true,
+    "nativeGitStatusEqual":  false,
+    "nativeGitStatusOnlyBefore":  [
+
+                                  ],
+    "nativeGitStatusOnlyAfter":  [
+                                     " M native/tests/contracts/artist_boundaries.rs",
+                                     " M native/tests/contracts/binding_scope.rs",
+                                     " M native/tests/contracts/feed.rs",
+                                     " M native/tests/contracts/inventory/targeting.rs",
+                                     " M native/tests/contracts/layout.rs",
+                                     " M native/tests/contracts/library_copy.rs",
+                                     " M native/tests/contracts/lookup.rs",
+                                     " M native/tests/contracts/packages.rs",
+                                     " M native/tests/contracts/range_selection.rs",
+                                     " M native/tests/contracts/settings.rs",
+                                     " M native/tests/contracts/similarity.rs",
+                                     " M native/tests/contracts/transfer.rs",
+                                     " M native/tests/crawl.rs",
+                                     " M native/tests/crawl_catalog.rs"
+                                 ],
+    "concurrentWorkspaceFiles":  [
+                                     {
+                                         "path":  "native/tests/contracts/artist_boundaries.rs",
+                                         "length":  8807,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:14:24.6283157Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/contracts/binding_scope.rs",
+                                         "length":  7193,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:13:23.3397436Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/contracts/feed.rs",
+                                         "length":  10675,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:13:23.2891357Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/contracts/inventory/targeting.rs",
+                                         "length":  7031,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:14:24.6363174Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/contracts/layout.rs",
+                                         "length":  9770,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:13:23.3207411Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/contracts/library_copy.rs",
+                                         "length":  6881,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:13:23.3772639Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/contracts/lookup.rs",
+                                         "length":  5339,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:13:23.3147389Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/contracts/packages.rs",
+                                         "length":  9821,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:14:24.6403192Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/contracts/range_selection.rs",
+                                         "length":  7378,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:14:24.6323197Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/contracts/settings.rs",
+                                         "length":  7080,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:13:23.2827607Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/contracts/similarity.rs",
+                                         "length":  12401,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:13:23.2956514Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/contracts/transfer.rs",
+                                         "length":  3577,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:14:24.6243151Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/crawl.rs",
+                                         "length":  15543,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:14:24.6541520Z"
+                                     },
+                                     {
+                                         "path":  "native/tests/crawl_catalog.rs",
+                                         "length":  19392,
+                                         "lastWriteTimeUtc":  "2026-12-28T01:13:23.3824155Z"
+                                     }
+                                 ],
+    "port3001Before":  [
+
+                       ],
+    "port3001After":  [
+
+                      ],
+    "port3001Equal":  true,
+    "scopeRecheckCount":  44,
+    "scopeRecheckBadCount":  0,
+    "scopeRecheckBad":  [
+
+                        ],
+    "syncVerification":  {
+                             "capturedAtUtc":  "2026-12-28T00:58:13.3005168Z",
+                             "packageCount":  298,
+                             "runnerFileCount":  298,
+                             "missingCount":  0,
+                             "missing":  [
+
+                                         ],
+                             "extraCount":  0,
+                             "extras":  [
+
+                                        ],
+                             "hashMismatchCount":  0,
+                             "hashMismatches":  [
+
+                                                ],
+                             "declaredMismatchCount":  0,
+                             "declaredMismatches":  [
+
+                                                    ]
+                         }
+}

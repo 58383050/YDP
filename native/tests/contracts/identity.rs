@@ -1,5 +1,7 @@
 use super::*;
+mod occupied;
 use serde_json::json;
+use occupied::reject_split;
 
 const BINDING: &str =
     "INSERT INTO binding_candidate(id,artist_id,platform,account_uid,display_name,evidence)
@@ -23,17 +25,6 @@ fn merge(root: &Path, source: &TempDir) {
 fn diff(root: &Path) -> Value {
     run(root, &["storage", "export", "after.db"]);
     json(root, &["storage", "inspect", "before.db", "after.db"])["differences"].take()
-}
-
-fn reject_split(root: &Path) {
-    run(root, &["storage", "export", "before.db"]);
-    let result = command(root, &["review", "binding", "17", "split"]);
-    assert!(!result.status.success());
-    assert_eq!(diff(root), json!({}));
-    assert_eq!(
-        json(root, &["review", "feed"])["cards"][0]["items"][0]["uid"],
-        "812"
-    );
 }
 
 #[test]
@@ -333,9 +324,13 @@ fn existing_owner_bindings_are_not_detached_when_the_candidate_is_already_linked
         inject(d.path(), LOCAL);
         inject(d.path(), &format!("INSERT INTO account(artist_id,platform,account_uid,binding_origin)
             VALUES(1,'P','812','{origin}'),(1,'BILIBILI','902','auto')"));
-        reject_split(d.path());
+        let error = reject_split(d.path());
+        occupied::check(d.path(), 1, origin, &error);
     }
 }
+
+mod split_ownership;
+use split_ownership::verify_split;
 
 #[test]
 fn a_new_person_leaves_the_original_catalog_social_and_pixiv_accounts_in_place() {
@@ -347,7 +342,7 @@ fn a_new_person_leaves_the_original_catalog_social_and_pixiv_accounts_in_place()
             INSERT INTO account(artist_id,platform,account_uid,binding_origin)
             VALUES(1,'P','710','manual'),(1,'BILIBILI','902','auto'),(1,'D','710','manual')"));
         run(root, &["storage", "export", "before.db"]);
-        json(root, &["review", "binding", "17", "split"]);
+        verify_split(root, site, "Orchid");
         let delta = diff(root);
         assert_eq!(delta["account"], json!({"added":1,"removed":0,"changed":0}));
         assert_eq!(delta["artist"]["added"], 1);
@@ -366,7 +361,7 @@ fn unresolved_personal_name_blocks_separation_without_consuming_the_candidate() 
     inject(d.path(), "UPDATE binding_candidate SET display_name='   '");
     reject_split(d.path());
     inject(d.path(), "UPDATE binding_candidate SET display_name='Recovered'");
-    assert!(json(d.path(), &["review","binding","17","split"])["accountId"].is_number());
+    verify_split(d.path(), "P", "Recovered");
 }
 
 // F179:34,41. A second, unrelated candidate must not be consumed by the split.
@@ -403,8 +398,11 @@ fn two_same_name_credits_keep_distinct_owners_and_the_manual_catalog_account() {
             VALUES(1,'P','710','manual'),(1,'BILIBILI','902','auto')");
         let split = |id: &str| json(root, &["review","binding",id,"split"])["artistId"].as_i64().unwrap();
         let a = split(first);
+        occupied::roster(root, 2);
         assert!(!command(root, &["review","binding",first,"split"]).status.success());
+        occupied::roster(root, 2);
         let b = split(second);
+        occupied::roster(root, 3);
         assert_ne!(a,b);
         assert!(a != 1 && b != 1);
         run(root, &["storage","backup","observed.db"]);
@@ -453,7 +451,35 @@ fn reviewing_a_new_persons_pixiv_candidates_never_confirms_a_competing_uid() {
             AND account_uid='41950'"),1);
         assert_eq!(count("SELECT count(*) FROM account WHERE artist_id=? AND platform='P'"),
             i64::from(!competing));
+        split_ownership::verify_pixiv(&db, owner, competing);
         assert_eq!(count("SELECT count(*) FROM binding_candidate WHERE artist_id=?
             AND platform='P' AND status='pending'"), if competing {2} else {0});
+    }
+}
+
+// B41-04 / 549,551. An existing P owner wins even after the Y split.
+#[test]
+fn a_new_catalog_artist_cannot_take_over_a_shared_pixiv_uid() {
+    for origin in ["auto", "manual"] {
+        let d = seeded(LOCAL);
+        let root = d.path();
+        inject(root, &format!("INSERT INTO account(artist_id,platform,account_uid,binding_origin)
+            VALUES(1,'P','812','{origin}');
+            INSERT INTO binding_candidate(id,artist_id,platform,account_uid,display_name,evidence)
+            VALUES(18,1,'Y','41950','sarena','[]')"));
+        let owner = json(root, &["review","binding","18","split"])["artistId"].as_i64().unwrap();
+        assert_ne!(owner, 1);
+        inject(root, &format!("INSERT INTO binding_candidate
+            (id,artist_id,platform,account_uid,display_name,evidence)
+            VALUES(17,{owner},'P','812','sarena','[]')"));
+        run(root, &["storage","export","before.db"]);
+        let rejected = command(root, &["review","binding","17","confirm"]);
+        assert!(!rejected.status.success());
+        occupied::check(root, owner, origin, &rejected.stderr);
+        assert_eq!(diff(root), json!({}));
+        let feed = json(root, &["review","feed"]);
+        let item = &feed["cards"][0]["items"][0];
+        assert_eq!(item["artistId"], owner);
+        assert_eq!(item["uid"], "812");
     }
 }

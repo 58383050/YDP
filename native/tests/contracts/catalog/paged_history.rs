@@ -65,7 +65,7 @@ fn scan(ea: &str, id: &str, site: &str, tag: &str, artist: i64, invalid: bool) {
             assert_eq!(rows.iter().map(|r| r.2).collect::<BTreeSet<_>>().len(), 21, "{ea}");
             assert!(rows.iter().all(|r| r.0 == site && r.1 == artist), "{ea}");
             assert!(before.iter().all(|r| rows.iter().any(|s| r.2 == s.2)), "{ea}");
-            let screen = gui(root, &["next", "crawl", "visible=目录任务", "back",
+            let screen = gui(root, &["next", "crawl", "label=抓取任务", "visible=目录任务", "back",
                 "click=110,155", "visible=Y 41"]);
             assert!(screen.contains("detail=41 "), "{ea} {screen}");
             assert_eq!(monitor(root)["tasks"][0], done, "{ea}");

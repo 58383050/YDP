@@ -1,0 +1,344 @@
+{
+    "capturedAtUtc":  "2026-12-28T01:25:12.4151158Z",
+    "scopeCount":  25,
+    "copiedCount":  25,
+    "unchangedCount":  0,
+    "missingSourceCount":  0,
+    "missingSources":  [
+
+                       ],
+    "declaredMismatchCount":  0,
+    "declaredMismatches":  [
+
+                           ],
+    "copied":  [
+                   {
+                       "path":  "native/src/gallery.rs",
+                       "source":  "scope-b42-fix2.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  19325,
+                                      "sha256":  "E9B5EABBE2829A1710A9C25919C2BD3D5F4A25195712008FDBDC104AD737F9B8"
+                                  },
+                       "after":  {
+                                     "length":  19600,
+                                     "sha256":  "F023B9440F57354212EB40133F3EC1BFFA618FBD6E28181E49A2681E160F4418"
+                                 }
+                   },
+                   {
+                       "path":  "native/src/interaction.rs",
+                       "source":  "scope-b42-fix2.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  11765,
+                                      "sha256":  "F7E9E6E650B544057FFDD2EAF890BE75AA4683757A13D222627684F90AAFD8AA"
+                                  },
+                       "after":  {
+                                     "length":  12014,
+                                     "sha256":  "9DA61AEEC9E78B02A8C6DBA3103326FFFCD15C9DBBD4C03133DD64185FEA17AD"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/snapshots.rs",
+                       "source":  "scope-b42-fix2.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  7097,
+                                      "sha256":  "A037BF14E49C979E62F721F7F131FC35A72F5B062769758102722F0F6620C29D"
+                                  },
+                       "after":  {
+                                     "length":  7164,
+                                     "sha256":  "AAA5F992CDF069B93CB7D0E65E9BB841718C829A52D713FEF2E7E1808A3F6BA1"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/dpy.rs",
+                       "source":  "scope-b42-fix2.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  8696,
+                                      "sha256":  "3BBB7D8F446823D1F86E19295DC1AEEFC80C2C986314A5F1F1314AB67F37EAEB"
+                                  },
+                       "after":  {
+                                     "length":  8951,
+                                     "sha256":  "CFED0613DA5C84C59F37471516115CDF66096D0B309A26ECE3DE316064FB6263"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/surface_boundaries.rs",
+                       "source":  "scope-b42-fix2.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  8612,
+                                      "sha256":  "22F024BC6D35DBDD8E20ACB8176E3EACB96CCE219842D58C1F1CB28A60DE52B1"
+                                  },
+                       "after":  {
+                                     "length":  8654,
+                                     "sha256":  "E99F8CFB85834C3E561A9ED8A8D6D8DAD4BA0BD9778166E148483EAEA04D1E2A"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/marker_events.rs",
+                       "source":  "scope-b42-fix2.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  5215,
+                                      "sha256":  "CC0400FEC136906B355EC57D8E3EA155DA4FE353DC4466AD1C1C9938D6746F87"
+                                  },
+                       "after":  {
+                                     "length":  5381,
+                                     "sha256":  "B6979F9CB69214D85490C05A454A6E473791D97B4343FDE9A56EDB621BEFD5C3"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/artist_boundaries.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  8940,
+                                      "sha256":  "4DD2B340EC23FF0F3784D1CE29DF58E547E74B258A081F6A19665E3220B80D09"
+                                  },
+                       "after":  {
+                                     "length":  9330,
+                                     "sha256":  "4C26F6A8771BA63E64DB7262962A8225392B6FE8C15030FDD2715107C53F28AD"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/binding_scope.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  7098,
+                                      "sha256":  "6F72606C589BDE930909EB8E60254F46A8AF4C55DACD31A8CB342635C8B9497D"
+                                  },
+                       "after":  {
+                                     "length":  7193,
+                                     "sha256":  "58E2260D2000E65AE23304544ADBEC282A686613F3CBC6FA0E3F71EC08460C65"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/admissions.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  13673,
+                                      "sha256":  "27FC72972A4284ABC783997F55AEAF6E6F61BDE20AC42097729A4DC1A1E0F562"
+                                  },
+                       "after":  {
+                                     "length":  15866,
+                                     "sha256":  "E2D63BF11DAC605CF0C1AA31E2B3EB117E6EA6D967AD43A0909FB93757628D8C"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/feed.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  10476,
+                                      "sha256":  "10162643A1B19877BB15EAA2E2CF46FD9BFBD769B7C98E3CA26F6730D261FE72"
+                                  },
+                       "after":  {
+                                     "length":  10801,
+                                     "sha256":  "8503CA1CB61E4F008B8C4E6520E53AB16788F883AA4C14BBF5359DE49716087E"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/original_files.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  6719,
+                                      "sha256":  "7F4F9F3FDE791BD80702DF19B5A5D165C11535BFF8BD9147F08EBE5FC2146FC9"
+                                  },
+                       "after":  {
+                                     "length":  7242,
+                                     "sha256":  "0062DDB7ACF5D8F5F4CFA8DD128C92C5CDEC30F8C434DC36DEC4C4F6D92D582C"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/targeting.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  5414,
+                                      "sha256":  "1678A0218F3AE1C814EB5E6ED54E3A4297D56C9F7FFEC5933FDDE27BB07DCECF"
+                                  },
+                       "after":  {
+                                     "length":  7031,
+                                     "sha256":  "923D7A18F50BB4266CAD25A734189D270595F061DFEB2EC7A08300F90FECB956"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/layout.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  9674,
+                                      "sha256":  "E9344F05657CC202228E5B9A8C946EE881A99D2958A17986E796C41D698291E2"
+                                  },
+                       "after":  {
+                                     "length":  9852,
+                                     "sha256":  "8C92113F66455B2B9F38F9C1CE1EDB9E1F13FB0CDD442716653DE7D3410BFD55"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/library_copy.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  6664,
+                                      "sha256":  "204E237D95C8480BA6653A74AB0E64FB83F4A677A9114B078B97E81419421D44"
+                                  },
+                       "after":  {
+                                     "length":  6881,
+                                     "sha256":  "A9C09B0A113FD02490C57FA7C995555CC0B4779F85272384DC34932C74809F3E"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/lookup.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  5187,
+                                      "sha256":  "3AF16F734D0F7FF3F6DF476F9CF4D7C9AE0BC97946227C7BC48556C53702D534"
+                                  },
+                       "after":  {
+                                     "length":  5467,
+                                     "sha256":  "23AED732742B3A82B1EAF67FD09F074A0E125144C95ECC2580205ECC4A357865"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/packages.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  9028,
+                                      "sha256":  "9D7D81FEC35978059C7C2C993A8C6919E94807E7763FB90AF1D8D779B37706E6"
+                                  },
+                       "after":  {
+                                     "length":  9800,
+                                     "sha256":  "787500C2BCBABAB08C15121A9F5492917B157654BECEC514C1A8A93D7B3BECBB"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/progress.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  6922,
+                                      "sha256":  "D2DD390A73F135CC1734E75AC1516EC5D9AACC35CD0705A26D5DE62C2D0490D0"
+                                  },
+                       "after":  {
+                                     "length":  7794,
+                                     "sha256":  "8B833EEEB85316B537125F6BDFCC7A2451F38D8A4B7C7683F07F78DC5911CDBB"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/range_selection.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  6644,
+                                      "sha256":  "29377D2240650401E9F1945E811DA00B87CD752B067FFC9036C9C2615F82F998"
+                                  },
+                       "after":  {
+                                     "length":  6655,
+                                     "sha256":  "BC769E6CE32F5AD879464125151A52D4CE6022549BEE979DAA37644A81BB3716"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/scheduler_hold.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  4243,
+                                      "sha256":  "2A1AF78BA63BE40C519F087FBCE278F6CF9E6D2085DE135E724CDE26F75058AF"
+                                  },
+                       "after":  {
+                                     "length":  6180,
+                                     "sha256":  "7DD0ACCF3185135E53D221F1F742DB2A750FB68E91324AF9866EA39AB0970C6C"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/settings.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  7009,
+                                      "sha256":  "456117EE673DF6AF2A8BBE2F7C8C35298F080D13D765F21A1663E73691B2F406"
+                                  },
+                       "after":  {
+                                     "length":  7080,
+                                     "sha256":  "04A8FC011D540015CF6163329C2AD232238EFB9F86F3E88FD968D60FD8FFA8EA"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/similarity.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  12042,
+                                      "sha256":  "AF6B615E589448C9DD1D52C9E763A2408F404A376C56B18BD1EDC2EFC5F5FB59"
+                                  },
+                       "after":  {
+                                     "length":  12401,
+                                     "sha256":  "584B07E2A91ABE70594D648E7F9021A0260390879B857B47849289B5437F26C3"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/transfer.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  3349,
+                                      "sha256":  "5FF6AB5F6EDD65E5C6498C63F52BDE9CDEFCFC97EC38267E88413C23B6B1CD76"
+                                  },
+                       "after":  {
+                                     "length":  3577,
+                                     "sha256":  "54AF0469862ECB3BBD0691897AEE453C6FF8CE88AA57CE519D9855EF650E8BC3"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/contracts/viewer.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  5901,
+                                      "sha256":  "003F43C8CD35A92321F81B999911896519A971378DEA223AD047E0201D4AA1A2"
+                                  },
+                       "after":  {
+                                     "length":  7577,
+                                     "sha256":  "82FE2C515E25822D5F25F1CC7FFA5CF7F02958D98EDE8A1F6F9091F7511009AB"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/crawl.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  14844,
+                                      "sha256":  "25D4CCB73C0666CD071D07D8AE3247010BB081B5465B9FA36AD4347A8364F3C7"
+                                  },
+                       "after":  {
+                                     "length":  15543,
+                                     "sha256":  "823C8B65F925D2B80E01113D9A34BDE74E3763564A7B73A89768D9647351EBAF"
+                                 }
+                   },
+                   {
+                       "path":  "native/tests/crawl_catalog.rs",
+                       "source":  "scope-b43.txt",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  19138,
+                                      "sha256":  "B51F52996EB7F6671344ED8515CE7B7AE5462A244126CEAC91797703674CFD7B"
+                                  },
+                       "after":  {
+                                     "length":  19566,
+                                     "sha256":  "2CCE4068E10DEFBBBE392A392E60728077AC6AC1F0C8F5316EA5B2E5C7A722EA"
+                                 }
+                   }
+               ],
+    "unchanged":  [
+
+                  ]
+}

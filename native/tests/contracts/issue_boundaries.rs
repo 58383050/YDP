@@ -66,14 +66,14 @@ isolate! {
     explicit_count, "EA-399-04", [ALL,TWO,CLEAR,TWO,ZERO], [1];
     independent_lifetime, "EA-400-04", ["idle",RESET,"idle",ISSUE,ORDER,TWO], [1];
     reading_preserved, "EA-401-05", ["back","next","artists",RESET,ISSUE,TWO,ORDER], [1];
-    port_alerts_separate, "EA-402-04", ["absent=抓取频率异常","back","crawl","visible=完整重扫","absent=待人工确认 2 位画师","back","artists",RESET,ISSUE,TWO], [1];
+    port_alerts_separate, "EA-402-04", ["absent=抓取频率异常","back","crawl","label=抓取任务", "visible=完整重扫","absent=待人工确认 2 位画师","back","artists",RESET,ISSUE,TWO], [1];
     immediate_interaction, "EA-403-04", [ALL,CLEAR,CHECK,TWO], [1,3];
     reopen_without_delay, "EA-404-04", [ISSUE,ISSUE,CHECK,ORDER], [1,3];
     no_expiry_after_theme, "EA-405-05", ["back","theme","idle","idle","artists",RESET,ISSUE,TWO], [1];
     scroll_keeps_members, "EA-406-05", ["hover=140,240","scroll=-120","idle","idle",TWO,ORDER], [1];
     reader_navigation, "EA-409-06", ["back","next","previous","artists",RESET,ISSUE,TWO,ORDER], [1];
     no_scroll_lock, "EA-410-06", ["hover=150,260","scroll=90",ALL,TWO], [1,2,3];
-    switch_away, "EA-411-07", ["back","crawl","visible=目录任务","back","artists",RESET,ISSUE,ORDER,TWO], [1];
+    switch_away, "EA-411-07", ["back","crawl","label=抓取任务", "visible=目录任务","back","artists",RESET,ISSUE,ORDER,TWO], [1];
     hidden_session, "EA-412-05", ["back","settings","idle","idle","back","artists",RESET,ISSUE,TWO,ORDER], [1];
     alias_is_not_display_name, "EA-413-06", [SEARCH,"paste=myalias","visible=Artist 2","absent=Artist 10",ISSUE,ORDER], [1];
     no_filter_coupling, "EA-414-05", [RESET,"absent=待人工确认 2 位画师","visible=Artist 5",ISSUE,TWO], [1];

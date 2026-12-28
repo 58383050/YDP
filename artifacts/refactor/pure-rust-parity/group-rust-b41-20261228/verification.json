@@ -1,0 +1,32 @@
+{
+    "overallPass":  true,
+    "failures":  [
+
+                 ],
+    "warnings":  [
+                     "main workspace changed 10 files during gate; runner remained on the B41 synced snapshot"
+                 ],
+    "checks":  {
+                   "syncCopied":  10,
+                   "syncUnchanged":  279,
+                   "sizeChecked":  289,
+                   "sizeNonExempt":  288,
+                   "sizeExempt":  1,
+                   "sizeOverLimit":  0,
+                   "l0InitialOk":  289,
+                   "l0FinalOk":  289,
+                   "buildExit":  0,
+                   "testExit":  0,
+                   "testsPassed":  3262,
+                   "testsFailed":  0,
+                   "testsIgnored":  0,
+                   "testsTotal":  3262,
+                   "testsExpected":  3262,
+                   "contractsPassed":  17,
+                   "contractsTotal":  17,
+                   "targetUnchanged":  true,
+                   "mainWorkspaceChangedDuringGate":  10,
+                   "runnerGateChanged":  0,
+                   "runnerSnapshotHashMismatches":  0
+               }
+}

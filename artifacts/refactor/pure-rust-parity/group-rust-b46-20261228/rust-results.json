@@ -1,0 +1,114 @@
+﻿{
+    "stdoutLog":  "artifacts\\refactor\\pure-rust-parity\\group-rust-b46-20261228\\logs\\rust-test.stdout.log",
+    "stderrLog":  "artifacts\\refactor\\pure-rust-parity\\group-rust-b46-20261228\\logs\\rust-test.stderr.log",
+    "suiteCount":  5,
+    "passed":  37,
+    "failed":  1,
+    "ignored":  0,
+    "measured":  0,
+    "filtered":  0,
+    "total":  38,
+    "suites":  [
+                   {
+                       "suite":  "unittests src\\lib.rs",
+                       "status":  "ok",
+                       "declared":  0,
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "unittests src\\bin\\native-l0.rs",
+                       "status":  "ok",
+                       "declared":  0,
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "unittests src\\main.rs",
+                       "status":  "ok",
+                       "declared":  0,
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\authorization.rs",
+                       "status":  "ok",
+                       "declared":  3,
+                       "passed":  3,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.27,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\b45.rs",
+                       "status":  "FAILED",
+                       "declared":  35,
+                       "passed":  34,
+                       "failed":  1,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  5.33,
+                       "failedTests":  [
+                                           "monitor::scrolling_an_overflowing_task_history_keeps_the_target_expanded"
+                                       ],
+                       "failureDetails":  [
+                                              {
+                                                  "name":  "monitor::scrolling_an_overflowing_task_history_keeps_the_target_expanded",
+                                                  "lines":  [
+                                                                "",
+                                                                "thread \u0027monitor::scrolling_an_overflowing_task_history_keeps_the_target_expanded\u0027 (51048) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                                                "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                                "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Notices) fullscreen=false visible=18 visited=0 ",
+                                                                "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 ",
+                                                                "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 ",
+                                                                "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 ",
+                                                                "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 ",
+                                                                "",
+                                                                "Error: \"意外显示 端口监控\"",
+                                                                "",
+                                                                "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                                                            ]
+                                              }
+                                          ]
+                   }
+               ]
+}

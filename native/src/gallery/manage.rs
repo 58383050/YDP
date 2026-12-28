@@ -14,6 +14,8 @@ mod drawer;
 mod filters;
 mod marker;
 mod settings;
+mod results;
+mod library;
 type Reply = mpsc::Receiver<Result<Value>>;
 
 // @state-holder One pending administrative action per window. Workers borrow
@@ -22,6 +24,7 @@ type Reply = mpsc::Receiver<Result<Value>>;
 pub(super) struct Management {
     service: Option<Service>,
     downloads: Vec<Reply>,
+    recovery: std::collections::VecDeque<CardId>,
     board: Value,
     history: bool,
     next: Option<(Panel, Instant)>,
@@ -46,20 +49,26 @@ pub(super) struct Management {
     due: Option<Instant>,
     owner: Option<(i64, String)>,
     crawl: Value,
+    ports: Value,
+    results: results::View,
+    library: library::Editor,
     catalog: catalog::Form,
+    scan: Option<thread::JoinHandle<Result<()>>>,
     error: String,
 }
 
 impl Management {
     pub(super) fn ready(&self) -> bool {
-        self.job.is_none() && self.downloads.is_empty()
+        self.scan.is_none() && self.job.is_none() && self.downloads.is_empty() && self.recovery.is_empty()
     }
     pub fn finish(self) -> Result<()> {
         let work = self
             .job
             .map(|h| h.join().map_err(|_| "management stopped"))
             .transpose()?;
+        let scan = self.scan.map(|h| h.join().map_err(|_| "catalog stopped")).transpose()?;
         let service = self.service.map(Service::shutdown).transpose();
+        if let Some(result) = scan { result?; }
         if let Some(Err(error)) = work
             && !error.is::<storage::ImportCancelled>()
         {
@@ -70,7 +79,7 @@ impl Management {
     }
     pub fn download(&mut self, rt: &crate::runtime::Runtime, args: Vec<String>) -> Result<()> {
         if self.service.is_none() {
-            self.service = Some(Service::start(rt.writer.clone(), rt.busy.subscribe())?);
+            self.service = Some(Service::start(rt.writer.clone(), rt.busy.subscribe(), rt.original.clone())?);
         }
         self.downloads
             .push(self.service.as_ref().unwrap().submit(args)?);
@@ -78,7 +87,6 @@ impl Management {
     }
     fn run(&mut self, rt: &crate::runtime::Runtime, args: Vec<String>) {
         let writer = rt.writer.clone();
-        let foreground = rt.busy.subscribe();
         if args[0] == "preview" || args[0] == "import" || args[0] == "inspect" {
             self.outcome = Value::Null;
         }
@@ -101,6 +109,8 @@ impl Management {
                     let completed = crate::sample::completed_sequence(&crate::sample::reader()?)?;
                     Ok(json!({"badge_only":true,"unread":feed["unread"],"completed":completed}))
                 }
+                ["library", view] => library::load(view),
+                ["priorities", draft] => library::save(&writer,draft),
                 ["find", term] => artists::find(term),
                 ["accounts", ..] => accounts::read(&writer, &args[1..]),
                 ["logs"] => Ok(
@@ -111,18 +121,20 @@ impl Management {
                     let row=db.query_row("SELECT artist_id,status,fail_count,updated_at FROM crawl_task WHERE id=?",[id],|r|Ok(json!({
                         "artist":r.get::<_,Option<i64>>(0)?,"state":r.get::<_,String>(1)?,"failures":r.get::<_,i64>(2)?,"updated":r.get::<_,i64>(3)?
                     })))?;
-                    Ok(json!({"task":row,"id":id}))
+                    Ok(json!({"task":row,"id":id,"details":results::task(&db,id)?}))
                 }
-                ["catalog", ..] => {
-                    r275_lab::crawl::run(&writer, &args[1..], foreground)?;
-                    Ok(json!({"catalog":true}))
-                }
-                ["monitor"] => {
+                ["monitor", pages @ ..] => {
                     let db = crate::sample::reader()?;
                     let mut q=db.prepare("SELECT coalesce(json_extract(progress_json,'$.site'),'-'),status,count(*),sum(fail_count) FROM crawl_task GROUP BY 1,2 ORDER BY 1")?;
                     let rows=q.query_map([],|r|Ok(json!({"site":r.get::<_,String>(0)?,"state":r.get::<_,String>(1)?,"tasks":r.get::<_,i64>(2)?,"failed":r.get::<_,i64>(3)?})))?
                         .collect::<rusqlite::Result<Vec<_>>>()?;
-                    Ok(json!({"crawl":rows}))
+                    let mut ports = db.prepare("SELECT DISTINCT source,port FROM site_port
+                        WHERE enabled=1 ORDER BY source,port")?;
+                    let enabled = ports.query_map([], |r| Ok(format!("{} · {}",
+                        r.get::<_,String>(0)?, r.get::<_,i64>(1)?)))?
+                        .collect::<rusqlite::Result<Vec<_>>>()?;
+                    let results = if pages.is_empty() { Value::Null } else { results::snapshot(&db)? };
+                    Ok(json!({"crawl":rows,"ports":enabled,"results":results}))
                 }
                 ["review", op, ..] => {
                     let invoke = |cmd: &[String]| r275_lab::review::run(&writer, cmd);
@@ -250,6 +262,12 @@ fn board(g: &mut Gallery, ui: &mut egui::Ui) {
 pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
     let mut refresh = false;
     let m = &mut g.management;
+    if m.scan.as_ref().is_some_and(|h| h.is_finished()) {
+        if let Err(e) = m.scan.take().unwrap().join().map_err(|_| "catalog stopped")? {
+            m.error = e.to_string();
+        }
+        m.next = None;
+    }
     if m.job.as_ref().is_some_and(|h| h.is_finished()) {
         match m
             .job
@@ -259,6 +277,11 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
             .map_err(|_| "management failed")?
         {
             Err(e) => m.error = e.to_string(),
+            Ok(v) if v["library"].is_string() => {
+                if g.bar.panel == Some(Panel::Settings) {
+                    m.library = library::Editor::from(v);
+                }
+            }
             Ok(v) if v["found"].is_array() => m.artists.found(v)?,
             Ok(mut v) if v["directory"].is_object() => m.artists.load(v["directory"].take())?,
             Ok(v) if v["accounts"].is_array() => m.accounts.loaded(v),
@@ -270,7 +293,6 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
                     .map(|ms| Instant::now() + Duration::from_millis(ms.min(86400000)));
                 m.reminders = v
             }
-            Ok(v) if v["catalog"] == true => m.next = None,
             Ok(v) if v["badge_only"] == true => {
                 m.unread = v["unread"].as_u64().unwrap_or(0);
                 if v["completed"]
@@ -282,7 +304,13 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
                     g.actions.queue(Request::Refresh)?;
                 }
             }
-            Ok(v) if v["crawl"].is_array() => m.crawl = v["crawl"].clone(),
+            Ok(mut v) if v["crawl"].is_array() => {
+                m.crawl = v["crawl"].take();
+                m.ports = v["ports"].take();
+                if g.bar.panel == Some(Panel::Crawl) && m.catalog.tab == 2 && v["results"].is_object() {
+                    m.results.update(v["results"].take(), ctx.input(|i| i.time));
+                }
+            }
             Ok(mut v) if !v["review"].is_null() => {
                 refresh = v["refresh"] == true;
                 if let Some(n) = v["review"]["unread"].as_u64() {
@@ -344,6 +372,11 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
         }
         false
     });
+    // Feed the same bounded service as a detail click, without filling its channel.
+    while m.downloads.len() < 8 && let Some(card) = m.recovery.pop_front() {
+        m.download(&g.runtime,vec!["add".into(),card.work.to_string(),
+            format!("page={}",card.page.unwrap_or(0))])?;
+    }
     let watching = m.service.is_some()
         && g.bar.panel.is_none()
         && (m.board["running"].as_array().is_some_and(|v| !v.is_empty())
@@ -356,12 +389,14 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
     if let Some(panel @ (Panel::Downloads | Panel::Crawl)) = poll {
         if m.next
             .is_none_or(|(p, t)| p != panel || t <= Instant::now())
-            && m.ready()
+            && m.job.is_none() && m.downloads.is_empty()
         {
             if panel == Panel::Downloads {
                 m.download(&g.runtime, vec!["panel".into()])?
             } else {
-                m.run(&g.runtime, vec!["monitor".into()])
+                let mut args = vec!["monitor".into()];
+                if m.catalog.tab == 2 { args.push("results".into()); }
+                m.run(&g.runtime, args)
             }
             m.next = Some((panel, Instant::now() + Duration::from_millis(500)));
         }

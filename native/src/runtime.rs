@@ -13,6 +13,7 @@ use tokio::sync::watch;
 // permits and receipts. Closing the view releases the hold and drains work.
 pub struct Runtime {
     pub writer: Arc<Writer>,
+    pub original: r275_lab::download::PreviewCache,
     pub busy: watch::Sender<bool>,
     services: Vec<JoinHandle<Result<()>>>,
     close: mpsc::Sender<()>,
@@ -67,6 +68,7 @@ impl Runtime {
             data,
             Self {
                 writer,
+                original: Default::default(),
                 busy,
                 services,
                 close,

@@ -111,10 +111,48 @@ fn closing_zoom_resets_rotation_for_the_clicked_download() {
     assert_eq!(board["running"][0]["workId"], 1);
 }
 
+// A split colour field makes clockwise direction observable even when a
+// square preview has identical bounds at all four orientations.
+pub(super) fn check_turns(root: &Path, source: &Path, (w,h): (u32,u32), open: &[&str]) {
+    let left = [241u8, 13, 207];
+    let right = [13u8, 241, 91];
+    image::RgbImage::from_fn(w, h, |x,_| image::Rgb(if x < w/2 { left } else { right }))
+        .save(source).unwrap();
+    let original = fs::read(source).unwrap();
+    let mut steps = vec!["render"];
+    steps.extend_from_slice(open);
+    for (turn, (dx,dy)) in [(1,0),(0,1),(-1,0),(0,-1),(1,0)].into_iter().enumerate() {
+        run(root, &steps);
+        let file = root.join("view.png");
+        let pixels = image::open(&file).unwrap().into_rgb8();
+        let center = |color: [u8;3]| {
+            let (mut x,mut y,mut count) = (0i64,0i64,0i64);
+            for (i,j,p) in pixels.enumerate_pixels() {
+                if p.0.iter().zip(color).all(|(a,b)| a.abs_diff(b) <= 5) {
+                    x += i64::from(i);
+                    y += i64::from(j);
+                    count += 1;
+                }
+            }
+            assert!(count > 20, "turn {turn}: missing {color:?}");
+            (x/count,y/count)
+        };
+        let (x,y) = center(left);
+        let (u,v) = center(right);
+        let along = (u-x)*dx + (v-y)*dy;
+        let across = (u-x)*dy - (v-y)*dx;
+        assert!(along > 2*across.abs(), "turn {turn}: ({x},{y}) -> ({u},{v})");
+        assert_eq!(fs::read(source).unwrap(), original);
+        fs::remove_file(file).unwrap();
+        steps.push("label=旋转");
+    }
+}
+
 #[test]
 fn a_full_turn_keeps_the_original_cover_and_creates_no_sidecar_or_task() {
     let dir = sample();
     let path = dir.path().join("covers/1.webp");
+    check_turns(dir.path(), &path, (192, 144), &["open", "visible=Y 1"]);
     let before = fs::read(&path).unwrap();
     frame(
         dir.path(),

@@ -1,12 +1,34 @@
-//! Public rule export only. Each case verifies the entire clause and inherited decisions.
+//! Preserve the full handoff. Only the explicitly paired cases below also drive
+//! the product. Catalog evidence does not establish result-page rendering.
 use super::inherited;
 
-inherited_rules! {
+mod b42_2;
+
+macro_rules! paired {
+    ($($name:ident, $ea:literal, $number:literal, $anchor:literal;)+) => {$(
+        #[test]
+        fn $name() {
+            inherited($ea, $number, $anchor);
+            b42_2::$name();
+        }
+    )+};
+}
+
+paired! {
     reserve_space, "EA-331-03", 345, "不等于在每页为未接入来源强行放大块空白卡位";
     hidden_records, "EA-333-01", 347, "不能把已有合法记录变为不可查看";
+    accepted_only, "EA-335-01", 349, "按来源独立纵向排列，一行一个";
+    replace_owner, "EA-339-01", 353, "不能保留旧画师的统计或来源项";
+    no_cross_owner, "EA-361-03", 375, "不能把不同来源的作品ID";
+    zero_added, "EA-365-03", 379, "仅有可信参与记录而新增0的画师仍可按来源条件匹配";
+    default_all, "EA-366-01", 380, "不因默认来源过滤而隐藏画师";
+    no_zero, "EA-440-02", 461, "宽窄屏读性";
+    verified_only, "EA-445-01", 466, "有真实可信记录才显示最近核实时间";
+}
+
+inherited_rules! {
     local_precedence, "EA-333-03", 347, "既有更具体Locked优先";
     no_fourth_card, "EA-334-03", 348, "更具体的既有Locked优先";
-    accepted_only, "EA-335-01", 349, "按来源独立纵向排列，一行一个";
     main_progress, "EA-335-02", 349, "跨任务继承与排序依G350—G354后发规则";
     registered_only, "EA-336-01", 350, "用户可同时展开多个不同低频来源";
     separate_rows, "EA-336-02", 350, "G349分组内各低频来源单独纵向一行都不变";
@@ -15,7 +37,6 @@ inherited_rules! {
     scroll_scope, "EA-337-02", 351, "G350不同低频来源详情可同时展开不变";
     port_empty, "EA-337-03", 351, "更具体局部Locked优先";
     historical_rounds, "EA-338-04", 352, "已有局部Locked优先";
-    replace_owner, "EA-339-01", 353, "不能保留旧画师的统计或来源项";
     example_only, "EA-339-02", 353, "Q因乙无真实记录而不显示";
     port_default, "EA-339-04", 353, "不被G353改为新的父级模式";
     registration_order, "EA-340-01", 354, "按正式登记的稳定来源顺序";
@@ -53,14 +74,11 @@ inherited_rules! {
     clear_term, "EA-360-03", 374, "清空后按G361恢复全部本批次实际参与画师";
     single_term, "EA-361-01", 375, "不能将多个词作为任意一个词匹配（OR）";
     same_owner_fields, "EA-361-02", 375, "不得产生或伪造账号/别名";
-    no_cross_owner, "EA-361-03", 375, "不能把不同来源的作品ID";
     exact_uid, "EA-361-04", 375, "不扩大到未登记或已证伪别名（G78）";
     final_choice, "EA-362-01", 376, "按最后发出的明确选择PG94=A登记";
     combination_scope, "EA-362-05", 376, "搜索临时隐藏不改变开合";
     intersection, "EA-365-01", 379, "画师必须同时满足已选来源条件和文本搜索条件才显示";
-    zero_added, "EA-365-03", 379, "仅有可信参与记录而新增0的画师仍可按来源条件匹配";
     control_scope, "EA-365-05", 379, "不修改或运行947份真实源码";
-    default_all, "EA-366-01", 380, "不因默认来源过滤而隐藏画师";
     ratio_exception, "EA-366-02", 380, "用户主动选择具体来源后";
     specific_or, "EA-367-01", 381, "首次进入按G380默认选择全部";
     conjunction, "EA-367-02", 381, "G375多关键词AND保持不变";
@@ -140,7 +158,6 @@ inherited_rules! {
     units, "EA-439-01", 460, "S04-PG180=A／G460 数值与单位同一行";
     no_guessed_total, "EA-439-03", 460, "严格限制页面范围与其他功能";
     center, "EA-440-01", 461, "PG181=A／G461 仅S04独立抓取成果顶部三卡内容居中";
-    no_zero, "EA-440-02", 461, "宽窄屏读性";
     unchanged_anchor, "EA-440-03", 461, "作用域隔离";
     highlight_duration, "EA-441-01", 462, "PG182=B／G462 仅同批次可信KPI数值变化时的非阻断高亮";
     no_repeat_poll, "EA-441-02", 462, "更新与动画不得打断阅读";
@@ -149,7 +166,6 @@ inherited_rules! {
     thousands, "EA-443-01", 464, "可信整数千分位展示";
     no_batch_id, "EA-444-01", 465, "当前批次总览标题不增加批次标识";
     metric_order, "EA-444-02", 465, "保留三卡与相关功能";
-    verified_only, "EA-445-01", 466, "有真实可信记录才显示最近核实时间";
     absolute_time, "EA-446-01", 467, "最近统计核实时间显示为绝对日期与时分";
     known_timezone, "EA-446-02", 467, "真实时刻与时区";
     trusted_time, "EA-447-02", 468, "存在可信时间时仍显示";

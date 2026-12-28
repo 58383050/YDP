@@ -32,11 +32,20 @@ fn artist_drawer_has_no_local_import_action_through_search_reset_and_theme_chang
         ("https://pixiv.net/users/73012", "Artist 2"),
     ] {
         let d = artists();
+        let names = ["Artist 2", "Artist 5", "Artist 10"];
+        let checks = names.map(|name| {
+            let condition = if name == owner { "unique" } else { "absent" };
+            format!("{condition}={name}")
+        });
         frame(d.path(), &[
             "theme", "next", "artists", "visible=画师名 / 别名 / UID",
             "absent=导入本地目录", SEARCH, &format!("paste={term}"), "label=搜索",
-            &format!("visible={owner}"), "visible=已选总数 1 · 当前筛选内已选 0",
+            &checks[0], &checks[1], &checks[2], "visible=已选总数 1 · 当前筛选内已选 0",
             "absent=导入本地目录", "label=重置筛选", "visible=已选 1",
+            "visible=Artist 2", "visible=Artist 5", "visible=Artist 10", "visible=Studio 01",
+            SEARCH, "paste=unmatched-b46", "label=搜索", "visible=暂无匹配的画师",
+            "absent=Artist 2", "absent=Artist 5", "absent=Artist 10","visible=已选总数 1 · 当前筛选内已选 0",
+            "label=重置筛选",
             "absent=导入本地目录", "back",
         ], &["page=2/4 count=40 first=44 ", "artist=Studio 01 "]);
     }
@@ -173,10 +182,19 @@ fn editing_the_search_box_invalidates_the_previous_post_result() {
             "paste=yid42",
             "label=搜索",
             "visible=Artist 10",
-            "label=重置筛选",
-            SEARCH,
-            "paste=yid42",
+            "label=yid42",
+            "select-all",
+            "paste=yid43",
+            "visible=yid43",
+            "absent=Artist 10",
             "visible=暂无匹配的画师",
+            "select-all",
+            "paste=yid42",
+            "visible=yid42",
+            "absent=Artist 10",
+            "visible=暂无匹配的画师",
+            "label=搜索",
+            "visible=Artist 10",
         ],
         &["artist=Studio 01 "],
     );

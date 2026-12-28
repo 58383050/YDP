@@ -17,7 +17,29 @@ pub(super) struct List {
     top: f32,
 }
 
-pub(super) fn index(names: Vec<(i64, String)>) -> Result<Value> {
+pub(super) fn search_keys(row: &mut Value) {
+    use pinyin::ToPinyin;
+    let mut keys = Vec::new();
+    for name in names(row) {
+        let mut full = String::new();
+        let mut initials = String::new();
+        for ch in name.chars() {
+            if let Some(py) = ch.to_pinyin() {
+                full.push_str(py.plain());
+                initials.push(py.plain().as_bytes()[0] as char);
+            } else {
+                full.extend(ch.to_lowercase());
+                initials.extend(ch.to_lowercase());
+            }
+        }
+        if full != name.to_lowercase() {
+            keys.extend([full, initials]);
+        }
+    }
+    row["phonetic"] = json!(keys);
+}
+
+pub(super) fn ranks(names: Vec<(i64, String)>) -> HashMap<i64, usize> {
     let mut names = names
         .into_iter()
         .map(|(id, name)| (id, name.encode_utf16().chain([0]).collect::<Vec<_>>()))
@@ -26,11 +48,15 @@ pub(super) fn index(names: Vec<(i64, String)>) -> Result<Value> {
     names.sort_by(|a, b| {
         unsafe { windows_sys::Win32::UI::Shell::StrCmpLogicalW(a.1.as_ptr(), b.1.as_ptr()) }.cmp(&0)
     });
-    let ranks: HashMap<_, _> = names
+    names
         .iter()
         .enumerate()
         .map(|(rank, (id, _))| (*id, rank))
-        .collect();
+        .collect()
+}
+
+pub(super) fn index(names: Vec<(i64, String)>) -> Result<Value> {
+    let ranks = ranks(names);
     let db = crate::sample::reader()?;
     let mut q=db.prepare("SELECT a.id,f.rel_path,
         (SELECT json_group_array(name) FROM artist_name WHERE artist_id=a.id AND is_falsified=0),
@@ -56,6 +82,7 @@ pub(super) fn index(names: Vec<(i64, String)>) -> Result<Value> {
         .collect::<rusqlite::Result<Vec<_>>>()?;
     for (id, path, raw_names, mut row) in rows {
         row["names"] = serde_json::from_str(&raw_names)?;
+        search_keys(&mut row);
         if let Some(path) =
             path.filter(|s| !s.is_empty() && !s.contains(['/', '\\', ':']) && s != "." && s != "..")
             && let Ok(meta) =
@@ -97,9 +124,11 @@ fn names(row: &Value) -> impl Iterator<Item = &str> {
     row["names"].as_array().into_iter().flatten().filter_map(Value::as_str)
 }
 
-fn matches(row: &Value, name: &str, term: &str) -> bool {
+pub(super) fn matches(row: &Value, name: &str, term: &str) -> bool {
     if term.is_empty()
         || name.to_lowercase().contains(term)
+        || row["phonetic"].as_array().into_iter().flatten()
+            .any(|s| s.as_str().is_some_and(|s| s.contains(term)))
         || names(row).any(|s| s.to_lowercase().contains(term))
     {
         return true;
@@ -291,6 +320,8 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) -> Result<()> {
     if shown.is_empty() {
         ui.weak("暂无匹配的画师");
     }
+    // ScrollArea consumes the wheel delta when it moves the list.
+    let scrolling_down = ui.input(|i| i.smooth_scroll_delta.y < 0.);
     let scroll = area.show_rows(ui, 36., shown.len(), |ui, range| {
         for pos in range {
             let (id, name, selected, _, _) = &shown[pos];
@@ -365,7 +396,7 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) -> Result<()> {
     let top = scroll.state.offset.y;
     if top <= 0. || top < list.top - 8. || editing {
         list.hidden = false;
-    } else if top > list.top + 8. && ui.input(|i| i.smooth_scroll_delta.y < 0.) {
+    } else if top > list.top + 8. && scrolling_down {
         list.hidden = true;
     }
     list.top = top;

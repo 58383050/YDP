@@ -13,10 +13,12 @@ const SOUTH: &str = "visible=Artist 2";
 const OTHER: &str = "absent=其他来源";
 
 macro_rules! lookup {
-    ($($name:ident, $ea:literal, [$($step:expr),+];)+) => {$(
+    (@fixture) => { artists() };
+    (@fixture $factory:path) => { $factory() };
+    ($($name:ident, $ea:literal, $($factory:path,)? [$($step:expr),+];)+) => {$(
         #[test]
         fn $name() {
-            let d = artists();
+            let d = lookup!(@fixture $($factory)?);
             let root = d.path();
             inject(root, "INSERT INTO account(artist_id,platform,account_uid) VALUES
                 (2,'P','7333'),(2,'Y','73012'),(2,'D','7301'),(3,'P','7000');
@@ -57,7 +59,11 @@ lookup! {
     shared_alias_keeps_both, "EA-505-01", [SEARCH,"paste=Northern","visible=Artist 2|Artist 10",ZERO];
     exclude_falsified, "EA-505-02", [SEARCH,"paste=Disproved",EMPTY,RESET,SEARCH,"paste=MyAlias",SOUTH];
     dark_candidates, "EA-505-04", [SEARCH,"paste=Northern","visible=Artist 2|Artist 10",ZERO,"absent=自动合并"];
-    toolbar_returns, "EA-506-01", ["hover=180,210","scroll=120","visible=画师名 / 别名 / UID","visible=文件夹修改日期"];
+    toolbar_returns, "EA-506-01", super::range_selection::long_list,
+        [SEARCH,"paste=Batch","label=用户名","visible=Batch 005","hover=200,450",
+         "scroll=-850","absent=Batch 005","absent=文件夹修改日期",
+         "scroll=1200","scroll=1200","visible=Batch 005","visible=文件夹修改日期",
+         RESET,"visible=画师名 / 别名 / UID","visible=文件夹修改日期"];
     issue_owner_reachable, "EA-507-03", [ISSUES,NORTH,"visible=待人工确认 1 位画师","label=缺失来源","visible=暂无到期提醒"];
     same_site_distinct_ids, "EA-508-01", [SEARCH,UID,NORTH,RESET,SEARCH,"paste=P/7333",NORTH,"absent=Artist 2"];
     multiple_sites_one_issue, "EA-508-03", [SEARCH,"paste=D/7301",NORTH,ISSUES,NORTH,"visible=待人工确认 1 位画师"];

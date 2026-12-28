@@ -40,7 +40,12 @@ fn switch(ea: &str, a: &str, b: &str, n: i64, action: &str) {
         "scroll" => steps.extend(["scroll=-100","scroll=100","visible=任务 #73 · 画师 #1"]),
         "wide" => steps.extend(["viewport=1500x960","visible=任务 #73 · 画师 #1"]),
         "compact" => steps.extend(["viewport=850x900","visible=任务 #73 · 画师 #1"]),
-        "refresh" => steps.extend(["idle","idle",&source_a]),
+        "refresh" => {
+            for _ in 0..2 {
+                steps.extend(["idle", "visible=任务 #73 · 画师 #1",
+                    "visible=状态 failed_retryable · 失败 1 次", &source_a, "absent=任务 #74 · 画师 #2"]);
+            }
+        }
         _ => unreachable!(),
     }
     steps.extend(["back","visible=查看任务 #73","label=查看任务 #74",
@@ -98,4 +103,30 @@ routes! {
     distinct_progress, "EA-303-05", "D", "P", 4, "scroll";
     changed_owner, "EA-304-04", "Y", "D", 4, "refresh";
     scroll_does_not_retarget, "EA-305-05", "P", "D", 5, "scroll";
+}
+
+#[test]
+fn second_task_closes_to_page_two_and_reopens_with_its_own_failures() {
+    let d = seeded("INSERT INTO artist(id,status) VALUES(2,'confirmed');
+        INSERT INTO artist_name(artist_id,name,kind) VALUES(2,'Second','current');");
+    let root = d.path();
+    start_observed_round(root);
+    inject(root, r#"INSERT INTO crawl_task
+        (id,round_id,artist_id,status,created_at,updated_at,fail_count,progress_json) VALUES
+        (73,25,1,'failed_retryable',1,13,3,'{"site":"Y"}'),
+        (82,25,2,'failed_retryable',1,14,5,'{"site":"P"}'),
+        (93,1,1,'done',1,15,0,'{"site":"D"}');
+        INSERT INTO crawl_task_event(task_id,ts,kind,detail_json) VALUES
+        (73,13,'native_http','{"result":"http_429"}'),
+        (82,14,'native_http','{"result":"http_503"}');"#);
+    let title = "visible=任务 #82 · 画师 #2";
+    let state = "visible=状态 failed_retryable · 失败 5 次";
+    let last = gui(root, &[
+        "next", BELL, "label=查看任务 #73", "visible=任务 #73 · 画师 #1", "back",
+        "label=查看任务 #82", title, state, "click=988,32",
+        "absent=任务 #82 · 画师 #2", "absent=目录任务", "visible=40 Posts - Page [",
+        "click=988,32", title, state, "absent=任务 #73 · 画师 #1", "visible=目录任务",
+    ]);
+    assert!(last.contains("page=2/4 count=40 first=41 ") && last.contains("panel=Some(Crawl)"),
+        "EA-278-04 {last}");
 }

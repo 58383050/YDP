@@ -1,0 +1,6 @@
+native/src/gallery.rs 19600
+native/src/interaction.rs 12014
+native/tests/contracts/catalog/snapshots.rs 7164
+native/tests/contracts/dpy.rs 8951
+native/tests/contracts/inventory/surface_boundaries.rs 8654
+native/tests/contracts/marker_events.rs 5381

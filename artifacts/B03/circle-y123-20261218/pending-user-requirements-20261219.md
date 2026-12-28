@@ -1223,3 +1223,71 @@
 - **已修正测试时序**　foreground_catalog.rs 在确认 Y 122 可见后、左移前加入一次 idle，回放时钟推进 4 秒。保留 run、rescan 两种场景及 Y 121 回显和末页断言。未改产品。[同步清单](../../refactor/pure-rust-parity/scope-b40.txt)已更新为 12,232 B。
 - **修复后静态检查**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b40-12-fix/check.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b40-12-fix/native-l0.txt) 289/289 OK，[仓库 L0](../../refactor/pure-rust-parity/astra-b40-12-fix/l0/validation.json) 3 条路径 PASS。
 - **待验证**　本轮未运行行为测试或全量测试，待 Group 按更新后的清单隔离复跑 B40。原 WARNING 保留。未验收、未提交、未发布。
+
+## 2026-12-28 B41 后续业务与 UI 契约迁移
+
+- **已完成**　B40 修正后 [Group 复跑](../../refactor/pure-rust-parity/group-rust-b40-report.md) 3,245/3,245，已提交 main b42d18a9。B41 [对照表](../../refactor/pure-rust-parity/astra-b41/review.csv)汇合 20 份原测试的 89 个声明位置，[17 个新契约](../../refactor/pure-rust-parity/astra-b41/contracts.csv)关联 30 个位置。未改产品。
+- **静态检查**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b41/check-final.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b41/native-l0.txt) 289/289 OK，10 个变动 Rust 文件最大 19,594 B。[仓库 L0](../../refactor/pure-rust-parity/astra-b41/l0-handoff/validation.json)通过，通用尺寸 checked=0，覆盖 15 条路径。
+- **进行中 / WARNING**　[迁移报告](../../refactor/pure-rust-parity/astra-test-migration-b41.md)区分显式拆分与自动署名、代理连接与节点治理、像素匹配与回链推页、完整库快照与偏好包回执。上述自动流程、增量后唤醒和实机性能仍未闭合。保留原速率及实机 WARNING。
+- **待验证**　Group 按[同步清单](../../refactor/pure-rust-parity/scope-b41.txt)隔离复跑，预计 3,262 项。Astra 未执行行为、全量或 release 测试。B41 未验收、未提交、未发布。
+
+## 2026-12-28 B42 · B32–B36 规则交接测试复核
+
+- **已完成静态复核**　[逐批报告及明细](../../refactor/pure-rust-parity/astra-test-migration-b42.md)列出 766 条原仅规则 EA。108 条关联本轮部分行为断言，635 条仍仅规则，另 23 条单列交接治理。保留原登记测试，静态净增 29 项。未改产品。
+- **静态检查**　[增量清单](../../refactor/pure-rust-parity/scope-b42.txt)列 18 个 Rust 文件，最大 17,341 B。[cargo check --tests](../../refactor/pure-rust-parity/astra-b42/check-final.txt)通过，[native-l0](../../refactor/pure-rust-parity/astra-b42/native-l0.txt) 296/296 OK。[仓库 L0](../../refactor/pure-rust-parity/astra-b42/l0/validation.json)单列。
+- **进行中 / WARNING**　独立成果页、通知及部分设置缺入口，正向契约预计报红。5 秒精确边界、悬停、滚动、缩批、调度及跨日实机仍待补证，保留原 WARNING。Group 按含 B41 的隔离副本复跑并分别归因。Astra 未运行行为、全量或 release 测试。未验收、未提交、未发布。
+
+## 2026-12-28 第 7 节 gallery 启动拥塞（seq 504、594、1098）
+
+- **已修改**　抓取池维持 8 个进程、后台最多 6 个，账号校验另设 2 个进程。目录按站点分别限制等待数，HTTP 和校验各自限额。校验排队上限 180 秒，取得进程后计 15 秒。同凭据版本、同出口及计量上下文合并探测，取消只影响对应调用。池忙及超时不改写登录状态或续期，401 仍判失效。
+- **L0 通过**　[本轮证据](../../diagnostics/gallery-pool-20261228/l0/validation.json)记录四个代码文件，尺寸、工作区和暂存区空白、读取方及平台扫描均通过。未改 Rust、生产库，未启停生产服务。
+- **待验证 / 未验收、未发布**　按用户要求仅执行 L0。新增账号并发、取消、瞬态及满载隔离契约未执行。后续获准后在隔离环境复现启动突发，核对排队时延、账号状态及失败率。未回填历史 unknown 或重置失败任务。
+
+## 2026-12-28 B42 修复 · ledger 24 项
+- **已整改，静态检查通过**　[逐项归因](../../refactor/pure-rust-parity/b42-fix/report.md)按 Group 原报告序号覆盖 24 项。[本轮原生范围](../../refactor/pure-rust-parity/scope-b42-fix.txt)共 44 项。补仪表盘成果、增量通知、任务分组、设置、拼音搜索、阅读锚点、标签展示和预览原图复用。校正任务入口、焦点、通知夹具和异步完成时点。
+- **实测**　[cargo check --tests](../../refactor/pure-rust-parity/b42-fix/check3.txt)通过，[native-l0](../../refactor/pure-rust-parity/b42-fix/native-l0.txt) 298/298，[仓库 L0](../../refactor/pure-rust-parity/b42-fix/l0/validation.json)通过。未启停生产服务，未操作生产库。
+- **WARNING / 未验收、未发布**　[原门禁](../../refactor/pure-rust-parity/group-rust-b42-report.md)仍为 FAIL。本轮依用户限制未复跑行为、全量或 release 测试。后续获准后隔离复核 24 例及受影响旧回放，保留通知计时、缩批、调度和跨日实机待证项。
+
+## 2026-12-28 B42-fix2 · 32 项回归
+- **已整改，静态检查通过**　[归因与证据](../../refactor/pure-rust-parity/b42-fix2/report.md)覆盖 desktop 1、catalog 27、DPY 与 marker_events 各 1、窄屏仪表盘 2。首张使用默认位置，保留其他阅读锚点，区分恢复页与 DPY 边界，窄屏回放显式切换抓取任务。未改 ledger 和 B43 并行测试。
+- **实测**　[6 项范围](../../refactor/pure-rust-parity/scope-b42-fix2.txt)的仓库 L0 通过，native-l0 298/298，cargo check --tests 通过。
+- **WARNING / 未验收、未发布**　[上轮门禁](../../refactor/pure-rust-parity/group-rust-b42-fix-report.md)仍为 FAIL。ledger 884/884 是上轮结果。本轮按授权未运行行为测试，待获准后隔离复验 32 项及 ledger。
+
+## 2026-12-28 B45 · B1–B31 审计 N 项
+- **已加固，编译通过**　[35 项逐项报告](../../refactor/pure-rust-parity/astra-test-migration-b45.md)与[7 个新增测试文件](../../refactor/pure-rust-parity/scope-b45.txt)。保留原测试及并行批次文件。
+- **实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b45/check-final.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b45/native-l0.txt) 306/306 OK，[仓库 L0](../../refactor/pure-rust-parity/astra-b45/l0/validation.json) 通过。
+- **WARNING / 未验收、未发布**　按授权未跑行为、全量或 release 测试。待获准后隔离复核 35 项，重点为 Windows 迟到查询、跨视口滚动、代理观察与同平台账号定位。无生产操作。
+
+## 2026-12-28 B44 · B37–B41 弱断言
+- **已完成加固**　[19 项 A 类及对应入口](../../refactor/pure-rust-parity/astra-test-migration-b44.md)覆盖 18 项原测试与 B38-24 配套用例。[14 项范围](../../refactor/pure-rust-parity/scope-b44.txt)避开 B42-fix2、B43 禁改文件。
+- **静态实测**　[cargo check --tests](../../refactor/pure-rust-parity/astra-b44/check.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b44/native-l0.txt) 306/306 OK。[仓库 L0](../../refactor/pure-rust-parity/astra-b44/l0/validation.json) 通过。
+- **WARNING / 未验收、未发布**　未执行行为、全量或 release 测试。待授权隔离复验 19 项，重点核对旧图取消或延迟回送、缺图对照与双布局重排。
+
+## 2026-12-28 B42-fix2 + B43 · Group Rust 隔离门禁
+- **FAIL（仅 2 个 parity 用例）**　[Group 事实报告](../../refactor/pure-rust-parity/group-rust-b43-report.md)与[证据目录](../../refactor/pure-rust-parity/group-rust-b43-20261228/)。固定隔离目录 `D:\tmp\r275-l2-runner`，仅同步 `scope-b42-fix2.txt`（6 项）与 `scope-b43.txt`（19 项）共 25 个哈希更新；完整清单 298/298 一致。
+- **通过项**　文件大小 PASS（295 个 `.rs` 全部 <= 20,000 B，最大 `native/tests/download.rs` 19,804 B）；`native-l0` 初检/终检均 298/298；`cargo build --release` exit 0（0 warning / 0 error）。
+- **失败项**　`cargo test --release` exit 101（首败即停 3,217 passed / 2 failed）；补充 `--no-fail-fast` 为 27 套件 **3,295 passed / 2 failed / total 3,297**，`tests\ledger.rs` 884/884 通过，其余 26 套件全过。失败：`contracts::artist_boundaries::toolbar_returns`（`意外显示 文件夹修改日期`）、`contracts::lookup::editing_the_search_box_invalidates_the_previous_post_result`（`没有可见控件 yid42`）。
+- **WARNING**　门禁期间主工作区有 13 个非本轮范围文件并发变化并新增 B45 未跟踪文件，未同步到 runner、不影响本轮快照；`target\` 缓存与生产库未变，3001 端口监听 0 -> 0。
+- **剩余事项**　修复上述 2 个 parity 失败用例后重新隔离复核；本轮未修改产品/测试源码、未运行任何 Node 测试、未验收、未提交、未发布。
+
+## 2026-12-28 B46 · B37–B41 弱断言 B 类
+- **已完成加固**。[46 项逐条对照](../../refactor/pure-rust-parity/astra-test-migration-b46.md)与[26 个测试路径](../../refactor/pure-rust-parity/scope-b46.txt)。仅修改测试和证据，保留并行工作。
+- **静态实测**。[cargo check --tests](../../refactor/pure-rust-parity/astra-b46/check-final.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b46/native-l0.txt) 308/308 OK。[仓库 L0](../../refactor/pure-rust-parity/astra-b46/l0/validation.json) 按本轮路径检查。
+- **WARNING / 未验收、未发布**。未运行行为、全量或 release 测试。待授权隔离复验 46 项，重点核对矩阵边界、纹理、解码诊断和冷却到期恢复。无生产操作。
+- **仓库 L0 通过**。覆盖 29 个路径，汇总更新后[最终复检记录](../../refactor/pure-rust-parity/astra-b46/l0-final/validation.json)另存。
+
+## 2026-12-28 B43-fix · 两项 parity 失败
+- **已修改**。[范围](../../refactor/pure-rust-parity/scope-b43-fix.txt)包含两处 Rust 改动。EA-506-01 在滚动区消耗输入前读取方向，再按列表实际位移决定工具栏显隐。B43 第 7 项回放 Ctrl+A 时同时传递 ctrl 和 command，使输入框全选后可替换查询。保留原断言。
+- **静态实测**。[cargo check --tests](../../refactor/pure-rust-parity/astra-b43-fix/check.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b43-fix/native-l0.txt) 308/308 OK。[仓库 L0 记录](../../refactor/pure-rust-parity/astra-b43-fix/l0/validation.json)。
+- **WARNING / 未验收、未发布**。按本轮限制未运行行为测试。待隔离复验 toolbar_returns 和 editing_the_search_box_invalidates_the_previous_post_result。
+- **仓库 L0 通过**。覆盖两处源码、范围清单与台账。[汇总后复检](../../refactor/pure-rust-parity/astra-b43-fix/l0-final/validation.json)。
+
+## 2026-12-28 B03 · 诊断 §8.2 大 WAL 与 JXL 启动准入（seq 80、773）
+- **已修改**。src/server/main.js 等待数据库引导完成再启动限时 JXL 探测，避免同步 WAL 恢复消耗探测时限。已判损坏直接进入恢复模式，保留桌面延迟核验和正常库缺解码器时拒绝启动的规则。
+- **静态实测**。[入口 L0](../wal-jxl-20261228/l0/validation.json) PASS，17,273 B。合并台账后的[复检记录](../wal-jxl-20261228/l0-final/validation.json)另存。
+- **WARNING / 未验收 / 未发布**。仅运行 L0，未操作生产库或服务。待隔离复验大 WAL 冷启动、损坏库恢复、解码器缺失及 §8.1 账号复验。同步开库耗时仍存在。
+
+## 2026-12-28 B46-fix · B45 N29（EA-274-06）
+- **已修改**。[合并门禁](../../refactor/pure-rust-parity/group-rust-b46-report.md) 唯一失败项为任务历史滚动。[本轮范围](../../refactor/pure-rust-parity/scope-b46-fix.txt)仅含测试。先确认端口监控可见，再以五次小步滚动检查其移出视口，避免在平滑滚动尚未完成时取样。保留任务状态、触底、回顶和通知快照断言。
+- **静态实测**。[cargo check --tests](../../refactor/pure-rust-parity/astra-b46-fix/check-gnu.txt) 通过，[native-l0](../../refactor/pure-rust-parity/astra-b46-fix/native-l0.txt) 308/308 OK。[仓库 L0 记录](../../refactor/pure-rust-parity/astra-b46-fix/l0/validation.json)。
+- **WARNING / 未验收 / 未发布**。本轮未运行行为测试，待获准后隔离复验 monitor::scrolling_an_overflowing_task_history_keeps_the_target_expanded。原合并门禁仍记 FAIL。

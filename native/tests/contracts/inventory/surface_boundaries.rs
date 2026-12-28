@@ -21,7 +21,7 @@ const OPEN: &str = "label=定位审核项";
 // are exposed. Check actual hit targets and page state after each resize.
 screens! {
     compact_row, "EA-457-01", "",
-    [COMPACT,PAGE,"click=272,32",LIST,"back","click=316,32",EMPTY,"back","click=360,32",SCAN], "panel=Some(Crawl)";
+    [COMPACT,PAGE,"click=272,32",LIST,"back","click=316,32",EMPTY,"back","click=360,32","label=抓取任务",SCAN], "panel=Some(Crawl)";
     independent_pager, "EA-457-02", "",
     [NARROW,PAGE,"click=162,25","select-all","paste=2","open",PAGE,"click=272,32",LIST,"back"], "page=2/4 count=40 first=41 ";
     last_hit, "EA-459-02", "",
@@ -35,31 +35,31 @@ screens! {
     stable_hover, "EA-462-02", "",
     [COMPACT,"click=404,32","hover=525,32","idle","click=492,32",BROWSE], "theme=dark ";
     leading_order, "EA-462-03", "",
-    [NARROW,"click=272,32",LIST,"back","click=316,32",EMPTY,"back","click=360,32",JOB], "panel=Some(Crawl)";
+    [NARROW,"click=272,32",LIST,"back","click=316,32",EMPTY,"back","click=360,32","label=抓取任务",JOB], "panel=Some(Crawl)";
     dashboard_dark, "EA-251", "",
-    ["theme","crawl",SCAN,"visible=抓取 / 继续","back",PAGE], "theme=dark ";
+    ["theme","crawl","label=抓取任务", SCAN,"visible=抓取 / 继续","back",PAGE], "theme=dark ";
     global_order, "EA-267-06", "",
-    ["click=900,32",LIST,"back","click=944,32",EMPTY,"back","click=988,32",SCAN,"back","click=1032,32","click=1076,32","click=1120,32",BROWSE,"back","click=1164,32","label=继续浏览"], "panel=None fullscreen=true";
+    ["click=900,32",LIST,"back","click=944,32",EMPTY,"back","click=988,32","label=抓取任务", SCAN,"back","click=1032,32","click=1076,32","click=1120,32",BROWSE,"back","click=1164,32","label=继续浏览"], "panel=None fullscreen=true";
     task_not_results, "EA-267-01", "",
-    ["crawl",JOB,SCAN,"absent=新增 PID","absent=本批次成果","absent=新增图片"], "panel=Some(Crawl)";
+    ["crawl","label=抓取任务", JOB,SCAN,"absent=新增 PID","absent=本批次成果","absent=新增图片"], "panel=Some(Crawl)";
     no_health_mixed, "EA-268-01", "",
-    ["crawl",JOB,"visible=抓取 / 继续","absent=封面缓存容量","absent=P AJAX 缓存","absent=调度器健康"], "panel=Some(Crawl)";
+    ["crawl","label=抓取任务", JOB,"visible=抓取 / 继续","absent=封面缓存容量","absent=P AJAX 缓存","absent=调度器健康"], "panel=Some(Crawl)";
     task_not_history_snapshot, "EA-268-02", "",
-    ["next","crawl",JOB,"absent=画师历史成果","absent=整批成果","back"], "page=2/4 count=40 first=41 ";
+    ["next","crawl","label=抓取任务", JOB,"absent=画师历史成果","absent=整批成果","back"], "page=2/4 count=40 first=41 ";
     tabs_not_global, "EA-271-01", "",
-    [PAGE,"absent=端口监控","absent=抓取任务","absent=抓取成果","absent=运行状态","click=988,32",JOB], "panel=Some(Crawl)";
+    [PAGE,"absent=端口监控","absent=抓取任务","absent=抓取成果","absent=运行状态","click=988,32","label=抓取任务", JOB], "panel=Some(Crawl)";
     inherited_theme, "EA-271-02", "",
-    ["theme","next","click=988,32",JOB,"back","theme","crawl",SCAN], "theme=light ";
+    ["theme","next","click=988,32","label=抓取任务", JOB,"back","theme","crawl","label=抓取任务", SCAN], "theme=light ";
     no_left_navigation, "EA-271-03", "",
-    ["hover=1,250","idle",NO_NAV,"crawl",SCAN,NO_NAV,"back","hover=1,180","idle",NO_NAV,PAGE], "panel=None";
+    ["hover=1,250","idle",NO_NAV,"crawl","label=抓取任务", SCAN,NO_NAV,"back","hover=1,180","idle",NO_NAV,PAGE], "panel=None";
     no_left_menu_after_return, "EA-272-04", "",
-    ["next","crawl",JOB,"back","downloads",EMPTY,"back","crawl",SCAN,NO_NAV,"back"], "page=2/4 count=40 first=41 ";
+    ["next","crawl","label=抓取任务", JOB,"back","downloads",EMPTY,"back","crawl","label=抓取任务", SCAN,NO_NAV,"back"], "page=2/4 count=40 first=41 ";
     reader_independence, "EA-274-02", "",
-    ["next","next","crawl",JOB,"hover=900,300","scroll=-100","back","open","visible=Y 81"], "detail=81 ";
+    ["next","next","crawl","label=抓取任务", JOB,"hover=900,300","scroll=-100","back","open","visible=Y 81"], "detail=81 ";
     artist_not_task_sidebar, "EA-278-05", "",
-    ["artists",LIST,"absent=目录任务","back","crawl",JOB,"absent=画师名 / 别名 / UID"], "panel=Some(Crawl)";
+    ["artists",LIST,"absent=目录任务","back","crawl","label=抓取任务", JOB,"absent=画师名 / 别名 / UID"], "panel=Some(Crawl)";
     separate_search, "EA-279-05", "",
-    ["next","crawl",JOB,"back","artists",LIST,"visible=画师名 / 别名 / UID",NO_NAV,"back"], "page=2/4 count=40 first=41 ";
+    ["next","crawl","label=抓取任务", JOB,"back","artists",LIST,"visible=画师名 / 别名 / UID",NO_NAV,"back"], "page=2/4 count=40 first=41 ";
     dark_preserves_selection, "EA-521-04", "",
     ["next","theme","artists","visible=已选 1","back","settings","visible=深色主题","back"], "page=2/4 count=40 first=41 ";
     settings_sixth, "EA-530-05", "",
@@ -109,7 +109,7 @@ screens! {
     read_only_post, "EA-7-03", "",
     ["open","label=Y 1","url=https://yande.re/post/show/1","visible=下载原图","absent=同步收藏"], "detail=1 ";
     no_pool_jobs, "EA-8-04", "",
-    ["crawl",SCAN,"absent=抓取热门","absent=抓取作品池","back","open","visible=Y 1"], "detail=1 ";
+    ["crawl","label=抓取任务", SCAN,"absent=抓取热门","absent=抓取作品池","back","open","visible=Y 1"], "detail=1 ";
     no_pool_browser, "EA-8-05", "",
     ["open","visible=1 / 40","absent=作品池","absent=热门","absent=pool","label=›","visible=Y 2"], "detail=2 ";
     no_invented_title, "EA-1039", "",

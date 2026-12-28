@@ -1,8 +1,46 @@
-//! S04 handoff. A rule check cannot establish that the native view implements it.
+//! S04 handoff. Only the explicit product probes below exercise native behavior.
 use super::inherited;
+mod b42_0;
+
+// Keep the original audit keys. These cases also exercise observable boundaries
+// of join events. The task drawer is not the results view.
+#[test]
+fn entity_not_task() {
+    inherited("EA-387-03", 404, "“每位一条”以同一次真实更新中新进入本批次成果画师集合的");
+    b42_0::same_owner();
+}
+
+#[test]
+fn separate_notices() {
+    inherited("EA-387-01", 404, "每位新增画师各一条独立提示");
+    b42_0::separate_owners();
+}
+
+#[test]
+fn excluded_source() {
+    inherited("EA-392-02", 409, "新增画师D只有P来源可信参与");
+    b42_0::pixiv_only();
+}
+
+#[test]
+fn preserve_records() {
+    inherited("EA-395-04", 412, "提示移除不删除真实本批次抓取参与记录、已取得的合法成果和画师分组");
+    b42_0::repeated_page();
+}
+
+#[test]
+fn joined_away() {
+    inherited("EA-412-02", 429, "例如用户在S04「抓取任务」内页时后台首次新增画师D");
+    b42_0::task_view_join();
+}
+
+#[test]
+fn no_match_total() {
+    inherited("EA-385-03", 402, "提示只涉及「抓取成果」内页后台新增真实画师的事实");
+    b42_0::failed_then_empty();
+}
 
 inherited_rules! {
-    no_match_total, "EA-385-03", 402, "提示只涉及「抓取成果」内页后台新增真实画师的事实";
     no_delivery_claim, "EA-385-05", 402, "不得将尚未验收的技术实现称为已交付";
 
     click_only, "EA-386-01", 403, "才将成果页画师列表滚动定位";
@@ -10,9 +48,7 @@ inherited_rules! {
     preserve_terms, "EA-386-03", 403, "点击提示不自动清空/修改画师文本搜索关键词";
     locate_scope, "EA-386-05", 403, "本题只决定“是否支持用户主动点击提示以定位新画师”";
 
-    separate_notices, "EA-387-01", 404, "每位新增画师各一条独立提示";
     linked_owner, "EA-387-02", 404, "点D的提示不应跳到E或F";
-    entity_not_task, "EA-387-03", 404, "“每位一条”以同一次真实更新中新进入本批次成果画师集合的";
     organization, "EA-387-05", 404, "本轮只决定多位真实新加入画师的提示组织方式为B逐人独立";
 
     independent_clock, "EA-388-02", 405, "依G404仍分别产生D/E/F三条提示";
@@ -34,7 +70,6 @@ inherited_rules! {
     success_only, "EA-391-06", 408, "保留原剩余生命期并允许再次点击";
 
     visible_at_join, "EA-392-01", 409, "当前生效的来源筛选与文本搜索条件";
-    excluded_source, "EA-392-02", 409, "新增画师D只有P来源可信参与";
     combined_filters, "EA-392-03", 409, "G395跨S04内页返回保留来源选择";
     preserve_batch, "EA-392-04", 409, "G355整批次可信总览不因提示可见性改变";
     individual_match, "EA-392-05", 409, "G408仅点击且成功定位后立即移除对应提示";
@@ -55,7 +90,6 @@ inherited_rules! {
     filter_removal, "EA-395-01", 412, "包括G407悬停暂停";
     change_source, "EA-395-02", 412, "用户将来源切换到仅P而D没有P成果";
     user_filter_only, "EA-395-03", 412, "本条仅基于【现有提示目标因后来主动改变来源或文本筛选而不可见";
-    preserve_records, "EA-395-04", 412, "提示移除不删除真实本批次抓取参与记录、已取得的合法成果和画师分组";
     locate_precedence, "EA-395-05", 412, "G403主动点击提示定位与G408点击并成功定位后立即仅移除本条保持有效";
 
     inline, "EA-396-01", 413, "不采用成果列表右上角覆盖内容";
@@ -139,7 +173,6 @@ inherited_rules! {
     away_scope, "EA-411-06", 428, "本轮没有决定【用户不在成果内页期间后台新加入的真实画师";
 
     no_replay, "EA-412-01", 429, "不为这段离页期间已经发生的新画师加入事件补发任何普通加入轻提示";
-    joined_away, "EA-412-02", 429, "例如用户在S04「抓取任务」内页时后台首次新增画师D";
     prior_vs_away, "EA-412-03", 429, "G428处理离开成果页之前【已经显示】的旧提示在切页瞬间清除";
     preserve_search, "EA-412-04", 429, "继续遵守G395—G399";
     other_pages_only, "EA-412-06", 429, "本轮仅定离开「抓取成果」且仍处于其他S";

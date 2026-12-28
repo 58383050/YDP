@@ -85,7 +85,7 @@ fn diagnostics_survive_drawer_dismissal_without_credentials() {
     for marker in ["fake-password","fake-cookie","fake-token"] {
         assert!(!before.to_string().contains(marker), "EA-826 {marker}");
     }
-    let last = gui(root, &["crawl","visible=完整重扫","absent=独立日志页面","absent=技术诊断","back"]);
+    let last = gui(root, &["crawl","label=抓取任务", "visible=完整重扫","absent=独立日志页面","absent=技术诊断","back"]);
     assert!(last.contains("panel=None"), "EA-1104 {last}");
     assert_eq!(json(root, &["review","diagnostics"]), before, "EA-1104");
 }

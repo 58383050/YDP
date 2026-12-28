@@ -161,6 +161,9 @@ fn unavailable_roots_cannot_turn_an_existing_library_into_an_empty_snapshot() {
 fn settings_offers_explicit_copy_and_restore_without_acting_on_a_draft() {
     let d = library();
     let root = d.path();
+    run(root, &["storage", "backup-full", "source"]);
+    run(root, &["storage", "restore-full", "source", "control"]);
+    assert_eq!(fs::read(root.join("control").join(PAIRS[0].1)).unwrap(), PAIRS[0].0.as_bytes());
     let last = gui(
         root,
         &[

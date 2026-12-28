@@ -96,6 +96,7 @@ fn verify(ea: &str, ids: &[&str], first: &str, view: &str) {
                 "next",
                 "crawl",
                 view,
+                "label=抓取任务",
                 "visible=目录任务",
                 "absent=全局抓取历史",
             ];

@@ -18,6 +18,8 @@ fn nested(op: &str) -> TempDir {
 fn a_saved_nested_exclusion_survives_global_disable_and_reactivation() {
     for (op, ids) in [("and", &[4, 7][..]), ("or", ALL)] {
         let d = nested(op);
+        inject(d.path(), "INSERT INTO work_version(work_id,source,source_pid,resolution,created_at)
+            VALUES(8,'Y','8','769x770',1)");
         edit(&d, &["visible=排除以下条件"], ids);
         let mut steps = vec!["viewport=1200x2400", "settings", "label=标签与分辨率筛选",
             SWITCH, "absent=排除以下条件", "label=应用筛选并返回首页"];
@@ -36,6 +38,12 @@ fn removing_the_nested_branch_preserves_its_sibling_then_clears_the_root() {
         edit(&d, &[REMOVE, "absent=排除以下条件"], &[3, 4, 6, 7]);
         edit(&d, &[REMOVE, "absent=移除此条件"], ALL);
         edit(&d, &["absent=移除此条件", "label=加宽高条件"], ALL);
+        frame(d.path(), &["viewport=1200x2400", "settings", "label=标签与分辨率筛选",
+            "label=≤", "label=应用筛选并返回首页"], &["page=0/0 count=0 first=0 "]);
+        frame(d.path(), &[], &["page=0/0 count=0 first=0 "]);
+        // Unknown dimensions pass. Only the one measured work should stay hidden.
+        inject(d.path(), "UPDATE work_version SET resolution=NULL WHERE work_id IN (3,4,6,7)");
+        edit(&d, &["visible=移除此条件"], &[3,4,6,7]);
         edit(&d, &["visible=移除此条件", REMOVE], ALL);
     }
 }

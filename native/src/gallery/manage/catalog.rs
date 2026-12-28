@@ -4,12 +4,60 @@ use super::*;
 // can issue a request, using the same eligibility and checkpoint rules as CLI.
 #[derive(Default)]
 pub(super) struct Form {
+    pub(super) tab: usize,
+    pub(super) group: Option<usize>,
     batch: String,
     accounts: String,
     route: String,
 }
 
 pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
+    let m = &mut g.management;
+    ui.horizontal_wrapped(|ui| {
+        for (i, label) in ["端口监控", "抓取任务", "抓取成果", "运行状态"].iter().enumerate() {
+            if ui.selectable_value(&mut m.catalog.tab, i, *label).changed() {
+                m.results.leave();
+                if i == 2 { m.next = None; }
+            }
+        }
+    });
+    ui.separator();
+    match m.catalog.tab {
+        0 => {
+            ui.strong("已启用端口");
+            if let Some(ports) = m.ports.as_array() {
+                if ports.is_empty() {
+                    ui.weak("暂无已启用端口");
+                }
+                for port in ports {
+                    ui.label(port.as_str().unwrap());
+                }
+            }
+        }
+        1 => tasks(g, ui),
+        2 => return m.results.show(ui),
+        _ => {
+            ui.strong("抓取进度");
+        }
+    }
+    let m = &g.management;
+    if let Some(rows) = m.crawl.as_array() {
+        if rows.is_empty() {
+            ui.weak("暂无抓取任务");
+        }
+        for row in rows {
+            ui.label(format!(
+                "{}   {}   {} 项   失败 {} 次",
+                row["site"].as_str().unwrap_or("-"),
+                row["state"].as_str().unwrap_or("-"),
+                row["tasks"],
+                row["failed"]
+            ));
+        }
+    }
+}
+
+fn tasks(g: &mut Gallery, ui: &mut egui::Ui) {
     let m = &mut g.management;
     if let Some(task) = m.target.task["task"].as_object() {
         ui.strong(format!(
@@ -22,6 +70,7 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
             task["state"].as_str().unwrap_or_default(),
             task["failures"]
         ));
+        results::groups(ui, &mut m.catalog.group, &m.target.task);
         if ui.button("收起详情").clicked() {
             m.target.task = Value::Null;
         }
@@ -45,7 +94,7 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
         );
     });
     let mut command = None;
-    let allowed = m.job.is_none()
+    let allowed = m.scan.is_none()
         && [&form.batch, &form.accounts, &form.route]
             .iter()
             .all(|s| !s.trim().is_empty());
@@ -53,7 +102,6 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
         for (label, op) in [("抓取 / 继续", "run"), ("完整重扫", "rescan")] {
             if ui.add_enabled(allowed, egui::Button::new(label)).clicked() {
                 let mut args = vec![
-                    "catalog".into(),
                     op.into(),
                     form.batch.trim().into(),
                     form.route.trim().into(),
@@ -65,21 +113,10 @@ pub(super) fn show(g: &mut Gallery, ui: &mut egui::Ui) {
         }
     });
     if let Some(args) = command {
-        m.run(&g.runtime, args)
+        let writer = g.runtime.writer.clone();
+        let foreground = g.runtime.busy.subscribe();
+        m.error.clear();
+        m.scan = Some(thread::spawn(move || r275_lab::crawl::run(&writer,&args,foreground)));
     }
     ui.separator();
-    if let Some(rows) = m.crawl.as_array() {
-        if rows.is_empty() {
-            ui.weak("暂无抓取任务");
-        }
-        for row in rows {
-            ui.label(format!(
-                "{}   {}   {} 项   失败 {} 次",
-                row["site"].as_str().unwrap_or("-"),
-                row["state"].as_str().unwrap_or("-"),
-                row["tasks"],
-                row["failed"]
-            ));
-        }
-    }
 }

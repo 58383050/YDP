@@ -7,6 +7,15 @@ type Admission = (String, i64, i64, Option<i64>, String);
 
 pub(super) fn records(root: &Path, batch: &str) -> Vec<Admission> {
     let db = Connection::open(root.join("sample.db")).unwrap();
+    let batch_id = format!("native/{batch}");
+    let (total, invalid): (i64, i64) = db.query_row(
+        "SELECT count(*), count(*) FILTER (WHERE
+            (SELECT count(*) FROM work_source s
+             WHERE s.work_id=w.work_id AND s.source=w.source) <> 1)
+         FROM crawl_work w JOIN crawl_round r ON r.id=w.round_id WHERE r.batch_id=?",
+        [&batch_id], |r| Ok((r.get(0)?, r.get(1)?))
+    ).unwrap();
+    assert_eq!(invalid, 0, "{batch}: missing or ambiguous source");
     let mut q = db
         .prepare(
             "SELECT w.source,w.artist_id,w.work_id,s.image_count,w.release_state
@@ -15,12 +24,14 @@ pub(super) fn records(root: &Path, batch: &str) -> Vec<Admission> {
          WHERE r.batch_id=? ORDER BY w.source,s.source_pid",
         )
         .unwrap();
-    q.query_map([format!("native/{batch}")], |r| {
+    let rows: Vec<Admission> = q.query_map([batch_id], |r| {
         Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
     })
     .unwrap()
     .collect::<rusqlite::Result<_>>()
-    .unwrap()
+    .unwrap();
+    assert_eq!(i64::try_from(rows.len()).unwrap(), total, "{batch}");
+    rows
 }
 
 fn check(ea: &str, pages: Option<i64>, extra: bool, same: bool, width: &str) {
@@ -249,4 +260,113 @@ admissions! {
     current_participation, "EA-SUP-04", Some(19), true, false, "viewport=850x900";
     preserved_history, "EA-SUP-14", Some(20), true, true, "viewport=1200x900";
     independent_pid_totals, "EA-317-03", Some(7), true, true, "viewport=1500x960";
+}
+
+// B41-13 / F099:148. Saturate both sites, then release only D.
+#[test]
+fn reselected_d_owner_finishes_while_all_y_slots_are_still_busy() {
+    let (d, _) = forty_artists();
+    let root = d.path();
+    inject(root, "INSERT INTO account(id,artist_id,platform,account_uid)
+        SELECT 200+id,id,'D','dan'||id FROM artist WHERE id BETWEEN 5 AND 10");
+    let listener = loopback::listen().unwrap();
+    let endpoint = route(&listener);
+    let args = ["crawl","rescan","history",&endpoint,"9","1","2","103","104","105",
+        "205","206","207","208","209","210"];
+    let batch = thread::scope(|s| {
+        let task = s.spawn(|| json(root, &args));
+        let mut y = Vec::new();
+        let mut dan = Vec::new();
+        let mut waiting = std::collections::BTreeSet::from([
+            "picked","second","guest3","guest4","dan5","dan6","dan7","dan8"
+        ]);
+        for _ in 0..8 {
+            let (line, socket) = accept(&listener);
+            let tag = line.split_once("tags=").unwrap().1.split_whitespace().next().unwrap();
+            assert!(waiting.remove(tag), "{line}");
+            assert_eq!(line.contains("/posts.json?"), tag.starts_with("dan"));
+            if line.contains("/posts.json?") {
+                assert!(!line.contains("tags=dan10 "), "{line}");
+                dan.push(socket);
+            } else {
+                assert!(line.contains("/post.json?"), "{line}");
+                y.push(socket);
+            }
+        }
+        assert_eq!((y.len(),dan.len()), (4,4));
+        let live = monitor(root);
+        let active = live["tasks"].as_array().unwrap().iter()
+            .filter(|t| t["status"] == "running").collect::<Vec<_>>();
+        assert_eq!(active.len(), 8);
+        for id in 1..=8 {
+            let site = if id <= 4 { "Y" } else { "D" };
+            assert!(active.iter().any(|t| t["site"]==site && t["artist"]==id));
+        }
+        inject(root, "UPDATE artist_selection SET artist_id=10 WHERE artist_id=1");
+        reply(dan.pop().unwrap(), "200 OK", "[]");
+        let (line, chosen) = accept(&listener);
+        assert!(line.contains("/posts.json?") && line.contains("tags=dan10 "), "{line}");
+        reply(chosen, "200 OK", "[]");
+        let deadline = Instant::now() + Duration::from_secs(5);
+        loop {
+            let state = monitor(root);
+            let rows = state["tasks"].as_array().unwrap();
+            if rows.iter().any(|t| t["artist"] == 10 && t["status"] == "done") {
+                assert_eq!(rows.iter().filter(|t| t["site"] == "Y" && t["status"] == "running").count(),4);
+                break;
+            }
+            assert!(Instant::now() < deadline, "{state}");
+            thread::sleep(Duration::from_millis(20));
+        }
+        for socket in y.into_iter().chain(dan) {
+            reply(socket, "200 OK", "[]");
+        }
+        task.join().unwrap()
+    });
+    let rows = batch["tasks"].as_array().unwrap();
+    assert_eq!(rows.len(),11);
+    assert_eq!(rows.iter().filter(|t| t["status"] == "done").count(),9);
+    assert!(rows.iter().all(|t| t["requests"] == u8::from(t["status"] == "done")));
+    for (site, ids) in [("Y", 1..=5), ("D", 5..=10)] {
+        for id in ids {
+            let row = rows.iter().find(|r| r["artist"]==id && r["site"]==site).unwrap();
+            let pending = (site,id)==("Y",5) || (site,id)==("D",9);
+            assert_eq!(row["status"], if pending { "queued" } else { "done" });
+        }
+    }
+}
+
+#[test]
+fn resumed_selection_finishes_each_artist_once() {
+    let d = library();
+    let root = d.path();
+    let listener = loopback::listen().unwrap();
+    let (first, started) = once(root, &listener, &["2","1","1"], "[]");
+    let (second, finished) = once(root, &listener, &["1","2"], "[]");
+    assert!(first.contains("tags=picked") && second.contains("tags=second"));
+    for batch in [&started, &finished] {
+        let tasks = batch["tasks"].as_array().unwrap();
+        assert_eq!(tasks.len(), 2);
+        assert_eq!((tasks[0]["artist"].as_i64(), tasks[1]["artist"].as_i64()), (Some(2), Some(1)));
+    }
+    assert_ne!(started["tasks"][0]["task"], started["tasks"][1]["task"]);
+    for (i, task) in finished["tasks"].as_array().unwrap().iter().enumerate() {
+        assert_eq!(task["task"].as_i64().unwrap(), started["tasks"][i]["task"].as_i64().unwrap());
+        assert_eq!(task["requests"], 1);
+        assert_eq!(task["round"], "settling");
+        assert_eq!(task["status"], "done");
+    }
+}
+
+#[test]
+fn rescan_with_old_and_new_posts_leaves_no_download_history() {
+    let d = library();
+    let root = d.path();
+    let listener = loopback::listen().unwrap();
+    let (first, _) = once(root, &listener, &["1"], r#"[{"id":1,"tags":"old"},{"id":202,"tags":"new"}]"#);
+    let (second, done) = once(root, &listener, &["1"], "[]");
+    assert!(first.contains("page=1&") && second.contains("page=2&"));
+    assert_eq!(done["tasks"][0]["status"], "done");
+    assert_eq!(json(root, &["download","panel"])["running"], json!([]));
+    assert_eq!(json(root, &["download","history"])["history"], json!([]));
 }

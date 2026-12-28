@@ -1,0 +1,258 @@
+{
+    "capturedAtUtc":  "2026-12-28T01:52:47.3576852Z",
+    "runnerNativeCount":  298,
+    "manifestCount":  298,
+    "missingCount":  0,
+    "missing":  [
+
+                ],
+    "extraCount":  0,
+    "extras":  [
+
+               ],
+    "hashDiffCount":  13,
+    "hashDiffs":  [
+                      {
+                          "path":  "native/src/gallery/replay.rs",
+                          "workspace":  "E6D9F9F252518F624958CA3DECC05D4E592613E1334E9E485AC2B7D88CF89366",
+                          "runner":  "4C10AF54255779BFCD0C2850587017FD257069991661799C1E4DCA909DCDEB87"
+                      },
+                      {
+                          "path":  "native/tests/contracts/album_sources.rs",
+                          "workspace":  "14921AF912CE1A83B4CB74A59CDFF4B1787A3B5378EA2F9CF8AF236C81D38CF5",
+                          "runner":  "6E423FF9E631A71615D31F66054FD3C9373E51EF6B3740CB9AB16CB90883CFCB"
+                      },
+                      {
+                          "path":  "native/tests/contracts/catalog.rs",
+                          "workspace":  "0635E55830491482D021C9F12CA70B0D8CC13948CA74CFF9265329A366E44188",
+                          "runner":  "5178A0E1E5526051EF5094185C81AE873928C78D234542722F504C265D9E74A4"
+                      },
+                      {
+                          "path":  "native/tests/contracts/catalog/proxy_routes.rs",
+                          "workspace":  "20A3095657CB587B09DFA859C8367292C5B8C58AE115195B5740A9DEA05537C3",
+                          "runner":  "CBF8CE8EA5C95F7BA982A1EFAE4548F7E492DEFB3E64B6866650551F144B36E2"
+                      },
+                      {
+                          "path":  "native/tests/contracts/catalog_restart.rs",
+                          "workspace":  "5B07251885EFC3E40F512E343FFB40E8F289658FBCFF47E7A8D30D645B9F9D5B",
+                          "runner":  "4F07EEC43482658B46C42D8208313922222FDBE4B3473C0DB6EED8DED544B18A"
+                      },
+                      {
+                          "path":  "native/tests/contracts/foreground_catalog.rs",
+                          "workspace":  "EAAFADAAECF8A27D515031AD73B106063CB3BCA0AF292A3CECD8745EAF581999",
+                          "runner":  "599AEC03DC624E9D48DC2F90C236387692DA9221C7793E5E544F79D8F93A252B"
+                      },
+                      {
+                          "path":  "native/tests/contracts/identity.rs",
+                          "workspace":  "C9CB52CC11863189CB6D282E0E3AF612D752BEB90E04F7880E04627382E55D2E",
+                          "runner":  "ECDCFC0DC03434CCBF0F815FBA0D620509F105549D4F13B2F4EE515D971AAD60"
+                      },
+                      {
+                          "path":  "native/tests/contracts/live_view.rs",
+                          "workspace":  "1D241C18C65C9823298ABE9E21980B03CB9D20B60E159ED6A163FFE981EA2B9B",
+                          "runner":  "E64863EA9AEEF09E6FAE9F379039720CFA56EE35F67104833DD00E9F79CCC08F"
+                      },
+                      {
+                          "path":  "native/tests/contracts/restored_reader.rs",
+                          "workspace":  "03F9B11393034529F631488A133903608BF29BB8C3FA2416D2AE24ED253DD3D7",
+                          "runner":  "9DCEC93076EF21B3011FA159060E83B1BC98E686621D03C031C1D7B40CABB59C"
+                      },
+                      {
+                          "path":  "native/tests/contracts/version_choice.rs",
+                          "workspace":  "0E131C046018DCD5629CFB0661EB871DE827E4C218065783128C2988F8F16B12",
+                          "runner":  "2D549FA4DF6F68EC6FF8CCA3A44DD21233CA3BBDEDB4B8F93537618A1EE79853"
+                      },
+                      {
+                          "path":  "native/tests/originals/mod.rs",
+                          "workspace":  "5A205D66A6EEE5CDF3E89D582C9ED6316849AEC5FAD3C2B690995D887B85B5B0",
+                          "runner":  "B8CC0BCF28AA3BD3C7C1B504E3B10C2538B2080F96217F04CBD3DF3AFB027404"
+                      },
+                      {
+                          "path":  "native/tests/pairs_round/history.rs",
+                          "workspace":  "C061F62151DC538D093D583FA81E41D74C79C84628AB32D20B3F87B067A18DBA",
+                          "runner":  "D8CD83F30546FA9A89B05D22BA944AF40CBF7E5C1CC9EBA2C8A047E90DB45453"
+                      },
+                      {
+                          "path":  "native/tests/reverse_search/resume.rs",
+                          "workspace":  "9AF31EF0632A8B89A424D6AE9A0F77FE5847F4C469DE351AA60AF84737E6797E",
+                          "runner":  "26D3E8A5ED9118CF5D819081FB141A34344A4EAB62B118EDD0CFF16D1C5F27B2"
+                      }
+                  ],
+    "declaredDiffCount":  0,
+    "declaredDiffs":  [
+
+                      ],
+    "runnerMatchesWorkspace":  false,
+    "scopeRecheckCount":  25,
+    "scopeRecheckBadCount":  0,
+    "scopeRecheckBad":  [
+
+                        ],
+    "targetBefore":  {
+                         "path":  "D:\\tmp\\r275-l2-runner\\target",
+                         "exists":  true,
+                         "files":  2115,
+                         "bytes":  634911180,
+                         "latestWriteTimeUtc":  "2026-12-27T11:02:15.4458649Z"
+                     },
+    "targetAfter":  {
+                        "path":  "D:\\tmp\\r275-l2-runner\\target",
+                        "exists":  true,
+                        "files":  2115,
+                        "bytes":  634911180,
+                        "latestWriteTimeUtc":  "2026-12-27T11:02:15.4458649Z"
+                    },
+    "targetRawEqual":  true,
+    "parityTargetBefore":  {
+                               "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                               "exists":  true,
+                               "files":  6468,
+                               "bytes":  3540162557,
+                               "latestWriteTimeUtc":  "2026-12-28T01:01:55.5803191Z"
+                           },
+    "parityTargetAfter":  {
+                              "path":  "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target",
+                              "exists":  true,
+                              "files":  6468,
+                              "bytes":  3540585469,
+                              "latestWriteTimeUtc":  "2026-12-28T01:38:08.6347221Z"
+                          },
+    "productionDbBefore":  {
+                               "exists":  true,
+                               "length":  8794329088,
+                               "lastWriteTimeUtc":  "2026-12-28T00:33:49.3215658Z"
+                           },
+    "productionDbAfter":  {
+                              "exists":  true,
+                              "length":  8794329088,
+                              "lastWriteTimeUtc":  "2026-12-28T00:33:49.3215658Z"
+                          },
+    "productionDbRawEqual":  true,
+    "nativeGitStatusEqual":  false,
+    "nativeGitStatusOnlyBefore":  [
+
+                                  ],
+    "nativeGitStatusOnlyAfter":  [
+                                     " M native/tests/contracts/catalog_restart.rs",
+                                     " M native/tests/contracts/live_view.rs",
+                                     " M native/tests/contracts/restored_reader.rs",
+                                     " M native/tests/contracts/version_choice.rs",
+                                     " M native/tests/originals/mod.rs",
+                                     " M native/tests/reverse_search/resume.rs",
+                                     "?? native/tests/b45.rs",
+                                     "?? native/tests/b45/",
+                                     "?? native/tests/contracts/identity/"
+                                 ],
+    "port3001Before":  [
+                           {
+
+                           }
+                       ],
+    "port3001After":  [
+
+                      ],
+    "runnerUnchangedSinceSync":  true,
+    "runnerChangedSinceSyncCount":  0,
+    "runnerChangedSinceSync":  [
+
+                               ],
+    "concurrentWorkspaceChangeCount":  13,
+    "concurrentWorkspaceChanges":  [
+                                       {
+                                           "path":  "native/src/gallery/replay.rs",
+                                           "workspaceSha256":  "E6D9F9F252518F624958CA3DECC05D4E592613E1334E9E485AC2B7D88CF89366",
+                                           "runnerSha256":  "4C10AF54255779BFCD0C2850587017FD257069991661799C1E4DCA909DCDEB87",
+                                           "workspaceLength":  15830,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:48:33.3182945Z"
+                                       },
+                                       {
+                                           "path":  "native/tests/contracts/album_sources.rs",
+                                           "workspaceSha256":  "14921AF912CE1A83B4CB74A59CDFF4B1787A3B5378EA2F9CF8AF236C81D38CF5",
+                                           "runnerSha256":  "6E423FF9E631A71615D31F66054FD3C9373E51EF6B3740CB9AB16CB90883CFCB",
+                                           "workspaceLength":  10595,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:48:33.3261378Z"
+                                       },
+                                       {
+                                           "path":  "native/tests/contracts/catalog.rs",
+                                           "workspaceSha256":  "0635E55830491482D021C9F12CA70B0D8CC13948CA74CFF9265329A366E44188",
+                                           "runnerSha256":  "5178A0E1E5526051EF5094185C81AE873928C78D234542722F504C265D9E74A4",
+                                           "workspaceLength":  18984,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:45:03.3693444Z"
+                                       },
+                                       {
+                                           "path":  "native/tests/contracts/catalog/proxy_routes.rs",
+                                           "workspaceSha256":  "20A3095657CB587B09DFA859C8367292C5B8C58AE115195B5740A9DEA05537C3",
+                                           "runnerSha256":  "CBF8CE8EA5C95F7BA982A1EFAE4548F7E492DEFB3E64B6866650551F144B36E2",
+                                           "workspaceLength":  9380,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:45:03.3743468Z"
+                                       },
+                                       {
+                                           "path":  "native/tests/contracts/catalog_restart.rs",
+                                           "workspaceSha256":  "5B07251885EFC3E40F512E343FFB40E8F289658FBCFF47E7A8D30D645B9F9D5B",
+                                           "runnerSha256":  "4F07EEC43482658B46C42D8208313922222FDBE4B3473C0DB6EED8DED544B18A",
+                                           "workspaceLength":  10772,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:42:59.3683452Z"
+                                       },
+                                       {
+                                           "path":  "native/tests/contracts/foreground_catalog.rs",
+                                           "workspaceSha256":  "EAAFADAAECF8A27D515031AD73B106063CB3BCA0AF292A3CECD8745EAF581999",
+                                           "runnerSha256":  "599AEC03DC624E9D48DC2F90C236387692DA9221C7793E5E544F79D8F93A252B",
+                                           "workspaceLength":  16982,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:47:37.4964027Z"
+                                       },
+                                       {
+                                           "path":  "native/tests/contracts/identity.rs",
+                                           "workspaceSha256":  "C9CB52CC11863189CB6D282E0E3AF612D752BEB90E04F7880E04627382E55D2E",
+                                           "runnerSha256":  "ECDCFC0DC03434CCBF0F815FBA0D620509F105549D4F13B2F4EE515D971AAD60",
+                                           "workspaceLength":  19650,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:45:03.3443409Z"
+                                       },
+                                       {
+                                           "path":  "native/tests/contracts/live_view.rs",
+                                           "workspaceSha256":  "1D241C18C65C9823298ABE9E21980B03CB9D20B60E159ED6A163FFE981EA2B9B",
+                                           "runnerSha256":  "E64863EA9AEEF09E6FAE9F379039720CFA56EE35F67104833DD00E9F79CCC08F",
+                                           "workspaceLength":  7035,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:47:37.5009269Z"
+                                       },
+                                       {
+                                           "path":  "native/tests/contracts/restored_reader.rs",
+                                           "workspaceSha256":  "03F9B11393034529F631488A133903608BF29BB8C3FA2416D2AE24ED253DD3D7",
+                                           "runnerSha256":  "9DCEC93076EF21B3011FA159060E83B1BC98E686621D03C031C1D7B40CABB59C",
+                                           "workspaceLength":  4585,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:48:33.3221378Z"
+                                       },
+                                       {
+                                           "path":  "native/tests/contracts/version_choice.rs",
+                                           "workspaceSha256":  "0E131C046018DCD5629CFB0661EB871DE827E4C218065783128C2988F8F16B12",
+                                           "runnerSha256":  "2D549FA4DF6F68EC6FF8CCA3A44DD21233CA3BBDEDB4B8F93537618A1EE79853",
+                                           "workspaceLength":  3303,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:42:59.3833474Z"
+                                       },
+                                       {
+                                           "path":  "native/tests/originals/mod.rs",
+                                           "workspaceSha256":  "5A205D66A6EEE5CDF3E89D582C9ED6316849AEC5FAD3C2B690995D887B85B5B0",
+                                           "runnerSha256":  "B8CC0BCF28AA3BD3C7C1B504E3B10C2538B2080F96217F04CBD3DF3AFB027404",
+                                           "workspaceLength":  9585,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:47:37.4824031Z"
+                                       },
+                                       {
+                                           "path":  "native/tests/pairs_round/history.rs",
+                                           "workspaceSha256":  "C061F62151DC538D093D583FA81E41D74C79C84628AB32D20B3F87B067A18DBA",
+                                           "runnerSha256":  "D8CD83F30546FA9A89B05D22BA944AF40CBF7E5C1CC9EBA2C8A047E90DB45453",
+                                           "workspaceLength":  8951,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:41:57.3607523Z"
+                                       },
+                                       {
+                                           "path":  "native/tests/reverse_search/resume.rs",
+                                           "workspaceSha256":  "9AF31EF0632A8B89A424D6AE9A0F77FE5847F4C469DE351AA60AF84737E6797E",
+                                           "runnerSha256":  "26D3E8A5ED9118CF5D819081FB141A34344A4EAB62B118EDD0CFF16D1C5F27B2",
+                                           "workspaceLength":  7689,
+                                           "workspaceLastWriteTimeUtc":  "2026-12-28T01:42:59.3884032Z"
+                                       }
+                                   ],
+    "port3001BeforeCount":  0,
+    "port3001AfterCount":  0,
+    "port3001Equal":  true,
+    "syncSnapshotCount":  298,
+    "currentRunnerCount":  298
+}

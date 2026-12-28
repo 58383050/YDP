@@ -51,9 +51,17 @@ fn all_eight_source_subsets_filter_before_priority_and_deduplication() {
             );
         }
         if mask == 0 {
-            frame(d.path(), &[], &["page=0/0 count=0 first=0 "]);
+            let empty = gui(d.path(), &["open", "absent=下载原图"]);
+            assert!(empty.contains("page=0/0 count=0 first=0 ") && !empty.contains(" detail="));
         } else {
             single(&d, post, size);
+            let link = match post {
+                "Y 5" => "url=https://yande.re/post/show/5",
+                "P 205" => "url=https://www.pixiv.net/artworks/205",
+                "D 305" => "url=https://danbooru.donmai.us/posts/305",
+                _ => unreachable!(),
+            };
+            frame(d.path(), &["open", &format!("label={post}"), link], &["detail=5 "]);
         }
     }
 }
@@ -61,27 +69,29 @@ fn all_eight_source_subsets_filter_before_priority_and_deduplication() {
 #[test]
 fn unknown_preferred_versions_resolve_independently_and_can_reclaim_the_card() {
     let d = candidates();
-    inject(
-        d.path(),
-        "UPDATE work_version SET resolution=NULL WHERE source IN ('Y','P') AND work_id=5;",
-    );
-    for (source, width, post) in [
-        ("Y", 1899, "P 205"),
-        ("P", 1899, "D 305"),
-        ("P", 1900, "P 205"),
-        ("Y", 1900, "Y 5"),
+    let y = ("Y 5", "https://yande.re/post/show/5");
+    let pixiv = ("P 205", "https://www.pixiv.net/artworks/205");
+    let dan = ("D 305", "https://danbooru.donmai.us/posts/305");
+    for (yw, pw, (post, url), size) in [
+        ("NULL", "NULL", y, None),
+        ("NULL", "'1900x900'", y, None),
+        ("'1899x900'", "NULL", pixiv, None),
+        ("'1899x900'", "'1899x900'", dan, Some("1903x900")),
+        ("'1899x900'", "'1900x900'", pixiv, Some("1900x900")),
+        ("'1900x900'", "'1900x900'", y, Some("1900x900")),
     ] {
-        inject(
-            d.path(),
-            &format!(
-                "UPDATE work_version SET resolution='{width}x900'
-            WHERE source='{source}' AND work_id=5;"
-            ),
-        );
-        frame(
-            d.path(),
-            &["open", &format!("visible={post}")],
-            &["count=1 first=5 ", "detail=5 "],
-        );
+        inject(d.path(), &format!("UPDATE work_version SET resolution=
+            CASE source WHEN 'Y' THEN {yw} ELSE {pw} END
+            WHERE work_id=5 AND source IN ('Y','P')"));
+        let mut actions = vec!["open".to_owned(), format!("label={post}"), format!("url={url}")];
+        if let Some(size) = size {
+            actions.push(format!("visible={size}"));
+        } else {
+            for known in ["1899x900", "1900x900", "1903x900"] {
+                actions.push(format!("absent={known}"));
+            }
+        }
+        frame(d.path(), &actions.iter().map(String::as_str).collect::<Vec<_>>(),
+            &["page=1/1 count=1 first=5 ", "detail=5 "]);
     }
 }

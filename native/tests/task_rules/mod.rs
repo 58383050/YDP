@@ -1,6 +1,8 @@
-//! Export contract only. The inherited check compares each complete clause and
-//! every prerequisite record against the original, including withdrawn branches.
+//! Keep provenance independent from the executable task scenarios in b42_1.
+//! A matching export alone cannot establish a desktop interaction.
 use super::inherited;
+
+mod b42_1;
 
 inherited_rules! {
     verified_completion, "EA-260-02", 274, "不能伪造完成时刻";

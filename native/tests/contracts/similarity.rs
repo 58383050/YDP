@@ -22,7 +22,18 @@ fn cold_badge_waits_for_every_older_active_round_in_either_completion_order() {
             inject(root, &format!("UPDATE similarity_round SET status='completed',
                 completed_at=400+{seq},completed_seq={seq} WHERE id={id}"));
         }
-        assert_eq!(status(root)["similarity"], "green");
+        let done = status(root);
+        assert_eq!(done["similarity"], "green");
+        assert!(done["cards"].as_array().unwrap().iter().all(|c| c["code"] != "A01"));
+        inject(root, "INSERT INTO artist(id,status) VALUES(2,'confirmed');
+            INSERT INTO artist_selection VALUES(2);
+            INSERT INTO similarity_round(id,artist_id,created_at) VALUES(5,2,600)");
+        let peer = status(root);
+        assert_eq!(peer["similarity"], "red");
+        let alert = peer["cards"].as_array().unwrap().iter().find(|c| c["code"]=="A01").unwrap();
+        assert_eq!(alert["items"].as_array().unwrap().len(), 1);
+        assert_eq!(alert["items"][0]["id"], 2);
+        assert_eq!(alert["items"][0]["state"], "running");
     }
 }
 const FAILED: &str = "INSERT INTO similarity_pair(artist_id,work_id,peer_work_id,pair_state,
@@ -331,5 +342,10 @@ fn transitive_cycles_exclude_self_and_cannot_cross_pages_or_artist_boundaries() 
         ("2", "5", json!([7])),
     ] {
         assert_eq!(json(root, &["matrix", "related", artist, work]), expected);
+    }
+    inject(root, "DELETE FROM similarity_pair WHERE artist_id=1 AND work_id=3 AND peer_work_id=5;");
+    assert_eq!(run(root, &["matrix","get","1","3","-","5","-"]).trim(), "missing");
+    for (start, expected) in [("3", json!([4,5])), ("5", json!([3,4])), ("6", json!([4]))] {
+        assert_eq!(json(root, &["matrix","related","1",start]), expected);
     }
 }

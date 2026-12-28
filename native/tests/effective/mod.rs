@@ -1,5 +1,9 @@
 //! Compare the public handoff and the effective acceptance export, clause by clause.
-//! This suite makes no claim about desktop behavior.
+//! Only cases that also drive the executable probe product behavior.
+#[path = "b42_3.rs"]
+mod fixtures;
+#[path = "b42_4.rs"]
+mod probes;
 use super::{delivery, read, source};
 use serde_json::Value;
 use std::{collections::HashMap, sync::LazyLock};

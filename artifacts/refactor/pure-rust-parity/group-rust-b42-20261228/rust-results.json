@@ -1,0 +1,512 @@
+{
+    "exitCode":  101,
+    "durationMs":  539201,
+    "suiteCount":  27,
+    "suiteNameCount":  27,
+    "passed":  3267,
+    "failed":  24,
+    "ignored":  0,
+    "measured":  0,
+    "filtered":  0,
+    "total":  3291,
+    "namedPassLines":  3267,
+    "namedFailLines":  24,
+    "namedIgnoredLines":  0,
+    "failedNames":  [
+                        "effective::gallery::missing_original_list_has_an_empty_selection_and_a_real_placeholder",
+                        "effective::gallery::completed_preview_and_formal_save_share_bytes_without_a_second_request",
+                        "effective::gallery::reader_reopens_near_last_work_without_reselecting_an_artist",
+                        "effective::rulings::lat_m04_04",
+                        "notice_rules::joined_away",
+                        "result_rules::paging::groups_expand_independently_and_fold_after_page_return",
+                        "result_rules::paging::last_page_disappears_when_only_twenty_owners_qualify",
+                        "result_rules::paging::restart_resets_the_result_page_and_does_not_add_nonparticipants",
+                        "retained_order",
+                        "surfaces::embedded_notices_have_no_extra_close_or_read_controls",
+                        "surfaces::empty_history_cannot_expand_or_borrow_another_artist",
+                        "surfaces::excluding_an_announced_owner_removes_the_notice_without_backfill",
+                        "surfaces::leaving_results_discards_a_previously_visible_notice",
+                        "surfaces::narrow_metrics_are_vertical_and_clicks_leave_the_selected_source_intact",
+                        "surfaces::offscreen_arrivals_stay_silent_after_filter_changes_and_view_switches",
+                        "surfaces::ordinary_chinese_name_matches_full_pinyin_and_initials_without_aliases",
+                        "surfaces::priority_editor_exposes_explicit_save_and_cancel_without_writing_on_open",
+                        "surfaces::reopening_starts_on_ports_without_global_tabs",
+                        "surfaces::returning_to_results_never_backfills_offscreen_arrivals",
+                        "surfaces::source_count_tracks_or_selection_and_last_removal_restores_all",
+                        "surfaces::search_intersects_sources_and_clear_preserves_the_selected_site",
+                        "surfaces::successful_notice_click_removes_only_the_addressed_owner",
+                        "surfaces::task_groups_are_exclusive_and_can_all_close",
+                        "surfaces::visible_arrival_expires_without_removing_the_artist"
+                    ],
+    "failureDetails":  [
+                           {
+                               "name":  "effective::gallery::missing_original_list_has_an_empty_selection_and_a_real_placeholder",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 无本地原图\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 无本地原图\""
+                                            ]
+                           },
+                           {
+                               "name":  "effective::gallery::completed_preview_and_formal_save_share_bytes_without_a_second_request",
+                               "location":  "tests\\effective\\gallery.rs:190:9",
+                               "error":  "assertion `left == right` failed |   left: 0 |  right: 1",
+                               "keyLines":  [
+                                                "assertion `left == right` failed",
+                                                "  left: 0",
+                                                " right: 1"
+                                            ]
+                           },
+                           {
+                               "name":  "effective::gallery::reader_reopens_near_last_work_without_reselecting_an_artist",
+                               "location":  "tests\\ledger\\reader.rs:11:9",
+                               "error":  "[\"geometry\"] expected page=3/4 count=40 first=81  in peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0",
+                               "keyLines":  [
+                                                "[\"geometry\"] expected page=3/4 count=40 first=81  in peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0"
+                                            ]
+                           },
+                           {
+                               "name":  "effective::rulings::lat_m04_04",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"意外显示 hidden_field\"",
+                               "keyLines":  [
+                                                "Error: \"意外显示 hidden_field\""
+                                            ]
+                           },
+                           {
+                               "name":  "notice_rules::joined_away",
+                               "location":  "tests\\notice_rules\\b42_0.rs:201:5",
+                               "error":  "assertion failed: before.as_array().unwrap().iter().any(|c| c[\"code\"] == \"A01\")",
+                               "keyLines":  [
+                                                "assertion failed: before.as_array().unwrap().iter().any(|c| c[\"code\"] == \"A01\")"
+                                            ]
+                           },
+                           {
+                               "name":  "result_rules::paging::groups_expand_independently_and_fold_after_page_return",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "result_rules::paging::last_page_disappears_when_only_twenty_owners_qualify",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "result_rules::paging::restart_resets_the_result_page_and_does_not_add_nonparticipants",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "retained_order",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 41\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 41\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::embedded_notices_have_no_extra_close_or_read_controls",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::empty_history_cannot_expand_or_borrow_another_artist",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 更早抓取历史 · 暂无记录\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 更早抓取历史 · 暂无记录\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::excluding_an_announced_owner_removes_the_notice_without_backfill",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::leaving_results_discards_a_previously_visible_notice",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::narrow_metrics_are_vertical_and_clicks_leave_the_selected_source_intact",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::offscreen_arrivals_stay_silent_after_filter_changes_and_view_switches",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::ordinary_chinese_name_matches_full_pinyin_and_initials_without_aliases",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 小明\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 小明\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::priority_editor_exposes_explicit_save_and_cancel_without_writing_on_open",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 来源优先级\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 来源优先级\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::reopening_starts_on_ports_without_global_tabs",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 端口监控\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 端口监控\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::returning_to_results_never_backfills_offscreen_arrivals",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::source_count_tracks_or_selection_and_last_removal_restores_all",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::search_intersects_sources_and_clear_preserves_the_selected_site",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::successful_notice_click_removes_only_the_addressed_owner",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::task_groups_are_exclusive_and_can_all_close",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 最近一轮抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 最近一轮抓取成果\""
+                                            ]
+                           },
+                           {
+                               "name":  "surfaces::visible_arrival_expires_without_removing_the_artist",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 抓取成果\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 抓取成果\""
+                                            ]
+                           }
+                       ],
+    "unmatchedPanicBlocks":  [
+
+                             ],
+    "suites":  [
+                   {
+                       "suite":  "unittests src\\lib.rs",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   },
+                   {
+                       "suite":  "unittests src\\bin\\native-l0.rs",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   },
+                   {
+                       "suite":  "unittests src\\main.rs",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   },
+                   {
+                       "suite":  "tests\\authorization.rs",
+                       "status":  "ok",
+                       "passed":  3,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.23
+                   },
+                   {
+                       "suite":  "tests\\combined.rs",
+                       "status":  "ok",
+                       "passed":  4,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.45
+                   },
+                   {
+                       "suite":  "tests\\crawl.rs",
+                       "status":  "ok",
+                       "passed":  10,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  4.58
+                   },
+                   {
+                       "suite":  "tests\\crawl_catalog.rs",
+                       "status":  "ok",
+                       "passed":  6,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  7.49
+                   },
+                   {
+                       "suite":  "tests\\desktop.rs",
+                       "status":  "ok",
+                       "passed":  6,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.05
+                   },
+                   {
+                       "suite":  "tests\\download.rs",
+                       "status":  "ok",
+                       "passed":  96,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  17.48
+                   },
+                   {
+                       "suite":  "tests\\gallery.rs",
+                       "status":  "ok",
+                       "passed":  15,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  4.44
+                   },
+                   {
+                       "suite":  "tests\\gate.rs",
+                       "status":  "ok",
+                       "passed":  1,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.12
+                   },
+                   {
+                       "suite":  "tests\\latency.rs",
+                       "status":  "ok",
+                       "passed":  1,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  19.71
+                   },
+                   {
+                       "suite":  "tests\\ledger.rs",
+                       "status":  "FAILED",
+                       "passed":  860,
+                       "failed":  24,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  16.39
+                   },
+                   {
+                       "suite":  "tests\\login.rs",
+                       "status":  "ok",
+                       "passed":  3,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.39
+                   },
+                   {
+                       "suite":  "tests\\matrix.rs",
+                       "status":  "ok",
+                       "passed":  9,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.97
+                   },
+                   {
+                       "suite":  "tests\\pairs_pixels.rs",
+                       "status":  "ok",
+                       "passed":  8,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.49
+                   },
+                   {
+                       "suite":  "tests\\pairs_round.rs",
+                       "status":  "ok",
+                       "passed":  18,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  5.67
+                   },
+                   {
+                       "suite":  "tests\\parity.rs",
+                       "status":  "ok",
+                       "passed":  2149,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  395.09
+                   },
+                   {
+                       "suite":  "tests\\projection.rs",
+                       "status":  "ok",
+                       "passed":  4,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.67
+                   },
+                   {
+                       "suite":  "tests\\review.rs",
+                       "status":  "ok",
+                       "passed":  6,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.82
+                   },
+                   {
+                       "suite":  "tests\\review_misc.rs",
+                       "status":  "ok",
+                       "passed":  34,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  20.64
+                   },
+                   {
+                       "suite":  "tests\\scale.rs",
+                       "status":  "ok",
+                       "passed":  1,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.67
+                   },
+                   {
+                       "suite":  "tests\\static_formats.rs",
+                       "status":  "ok",
+                       "passed":  2,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.5
+                   },
+                   {
+                       "suite":  "tests\\storage.rs",
+                       "status":  "ok",
+                       "passed":  13,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.7
+                   },
+                   {
+                       "suite":  "tests\\storage_full.rs",
+                       "status":  "ok",
+                       "passed":  5,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  4.24
+                   },
+                   {
+                       "suite":  "tests\\storage_package.rs",
+                       "status":  "ok",
+                       "passed":  13,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.88
+                   },
+                   {
+                       "suite":  "Doc-tests r275_lab",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   }
+               ]
+}

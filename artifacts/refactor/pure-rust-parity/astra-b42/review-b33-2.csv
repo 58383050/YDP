@@ -1,0 +1,5 @@
+﻿EA,Module,OriginalLedgerTest,Review,B42LedgerTest
+EA-328-04,B04,task_rules::no_inferred_transfer,仍仅规则,
+EA-329-01,B04,task_rules::local_collapse,仍仅规则,
+EA-329-03,B04,task_rules::exclude_latest,仍仅规则,
+EA-329-04,B04,task_rules::reset_history,仍仅规则,

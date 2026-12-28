@@ -1,0 +1,600 @@
+{
+    "exitCode":  101,
+    "durationMs":  763420,
+    "suiteCount":  27,
+    "suiteNameCount":  27,
+    "passed":  3259,
+    "failed":  32,
+    "ignored":  0,
+    "measured":  0,
+    "filtered":  0,
+    "total":  3291,
+    "namedPassLines":  3259,
+    "namedFailLines":  32,
+    "namedIgnoredLines":  0,
+    "failedNames":  [
+                        "headless_navigation_paints_real_textures_and_keeps_clusters_together",
+                        "contracts::catalog::snapshots::binding_history",
+                        "contracts::catalog::snapshots::changed_tag",
+                        "contracts::catalog::snapshots::checked_again",
+                        "contracts::catalog::snapshots::detailed_evidence",
+                        "contracts::catalog::snapshots::explicit_revisit",
+                        "contracts::catalog::snapshots::failed_not_zero",
+                        "contracts::catalog::snapshots::failure_association",
+                        "contracts::catalog::snapshots::first_scan",
+                        "contracts::catalog::snapshots::history_overlap",
+                        "contracts::catalog::snapshots::history_source",
+                        "contracts::catalog::snapshots::history_units",
+                        "contracts::catalog::snapshots::independent_lookup",
+                        "contracts::catalog::snapshots::independent_progress",
+                        "contracts::catalog::snapshots::last_event_vs_round",
+                        "contracts::catalog::snapshots::no_cancel",
+                        "contracts::catalog::snapshots::old_round_only",
+                        "contracts::catalog::snapshots::no_global_history",
+                        "contracts::catalog::snapshots::not_republished",
+                        "contracts::catalog::snapshots::old_work",
+                        "contracts::catalog::snapshots::older_pair",
+                        "contracts::catalog::snapshots::registered_guest",
+                        "contracts::catalog::snapshots::rescan_replay",
+                        "contracts::catalog::snapshots::retrying",
+                        "contracts::catalog::snapshots::round_receipts",
+                        "contracts::catalog::snapshots::separate_rounds",
+                        "contracts::catalog::snapshots::stages_separate",
+                        "contracts::catalog::snapshots::true_chronology",
+                        "contracts::dpy::scrolling_never_advances_the_marker",
+                        "contracts::inventory::surface_boundaries::compact_row",
+                        "contracts::inventory::surface_boundaries::leading_order",
+                        "contracts::marker_events::reading_multiple_details_does_not_submit_a_marker"
+                    ],
+    "failureDetails":  [
+                           {
+                               "name":  "headless_navigation_paints_real_textures_and_keeps_clusters_together",
+                               "location":  "tests\\desktop.rs:73:5",
+                               "error":  "assertion `left == right` failed |   left: [83, 81, 76, 105, 116, 101, 32, 102, 111, 114, 109, 97, 116, 32, 51, 0, 16, 0, 2, 2, 0, 64, 32, 32, 0, 0, 0, 2, 0, 0, 0, 167, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 46, 157, 152, 5, 0, 0, 0, 8, 15, 215, 0, 0, 0, 0, 149, 15, 251, 15,  ...[truncated, total=2146665 chars] |  right: [83, 81, 76, 105, 116, 101, 32, 102, 111, 114, 109, 97, 116, 32, 51, 0, 16, 0, 2, 2, 0, 64, 32, 32, 0, 0, 0, 2, 0, 0, 0, 167, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 46, 157, 152, 5, 0, 0, 0, 8, 15, 215, 0, 0, 0, 0, 149, 15, 251, 15,  ...[truncated, total=2146725 chars]",
+                               "keyLines":  [
+                                                "assertion `left == right` failed",
+                                                "  left: [83, 81, 76, 105, 116, 101, 32, 102, 111, 114, 109, 97, 116, 32, 51, 0, 16, 0, 2, 2, 0, 64, 32, 32, 0, 0, 0, 2, 0, 0, 0, 167, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 46, 157, 152, 5, 0, 0, 0, 8, 15, 215, 0, 0, 0, 0, 149, 15, 251, 15,  ...[truncated, total=2146665 chars]",
+                                                " right: [83, 81, 76, 105, 116, 101, 32, 102, 111, 114, 109, 97, 116, 32, 51, 0, 16, 0, 2, 2, 0, 64, 32, 32, 0, 0, 0, 2, 0, 0, 0, 167, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 46, 157, 152, 5, 0, 0, 0, 8, 15, 215, 0, 0, 0, 0, 149, 15, 251, 15,  ...[truncated, total=2146725 chars]"
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::binding_history",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::changed_tag",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::checked_again",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::detailed_evidence",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::explicit_revisit",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::failed_not_zero",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::failure_association",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::first_scan",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::history_overlap",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::history_source",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::history_units",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::independent_lookup",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::independent_progress",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::last_event_vs_round",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::no_cancel",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::old_round_only",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::no_global_history",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::not_republished",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::old_work",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::older_pair",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::registered_guest",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::rescan_replay",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::retrying",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::round_receipts",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::separate_rounds",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::stages_separate",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::catalog::snapshots::true_chronology",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 1\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 1\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::dpy::scrolling_never_advances_the_marker",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 Y 6\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 Y 6\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::inventory::surface_boundaries::compact_row",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 完整重扫\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 完整重扫\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::inventory::surface_boundaries::leading_order",
+                               "location":  "tests\\desktop_fixture\\mod.rs:12:5",
+                               "error":  "Error: \"没有可见控件 目录任务\"",
+                               "keyLines":  [
+                                                "Error: \"没有可见控件 目录任务\""
+                                            ]
+                           },
+                           {
+                               "name":  "contracts::marker_events::reading_multiple_details_does_not_submit_a_marker",
+                               "location":  "tests\\contracts\\mod.rs:142:9",
+                               "error":  "[] expected \"first=6 \" in peak=5898240 uploads=40 offset=0 page=2/4 count=40 first=46 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0",
+                               "keyLines":  [
+                                                "[] expected \"first=6 \" in peak=5898240 uploads=40 offset=0 page=2/4 count=40 first=46 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0"
+                                            ]
+                           }
+                       ],
+    "unmatchedPanicBlocks":  [
+
+                             ],
+    "suites":  [
+                   {
+                       "suite":  "unittests src\\lib.rs",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   },
+                   {
+                       "suite":  "unittests src\\bin\\native-l0.rs",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   },
+                   {
+                       "suite":  "unittests src\\main.rs",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   },
+                   {
+                       "suite":  "tests\\authorization.rs",
+                       "status":  "ok",
+                       "passed":  3,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.28
+                   },
+                   {
+                       "suite":  "tests\\combined.rs",
+                       "status":  "ok",
+                       "passed":  4,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.77
+                   },
+                   {
+                       "suite":  "tests\\crawl.rs",
+                       "status":  "ok",
+                       "passed":  10,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  5.5
+                   },
+                   {
+                       "suite":  "tests\\crawl_catalog.rs",
+                       "status":  "ok",
+                       "passed":  6,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  8.54
+                   },
+                   {
+                       "suite":  "tests\\desktop.rs",
+                       "status":  "FAILED",
+                       "passed":  5,
+                       "failed":  1,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.09
+                   },
+                   {
+                       "suite":  "tests\\download.rs",
+                       "status":  "ok",
+                       "passed":  96,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  24.23
+                   },
+                   {
+                       "suite":  "tests\\gallery.rs",
+                       "status":  "ok",
+                       "passed":  15,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  5.3
+                   },
+                   {
+                       "suite":  "tests\\gate.rs",
+                       "status":  "ok",
+                       "passed":  1,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.15
+                   },
+                   {
+                       "suite":  "tests\\latency.rs",
+                       "status":  "ok",
+                       "passed":  1,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  24.97
+                   },
+                   {
+                       "suite":  "tests\\ledger.rs",
+                       "status":  "ok",
+                       "passed":  884,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  23.44
+                   },
+                   {
+                       "suite":  "tests\\login.rs",
+                       "status":  "ok",
+                       "passed":  3,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  4.24
+                   },
+                   {
+                       "suite":  "tests\\matrix.rs",
+                       "status":  "ok",
+                       "passed":  9,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.19
+                   },
+                   {
+                       "suite":  "tests\\pairs_pixels.rs",
+                       "status":  "ok",
+                       "passed":  8,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.71
+                   },
+                   {
+                       "suite":  "tests\\pairs_round.rs",
+                       "status":  "ok",
+                       "passed":  18,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  7.01
+                   },
+                   {
+                       "suite":  "tests\\parity.rs",
+                       "status":  "FAILED",
+                       "passed":  2118,
+                       "failed":  31,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  581.83
+                   },
+                   {
+                       "suite":  "tests\\projection.rs",
+                       "status":  "ok",
+                       "passed":  4,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.12
+                   },
+                   {
+                       "suite":  "tests\\review.rs",
+                       "status":  "ok",
+                       "passed":  6,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.7
+                   },
+                   {
+                       "suite":  "tests\\review_misc.rs",
+                       "status":  "ok",
+                       "passed":  34,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  21.1
+                   },
+                   {
+                       "suite":  "tests\\scale.rs",
+                       "status":  "ok",
+                       "passed":  1,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.43
+                   },
+                   {
+                       "suite":  "tests\\static_formats.rs",
+                       "status":  "ok",
+                       "passed":  2,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.76
+                   },
+                   {
+                       "suite":  "tests\\storage.rs",
+                       "status":  "ok",
+                       "passed":  13,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.21
+                   },
+                   {
+                       "suite":  "tests\\storage_full.rs",
+                       "status":  "ok",
+                       "passed":  5,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  5.62
+                   },
+                   {
+                       "suite":  "tests\\storage_package.rs",
+                       "status":  "ok",
+                       "passed":  13,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  4.78
+                   },
+                   {
+                       "suite":  "Doc-tests r275_lab",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   }
+               ],
+    "diagnostics":  {
+                        "warningCount":  0,
+                        "errorCount":  3,
+                        "panicCount":  0,
+                        "warnings":  [
+
+                                     ],
+                        "errors":  [
+                                       "error: test failed, to rerun pass `--test desktop`",
+                                       "error: test failed, to rerun pass `--test parity`",
+                                       "error: 2 targets failed:"
+                                   ],
+                        "panics":  [
+
+                                   ]
+                    }
+}

@@ -162,3 +162,52 @@ fn ordinary_refresh_follows_the_visible_work_across_a_full_page_boundary() {
         Some(0.),
     );
 }
+
+// B38-24 / 650,651,664,746. Sample the intermediate frames as well as the return.
+#[test]
+fn second_page_scroll_and_reflow_are_observable_in_each_layout() {
+    let mut wide = Vec::new();
+    for mode in ["masonry", "justified"] {
+        let d = sample();
+        if mode == "justified" {
+            frame(d.path(), &["layout"], &["layout=justified "]);
+        }
+        let log = run(d.path(), &[
+            "headless", "viewport=1200x440", "next", "geometry",
+            "hover=500,300", "scroll=-350", "geometry",
+            "viewport=900x440", "idle", "geometry",
+            "viewport=1200x440", "hover=500,300", "scroll=1200", "idle", "geometry",
+        ]);
+        let mut frames = Vec::new();
+        let mut section = String::new();
+        for line in log.lines() {
+            if line.starts_with("peak=") {
+                section.clear();
+            }
+            section.push_str(line);
+            section.push('\n');
+            if line.starts_with("card=80 ") {
+                let (last, cards) = layout::read_geometry(&section);
+                assert!(last.contains("page=2/4 count=40 first=41 painted=true"), "{last}");
+                assert!(last.contains(&format!("layout={mode} ")), "{last}");
+                assert_eq!(cards.iter().map(|c| c.id).collect::<Vec<_>>(), (41..=80).collect::<Vec<_>>());
+                let rects = section.lines().filter(|l| l.starts_with("card="))
+                    .map(str::to_owned).collect::<Vec<_>>();
+                frames.push((offset(&last), rects));
+            }
+        }
+        let [start, scroll, narrow, back] = frames.as_slice() else { panic!("{log}") };
+        assert!(start.0.abs() < 0.1 && scroll.0 > 0. && back.0.abs() < 0.1);
+        assert_eq!(scroll.1, start.1);
+        assert_ne!(narrow.1, start.1);
+        for row in &narrow.1 {
+            let mut fields = row.split_whitespace().skip(1);
+            let left = fields.next().unwrap().parse::<f32>().unwrap();
+            let width = fields.nth(1).unwrap().parse::<f32>().unwrap();
+            assert!(left + width <= 900.1, "{row}");
+        }
+        assert_eq!(back.1, start.1);
+        wide.push(start.1.clone());
+    }
+    assert_ne!(wide[0], wide[1]);
+}

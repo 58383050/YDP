@@ -1,0 +1,61 @@
+{
+    "test":  {
+                 "warningCount":  0,
+                 "errorCount":  23,
+                 "panicCount":  24,
+                 "warnings":  [
+
+                              ],
+                 "errors":  [
+                                "Error: \"没有可见控件 无本地原图\"",
+                                "Error: \"意外显示 hidden_field\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "Error: \"没有可见控件 Y 41\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "Error: \"没有可见控件 更早抓取历史 · 暂无记录\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "Error: \"没有可见控件 小明\"",
+                                "Error: \"没有可见控件 来源优先级\"",
+                                "Error: \"没有可见控件 端口监控\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "Error: \"没有可见控件 最近一轮抓取成果\"",
+                                "Error: \"没有可见控件 抓取成果\"",
+                                "error: test failed, to rerun pass `--test ledger`",
+                                "error: 1 target failed:"
+                            ],
+                 "panics":  [
+                                "thread \u0027effective::gallery::missing_original_list_has_an_empty_selection_and_a_real_placeholder\u0027 (41464) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027effective::gallery::completed_preview_and_formal_save_share_bytes_without_a_second_request\u0027 (11868) panicked at tests\\effective\\gallery.rs:190:9:",
+                                "thread \u0027effective::gallery::reader_reopens_near_last_work_without_reselecting_an_artist\u0027 (41960) panicked at tests\\ledger\\reader.rs:11:9:",
+                                "thread \u0027effective::rulings::lat_m04_04\u0027 (49172) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027notice_rules::joined_away\u0027 (42380) panicked at tests\\notice_rules\\b42_0.rs:201:5:",
+                                "thread \u0027result_rules::paging::groups_expand_independently_and_fold_after_page_return\u0027 (43384) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027result_rules::paging::last_page_disappears_when_only_twenty_owners_qualify\u0027 (48512) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027result_rules::paging::restart_resets_the_result_page_and_does_not_add_nonparticipants\u0027 (22048) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027retained_order\u0027 (53040) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::embedded_notices_have_no_extra_close_or_read_controls\u0027 (38032) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::empty_history_cannot_expand_or_borrow_another_artist\u0027 (5608) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::excluding_an_announced_owner_removes_the_notice_without_backfill\u0027 (52284) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::leaving_results_discards_a_previously_visible_notice\u0027 (19288) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::narrow_metrics_are_vertical_and_clicks_leave_the_selected_source_intact\u0027 (49632) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::offscreen_arrivals_stay_silent_after_filter_changes_and_view_switches\u0027 (20672) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::ordinary_chinese_name_matches_full_pinyin_and_initials_without_aliases\u0027 (12184) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::priority_editor_exposes_explicit_save_and_cancel_without_writing_on_open\u0027 (52384) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::reopening_starts_on_ports_without_global_tabs\u0027 (49664) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::returning_to_results_never_backfills_offscreen_arrivals\u0027 (52704) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::source_count_tracks_or_selection_and_last_removal_restores_all\u0027 (40480) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::search_intersects_sources_and_clear_preserves_the_selected_site\u0027 (5024) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::successful_notice_click_removes_only_the_addressed_owner\u0027 (28852) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::task_groups_are_exclusive_and_can_all_close\u0027 (27356) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                "thread \u0027surfaces::visible_arrival_expires_without_removing_the_artist\u0027 (37172) panicked at tests\\desktop_fixture\\mod.rs:12:5:"
+                            ]
+             }
+}

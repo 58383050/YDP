@@ -75,11 +75,16 @@ fn repeated_sources_and_an_ordinary_first_release_do_not_inflate_the_badge_or_su
         (1,'D',10,1,2,'released',1,120),(1,'P',11,1,2,'partial_released',1,121),
         (1,'D',12,1,2,'released',1,122);",
     );
-    frame(
-        d.path(),
-        &["artists", "visible=Y +2", "absent=D +1", "absent=P +1"],
-        &["artist=Studio 01 "],
-    );
+    // Five initial-site records, including repeated works and an ordinary debut.
+    let mut probes = vec!["artists".to_owned()];
+    for source in ["Y", "P", "D", "新站"] {
+        for count in 0..=5 {
+            let check = if (source, count) == ("Y", 2) { "unique" } else { "absent" };
+            probes.push(format!("{check}={source} +{count}"));
+        }
+    }
+    frame(d.path(), &probes.iter().map(String::as_str).collect::<Vec<_>>(),
+        &["artist=Studio 01 "]);
     page(
         &d,
         &["next", "visible=新站（Y）刚入流 2 张作品", ENTER],

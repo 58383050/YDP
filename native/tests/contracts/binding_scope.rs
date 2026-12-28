@@ -165,6 +165,7 @@ fn late_1046_rejected_candidate_cannot_start_a_catalog_or_remove_the_reminder() 
     );
     let root = d.path();
     let before = json(root, &["review", "reminders", "1"])["items"].take();
+    assert_eq!(before.as_array().unwrap().iter().filter(|r| r["platform"] == "P").count(), 1);
     let row = json(root, &["review", "binding", "51", "reject"]);
     assert_eq!(row["status"], "denied");
     assert!(row["accountId"].is_null());

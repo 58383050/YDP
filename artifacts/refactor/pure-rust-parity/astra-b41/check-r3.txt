@@ -1,0 +1,14 @@
+﻿    Checking r275-lab v0.1.0 (D:\program files\tools\codeg-YDP\native)
+error: cannot find macro `json` in this scope
+   --> tests\contracts\album_sources.rs:193:20
+    |
+193 |         let rule = json!({"enabled":true,"root":{"kind":"cmp","axis":"width",
+    |                    ^^^^
+    |
+note: `json` is imported here, but it is a function, not a macro
+   --> tests\contracts\album_sources.rs:4:5
+    |
+  4 | use super::*;
+    |     ^^^^^^^^
+System.Management.Automation.RemoteException
+error: could not compile `r275-lab` (test "parity") due to 1 previous error

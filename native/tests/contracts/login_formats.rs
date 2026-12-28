@@ -75,6 +75,14 @@ fn same_port_account_switch_and_return_preserve_the_other_uid() -> Result<()> {
         );
         assert!(!reopened.matches(&a.binding(), first.as_bytes())?, "{site}");
     }
+    let reopened = store(d.path());
+    for &(site, _) in FORMATS {
+        for (uid, value, wrong) in [(47, "rotated", "second"), (48, "second", "rotated")] {
+            let key = target(site, uid, Some(7911)).binding();
+            assert!(reopened.matches(&key, format!("{site}-{value}").as_bytes())?);
+            assert!(!reopened.matches(&key, format!("{site}-{wrong}").as_bytes())?);
+        }
+    }
     Ok(())
 }
 

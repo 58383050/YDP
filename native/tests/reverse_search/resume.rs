@@ -9,6 +9,23 @@ fn retry_changes_the_notice_kind_without_losing_or_duplicating_its_target() {
     let (root, input) = sample();
     let dir = root.path();
     let initial = scan(dir, &input);
+    let other = dir.join("other");
+    fs::create_dir(&other).unwrap();
+    picture(&other.join("b.png"), 48);
+    let control = scan(dir, &other);
+    let target = |batch: &Value, file: &str| {
+        let id = batch["id"].as_i64().unwrap();
+        let items = batch["items"].as_array().unwrap();
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["rel"], file);
+        let image = items[0]["id"].as_i64().unwrap();
+        assert!(id > 0 && image > 0);
+        (id, image)
+    };
+    let (batch, image) = target(&initial, "a.png");
+    let (other_batch, other_image) = target(&control, "b.png");
+    assert_ne!(batch, other_batch);
+    assert_ne!(image, other_image);
     let original = fs::read(input.join("a.png")).unwrap();
     let check = |code: &str, status: &str| {
         let feed = run(dir, &["feed"]);
@@ -17,10 +34,13 @@ fn retry_changes_the_notice_kind_without_losing_or_duplicating_its_target() {
         assert_eq!(cards[0]["code"], code);
         let rows = cards[0]["items"].as_array().unwrap();
         assert_eq!(rows.len(), 1);
-        assert_eq!(rows[0]["id"], initial["items"][0]["id"]);
-        assert_eq!(rows[0]["batchId"], initial["id"]);
+        assert_eq!(rows[0]["id"], image);
+        assert_eq!(rows[0]["batchId"], batch);
         assert_eq!(rows[0]["state"], status);
-        assert_eq!(run(dir, &["batch","1"])["items"][0]["status"], status);
+        let current = run(dir, &["batch", &batch.to_string()]);
+        assert_eq!(target(&current, "a.png"), (batch, image));
+        assert_eq!(current["items"][0]["status"], status);
+        assert_eq!(run(dir, &["batch", &other_batch.to_string()]), control);
     };
     let fail = (503, json!({}));
     advance(dir, vec![fail.clone(), empty(), empty()]);
@@ -55,7 +75,21 @@ fn undecided_results_survive_reopen_without_another_upload_until_explicit_resolu
             vec![candidates(json!([similar])), empty(), empty()]
         };
         let (batch, log) = advance(dir, replies);
-        assert_eq!(log.len(), if verdict == "conflict" { 5 } else { 3 });
+        let mut expected = vec![("/yande".to_owned(), bytes.clone())];
+        if verdict == "conflict" {
+            let attempt = &batch["items"][0]["evidence"]["attempts"][0];
+            assert_eq!(attempt["verdict"], "conflict");
+            assert_eq!(attempt["candidates"].as_array().unwrap().len(), 2);
+            for (i, pid) in [22, 33].into_iter().enumerate() {
+                let hit = &attempt["candidates"][i];
+                assert_eq!(hit["artist"]["id"], (i + 1).to_string());
+                assert_eq!(hit["originalUrl"], format!("https://www.pixiv.net/artworks/{pid}"));
+                assert_eq!(hit["authorChecked"], true);
+                expected.push((format!("/ajax/illust/{pid}"), vec![]));
+            }
+        }
+        expected.extend(SITES[1..].iter().map(|s| (s.to_string(), bytes.clone())));
+        assert_eq!(log, expected);
         assert_eq!(batch["items"][0]["status"], verdict);
         assert_eq!(batch["groups"], json!([]));
         assert_eq!(run(dir, &["close","1"])["remaining"], 1);
@@ -67,6 +101,9 @@ fn undecided_results_survive_reopen_without_another_upload_until_explicit_resolu
         assert!(!cli(dir, &["artist","1","1"]).status.success());
         assert_eq!(run(dir, &["resolve","1","1"])["resolved"], true);
         assert!(!cli(dir, &["resolve","1","1"]).status.success());
+        assert!(!cli(dir, &["batch","1"]).status.success());
+        assert_eq!(run(dir, &["batches"])["items"], json!([]));
+        assert_eq!(run(dir, &["feed"])["cards"], json!([]));
         assert_eq!(fs::read(&file).unwrap(), bytes);
         assert!(!input.join("not found/a.png").exists());
     }
@@ -95,6 +132,9 @@ fn every_nonempty_failure_subset_retries_only_missing_evidence_before_moving() {
             requests.iter().map(|r| r.0.as_str()).collect::<Vec<_>>(),
             SITES
         );
+        assert!(requests.iter().all(|(_, body)| body == &data));
+        let dest = input.join("not found");
+        assert!(!dest.exists() || fs::read_dir(dest).unwrap().next().is_none());
         assert_eq!(first["items"][0]["status"], "failed", "{mask}");
         assert_eq!(fs::read(&file).unwrap(), data);
         let (finished, retries) = advance(dir, vec![empty(); missing.len()]);
@@ -127,8 +167,10 @@ fn verification_on_any_source_stops_before_the_next_upload() {
         assert_eq!(item["status"], "verified");
         assert_eq!(item["artistId"], "P:12");
         assert_eq!(
-            item["evidence"]["notQueried"].as_array().unwrap().len(),
-            2 - index
+            item["evidence"]["notQueried"],
+            json!(["yande", "iqdb", "saucenao"][index + 1..].iter()
+                .map(|site| json!({"sourceId":site,"reason":"stopped_after_verified"}))
+                .collect::<Vec<_>>())
         );
         assert_eq!(run(dir, &["batch", "1"]), batch);
         assert_eq!(fs::read(input.join("a.png")).unwrap(), data);
@@ -143,8 +185,14 @@ fn equal_pixel_ties_ignore_creation_order_and_only_exact_copies_move() {
         for name in names {
             picture(&input.join(name), 128);
         }
+        let other = input.join("c.png");
+        let rgba = image::open(&other).unwrap().into_rgba8();
+        rgba.save(&other).unwrap();
+        let encoded = fs::read(&other).unwrap();
         let small = fs::read(input.join("a.png")).unwrap();
         let large = fs::read(input.join("b.png")).unwrap();
+        assert_ne!(large, encoded);
+        assert_eq!(image::load_from_memory(&large).unwrap().into_rgba8(), rgba);
         let batch = scan(dir, &input);
         let rows = batch["items"].as_array().unwrap();
         assert_eq!(rows.len(), 3);
@@ -159,7 +207,8 @@ fn equal_pixel_ties_ignore_creation_order_and_only_exact_copies_move() {
         }
         for name in names {
             assert!(!input.join(name).exists());
-            assert_eq!(fs::read(input.join("not found").join(name)).unwrap(), large);
+            let expected = if name == "b.png" { &large } else { &encoded };
+            assert_eq!(&fs::read(input.join("not found").join(name)).unwrap(), expected);
         }
         assert_eq!(fs::read(input.join("a.png")).unwrap(), small);
     }

@@ -152,3 +152,15 @@ fn resetting_multiple_preview_changes_restores_both_directions() {
     second(&d, "up", 2);
     second(&d, "down", 2);
 }
+
+// B41-07 / 84U:130. Exercise close itself against both occupied directions.
+#[test]
+fn conflicting_close_binding_cannot_replace_the_saved_preview_controls() {
+    for (key, target) in [("left",1),("right",3)] {
+        let d = sample();
+        settings(&d, &["label=Escape",key,CONFLICT,"absent=保存快捷键"], &[]);
+        second(&d, key, target);
+        let log = gui(d.path(), &["open","visible=Y 1","back"]);
+        assert!(!log.contains("detail="), "{log}");
+    }
+}

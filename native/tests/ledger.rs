@@ -1,4 +1,12 @@
-//! Public handoff artifacts only. Historical registration does not prove a UI feature.
+//! Provenance and selected public behavior. Never infer runtime success from registration.
+mod desktop_fixture;
+mod loopback;
+#[path = "contracts/transport.rs"]
+mod transport;
+#[path = "ledger/reader.rs"]
+mod reader;
+#[path = "ledger/surfaces.rs"]
+mod surfaces;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{collections::HashSet, fs, path::Path};
@@ -124,10 +132,11 @@ fn inherited(ea: &str, number: usize, anchor: &str) {
 }
 
 macro_rules! inherited_rules {
-    ($($name:ident, $ea:literal, $number:literal, $anchor:literal;)+) => {$(
+    ($($name:ident, $ea:literal, $number:literal, $anchor:literal $(=> $probe:ident)?;)+) => {$(
         #[test]
         fn $name() {
             inherited($ea, $number, $anchor);
+            $(reader::$probe();)?
         }
     )+};
 }
@@ -168,6 +177,7 @@ macro_rules! redirects {
         fn $name() {
             let seq: usize = $ea[3..].parse().unwrap();
             let rows = delivery();
+            reader::ordinary_tag($ea);
             let gm = source("GM_F03.json");
             for (n,id) in [(seq, $id), (606,"GM-216")] {
                 let row = &rows[n-1];
@@ -203,9 +213,9 @@ inherited_rules! {
     related_collections, "EA-274-07", 288, "PF121";
     tab_baseline, "EA-275-07", 289, "R19";
     content_closed, "EA-276-06", 290, "G279";
-    reopening, "EA-277-07", 291, "R21";
+    reopening, "EA-277-07", 291, "R21" => reopen;
     split_layout, "EA-278-07", 292, "R22";
-    split_width, "EA-279-06", 293, "R23";
+    split_width, "EA-279-06", 293, "R23" => resize;
     independent_scroll, "EA-280-06", 294, "R24";
     unresolved_risks, "EA-281-05", 295, "17项";
     session_ratio, "EA-281-06", 295, "R25";
@@ -241,7 +251,7 @@ inherited_rules! {
     card_reflow, "EA-314-06", 328, "R59";
     card_density, "EA-315-07", 329, "R60";
     spanning_details, "EA-316-08", 330, "R61";
-    exclusive_detail, "EA-317-07", 331, "R62";
+    exclusive_detail, "EA-317-07", 331, "R62" => collapse;
     repeated_click, "EA-318-07", 332, "R63";
     inherited_detail, "EA-319-07", 333, "R64";
     round_scope, "EA-320-07", 334, "R65";
@@ -299,7 +309,7 @@ inherited_rules! {
 }
 
 inherited_rules! {
-    toolbar_order, "EA-458-05", 479, "UI-GLOBAL-7-ORDER";
+    toolbar_order, "EA-458-05", 479, "UI-GLOBAL-7-ORDER" => toolbar;
     artist_exceptions, "EA-465-04", 486, "R182";
     alias_stage, "EA-505-05", 526, "未实施声明";
     long_name_exception, "EA-507-04", 528, "G126";
@@ -307,11 +317,11 @@ inherited_rules! {
     society_question, "EA-512-05", 533, "F17-LIST-11-Q1";
     explicit_save, "EA-515-05", 536, "R238";
     editing_closed, "EA-516-06", 537, "OLD-UI-05-Q1";
-    retained_order, "EA-518-05", 539, "G479";
-    settings_scope, "EA-519-05", 540, "G-CAND-538";
-    theme_closed, "EA-521-05", 542, "R246";
+    retained_order, "EA-518-05", 539, "G479" => return_to_reader;
+    settings_scope, "EA-519-05", 540, "G-CAND-538" => data;
+    theme_closed, "EA-521-05", 542, "R246" => theme;
     settings_stage, "EA-527-05", 548, "需求Locked";
-    drawer_limits, "EA-534-05", 555, "G523";
+    drawer_limits, "EA-534-05", 555, "G523" => drawer;
     settings_gate, "EA-535-05", 556, "23个字段";
     final_authority, "EA-536-01", 557, "2026-10-29";
     no_guessed_removals, "EA-536-02", 557, "禁止猜测删除";

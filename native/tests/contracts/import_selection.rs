@@ -46,8 +46,22 @@ fn a_split_uses_the_preference_at_commit_time_and_never_accumulates_selections()
         inject(root, &format!("INSERT OR REPLACE INTO ui_pref(key,value)
             VALUES('import_select_only_new_artist','{next}')"));
         let second = split("18");
-        assert_ne!(first["artistId"], second["artistId"]);
+        let a = first["artistId"].as_i64().unwrap();
+        let b = second["artistId"].as_i64().unwrap();
+        assert!(b > 4 && a != b);
+        let check = || {
+            let db = Connection::open(root.join("sample.db")).unwrap();
+            for (uid, owner) in [("812", a), ("813", b)] {
+                let mut query = db.prepare("SELECT artist_id FROM account WHERE platform='P'
+                    AND account_uid=?").unwrap();
+                assert_eq!(query.query_one([uid], |r| r.get::<_,i64>(0)).unwrap(), owner);
+            }
+            let mut selected = db.prepare("SELECT artist_id FROM artist_selection").unwrap();
+            assert_eq!(selected.query_one([], |r| r.get::<_,i64>(0)).unwrap(), if next { b } else { a });
+        };
+        check();
         assert!(!command(root, &["review","binding","17","split"]).status.success());
+        check();
         intersection(&d, "P/812", 1, usize::from(!next));
         intersection(&d, "P/813", 1, usize::from(next));
     }
@@ -65,5 +79,37 @@ fn rejecting_or_linking_a_candidate_never_triggers_exclusive_creation() {
         assert_eq!(linked["artistId"], 1);
         original(&d);
         intersection(&d, "P/813", 2, 1);
+    }
+}
+
+// B41-14 / 551. Exercise the review handoff with real catalog-tag evidence.
+#[test]
+fn catalog_split_carries_only_the_chosen_credit_into_the_new_fetch_scope() {
+    for (site, uid, name) in [("Y","43532","loran"),("D","33499","laoan")] {
+        let d = seeded(&format!(r#"INSERT INTO account(artist_id,platform,account_uid,binding_origin)
+            VALUES(1,'Y','27459','manual'),(1,'TWITTER','niliuchahui','auto');
+            INSERT INTO binding_candidate(id,artist_id,platform,account_uid,display_name,evidence)
+            VALUES(17,1,'{site}','{uid}','{name}','[{{"kind":"catalog_tag","tag":"{name}"}}]'),
+                  (18,1,'Y','70000','other','[]')"#));
+        let root = d.path();
+        let split = json(root, &["review","binding","17","split"]);
+        let owner = split["artistId"].as_i64().unwrap();
+        assert_ne!(owner, 1);
+        run(root, &["storage","backup","observed.db"]);
+        let db = Connection::open(root.join("observed.db")).unwrap();
+        let (platform, account, evidence): (String,String,String) = db.query_row(
+            "SELECT platform,account_uid,binding_evidence FROM account
+             JOIN artist_fetch_scope USING(artist_id) WHERE artist_id=?",
+            [owner], |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?))).unwrap();
+        assert_eq!((platform.as_str(), account.as_str()), (site,uid));
+        assert_eq!(serde_json::from_str::<Value>(&evidence).unwrap(),
+            serde_json::json!([{"kind":"catalog_tag","tag":name}]));
+        let count = |sql| db.query_row(sql, [], |r| r.get::<_,i64>(0)).unwrap();
+        assert_eq!(count("SELECT count(*) FROM account"), 3);
+        assert_eq!(count("SELECT count(*) FROM account WHERE artist_id=1 AND
+            ((platform='Y' AND account_uid='27459' AND binding_origin='manual')
+            OR (platform='TWITTER' AND account_uid='niliuchahui' AND binding_origin='auto'))"),2);
+        assert_eq!(count("SELECT count(*) FROM binding_candidate
+            WHERE id=18 AND artist_id=1 AND status='pending'"),1);
     }
 }

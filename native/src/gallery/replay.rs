@@ -46,6 +46,8 @@ fn window(
     let mut labels: Vec<(String, Pos2)> = vec![];
     let mut links = Vec::new();
     let mut copied = None;
+    // Last painted image meshes only. Control text uses the default font atlas.
+    let mut textures: Vec<(egui::TextureId, egui::Vec2)> = Vec::new();
     for action in std::iter::once("start").chain(actions.iter().map(String::as_str)) {
         let first_frame = action.strip_prefix("first-frame=");
         let action = first_frame.unwrap_or(action);
@@ -66,6 +68,31 @@ fn window(
                     return Err(format!("显示顺序不符 {names}").into());
                 }
                 previous = y;
+            }
+            continue;
+        }
+        if let Some(name) = action.strip_prefix("unique=") {
+            let count = labels.iter().filter(|(label, _)| label == name).count();
+            if count != 1 {
+                return Err(format!("控件 {name} 出现 {count} 次").into());
+            }
+            continue;
+        }
+        if let Some(size) = action.strip_prefix("texture=") {
+            let manager = ctx.tex_manager();
+            let atlas = manager.read();
+            let mut sizes = Vec::new();
+            for &(id, drawn) in &textures {
+                let [w, h] = atlas.meta(id).ok_or("missing texture")?.size;
+                sizes.push(if size.contains('@') {
+                    format!("{w}x{h}@{:.0}x{:.0}", drawn.x, drawn.y)
+                } else {
+                    format!("{w}x{h}")
+                });
+            }
+            let actual = sizes.join(",");
+            if actual != size {
+                return Err(format!("预期纹理 {size}，实际 {actual}").into());
             }
             continue;
         }
@@ -135,6 +162,7 @@ fn window(
         };
         let key = match action {
             "start" => None,
+            s if s.starts_with("wait-visible=") => None,
             "idle" => {
                 input.time = Some(ctx.input(|i| i.time) + 4.);
                 None
@@ -210,7 +238,7 @@ fn window(
             "left" => Some(Key::ArrowLeft),
             "right" => Some(Key::ArrowRight),
             "select-all" => {
-                input.modifiers = egui::Modifiers::CTRL;
+                input.modifiers = egui::Modifiers::CTRL | egui::Modifiers::COMMAND;
                 Some(Key::A)
             }
             "toggle" => {
@@ -311,18 +339,30 @@ fn window(
                 for item in &output.shapes {
                     collect(&item.shape, item.clip_rect, &mut labels);
                 }
+                if let Some(name) = action.strip_prefix("wait-visible=")
+                    && !labels.iter().any(|(label,_)| label == name)
+                {
+                    if start.elapsed().as_secs() > 4 {
+                        return Err(format!("等待可见控件超时 {name}").into());
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                    continue;
+                }
+                textures.clear();
+                let meshes = ctx.tessellate(output.shapes, output.pixels_per_point);
+                for item in meshes {
+                    if let egui::epaint::Primitive::Mesh(mesh) = item.primitive
+                        && mesh.texture_id != egui::TextureId::default()
+                        && !mesh.indices.is_empty()
+                    {
+                        textures.push((mesh.texture_id, mesh.calc_bounds().size()));
+                    }
+                }
                 if first_frame.is_some() {
                     println!("first {}", gallery.description());
                     break;
                 }
-                let meshes = ctx.tessellate(output.shapes, output.pixels_per_point);
-                let textured = meshes.iter().any(|p| match &p.primitive {
-                    egui::epaint::Primitive::Mesh(m) => {
-                        m.texture_id != egui::TextureId::default() && !m.indices.is_empty()
-                    }
-                    _ => false,
-                });
-                if gallery.painted > 0 && !textured {
+                if gallery.painted > 0 && textures.is_empty() {
                     return Err("missing textured mesh".into());
                 }
                 println!(

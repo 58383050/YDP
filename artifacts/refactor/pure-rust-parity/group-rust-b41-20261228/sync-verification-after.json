@@ -1,0 +1,195 @@
+{
+    "capturedAtUtc":  "2026-12-27T23:29:31.4802193Z",
+    "snapshotReference":  "candidate-hashes-before.json",
+    "scopeCount":  289,
+    "runnerFileCount":  289,
+    "missingCount":  0,
+    "missing":  [
+
+                ],
+    "extraCount":  0,
+    "extras":  [
+
+               ],
+    "hashMismatchCount":  0,
+    "hashMismatches":  [
+
+                       ],
+    "changedDuringGateCount":  0,
+    "changedDuringGate":  [
+
+                          ],
+    "concurrentMainWorkspaceChangeCount":  10,
+    "concurrentMainWorkspaceChanges":  [
+                                           {
+                                               "path":  "native/tests/effective/artists.rs",
+                                               "before":  {
+                                                              "path":  "native/tests/effective/artists.rs",
+                                                              "exists":  true,
+                                                              "declared":  3373,
+                                                              "length":  3373,
+                                                              "sha256":  "E36697506AFB7D39E9537BACFBBB4114B91A6989867D9760F598CB2815A91F3E"
+                                                          },
+                                               "after":  {
+                                                             "path":  "native/tests/effective/artists.rs",
+                                                             "exists":  true,
+                                                             "declared":  3373,
+                                                             "length":  10260,
+                                                             "sha256":  "74C2F86F46F8EC065D5AEE653C0F7270C42693F798DE99960A8CF87143EDCE39"
+                                                         }
+                                           },
+                                           {
+                                               "path":  "native/tests/effective/dashboard.rs",
+                                               "before":  {
+                                                              "path":  "native/tests/effective/dashboard.rs",
+                                                              "exists":  true,
+                                                              "declared":  3423,
+                                                              "length":  3423,
+                                                              "sha256":  "C47EC050B16CED0D04252A2AA761B8913FD533201C834CC2D5B4F65B64001A69"
+                                                          },
+                                               "after":  {
+                                                             "path":  "native/tests/effective/dashboard.rs",
+                                                             "exists":  true,
+                                                             "declared":  3423,
+                                                             "length":  7774,
+                                                             "sha256":  "D3CBC7A13D5298C7AF16AC268683D451D644F9627346B192ED644D6F36B09DCF"
+                                                         }
+                                           },
+                                           {
+                                               "path":  "native/tests/effective/gallery.rs",
+                                               "before":  {
+                                                              "path":  "native/tests/effective/gallery.rs",
+                                                              "exists":  true,
+                                                              "declared":  2397,
+                                                              "length":  2397,
+                                                              "sha256":  "A20FEAC041B2E26E2A9A081655DC71AEFCD0DDCEC7D59AF1C04217C1EB80CECC"
+                                                          },
+                                               "after":  {
+                                                             "path":  "native/tests/effective/gallery.rs",
+                                                             "exists":  true,
+                                                             "declared":  2397,
+                                                             "length":  10525,
+                                                             "sha256":  "0FFE1E56DE8DBF09C860CA9B6DC796201FD557A7C2D00D1EBD56A58323D502FD"
+                                                         }
+                                           },
+                                           {
+                                               "path":  "native/tests/effective/governance.rs",
+                                               "before":  {
+                                                              "path":  "native/tests/effective/governance.rs",
+                                                              "exists":  true,
+                                                              "declared":  1753,
+                                                              "length":  1753,
+                                                              "sha256":  "9796B80754359DA9971A4360D6B66C428D5C59C11C3EC44D5F63F956D454A452"
+                                                          },
+                                               "after":  {
+                                                             "path":  "native/tests/effective/governance.rs",
+                                                             "exists":  true,
+                                                             "declared":  1753,
+                                                             "length":  5696,
+                                                             "sha256":  "19CD4D28D98536A60EB5278DB03DD45695E1B6832F7A067EF6CF1C1C43E3E4FE"
+                                                         }
+                                           },
+                                           {
+                                               "path":  "native/tests/effective/mod.rs",
+                                               "before":  {
+                                                              "path":  "native/tests/effective/mod.rs",
+                                                              "exists":  true,
+                                                              "declared":  5558,
+                                                              "length":  5558,
+                                                              "sha256":  "7B20C90A06C29BE57F1FCC5C1E73F7EAA157720855BD1D1E7BAEC378354EDC4B"
+                                                          },
+                                               "after":  {
+                                                             "path":  "native/tests/effective/mod.rs",
+                                                             "exists":  true,
+                                                             "declared":  5558,
+                                                             "length":  5646,
+                                                             "sha256":  "31A7DC223EE574127500342524C20D0450035312BDDEE24E8B514D4FC6F8F53A"
+                                                         }
+                                           },
+                                           {
+                                               "path":  "native/tests/effective/rulings.rs",
+                                               "before":  {
+                                                              "path":  "native/tests/effective/rulings.rs",
+                                                              "exists":  true,
+                                                              "declared":  9814,
+                                                              "length":  9814,
+                                                              "sha256":  "B03F9479487E7D3D3C91B4B4A45F4709AE414414CB0F6B48B6349767EE168F8E"
+                                                          },
+                                               "after":  {
+                                                             "path":  "native/tests/effective/rulings.rs",
+                                                             "exists":  true,
+                                                             "declared":  9814,
+                                                             "length":  14636,
+                                                             "sha256":  "246522F49335E6726E7DD2CF553AA70C48D3FD9B6CE58D3CCEA38AD4CA87F5E9"
+                                                         }
+                                           },
+                                           {
+                                               "path":  "native/tests/ledger.rs",
+                                               "before":  {
+                                                              "path":  "native/tests/ledger.rs",
+                                                              "exists":  true,
+                                                              "declared":  16609,
+                                                              "length":  16609,
+                                                              "sha256":  "10D864EABB7BD2E43F4134E34E9976E81F8C03E3DEADEC607E3663B3D5A701BC"
+                                                          },
+                                               "after":  {
+                                                             "path":  "native/tests/ledger.rs",
+                                                             "exists":  true,
+                                                             "declared":  16609,
+                                                             "length":  17341,
+                                                             "sha256":  "4ED04AF53125737145DE565632F177426BF661FC44FB35A425C2A77873CBCE14"
+                                                         }
+                                           },
+                                           {
+                                               "path":  "native/tests/notice_rules/mod.rs",
+                                               "before":  {
+                                                              "path":  "native/tests/notice_rules/mod.rs",
+                                                              "exists":  true,
+                                                              "declared":  16511,
+                                                              "length":  16511,
+                                                              "sha256":  "0DCBF5EB916B398AA47952B57E23DF1E4AE06E647620079276B7BD3FDA43F8CF"
+                                                          },
+                                               "after":  {
+                                                             "path":  "native/tests/notice_rules/mod.rs",
+                                                             "exists":  true,
+                                                             "declared":  16511,
+                                                             "length":  17255,
+                                                             "sha256":  "633D05402FA1FA979527A074897E42B2FC8385880D11CD9354CA3C08598435B0"
+                                                         }
+                                           },
+                                           {
+                                               "path":  "native/tests/result_rules/mod.rs",
+                                               "before":  {
+                                                              "path":  "native/tests/result_rules/mod.rs",
+                                                              "exists":  true,
+                                                              "declared":  14022,
+                                                              "length":  14022,
+                                                              "sha256":  "51C30733C305C99D5F182FCC6547ED9A657136599031BAFD95C7E7AC7ABFDE7A"
+                                                          },
+                                               "after":  {
+                                                             "path":  "native/tests/result_rules/mod.rs",
+                                                             "exists":  true,
+                                                             "declared":  14022,
+                                                             "length":  14345,
+                                                             "sha256":  "E66DB711568DF1A3C1EEF51AEA1FFCE02B8B5E4DB66FC870EB23DA216B1B69EA"
+                                                         }
+                                           },
+                                           {
+                                               "path":  "native/tests/task_rules/mod.rs",
+                                               "before":  {
+                                                              "path":  "native/tests/task_rules/mod.rs",
+                                                              "exists":  true,
+                                                              "declared":  9149,
+                                                              "length":  9149,
+                                                              "sha256":  "2593456CFDCD4D610D21FC4A9CBD731D2D4EA930300D658391980D0E3E44B7A5"
+                                                          },
+                                               "after":  {
+                                                             "path":  "native/tests/task_rules/mod.rs",
+                                                             "exists":  true,
+                                                             "declared":  9149,
+                                                             "length":  9284,
+                                                             "sha256":  "4AD5AF472291623DD8F20CBF0C85F05788BA01BD1FF7B193407D6E20D4094927"
+                                                         }
+                                           }
+                                       ]
+}

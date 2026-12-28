@@ -118,7 +118,7 @@ fn incomplete_catalog_form_does_not_create_a_batch() {
             "headless",
             "viewport=960x720",
             "crawl",
-            "label=输入批次名",
+            "label=抓取任务", "label=输入批次名",
             "paste=incomplete",
             "label=多个编号用空格分开",
             "paste=1",
@@ -181,7 +181,7 @@ fn crawl_form_commits_only_a_real_loopback_catalog_reply() {
         &[
             "headless",
             "crawl",
-            "label=输入批次名",
+            "label=抓取任务", "label=输入批次名",
             "paste=panel",
             "visible=panel",
             "label=多个编号用空格分开",

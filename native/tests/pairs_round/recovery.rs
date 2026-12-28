@@ -12,12 +12,13 @@ fn catalog(sites: [&str; 3]) -> Lab {
     lab
 }
 
-fn complete(lab: &Lab, expected: Value) {
+fn complete(lab: &Lab, expected: Value) -> Value {
     let replay = lab.call("resume");
     assert_eq!(replay.as_array().unwrap().len(), 1);
     assert_eq!(replay[0]["released"], expected);
     assert_eq!(replay[0]["state"], "completed");
     assert_eq!(lab.call("resume"), json!([]));
+    replay
 }
 
 #[test]
@@ -34,7 +35,15 @@ fn missing_pixiv_pages_hold_only_pixiv_until_the_page_list_arrives() {
             VALUES(3,'P','3','p0',1),(3,'P','3','p1',1),(3,'P','3','p1',2)");
         lab.cover("3_p0", true);
         lab.cover("3_p1", false);
-        complete(&lab, json!([3]));
+        let finished = &complete(&lab, json!([3]))[0];
+        assert_eq!(finished["failed"], 0);
+        assert_eq!(finished["pages"], 4);
+        assert_eq!(finished["candidates"], 6);
+        assert_eq!(finished["compared"], 5);
+        assert_eq!(finished["reused"], 1);
+        for (key, verdict) in [("p0", "match"), ("p1", "no_match")] {
+            assert_eq!(lab.command(&format!("get 1 2 - 3 {key}")), format!("completed {verdict} new"));
+        }
         assert_eq!(lab.command("get 1 3 p0 3 p1"), "completed no_match new");
     }
 }
@@ -51,9 +60,13 @@ fn a_missing_cover_holds_siblings_only_for_the_first_site_batch() {
         assert_eq!(result["released"], early);
         assert_eq!(result["failed"], 2);
         assert_eq!(lab.command("get 1 1 - 3 -"), "failed - new");
+        assert_eq!(lab.command("get 1 2 - 3 -"), "failed - new");
         assert_eq!(lab.call("resume")[0]["released"], json!([]));
         lab.cover("3", true);
-        complete(&lab, late);
+        let replay = complete(&lab, late);
+        assert_eq!(replay[0]["reused"], 1);
+        assert_eq!(replay[0]["compared"], 2);
+        assert_eq!(lab.command("get 1 3 - 2 -"), "completed match new");
         assert_eq!(lab.command("get 1 1 - 3 -"), "completed no_match new");
     }
 }

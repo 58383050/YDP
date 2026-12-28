@@ -318,12 +318,30 @@ fn incomplete_credit_preserves_the_multi_account_owner_and_tier_three_package() 
         (1,'Y','33499','Other','manual','[]'),
         (1,'TWITTER','shared','Studio 01','auto','[{"kind":"cross_link","url":"https://x.com/shared"}]'),
         (1,'P','12345','Studio 01','manual','[]')"#).unwrap();
+    let accounts = || {
+        let mut q = con.prepare("SELECT artist_id,platform,account_uid,binding_origin,
+            binding_evidence,status FROM account ORDER BY platform,account_uid").unwrap();
+        q.query_map([], |r| Ok((r.get::<_,i64>(0)?, r.get::<_,String>(1)?,
+            r.get::<_,String>(2)?, r.get::<_,String>(3)?, r.get::<_,String>(4)?,
+            r.get::<_,String>(5)?))).unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+    };
+    let expected = accounts();
     for _ in 0..2 {
         let mut reopened = Session::open(&dir);
         assert_eq!(reopened.send(json!(["sync"])), json!({"missing":0,"renamed":0}));
         assert_eq!(reopened.send(json!(["history"]))["history"][0]["fileRelPath"], rel);
         reopened.close();
         assert_eq!(fs::read(dir.path().join("originals").join(rel)).unwrap(), png);
+        assert_eq!(accounts(), expected);
+        let mut todo = vec![dir.path().join("packages")];
+        let mut files = vec![];
+        while let Some(folder) = todo.pop() {
+            for entry in fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() { todo.push(path); } else { files.push(path); }
+            }
+        }
+        assert_eq!(files, [package.clone()]);
         assert_eq!(fs::read(&package).unwrap(), b"catalog package");
         assert!(!dir.path().join("originals/Guest").exists());
         let count = |query| con.query_row(query, [], |r| r.get::<_,i64>(0)).unwrap();
@@ -345,11 +363,25 @@ fn a_missing_historical_original_cannot_supply_a_version_digest_on_rescan() {
     let has_key = || con.query_row("SELECT content_key IS NOT NULL FROM work_version
         WHERE work_id=1", [], |r| r.get::<_,bool>(0)).unwrap();
     assert!(has_key());
+    let receipt = || con.query_row("SELECT content_key FROM download_task
+        WHERE work_id=1 AND status='completed'", [], |r| r.get::<_,String>(0)).unwrap();
+    let digest = receipt();
+    assert_eq!(digest.len(), 32);
+    assert!(digest.bytes().all(|b| b.is_ascii_hexdigit()));
+    assert_eq!(con.query_row("SELECT content_key FROM work_version WHERE work_id=1",
+        [], |r| r.get::<_,String>(0)).unwrap(), digest);
     con.execute_batch("UPDATE work_version SET content_key=NULL WHERE work_id=1").unwrap();
+    let mut present = Session::open(&dir);
+    assert_eq!(present.send(json!(["sync"]))["missing"], 0);
+    assert_eq!(present.send(json!(["history"]))["history"][0]["present"], true);
+    present.close();
+    assert!(!has_key());
+    assert_eq!(receipt(), digest);
     fs::rename(dir.path().join("originals").join(INITIAL), dir.path().join("outside.png")).unwrap();
     let mut reopened = Session::open(&dir);
     assert_eq!(reopened.send(json!(["sync"]))["missing"], 1);
     assert_eq!(reopened.send(json!(["history"]))["history"][0]["present"], false);
     reopened.close();
     assert!(!has_key());
+    assert_eq!(receipt(), digest);
 }

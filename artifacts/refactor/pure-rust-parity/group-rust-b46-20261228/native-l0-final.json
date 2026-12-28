@@ -1,0 +1,18 @@
+﻿{
+    "command":  [
+                    "D:\\tmp\\r275-l2-runner\\tmp\\pure-rust-parity-target\\release\\native-l0.exe",
+                    "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\astra-b43-fix\\package.txt"
+                ],
+    "cwd":  "D:\\tmp\\r275-l2-runner",
+    "exitCode":  0,
+    "durationMs":  1120,
+    "stdoutLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b46-20261228\\logs\\native-l0-final.stdout.log",
+    "stderrLog":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\group-rust-b46-20261228\\logs\\native-l0-final.stderr.log",
+    "stdoutLineCount":  308,
+    "okLineCount":  308,
+    "nonOkLineCount":  0,
+    "stderrLineCount":  0,
+    "stderr":  [
+
+               ]
+}

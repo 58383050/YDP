@@ -132,6 +132,15 @@ fn empty_clipboard_event_does_not_poison_the_following_replacement() {
             "paste=",
             COPY,
             "copied=青空",
+            SAVE,
+        ],
+        &["first=1 "],
+    );
+    edit(&d, &[COPY, "copied=青空", "back"], &["page=2/4 "]);
+    frame(d.path(), &["open", "right", "visible=Y 3"], &["detail=3 "]);
+    edit(
+        &d,
+        &[
             SELECT,
             "paste=rain",
             COPY,

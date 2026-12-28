@@ -58,7 +58,7 @@ fn five_columns_survive_dashboard_close_and_process_restart_without_a_new_reques
     let d = seeded("DELETE FROM ui_pref WHERE key='waterfall_columns';");
     let root = d.path();
     let history = json(root, &["review", "diagnostics"]);
-    columns(root, &["settings", "label=5", "back", "crawl", "visible=目录任务", "back"], 5);
+    columns(root, &["settings", "label=5", "back", "crawl", "label=抓取任务", "visible=目录任务", "back"], 5);
     columns(root, &["viewport=1280x900", "settings", "absent=11", "back"], 5);
     assert_eq!(json(root, &["review", "diagnostics"]), history);
 }

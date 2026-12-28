@@ -23,8 +23,16 @@ fn fallback_date_and_click_target_switch_together_as_each_site_disappears() {
         let link = format!("label={post}");
         let target = format!("url={url}");
         steps.extend(["absent=Y 3", &link, &target]);
+        if lost == "P" {
+            frame(d.path(), &["open","absent=P 703","visible=D 903",
+                "label=›","visible=Y 4","label=›","visible=Y 5"], &["detail=5 "]);
+        }
         frame(d.path(), &steps, &[&format!("count=3 first={first} "), "detail=3 "]);
     }
+    inject(d.path(), "UPDATE work_source SET status='unavailable_confirmed' WHERE work_id=3");
+    frame(d.path(), &["open","visible=Y 4","label=›","visible=Y 5",
+        "label=›","absent=Y 3","absent=P 703","absent=D 903","url="],
+        &["count=3 first=4 ", "detail=3 ", "image=- "]);
 }
 
 #[test]

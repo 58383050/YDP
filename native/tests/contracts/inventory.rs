@@ -49,7 +49,7 @@ screens! {
     no_manual_source, "EA-846", "",
     ["artists","label=缺失来源","visible=P · 暂无来源","absent=检查此画师的补充源","absent=手动补源"], "panel=Some(Artists)";
     no_source_dashboard, "EA-847", "",
-    ["crawl","visible=完整重扫","absent=补源进度","absent=来源核对进度"], "panel=Some(Crawl)";
+    ["crawl","label=抓取任务", "visible=完整重扫","absent=补源进度","absent=来源核对进度"], "panel=Some(Crawl)";
     unresolved_in_drawer, "EA-848", ISSUE,
     [BELL,"label=待审核","visible=source_conflict · 22","visible=暂缓"], "panel=Some(Notices)";
     no_collaboration_override, "EA-851", ISSUE,
@@ -63,19 +63,19 @@ screens! {
     source_checks, "EA-977", CANDIDATE,
     [BELL,"visible=确认关联","absent=独立核对进度","absent=检查此画师的补充源"], "panel=Some(Notices)";
     no_global_round, "EA-861", "",
-    ["crawl","visible=完整重扫","absent=全局查新","absent=新一轮检索"], "panel=Some(Crawl)";
+    ["crawl","label=抓取任务", "visible=完整重扫","absent=全局查新","absent=新一轮检索"], "panel=Some(Crawl)";
     no_timer, "EA-862", "",
     [TALL,"settings","visible=浏览","absent=定时查新","absent=每日查新"], "panel=Some(Settings)";
     no_generic_cancel, "EA-876", "",
-    ["crawl","visible=完整重扫","absent=暂停全部","absent=取消全部"], "panel=Some(Crawl)";
+    ["crawl","label=抓取任务", "visible=完整重扫","absent=暂停全部","absent=取消全部"], "panel=Some(Crawl)";
     no_queue_page, "EA-962", "",
-    ["crawl","visible=完整重扫","absent=通用任务队列","absent=独立任务队列"], "panel=Some(Crawl)";
+    ["crawl","label=抓取任务", "visible=完整重扫","absent=通用任务队列","absent=独立任务队列"], "panel=Some(Crawl)";
     dashboard, "EA-963", "",
-    ["next","crawl","visible=完整重扫","visible=目录任务","back"], "page=2/4 count=40 first=41 ";
+    ["next","crawl","label=抓取任务", "visible=完整重扫","visible=目录任务","back"], "page=2/4 count=40 first=41 ";
     no_six_am, "EA-964", "",
     [TALL,"settings","visible=缩放 100%","absent=06:00","absent=查新时间"], "panel=Some(Settings)";
     rescan_only, "EA-965", "",
-    ["next","crawl","visible=完整重扫","absent=新一轮查新","absent=重置轮次","back"], "page=2/4 count=40 first=41 ";
+    ["next","crawl","label=抓取任务", "visible=完整重扫","absent=新一轮查新","absent=重置轮次","back"], "page=2/4 count=40 first=41 ";
     no_mass_download, "EA-899", "",
     ["open","visible=下载原图","absent=批量下载","absent=下载全部","absent=全选下载"], "detail=1 ";
     fit_detail, "EA-912", "",
@@ -101,7 +101,7 @@ screens! {
     no_explanation, "EA-980", "",
     ["open","visible=Y 1","absent=为什么显示","absent=为什么被拦截","absent=查询原因"], "detail=1 ";
     no_technical_results, "EA-981", "",
-    ["crawl","visible=完整重扫","absent=技术日志","absent=结果解释"], "panel=Some(Crawl)";
+    ["crawl","label=抓取任务", "visible=完整重扫","absent=技术日志","absent=结果解释"], "panel=Some(Crawl)";
     no_guardian, "EA-983", "",
     [TALL,"settings","visible=浏览","absent=Network Guardian","absent=网络守护器"], "panel=Some(Settings)";
 }

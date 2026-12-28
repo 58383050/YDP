@@ -1,0 +1,3 @@
+   Compiling pinyin v0.11.0
+    Checking r275-lab v0.1.0 (D:\program files\tools\codeg-YDP\native)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.50s

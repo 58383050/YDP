@@ -162,11 +162,14 @@ fn conflicting_preview_key_cannot_be_saved_or_leak_after_dismissal() {
             "right",
             "visible=同一区域内的按键不能重复",
             "absent=保存快捷键",
-            "label=恢复默认",
-            "absent=同一区域内的按键不能重复",
-            "visible=Escape",
             "back",
         ],
+        &["panel=None"],
+    );
+    frame(
+        dir.path(),
+        &[TALL, "settings", "label=快捷键", "visible=Escape",
+          "absent=同一区域内的按键不能重复", "back"],
         &["panel=None"],
     );
     let last = gui(dir.path(), &["open", "right", "visible=2 / 40", "back"]);

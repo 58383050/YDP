@@ -22,7 +22,7 @@ screens! {
     inspection_in_dark, "EA-502-04", "",
     [TALL,"theme","settings",DATA,COMPARE,"idle","visible=第二份备份文件","visible=比较两份"], "theme=dark ";
     global_theme, "EA-521-03", "",
-    ["click=1032,32","artists","visible=已选 1","back","crawl","visible=完整重扫","back","downloads","visible=暂无下载任务","back","settings",DATA,"absent=语言"], "theme=dark ";
+    ["click=1032,32","artists","visible=已选 1","back","crawl","label=抓取任务", "visible=完整重扫","back","downloads","visible=暂无下载任务","back","settings",DATA,"absent=语言"], "theme=dark ";
     explicit_expansion, "EA-527-02", D,
     [TALL,"settings",BROWSE,"absent=全平台账号",MANAGE,ACCOUNTS,USER], "panel=Some(Accounts)";
     no_language, "EA-527-03", "",

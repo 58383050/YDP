@@ -1,0 +1,94 @@
+{
+    "fixedRunner":  "D:\\tmp\\r275-l2-runner",
+    "scopePath":  "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-parity\\scope-b41.txt",
+    "scopeSha256":  "0CEDC5A8C9280C61F5F7F61B1C51E998D5EA1BD28AD7ECFD8E8AD9546C60FBCB",
+    "scopeCount":  289,
+    "copiedCount":  10,
+    "copied":  [
+                   {
+                       "path":  "native/tests/contracts/album_sources.rs",
+                       "reason":  "hash",
+                       "beforeLength":  6060,
+                       "afterLength":  9322,
+                       "before":  "48FA5D2C859D37351F5B04645E56FC9FC2FD126F9CC0ED6AEC51E8D8D2C87436",
+                       "after":  "6E423FF9E631A71615D31F66054FD3C9373E51EF6B3740CB9AB16CB90883CFCB"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog.rs",
+                       "reason":  "hash",
+                       "beforeLength":  17112,
+                       "afterLength":  18970,
+                       "before":  "11B1C7381AE3A01888900CB1DDAAB176A6FB81C7302974997A96F5B2ED755E8E",
+                       "after":  "43B41AFC1A62E4D334C210A47BF23FCACE5598A242261C9B5D98A708CDC74082"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/admissions.rs",
+                       "reason":  "hash",
+                       "beforeLength":  11322,
+                       "afterLength":  13673,
+                       "before":  "B9F9F4C5A64177D49768D70107D2384EB330DC67650D14958756CA91019A3A81",
+                       "after":  "27FC72972A4284ABC783997F55AEAF6E6F61BDE20AC42097729A4DC1A1E0F562"
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/proxy_routes.rs",
+                       "reason":  "hash",
+                       "beforeLength":  3138,
+                       "afterLength":  7831,
+                       "before":  "FEB56EFA15171D1F0B64A64D470F5DD7D0BB9354A3D05FFD01BC0351A7EA46F8",
+                       "after":  "CBF8CE8EA5C95F7BA982A1EFAE4548F7E492DEFB3E64B6866650551F144B36E2"
+                   },
+                   {
+                       "path":  "native/tests/contracts/dimensions/combined.rs",
+                       "reason":  "hash",
+                       "beforeLength":  5466,
+                       "afterLength":  8015,
+                       "before":  "E0B4DE0830C5D3FD3C60EB72C07CC869E8C9D7B71C969AE302FCB949209D8FCD",
+                       "after":  "ED0F075A08DC08ACFBB029708F79DA9A3F124BEB04F651DAC9B36080EE06347A"
+                   },
+                   {
+                       "path":  "native/tests/contracts/foreground_catalog.rs",
+                       "reason":  "hash",
+                       "beforeLength":  12232,
+                       "afterLength":  13166,
+                       "before":  "86519CB25DAB7FAFE59C74083397E946B99C2A2162CE9080C76F5C202444379D",
+                       "after":  "C1D4970E54F053977B104FBBD34F466E38F3216F4F189EB7FD6B4F2118D8BC1A"
+                   },
+                   {
+                       "path":  "native/tests/contracts/hotkeys/preview.rs",
+                       "reason":  "hash",
+                       "beforeLength":  3774,
+                       "afterLength":  4255,
+                       "before":  "519BDF37E420ABFF3CB28E77576691916B37F28BFA63F70B7796EA7E88774CB0",
+                       "after":  "72EDD4A9230B98ADB4C91785BD48771C199F564A2C5225D6C223D054A858A33A"
+                   },
+                   {
+                       "path":  "native/tests/contracts/identity.rs",
+                       "reason":  "hash",
+                       "beforeLength":  18359,
+                       "afterLength":  19594,
+                       "before":  "FDE94FB5A7F11A6E53270FA73F34058762DFA3422891AD42A3CE3AD1EB9425C3",
+                       "after":  "ECDCFC0DC03434CCBF0F815FBA0D620509F105549D4F13B2F4EE515D971AAD60"
+                   },
+                   {
+                       "path":  "native/tests/contracts/import_selection.rs",
+                       "reason":  "hash",
+                       "beforeLength":  2669,
+                       "afterLength":  4698,
+                       "before":  "5F5559288393E1282EAB543FE3E2D5C1723D3AAE50BC62C1E0F75BC2FA1B2848",
+                       "after":  "3E58B3B80E773B67651BEC222E54D8812BA1E3178DB2258D23AFE1088238A542"
+                   },
+                   {
+                       "path":  "native/tests/pairs_round/history.rs",
+                       "reason":  "hash",
+                       "beforeLength":  5685,
+                       "afterLength":  8575,
+                       "before":  "63B191CF619BCCB117A3D6A5E934A07D5D05A1EB9638C6FD4BEC5024EFDED806",
+                       "after":  "D8CD83F30546FA9A89B05D22BA944AF40CBF7E5C1CC9EBA2C8A047E90DB45453"
+                   }
+               ],
+    "unchangedCount":  279,
+    "missingSources":  [
+
+                       ],
+    "missingSourceCount":  0
+}

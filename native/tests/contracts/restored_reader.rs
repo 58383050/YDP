@@ -78,27 +78,34 @@ fn a_read_batch_stays_read_and_a_newer_batch_survives_both_backup_paths() {
 #[test]
 fn combined_zoom_returns_to_the_same_detail_without_a_second_download_action() {
     let d = sample();
+    image::RgbImage::new(200, 200).save(d.path().join("covers/1.webp")).unwrap();
     fs::remove_file(d.path().join("covers/41.webp")).unwrap();
     for (steps, id) in [(vec!["open"], 1), (vec!["next", "open"], 41)] {
-        let mut actions = steps;
-        actions.extend([
-            "absent=原始大小",
-            "absent=重新下载",
-            "visible=下载原图",
-            "label=查看大图",
-            "visible=缩小",
-            "absent=原始大小",
-            "right",
-            "scroll=-100",
-            "label=缩小",
-            "absent=缩小",
-            "visible=查看大图",
-            "absent=重新下载",
-        ]);
-        frame(
-            d.path(),
-            &actions,
-            &[&format!("detail={id} "), "visited=1 "],
-        );
+        let mut actions = vec!["headless"];
+        actions.extend(steps);
+        let label = format!("visible=Y {id}");
+        for (input, mode) in [
+            (None, "absent=缩小"),
+            (Some("label=查看大图"), "unique=缩小"),
+            (Some("right"), "unique=缩小"),
+            (Some("scroll=-100"), "unique=缩小"),
+            (Some("label=缩小"), "absent=缩小"),
+        ] {
+            let texture = match (id, mode) {
+                (41, _) => "texture=",
+                (_, "unique=缩小") => "texture=200x200@200x200",
+                _ => "texture=200x200@800x800",
+            };
+            actions.extend(input);
+            actions.extend([&label, mode, texture, "unique=查看大图", "unique=下载原图",
+                "absent=重新下载", "absent=原始大小"]);
+        }
+        let log = run(d.path(), &actions);
+        let frames = log.lines().filter(|line| line.starts_with("peak=") && line.contains(" detail="))
+            .collect::<Vec<_>>();
+        assert_eq!(frames.len(), 5, "{log}");
+        for line in frames {
+            assert!(line.contains(&format!("detail={id} ")) && line.contains("visited=1 "), "{line}");
+        }
     }
 }

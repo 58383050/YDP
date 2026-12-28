@@ -91,7 +91,7 @@ fn check(ea: &str, site: &str, state: Round, file: File, reopen: bool) {
     if reopen {
         steps.extend(["back", "click=988,32", &summary]);
     }
-    steps.extend(["visible=完整重扫", "absent=同步文件名", "absent=本次完成记录",
+    steps.extend(["label=抓取任务", "visible=完整重扫", "absent=同步文件名", "absent=本次完成记录",
         "absent=连接失败，稍后自动重试", "absent=停止", "absent=下载进度",
         "absent=已完成", "absent=下载结果", "absent=下载成功 1 张",
         "absent=old.png", "absent=cold.png", "absent=补回", "url="]);

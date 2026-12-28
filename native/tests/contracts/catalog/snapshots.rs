@@ -105,7 +105,9 @@ fn rounds(ea: &str, account: &str, site: &'static str, owner: i64, pid: i64, ver
             json!([]),
             "{ea}"
         );
-        let screen = gui(root, &["open", "visible=Y 1", "back", "next"]);
+        let screen = gui(root, &[
+            "open", "visible=Y 41", "back", "previous", "open", "visible=Y 1", "back", "next",
+        ]);
         assert!(
             screen.contains("page=2/4 count=40 first=41 "),
             "{ea} {screen}"

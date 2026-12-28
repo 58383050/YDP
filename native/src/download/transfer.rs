@@ -10,7 +10,20 @@ use std::{
 use tokio::task::JoinHandle;
 use windows_sys::Win32::Security::Cryptography::*;
 
+// @state-holder One verified foreground original per desktop session.
+// Prefetch and CLI downloads cannot replace the reader's current original.
+#[derive(Clone, Default)]
+pub struct PreviewCache(Arc<std::sync::Mutex<Option<Original>>>);
+
+struct Original {
+    page: (u32, u32),
+    site: String,
+    url: String,
+    bytes: Vec<u8>,
+}
+
 pub(super) struct Task {
+    pub page: (u32, u32),
     pub id: i64,
     pub site: String,
     pub url: String,
@@ -50,15 +63,25 @@ impl Job {
         )
     }
 
-    pub fn start(db: &Connection, rt: &Runtime, task: Task, busy: watch::Receiver<bool>) -> Self {
+    pub fn start(db: &Connection, rt: &Runtime, task: Task, busy: watch::Receiver<bool>, cache: &PreviewCache) -> Self {
         let progress = Arc::new(Progress::default());
         let p = progress.clone();
         let id = task.id;
         let url = task.url.clone();
         let ext = task.ext.clone();
         let route = Route::read(db, &url, &task.site);
+        let original = cache.0.lock().unwrap().take_if(|v|
+            v.page == task.page && v.site == task.site && v.url == url);
         let handle = rt.spawn(async move {
-            let size = fetch(route?, id, &url, &p, busy).await?;
+            let route = route?;
+            let size = if let Some(original) = original {
+                let mut file = File::create_new(files::part(id))?;
+                file.write_all(&original.bytes)?;
+                file.sync_all()?;
+                original.bytes.len() as u64
+            } else {
+                fetch(route, id, &url, &p, busy).await?
+            };
             let file = File::open(files::part(id))?;
             let (key, dimensions) =
                 tokio::task::spawn_blocking(move || verify(file, &ext)).await??;
@@ -128,6 +151,7 @@ pub async fn preview(
     work: u32,
     index: u32,
     site: &str,
+    cache: Option<&PreviewCache>,
 ) -> Result<Option<image::DynamicImage>> {
     if let Some(local) = files::original(db, work, index)? {
         return Ok(Some(local));
@@ -142,7 +166,13 @@ pub async fn preview(
     let mut response = route.send(&url, active.clone()).await?;
     let mut bytes = Vec::new();
     receive(&mut response, &mut bytes, &Progress::default(), &mut active).await?;
-    Ok(Some(media::decode(&bytes, 8192, Some(format))?))
+    let decoded = media::decode(&bytes, 8192, Some(format))?;
+    if let Some(cache) = cache {
+        *cache.0.lock().unwrap() = Some(Original {
+            page: (work,index), site: site.to_owned(), url, bytes,
+        });
+    }
+    Ok(Some(decoded))
 }
 
 // 065 content_key is a legacy MD5 image identifier. Hash in bounded chunks with

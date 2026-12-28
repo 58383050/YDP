@@ -53,17 +53,20 @@ impl Gallery {
         runtime: std::sync::Arc<crate::runtime::Runtime>,
     ) -> Result<Self> {
         let mut cache = Cache::new(ctx.clone());
-        cache.request(data.pages.first().map_or(&[], Vec::as_slice))?;
+        let page = data.reading_page()?;
+        let mut window = waterfall::Window::default();
+        window.first = page;
+        cache.request(data.pages.get(page).map_or(&[], Vec::as_slice))?;
         data.display.apply(ctx);
         Ok(Self {
             data,
-            actions: crate::interaction::Actions::new(ctx.clone(), runtime.writer.clone()),
+            actions: crate::interaction::Actions::new(ctx.clone(), runtime.writer.clone(), runtime.original.clone()),
             runtime,
             status: String::new(),
             cache,
-            page: 0,
+            page,
             return_page: 0,
-            window: Default::default(),
+            window,
             detail: None,
             viewer: Default::default(),
             keys: hotkeys::Bindings::load()?,
@@ -314,6 +317,12 @@ impl Gallery {
                     self.visible = 1;
                     ui.set_clip_rect(ctx.screen_rect());
                     download = preview::show(self, ui);
+                    if self.detail.is_none() && self.data.only.is_none() {
+                        // The first card is the default position. Returning there clears an old anchor.
+                        let first = self.data.pages.first().and_then(|page| page.first());
+                        let work = (first != Some(&id)).then_some(id.work);
+                        self.actions.queue(Request::Bookmark(self.data.reading_key(), work))?;
+                    }
                     return Ok(());
                 }
                 let ids = self

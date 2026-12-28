@@ -54,11 +54,17 @@ fn gateway_recovery_cannot_shorten_a_longer_rate_limit_in_either_order() {
 // sees a full uninterrupted five-minute window, with no returned requests.
 fn window(image: bool, step: u32, count: usize) {
     for port in 7911..=7918 {
-        let events = (0..300_000)
+        let mut events: Vec<_> = (0..300_000)
             .step_by(step as usize)
             .map(|at| json!({"site":"P","port":port,"at":at,"image":image}))
             .collect();
-        timeline(Value::Array(events), &vec![true; count]);
+        let due = count as u32 * step;
+        for at in [due - 1, due] {
+            events.push(json!({"site":"P","port":port,"at":at,"image":image}));
+        }
+        let mut allowed = vec![true; count];
+        allowed.extend([false, true]);
+        timeline(Value::Array(events), &allowed);
     }
 }
 

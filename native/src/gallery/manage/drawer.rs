@@ -16,6 +16,7 @@ pub(in crate::gallery) fn dismiss(g: &mut Gallery, ctx: &egui::Context) {
     if g.bar.panel == Some(Panel::Accounts) && m.accounts.cancel_remove() {
         return;
     }
+    m.results.leave();
     let parent = m.drawer.parent.take();
     g.bar.panel = parent;
     m.drawer.shown = None;
@@ -196,6 +197,13 @@ pub(super) fn show(g: &mut Gallery, ctx: &egui::Context) -> Result<()> {
         m.drawer.entered = false;
         m.drawer.leave = None;
         m.review_panel = None;
+        if panel == Panel::Crawl {
+            m.catalog.tab = usize::from(!m.target.task.is_null() || m.drawer.parent == Some(Panel::Notices));
+            m.catalog.group = None;
+            m.next = None;
+        }
+        m.results.leave();
+        m.library = Default::default();
         if panel != Panel::Crawl {
             m.target.task = Value::Null;
         }

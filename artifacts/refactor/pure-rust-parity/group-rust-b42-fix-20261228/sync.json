@@ -1,0 +1,585 @@
+{
+    "capturedAtUtc":  "2026-12-28T00:58:11.7907640Z",
+    "scopeCount":  44,
+    "copiedCount":  44,
+    "unchangedCount":  0,
+    "missingSourceCount":  0,
+    "missingSources":  [
+
+                       ],
+    "declaredMismatchCount":  0,
+    "declaredMismatches":  [
+
+                           ],
+    "copied":  [
+                   {
+                       "path":  "native/Cargo.lock",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  104558,
+                                      "sha256":  "3863F4257654D51B90436C958C7E6A1932D3798E99E20799DCAA57388C32CF3E"
+                                  },
+                       "after":  {
+                                     "length":  104760,
+                                     "sha256":  "1EE80E5A9D6B83962238FB45E4930EA68045AA2A0F6D998128368F0438E6A901"
+                                 },
+                       "declared":  104760
+                   },
+                   {
+                       "path":  "native/Cargo.toml",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  1581,
+                                      "sha256":  "A5A89D15B24FE2CB2F660E4B616771AAD95BE52A9C56C8F74D9D1125D560CDC6"
+                                  },
+                       "after":  {
+                                     "length":  1659,
+                                     "sha256":  "667C1CC6790287301FC57D1BE4AB890BF86E19AB4D37BCC76D800E3EAF887881"
+                                 },
+                       "declared":  1659
+                   },
+                   {
+                       "path":  "native/src/catalog.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  4716,
+                                      "sha256":  "F01629D6C9D0FB2542C1B56411FDB259916B4D016DBC330E50311733EDCB60A5"
+                                  },
+                       "after":  {
+                                     "length":  4892,
+                                     "sha256":  "7BE0280F41A8EF3BED842221C43911B499632953B1E7EDBE5DB5A981028C496F"
+                                 },
+                       "declared":  4892
+                   },
+                   {
+                       "path":  "native/src/download.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  8453,
+                                      "sha256":  "A0C2F898106208CC5239300747ADEDE161CF477BF7F50FAEA702AEE01F78AB2E"
+                                  },
+                       "after":  {
+                                     "length":  8600,
+                                     "sha256":  "7F5C394610AD15A2C0F07484586DE5EB83432E1E041F8EDDC8BCC5035F125BEF"
+                                 },
+                       "declared":  8600
+                   },
+                   {
+                       "path":  "native/src/download/queue.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  17081,
+                                      "sha256":  "05AAE2F626226F2A5B7865EFEB4E30FA213A5DA0FA1FE076177BD39838DF24B6"
+                                  },
+                       "after":  {
+                                     "length":  17152,
+                                     "sha256":  "5C0AB23F87637EBA240BE810456640A64A9323CEFDBD26E7C27E92E62DD621B8"
+                                 },
+                       "declared":  17152
+                   },
+                   {
+                       "path":  "native/src/download/transfer.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  6026,
+                                      "sha256":  "F6967FF87914DF81E668A4C8E5C403E092376F9FC884C9B1A1DD3CB8B0BC63BC"
+                                  },
+                       "after":  {
+                                     "length":  7086,
+                                     "sha256":  "7E816CD607F5BC5F12957C1FDC676657D803C0AC7AA8C66311E9EE4D1C413072"
+                                 },
+                       "declared":  7086
+                   },
+                   {
+                       "path":  "native/src/gallery.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  19006,
+                                      "sha256":  "CF329A38C1DBD844974149A6F707988D1997CAE115C4D3DA4FB34FF443F06733"
+                                  },
+                       "after":  {
+                                     "length":  19325,
+                                     "sha256":  "E9B5EABBE2829A1710A9C25919C2BD3D5F4A25195712008FDBDC104AD737F9B8"
+                                 },
+                       "declared":  19325
+                   },
+                   {
+                       "path":  "native/src/gallery/manage.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  15311,
+                                      "sha256":  "F2FA2048473904BDAD68A0B1C44232182A432D5E5014F68C24853856342BE2D1"
+                                  },
+                       "after":  {
+                                     "length":  17267,
+                                     "sha256":  "84726CFDAABD5A1750A735CAB612ADAF12CECF253FF67118501DD7B5234E01A9"
+                                 },
+                       "declared":  17267
+                   },
+                   {
+                       "path":  "native/src/gallery/manage/artists.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  16606,
+                                      "sha256":  "367EC20A6A4D9073F44F99A69AA0F403F086B51525E928B7C3B2F8FDCE4D669C"
+                                  },
+                       "after":  {
+                                     "length":  17534,
+                                     "sha256":  "E5DE986FF9BDAE75FF40FE437A7F8F8AC00A68B830C8925A94EDEB3E5824652A"
+                                 },
+                       "declared":  17534
+                   },
+                   {
+                       "path":  "native/src/gallery/manage/catalog.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  2889,
+                                      "sha256":  "B54B259630ABE26D6550680FEAF4377303DC5463BC529673D73F27C17D206B52"
+                                  },
+                       "after":  {
+                                     "length":  4149,
+                                     "sha256":  "5BE36E7E30507A85A4C2EB899FE0728DBCB697765EA3D9E1224F23071B32863E"
+                                 },
+                       "declared":  4149
+                   },
+                   {
+                       "path":  "native/src/gallery/manage/drawer.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  12028,
+                                      "sha256":  "9CA732A07DEC0E2F539062357AC9DFA3D09F8BD108CF0D813350C91B3A622719"
+                                  },
+                       "after":  {
+                                     "length":  12336,
+                                     "sha256":  "20ED9039255F4B8E7601A0724D9C59930577D00E108CE56DCE623A869A62A231"
+                                 },
+                       "declared":  12336
+                   },
+                   {
+                       "path":  "native/src/gallery/manage/library.rs",
+                       "kind":  "missing",
+                       "before":  null,
+                       "after":  {
+                                     "length":  5764,
+                                     "sha256":  "68DDF0E07B6757CF25676AEF43E05996C3FA9A17A1CDFA2C8E37987C1D57FDB8"
+                                 },
+                       "declared":  5764
+                   },
+                   {
+                       "path":  "native/src/gallery/manage/results.rs",
+                       "kind":  "missing",
+                       "before":  null,
+                       "after":  {
+                                     "length":  10029,
+                                     "sha256":  "C2D2FC5BCBFDB2C9A3BF9833990B5F8DCD9172C55BB8944B416718EE86B0C83E"
+                                 },
+                       "declared":  10029
+                   },
+                   {
+                       "path":  "native/src/gallery/manage/settings.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  8080,
+                                      "sha256":  "A55403EA9E658BBE9CF3FC07FAD72EE831396B4ECD30ED0F287740F28A722202"
+                                  },
+                       "after":  {
+                                     "length":  8338,
+                                     "sha256":  "6CDBF61429285B769C10DE524EEFF4D98318AD0EE4094051F699B6EE93501EA2"
+                                 },
+                       "declared":  8338
+                   },
+                   {
+                       "path":  "native/src/gallery/replay.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  14009,
+                                      "sha256":  "C02D220F814D8EB45CABB7B6C036EC272B388725E7C29C50F0D592B0196D7825"
+                                  },
+                       "after":  {
+                                     "length":  14516,
+                                     "sha256":  "4C10AF54255779BFCD0C2850587017FD257069991661799C1E4DCA909DCDEB87"
+                                 },
+                       "declared":  14516
+                   },
+                   {
+                       "path":  "native/src/interaction.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  11181,
+                                      "sha256":  "AD33A126C4909C5357F3C2E6081C8B2BC28B1219590934E90FFC066BAAF943EF"
+                                  },
+                       "after":  {
+                                     "length":  11765,
+                                     "sha256":  "F7E9E6E650B544057FFDD2EAF890BE75AA4683757A13D222627684F90AAFD8AA"
+                                 },
+                       "declared":  11765
+                   },
+                   {
+                       "path":  "native/src/interaction/hd.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  6611,
+                                      "sha256":  "10694AA179EB9FDE39E59AF5B204034E5CE9CA498AF46C89A5BA7540F0375E5D"
+                                  },
+                       "after":  {
+                                     "length":  6768,
+                                     "sha256":  "B5D60CED0BDAC070FB51B93CD033568B05F57601D7A9D50FCCB9A0195EA56F61"
+                                 },
+                       "declared":  6768
+                   },
+                   {
+                       "path":  "native/src/runtime.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  3075,
+                                      "sha256":  "9BD056DEE55E8647966DBC167B01815FE449B70DAC002F71AB70EE89DB12545C"
+                                  },
+                       "after":  {
+                                     "length":  3173,
+                                     "sha256":  "88F60D21E6167C46E0C35F9943011F7D58EA8E2DE3487FA92BEF9F23E8D82BE0"
+                                 },
+                       "declared":  3173
+                   },
+                   {
+                       "path":  "native/src/sample.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  14479,
+                                      "sha256":  "84DCE1D451ACBE6D943E27EF14C8A291E547E82308391E39D2907454AD46CC9E"
+                                  },
+                       "after":  {
+                                     "length":  15089,
+                                     "sha256":  "30DF4489CAB19F5E0E28EAD92648ED608CEAC33BD55300A3E690609C0D6F5ED1"
+                                 },
+                       "declared":  15089
+                   },
+                   {
+                       "path":  "native/tests/combined.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  8074,
+                                      "sha256":  "940DA166589CA6DFA541CD0F87CC8C025CF02D763CBDD483DCDB16B88DD8F053"
+                                  },
+                       "after":  {
+                                     "length":  8118,
+                                     "sha256":  "A5E31BEB6CE7C9B426541C9E80E504E5950156433B6A2E025C05AE6886C630AD"
+                                 },
+                       "declared":  8118
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  18970,
+                                      "sha256":  "43B41AFC1A62E4D334C210A47BF23FCACE5598A242261C9B5D98A708CDC74082"
+                                  },
+                       "after":  {
+                                     "length":  18992,
+                                     "sha256":  "5178A0E1E5526051EF5094185C81AE873928C78D234542722F504C265D9E74A4"
+                                 },
+                       "declared":  18992
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/observation.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  8071,
+                                      "sha256":  "985AC24DF5EF1E09C9363ADB8464C89B16764D0527D30EEDA248870F579E39A9"
+                                  },
+                       "after":  {
+                                     "length":  8093,
+                                     "sha256":  "887AA748EE39E41A9241BDB55A3DA3445494C97C8687774DE8EB3E5443778EE1"
+                                 },
+                       "declared":  8093
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/paged_history.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  4183,
+                                      "sha256":  "205A7AECF2C2A4636C4F1546FA2DBB5440594DFE82A4A04846D12E272C241100"
+                                  },
+                       "after":  {
+                                     "length":  4205,
+                                     "sha256":  "516B840C7AD4989DAC2804FA5674F948599779005F75A7D8787EFF20613308D9"
+                                 },
+                       "declared":  4205
+                   },
+                   {
+                       "path":  "native/tests/contracts/catalog/participants.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  11195,
+                                      "sha256":  "5FB1DAEE6E45AADF1E6092DEE08945294FB20E0942F7801D1D46362625B3E00C"
+                                  },
+                       "after":  {
+                                     "length":  11233,
+                                     "sha256":  "38143B3EE65B5D8E360F57DA54648E577724C00F43EC53D9F7E7FD7BCC58BC2A"
+                                 },
+                       "declared":  11233
+                   },
+                   {
+                       "path":  "native/tests/contracts/columns.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  4766,
+                                      "sha256":  "2361BC715B3C52779B3AC52529B4AA9F952A3BA626F4D53E4BD4F8EF6A83DB74"
+                                  },
+                       "after":  {
+                                     "length":  4788,
+                                     "sha256":  "5EEFB77862C654AD5D5B29C15E366AEBE2ACEFE85CA21A20FED271EE20145943"
+                                 },
+                       "declared":  4788
+                   },
+                   {
+                       "path":  "native/tests/contracts/foreground_catalog.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  13166,
+                                      "sha256":  "C1D4970E54F053977B104FBBD34F466E38F3216F4F189EB7FD6B4F2118D8BC1A"
+                                  },
+                       "after":  {
+                                     "length":  13644,
+                                     "sha256":  "599AEC03DC624E9D48DC2F90C236387692DA9221C7793E5E544F79D8F93A252B"
+                                 },
+                       "declared":  13644
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  7790,
+                                      "sha256":  "A68D4907E40077908803A4EC01D57BAE9316D27D1483E302F36F23C704CB5DE5"
+                                  },
+                       "after":  {
+                                     "length":  7944,
+                                     "sha256":  "CAF1996A67D09B6CC0A74957E64F6391227737EF0C993FB7B1496625468C13F4"
+                                 },
+                       "declared":  7944
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/archives.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  4733,
+                                      "sha256":  "19928B0F0C3C1A73101365F31E431DDB87B316B672D9397B0BC78C0FACB7FF61"
+                                  },
+                       "after":  {
+                                     "length":  4755,
+                                     "sha256":  "468295913213DC0E5CCA09B6ED2ACAB8E27EBC27C33ABB5125A028BE76808ADD"
+                                 },
+                       "declared":  4755
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/controls.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  9132,
+                                      "sha256":  "85C7B38C38C88D699459CA8E7FD2674A29CA9A095078A70039B5C6DB7CE78E44"
+                                  },
+                       "after":  {
+                                     "length":  9286,
+                                     "sha256":  "7E05EBCD668561C950DAD477DC19BB5DEE5FCB6DC5CC4A02ED53FEE031EB99BA"
+                                 },
+                       "declared":  9286
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/dashboard.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  7429,
+                                      "sha256":  "ACC03CE830B74E048EE6801F07A3A1DD839A7EA3788B469C64B0979E7A973B14"
+                                  },
+                       "after":  {
+                                     "length":  7825,
+                                     "sha256":  "FCF54AD6E92422AFEE47CDAA6F82008914C64764D7DA42607333FF0E0FA948F1"
+                                 },
+                       "declared":  7825
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/inspection.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  4766,
+                                      "sha256":  "0061B04980C0076FCE974972C141223A6931B31069D39398B2658D3FE69F760D"
+                                  },
+                       "after":  {
+                                     "length":  4788,
+                                     "sha256":  "A6FA89A583EE91B8378EB763C70C5AF7B62CA52ADC4AF2B3FBEAFDBA74044961"
+                                 },
+                       "declared":  4788
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/preferences.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  5626,
+                                      "sha256":  "AEFF02ED9DD2DE9B3EE0285C9A7869E6C466E4258AD3F55E7124F55FF25875FA"
+                                  },
+                       "after":  {
+                                     "length":  5648,
+                                     "sha256":  "DE640EF9CCAD39A81280013687100E9512A158BF78BF7022B2C1598BFAF854FC"
+                                 },
+                       "declared":  5648
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/selected_task.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  9116,
+                                      "sha256":  "9AC0FFBB07A24986E57B02DD15FD35CF1C3F0DBEB6F5C8465C490E2DB7793D4A"
+                                  },
+                       "after":  {
+                                     "length":  9158,
+                                     "sha256":  "BA973351889CD9CC646DEC3148BB8F726D448F34B2B768BBEA2B000AA5D72D5F"
+                                 },
+                       "declared":  9158
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/separation.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  9502,
+                                      "sha256":  "24CDC884D3DED2EAD0A6055425DAF8E08B3E2D6F25B247C360EC64F2614C67EE"
+                                  },
+                       "after":  {
+                                     "length":  9524,
+                                     "sha256":  "F4213259F2329CFAD22D3E647E957181B607321E75B8ACD439C692FF775EF642"
+                                 },
+                       "declared":  9524
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/surface_boundaries.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  8282,
+                                      "sha256":  "B9A07F8018434EE9418997095F4CB97AC8D4E493B52A720186D2395B7641BAF5"
+                                  },
+                       "after":  {
+                                     "length":  8612,
+                                     "sha256":  "22F024BC6D35DBDD8E20ACB8176E3EACB96CCE219842D58C1F1CB28A60DE52B1"
+                                 },
+                       "declared":  8612
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/task_history.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  6126,
+                                      "sha256":  "8272D331B2FA90FC2FFABF195CACF8B9052129C6AE67479887FBD3DDDA9411B3"
+                                  },
+                       "after":  {
+                                     "length":  6170,
+                                     "sha256":  "FBE58BDA7DCA133D3C3585BA18C3A71D2B71DFAFC301AC14A352E01FC067712E"
+                                 },
+                       "declared":  6170
+                   },
+                   {
+                       "path":  "native/tests/contracts/inventory/toolbar.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  3601,
+                                      "sha256":  "856252D64B54938269CB8B5C3443BD607059A9FDB19C31FA1E0D0EEEF47A252B"
+                                  },
+                       "after":  {
+                                     "length":  3755,
+                                     "sha256":  "816BF0A858CE7C6505C398C11CE50B6C45AB0FA20CA74807ABEBFB69D9A2B64A"
+                                 },
+                       "declared":  3755
+                   },
+                   {
+                       "path":  "native/tests/contracts/issue_boundaries.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  6139,
+                                      "sha256":  "0309B86906B06E8D6E8FF480C060F52DE730C93552CBFAD607C47A8F69D3FA1B"
+                                  },
+                       "after":  {
+                                     "length":  6183,
+                                     "sha256":  "97751DDBAE20666EFE8BE9AC140EEEADEED33B4C251D214567F63943D3D83A43"
+                                 },
+                       "declared":  6183
+                   },
+                   {
+                       "path":  "native/tests/effective/gallery.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  10500,
+                                      "sha256":  "CE5ECF94A18572137874CD5149D0DDCABC1277119F50577515A0138A2C4B3A47"
+                                  },
+                       "after":  {
+                                     "length":  10659,
+                                     "sha256":  "1683CB8D69488DC0DAADDE6D4145DC5F7207E6D355C0EB4928C3B36DFEB9E155"
+                                 },
+                       "declared":  10659
+                   },
+                   {
+                       "path":  "native/tests/ledger/reader.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  5765,
+                                      "sha256":  "D43C88CF0F6EFCD43D8DD01A5F70154D357A8EDB2A07AFF845952806D17F3CC9"
+                                  },
+                       "after":  {
+                                     "length":  5840,
+                                     "sha256":  "057211E1B87BD0DD4F191651A6F85AC0343F3A615D58FE57CC496B949ECFD9CE"
+                                 },
+                       "declared":  5840
+                   },
+                   {
+                       "path":  "native/tests/ledger/surfaces.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  11553,
+                                      "sha256":  "9163A8A7D181F1F6BC4C1F1C5743D291D18F1F18BC1996F8FEC82567ADD5E546"
+                                  },
+                       "after":  {
+                                     "length":  11575,
+                                     "sha256":  "4E694FE1006EA0F915000791A65B1C10D865087F62B0C81EA97A94824A1A7579"
+                                 },
+                       "declared":  11575
+                   },
+                   {
+                       "path":  "native/tests/notice_rules/b42_0.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  11141,
+                                      "sha256":  "4BF217068C7CFF034B39A971AF9181503335D66AF975B005D5C729093EC1E7E7"
+                                  },
+                       "after":  {
+                                     "length":  11402,
+                                     "sha256":  "36113800E7781E7051F1E1E6BF83B40981EF5B4E0F07E05A5DEF629FD517602C"
+                                 },
+                       "declared":  11402
+                   },
+                   {
+                       "path":  "native/tests/result_rules/b42_2.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  11356,
+                                      "sha256":  "89BB5D6AA0BE1795C84EBB60BAE3ECF333C5AC941113756D831150FE0A13B368"
+                                  },
+                       "after":  {
+                                     "length":  11378,
+                                     "sha256":  "9A6068B8FFFBBC6E71239DD00AB9FB13BE192AC33CA38634B139F77F849F9AFB"
+                                 },
+                       "declared":  11378
+                   },
+                   {
+                       "path":  "native/tests/task_rules/b42_1.rs",
+                       "kind":  "hash",
+                       "before":  {
+                                      "length":  12900,
+                                      "sha256":  "BF1780EA05C6366B5AA32BEF4A49A8F4B370F5B2CCB999AE9CBA2E103E142E6D"
+                                  },
+                       "after":  {
+                                     "length":  12922,
+                                     "sha256":  "6EC0A8C3C8C6505AA2EBCF003F98B129F2F5149095A11626526E4D5C82873C22"
+                                 },
+                       "declared":  12922
+                   }
+               ],
+    "unchanged":  [
+
+                  ]
+}

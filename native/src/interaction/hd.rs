@@ -19,14 +19,14 @@ pub(crate) struct Loader {
 }
 
 impl Loader {
-    pub(super) fn new(ctx: egui::Context) -> Self {
+    pub(super) fn new(ctx: egui::Context, original: r275_lab::download::PreviewCache) -> Self {
         let (send, jobs) = watch::channel::<Plan>((0, 0, 0, Vec::new()));
         let (tx, frames) = mpsc::channel();
         let worker = thread::spawn(move || -> Result<()> {
             let rt = tokio::runtime::Builder::new_current_thread()
                 .enable_all()
                 .build()?;
-            rt.block_on(load(ctx, jobs, tx))
+            rt.block_on(load(ctx, jobs, tx, original))
         });
         Self {
             target: None,
@@ -108,6 +108,7 @@ async fn load(
     ctx: egui::Context,
     mut jobs: watch::Receiver<Plan>,
     tx: mpsc::Sender<Frame>,
+    original: r275_lab::download::PreviewCache,
 ) -> Result<()> {
     let mut cache = std::collections::VecDeque::<(Target, egui::TextureHandle)>::new();
     let mut revision = 0;
@@ -138,7 +139,8 @@ async fn load(
             }
             let request = async {
                 let db = reader()?;
-                r275_lab::download::preview(&db, id.work, id.page.unwrap_or(0), &site).await
+                r275_lab::download::preview(&db, id.work, id.page.unwrap_or(0), &site,
+                    (index == 0).then_some(&original)).await
             };
             let reply = tokio::select! {
                 biased;

@@ -112,6 +112,14 @@ impl Policy {
             .unwrap_or_else(|| format!("#{artist}")))
     }
 
+    pub fn priorities(&self) -> [&[String]; 2] {
+        [&self.images, &self.names]
+    }
+
+    pub fn movable(site: &str) -> bool {
+        !FIXED[0].1.contains(&site)
+    }
+
     pub fn image_order(&self) -> Result<String> {
         Ok(serde_json::to_string(&self.images)?)
     }

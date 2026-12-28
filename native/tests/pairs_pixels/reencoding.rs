@@ -95,4 +95,20 @@ fn expression_caption_crop_and_mirror_are_never_strong_duplicates() {
         other.save(root.join(name)).unwrap();
         decision(root, name, false);
     }
+    // A small chroma edit must reach stage two in both directions.
+    let mut local = RgbImage::from_fn(128, 128, |x, y| {
+        Rgb([(24 + x + y / 2) as u8, (y + 60) as u8, 100])
+    });
+    local.save(root.join("base.png")).unwrap();
+    for x in 70..78 {
+        for y in 53..61 {
+            local.put_pixel(x, y, Rgb([255, 0, 0]));
+        }
+    }
+    local.save(root.join("local.webp")).unwrap();
+    for (a,b) in [("base.png","local.webp"), ("local.webp","base.png")] {
+        let pair = metrics(root, &["compare", a, b]);
+        assert_eq!(pair["match"], true);
+        assert_eq!(pair["duplicate"]["strong"], false);
+    }
 }

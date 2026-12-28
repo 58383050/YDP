@@ -1,0 +1,14 @@
+native/src/gallery/replay.rs 15830
+native/tests/contracts/album_sources.rs 10595
+native/tests/contracts/catalog.rs 18984
+native/tests/contracts/catalog/proxy_routes.rs 9380
+native/tests/contracts/catalog_restart.rs 10772
+native/tests/contracts/foreground_catalog.rs 16982
+native/tests/contracts/identity.rs 19650
+native/tests/contracts/identity/split_ownership.rs 1776
+native/tests/contracts/live_view.rs 7035
+native/tests/contracts/restored_reader.rs 4585
+native/tests/contracts/version_choice.rs 3303
+native/tests/originals/mod.rs 9585
+native/tests/pairs_round/history.rs 8951
+native/tests/reverse_search/resume.rs 7689

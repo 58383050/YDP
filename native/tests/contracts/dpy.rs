@@ -230,10 +230,16 @@ fn recovery_does_not_transfer_across_sources_of_the_same_work() {
 #[test]
 fn scrolling_never_advances_the_marker() {
     let d = marked("");
-    frame(
+    marker_events::unchanged(d.path(), || frame(
         d.path(),
         &["next", "next", "next", "open", "back"],
         &["page=4/4 count=35 "],
+    ));
+    frame(d.path(), &[], &["page=4/4 count=35 first=126 "]);
+    frame(
+        d.path(),
+        &["previous", "previous", "previous", "open", "visible=Y 6", "back"],
+        &["page=1/4 count=40 first=6 "],
     );
     first(&d, 6);
 }

@@ -1,0 +1,128 @@
+[
+    {
+        "path":  "native/tests/effective/artists.rs",
+        "exists":  true,
+        "declared":  10260,
+        "length":  10260,
+        "sha256":  "74C2F86F46F8EC065D5AEE653C0F7270C42693F798DE99960A8CF87143EDCE39"
+    },
+    {
+        "path":  "native/tests/effective/b42_3.rs",
+        "exists":  true,
+        "declared":  825,
+        "length":  825,
+        "sha256":  "6FBA12516F7FF89587EC360747AF32594D39357FA464A16E9007BF8D67B0440F"
+    },
+    {
+        "path":  "native/tests/effective/b42_4.rs",
+        "exists":  true,
+        "declared":  8309,
+        "length":  8309,
+        "sha256":  "255934F9E8383B4260A336D60EBC4BCDB5C3C8EA10DD642501F0475726A82717"
+    },
+    {
+        "path":  "native/tests/effective/dashboard.rs",
+        "exists":  true,
+        "declared":  7792,
+        "length":  7792,
+        "sha256":  "85A3D4864B0E697C39AC254E701FF101441EE3134DEE243CBF22F71CD0150183"
+    },
+    {
+        "path":  "native/tests/effective/gallery.rs",
+        "exists":  true,
+        "declared":  10500,
+        "length":  10500,
+        "sha256":  "CE5ECF94A18572137874CD5149D0DDCABC1277119F50577515A0138A2C4B3A47"
+    },
+    {
+        "path":  "native/tests/effective/governance.rs",
+        "exists":  true,
+        "declared":  5835,
+        "length":  5835,
+        "sha256":  "080C8290C45B0DAAAACA3880269268F1E770DFEF21CB88070BD8E7983FB5AD4B"
+    },
+    {
+        "path":  "native/tests/effective/mod.rs",
+        "exists":  true,
+        "declared":  5646,
+        "length":  5646,
+        "sha256":  "31A7DC223EE574127500342524C20D0450035312BDDEE24E8B514D4FC6F8F53A"
+    },
+    {
+        "path":  "native/tests/effective/rulings.rs",
+        "exists":  true,
+        "declared":  14679,
+        "length":  14679,
+        "sha256":  "1317B89B71789EAAE68968223643D984F230D730C59FB155A8306B8C3A9DF661"
+    },
+    {
+        "path":  "native/tests/ledger/reader.rs",
+        "exists":  true,
+        "declared":  5765,
+        "length":  5765,
+        "sha256":  "D43C88CF0F6EFCD43D8DD01A5F70154D357A8EDB2A07AFF845952806D17F3CC9"
+    },
+    {
+        "path":  "native/tests/ledger/surfaces.rs",
+        "exists":  true,
+        "declared":  11553,
+        "length":  11553,
+        "sha256":  "9163A8A7D181F1F6BC4C1F1C5743D291D18F1F18BC1996F8FEC82567ADD5E546"
+    },
+    {
+        "path":  "native/tests/ledger.rs",
+        "exists":  true,
+        "declared":  17341,
+        "length":  17341,
+        "sha256":  "4ED04AF53125737145DE565632F177426BF661FC44FB35A425C2A77873CBCE14"
+    },
+    {
+        "path":  "native/tests/notice_rules/b42_0.rs",
+        "exists":  true,
+        "declared":  11141,
+        "length":  11141,
+        "sha256":  "4BF217068C7CFF034B39A971AF9181503335D66AF975B005D5C729093EC1E7E7"
+    },
+    {
+        "path":  "native/tests/notice_rules/mod.rs",
+        "exists":  true,
+        "declared":  17255,
+        "length":  17255,
+        "sha256":  "633D05402FA1FA979527A074897E42B2FC8385880D11CD9354CA3C08598435B0"
+    },
+    {
+        "path":  "native/tests/result_rules/b42_2.rs",
+        "exists":  true,
+        "declared":  11356,
+        "length":  11356,
+        "sha256":  "89BB5D6AA0BE1795C84EBB60BAE3ECF333C5AC941113756D831150FE0A13B368"
+    },
+    {
+        "path":  "native/tests/result_rules/mod.rs",
+        "exists":  true,
+        "declared":  14345,
+        "length":  14345,
+        "sha256":  "E66DB711568DF1A3C1EEF51AEA1FFCE02B8B5E4DB66FC870EB23DA216B1B69EA"
+    },
+    {
+        "path":  "native/tests/result_rules/paging.rs",
+        "exists":  true,
+        "declared":  5341,
+        "length":  5341,
+        "sha256":  "2C4AD62AA68F80F2F7C551CFF2677FE697F51BD0DEAE6767812D81A4AB39EA1A"
+    },
+    {
+        "path":  "native/tests/task_rules/b42_1.rs",
+        "exists":  true,
+        "declared":  12900,
+        "length":  12900,
+        "sha256":  "BF1780EA05C6366B5AA32BEF4A49A8F4B370F5B2CCB999AE9CBA2E103E142E6D"
+    },
+    {
+        "path":  "native/tests/task_rules/mod.rs",
+        "exists":  true,
+        "declared":  9284,
+        "length":  9284,
+        "sha256":  "4AD5AF472291623DD8F20CBF0C85F05788BA01BD1FF7B193407D6E20D4094927"
+    }
+]

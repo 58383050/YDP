@@ -87,7 +87,7 @@ detail! {
     compact_recovery, "EA-286-05", [SMALL,STATE,"absent=手动重试",NO_PANEL,HIDE,CLOSED,SUMMARY];
     no_extra_tabs, "EA-287-01", [TITLE,"absent=任务子页","absent=历史子页",HIDE,CLOSED,SUMMARY];
     no_stale_owner, "EA-288-03", ["back",B,OTHER,CLOSED,"absent=状态 failed_retryable · 失败 3 次","visible=状态 failed_retryable · 失败 5 次"];
-    user_collapse, "EA-289-04", [HIDE,CLOSED,TOGGLE,"absent=目录任务",TOGGLE,CLOSED,SUMMARY,RECENT];
+    user_collapse, "EA-289-04", [HIDE,CLOSED,TOGGLE,"absent=目录任务",TOGGLE,"label=抓取任务",CLOSED,SUMMARY,RECENT];
     parent_not_forced, "EA-290-04", [HIDE,CLOSED,"idle","absent=收起详情",SUMMARY];
     no_automatic_takeover, "EA-295-04", [HIDE,CLOSED,SCROLL,"scroll=80","idle",CLOSED,"visible=P   failed_retryable   1 项   失败 5 次"];
     source_identity, "EA-298-04", ["back",B,OTHER,CLOSED,"visible=状态 failed_retryable · 失败 5 次","back",A,TITLE,STATE,"absent=任务 #82 · 画师 #2"];
@@ -114,7 +114,7 @@ detail! {
     local_controls, "EA-286-04", [SCROLL,"scroll=80",TITLE,"absent=主导航",TOGGLE,"absent=主导航",TOGGLE,TITLE];
     switch_then_reopen, "EA-288-04", ["back",B,OTHER,CLOSED,TOGGLE,"absent=任务 #82 · 画师 #2",TOGGLE,OTHER,CLOSED,RECENT];
     collapsed_events, "EA-302-01", ["absent=http_429","back",B,OTHER,"absent=http_503","absent=http_429",CLOSED];
-    stable_facts, "EA-SUP-07", [SCROLL,"scroll=160",HIDE,CLOSED,RECENT,TOGGLE,TOGGLE,CLOSED,SUMMARY];
+    stable_facts, "EA-SUP-07", [SCROLL,"scroll=160",HIDE,CLOSED,RECENT,TOGGLE,TOGGLE,"label=抓取任务",CLOSED,SUMMARY];
     owner_round_isolation, "EA-SUP-15", ["back",B,OTHER,CLOSED,HIDE,"absent=任务 #82 · 画师 #2","back",A,TITLE,STATE,RECENT];
 }
 

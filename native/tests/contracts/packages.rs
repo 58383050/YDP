@@ -207,6 +207,18 @@ fn confirmed_merge_refreshes_the_list_and_safety_copy_restores_the_premerge_view
     assert_eq!(plan(root)["counts"]["work"]["added"], 0);
     let restored = tempfile::tempdir().unwrap();
     let safety = root.join("before.db");
+    // EA-502-02: compare actual persisted names, including the pre-existing account.
+    let names = |path: &Path| {
+        let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+        let mut q = db.prepare("SELECT a.account_uid,n.name FROM account a
+            JOIN artist_name n USING(artist_id) WHERE a.platform='Y'
+            ORDER BY a.account_uid").unwrap();
+        q.query_map([], |r| Ok((r.get::<_,String>(0)?, r.get::<_,String>(1)?)))
+            .unwrap().collect::<rusqlite::Result<Vec<_>>>().unwrap()
+    };
+    let old = ("local".to_owned(), "Studio 01".to_owned());
+    assert_eq!(names(&safety), [old.clone()]);
+    assert_eq!(names(&root.join("sample.db")), [("incoming".into(), "Incoming".into()), old]);
     run(
         restored.path(),
         &["storage", "restore", safety.to_str().unwrap(), "sample.db"],

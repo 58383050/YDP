@@ -83,12 +83,13 @@ impl Manager {
 
     pub(super) fn dispatch(&self) -> Result<(i64, Vec<Task>)> {
         let waiting = self.resume_waiting()?;
-        let mut stmt=self.db.prepare("SELECT id,url,ext,target_rel_path,angle,content_key,original_size,expected_width,expected_height,coalesce(source,'')
+        let mut stmt=self.db.prepare("SELECT id,url,ext,target_rel_path,angle,content_key,original_size,expected_width,expected_height,coalesce(source,''),work_id,page_index
             FROM download_task WHERE status='pending' OR (status='failed' AND updated_at<=?)
             ORDER BY id LIMIT ?")?;
         let tasks = stmt
             .query_map(params![now(), 2 - self.jobs.len() as i64], |r| {
                 Ok(Task {
+                    page: (r.get(10)?, r.get(11)?),
                     id: r.get(0)?,
                     site: r.get(9)?,
                     url: r.get(1)?,

@@ -2,6 +2,13 @@
 //! tests/integration/similarity/step18-20.test.mjs 83–85, 302/320
 use super::*;
 
+fn decision_time(lab: &Lab, decision: &str) -> i64 {
+    assert_eq!(lab.number("SELECT count(*) FROM work_dedup_pair"), 1);
+    lab.number(&format!("SELECT updated_at FROM work_dedup_pair WHERE artist_id=1
+        AND work_id=1 AND peer_work_id=2 AND page_key IS NULL AND peer_page_key IS NULL
+        AND decision='{decision}'"))
+}
+
 // tests/integration/similarity/work-dedup-backfill-strong.test.mjs
 #[test]
 fn historical_matches_wait_for_both_covers_and_verify_only_cross_site_once() {
@@ -12,6 +19,8 @@ fn historical_matches_wait_for_both_covers_and_verify_only_cross_site_once() {
         assert_eq!(first["verified"], 0);
         assert_eq!(first["reused"], 1);
         assert_eq!(first["compared"], 0);
+        assert_eq!(lab.number("SELECT count(*) FROM work_dedup_pair"), 0);
+        let mut stamp = None;
         lab.cover("2", false);
         for (round, count) in [(2, expected), (3, 0)] {
             lab.next(round);
@@ -20,6 +29,12 @@ fn historical_matches_wait_for_both_covers_and_verify_only_cross_site_once() {
             assert_eq!(batch["verified"], count, "{site}: {batch}");
             assert_eq!(batch["compared"], 0);
             assert_eq!(lab.command("related 1 1"), "[2]");
+            if site == "D" {
+                let at = decision_time(&lab, "strong_dup");
+                assert_eq!(*stamp.get_or_insert(at), at);
+            } else {
+                assert_eq!(lab.number("SELECT count(*) FROM work_dedup_pair"), 0);
+            }
         }
     }
 }
@@ -39,13 +54,24 @@ fn reversed_history_leaves_only_word_boundary_holes_and_retries_the_missing_page
             FROM work_version)
         INSERT INTO similarity_pair(artist_id,work_id,page_key,peer_work_id,peer_page_key,
             pair_result,pair_state,pair_origin,created_at)
-        SELECT 1,b.w,b.k,a.w,a.k,'no_match','completed','new',1
+        SELECT 1,b.w,b.k,a.w,a.k,
+            CASE WHEN a.n=9 AND b.n IN (31,32,63,64) THEN 'match' ELSE 'no_match' END,
+            'completed','new',1
         FROM pages a JOIN pages b ON a.n<b.n
         WHERE NOT (a.n=0 AND b.n IN (1,2,30,31,32,33,62,63,64,65,66));
         INSERT INTO similarity_conversion SELECT 0,max(rowid) FROM similarity_pair;
         COMMIT");
     lab.command("migrate");
-    assert!(lab.command("verify 1").contains("pairs=2200 mapped=true"));
+    // Four sparse matches plus 2196 mapped negatives. The reversed keys
+    // 16..33 precede 5 in the historical string ordering.
+    assert!(lab.command("verify 1").contains("pairs=2196 mapped=true"));
+    for n in [30, 31, 32, 33, 62, 63, 64, 65] {
+        let key = format!("{} p{}", 1 + n / 2, n % 2);
+        let verdict = if matches!(n, 31 | 32 | 63 | 64) { "match" } else { "no_match" };
+        for query in [format!("get 1 5 p1 {key}"), format!("get 1 {key} 5 p1")] {
+            assert_eq!(lab.command(&query), format!("completed {verdict} new"));
+        }
+    }
     for n in [0, 1, 2, 30, 31, 32, 33, 62, 63, 64, 65] {
         lab.cover(&format!("{}_p{}", 1 + n / 2, n % 2), n != 0);
     }
@@ -93,9 +119,13 @@ fn a_visual_rejection_is_final_even_when_the_historical_match_remains_related() 
         let expected = format!("SELECT count(*) FROM work_dedup_pair WHERE artist_id=1
             AND work_id=1 AND peer_work_id=2 AND decision='{decision}'");
         assert_eq!(lab.number(&expected), 1);
+        let stamp = decision_time(&lab, decision);
         lab.cover("2", !invert);
         lab.next(2);
-        assert_eq!(lab.call("settle 1 2")["verified"], 0);
+        let replay = lab.call("settle 1 2");
+        assert_eq!(replay["verified"], 0);
+        assert_eq!(replay["compared"], 0);
+        assert_eq!(decision_time(&lab, decision), stamp);
         assert_eq!(lab.number(&expected), 1);
         assert_eq!(lab.command("related 1 1"), "[2]");
     }
@@ -114,8 +144,14 @@ fn a_corrupt_history_cover_can_be_replaced_without_losing_the_match() {
         lab.next(2);
         assert_eq!(lab.call("settle 1 2")["verified"], 1);
         assert_eq!(lab.number("SELECT count(*) FROM work_dedup_pair WHERE decision='strong_dup'"), 1);
+        let stamp = decision_time(&lab, "strong_dup");
+        assert_eq!(lab.command("related 1 1"), "[2]");
         lab.next(3);
-        assert_eq!(lab.call("settle 1 3")["verified"], 0);
+        let replay = lab.call("settle 1 3");
+        assert_eq!(replay["verified"], 0);
+        assert_eq!(replay["compared"], 0);
+        assert_eq!(decision_time(&lab, "strong_dup"), stamp);
+        assert_eq!(lab.command("related 1 2"), "[1]");
     }
 }
 
@@ -128,6 +164,73 @@ fn overlapping_secondary_sources_disqualify_a_historical_cross_site_hit() {
         lab.cover("1", false);
         lab.cover("2", false);
         assert_eq!(lab.call("settle 1 1")["verified"], count);
+        assert_eq!(lab.command("related 1 1"), "[2]");
         assert_eq!(lab.number("SELECT count(*) FROM work_dedup_pair"), count);
+        assert_eq!(lab.number("SELECT count(*) FROM work_dedup_pair WHERE artist_id=1
+            AND work_id=1 AND peer_work_id=2 AND page_key IS NULL AND peer_page_key IS NULL
+            AND decision='strong_dup'"), count);
+    }
+}
+
+// B41-15 / F331:172 and F332:89. No preassigned cross-site decision.
+// The pixels select a page. This does not establish URL parsing.
+#[test]
+fn a_gallery_cover_matches_only_its_pixiv_sibling_and_is_not_reverified() {
+    for (site, target) in [("G","p1"), ("G","p0"), ("R34","p0"), ("R34","p1")] {
+        let lab = Lab::new();
+        lab.add(1, 1, "P");
+        lab.add(1, 2, site);
+        lab.sql("INSERT INTO work_version(work_id,source,source_pid,page_key,created_at)
+            VALUES(1,'P','1','p0',1),(1,'P','1','p1',2);
+            UPDATE work_source SET image_count=2 WHERE work_id=1;
+            UPDATE work_source SET origin_url='https://example.invalid/gallery/cover.png'
+                WHERE work_id=2");
+        lab.cover("1_p0", target != "p0");
+        lab.cover("1_p1", target != "p1");
+        lab.cover("2", false);
+        let first = lab.call("settle 1 1");
+        assert_eq!(first["state"], "completed");
+        assert_eq!(first["verified"], 1);
+        for page in ["p0","p1"] {
+            let verdict = if page == target { "match" } else { "no_match" };
+            assert_eq!(lab.command(&format!("get 1 1 {page} 2 -")), format!("completed {verdict} new"));
+        }
+        let check = || {
+            assert_eq!(lab.number("SELECT count(*) FROM work_dedup_pair"), 1);
+            assert_eq!(lab.number(&format!("SELECT count(*) FROM work_dedup_pair
+                WHERE decision='strong_dup' AND artist_id=1 AND
+                ((work_id=1 AND page_key='{target}' AND peer_work_id=2 AND peer_page_key IS NULL)
+                OR (peer_work_id=1 AND peer_page_key='{target}' AND work_id=2 AND page_key IS NULL))")), 1);
+        };
+        check();
+        lab.next(2);
+        let repeat = lab.call("settle 1 2");
+        assert_eq!(repeat["verified"], 0);
+        assert_eq!(repeat["compared"], 0);
+        check();
+    }
+}
+
+// B41-16 / F332:205. Late cover availability must not undo manual separation.
+#[test]
+fn a_manual_decision_during_the_missing_cover_gap_stops_automatic_reconciliation() {
+    for site in ["G","R34"] {
+        let lab = historical_pair(site);
+        lab.cover("1", false);
+        assert_eq!(lab.call("settle 1 1")["verified"], 0);
+        assert_eq!(lab.number("SELECT count(*) FROM work_dedup_pair"), 0);
+        lab.sql("INSERT INTO work_dedup_pair(artist_id,work_id,peer_work_id,decision,basis,updated_at)
+            VALUES(1,1,2,'manual_separated','manual',1)");
+        lab.cover("2", false);
+        for round in [2,3] {
+            lab.next(round);
+            let batch = lab.call(&format!("settle 1 {round}"));
+            assert_eq!(batch["verified"], 0);
+            assert_eq!(batch["compared"], 0);
+            assert_eq!(lab.command("related 1 1"), "[2]");
+            assert_eq!(decision_time(&lab, "manual_separated"), 1);
+            assert_eq!(lab.number("SELECT count(*) FROM work_dedup_pair
+                WHERE decision='manual_separated' AND basis='manual'"), 1);
+        }
     }
 }

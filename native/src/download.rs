@@ -5,7 +5,7 @@ mod naming;
 mod queue;
 mod route;
 mod transfer;
-pub use transfer::preview;
+pub use transfer::{PreviewCache, preview};
 
 use crate::{Result, storage::Writer};
 use rusqlite::{Connection, OpenFlags, params};
@@ -29,11 +29,11 @@ pub struct Service {
 }
 
 impl Service {
-    pub fn start(writer: Arc<Writer>, busy: watch::Receiver<bool>) -> Result<Self> {
+    pub fn start(writer: Arc<Writer>, busy: watch::Receiver<bool>, cache: PreviewCache) -> Result<Self> {
         let (input, rx) = mpsc::sync_channel(64);
         let thread = thread::Builder::new()
             .name("download-manager".into())
-            .spawn(move || Manager::open(writer, busy)?.serve(rx))?;
+            .spawn(move || Manager::open(writer, busy, cache)?.serve(rx))?;
         Ok(Self { input, thread })
     }
 
@@ -75,10 +75,11 @@ struct Manager {
     epoch: i64,
     runtime: Runtime,
     jobs: HashMap<i64, transfer::Job>,
+    cache: PreviewCache,
 }
 
 impl Manager {
-    fn open(writer: Arc<Writer>, busy: watch::Receiver<bool>) -> Result<Self> {
+    fn open(writer: Arc<Writer>, busy: watch::Receiver<bool>, cache: PreviewCache) -> Result<Self> {
         let db = Connection::open_with_flags("sample.db", OpenFlags::SQLITE_OPEN_READ_ONLY)?;
         let epoch = db.query_row(
             "SELECT max(?1,coalesce(max(run_epoch),0)+1) FROM download_task",
@@ -98,6 +99,7 @@ impl Manager {
             epoch,
             runtime,
             jobs: HashMap::new(),
+            cache,
         };
         state.recover()?;
         Ok(state)
@@ -138,7 +140,7 @@ impl Manager {
                 for task in tasks {
                     self.jobs.insert(
                         task.id,
-                        transfer::Job::start(&self.db, &self.runtime, task, self.busy.clone()),
+                        transfer::Job::start(&self.db, &self.runtime, task, self.busy.clone(), &self.cache),
                     );
                 }
             }
@@ -238,7 +240,7 @@ fn cli(service: &Service, args: &[String]) -> Result<()> {
 pub fn command(args: &[String]) -> Result<()> {
     let writer = Arc::new(Writer::open("sample.db".as_ref())?);
     let (_active, busy) = watch::channel(false);
-    let service = Service::start(writer.clone(), busy)?;
+    let service = Service::start(writer.clone(), busy, PreviewCache::default())?;
     let result = cli(&service, args);
     let done = service.shutdown();
     Arc::try_unwrap(writer)

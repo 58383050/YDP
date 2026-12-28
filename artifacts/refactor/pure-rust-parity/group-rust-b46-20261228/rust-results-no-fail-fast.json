@@ -1,0 +1,505 @@
+﻿{
+    "stdoutLog":  "artifacts\\refactor\\pure-rust-parity\\group-rust-b46-20261228\\logs\\rust-test-no-fail-fast.stdout.log",
+    "stderrLog":  "artifacts\\refactor\\pure-rust-parity\\group-rust-b46-20261228\\logs\\rust-test-no-fail-fast.stderr.log",
+    "suiteCount":  28,
+    "passed":  3332,
+    "failed":  1,
+    "ignored":  0,
+    "measured":  0,
+    "filtered":  0,
+    "total":  3333,
+    "suites":  [
+                   {
+                       "suite":  "unittests src\\lib.rs",
+                       "status":  "ok",
+                       "declared":  0,
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "unittests src\\bin\\native-l0.rs",
+                       "status":  "ok",
+                       "declared":  0,
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "unittests src\\main.rs",
+                       "status":  "ok",
+                       "declared":  0,
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\authorization.rs",
+                       "status":  "ok",
+                       "declared":  3,
+                       "passed":  3,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.22,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\b45.rs",
+                       "status":  "FAILED",
+                       "declared":  35,
+                       "passed":  34,
+                       "failed":  1,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  4.74,
+                       "failedTests":  [
+                                           "monitor::scrolling_an_overflowing_task_history_keeps_the_target_expanded"
+                                       ],
+                       "failureDetails":  [
+                                              {
+                                                  "name":  "monitor::scrolling_an_overflowing_task_history_keeps_the_target_expanded",
+                                                  "lines":  [
+                                                                "",
+                                                                "thread \u0027monitor::scrolling_an_overflowing_task_history_keeps_the_target_expanded\u0027 (42572) panicked at tests\\desktop_fixture\\mod.rs:12:5:",
+                                                                "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=None fullscreen=false visible=18 visited=0 ",
+                                                                "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Notices) fullscreen=false visible=18 visited=0 ",
+                                                                "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 ",
+                                                                "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 ",
+                                                                "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 ",
+                                                                "peak=5898240 uploads=40 offset=0 page=1/4 count=40 first=1 painted=true artist=Studio 01 theme=light layout=masonry panel=Some(Crawl) fullscreen=false visible=18 visited=0 ",
+                                                                "",
+                                                                "Error: \"意外显示 端口监控\"",
+                                                                "",
+                                                                "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+                                                            ]
+                                              }
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\combined.rs",
+                       "status":  "ok",
+                       "declared":  4,
+                       "passed":  4,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.5,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\crawl.rs",
+                       "status":  "ok",
+                       "declared":  10,
+                       "passed":  10,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  4.68,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\crawl_catalog.rs",
+                       "status":  "ok",
+                       "declared":  6,
+                       "passed":  6,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  7.32,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\desktop.rs",
+                       "status":  "ok",
+                       "declared":  6,
+                       "passed":  6,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.65,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\download.rs",
+                       "status":  "ok",
+                       "declared":  96,
+                       "passed":  96,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  13.04,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\gallery.rs",
+                       "status":  "ok",
+                       "declared":  15,
+                       "passed":  15,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.13,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\gate.rs",
+                       "status":  "ok",
+                       "declared":  1,
+                       "passed":  1,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.1,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\latency.rs",
+                       "status":  "ok",
+                       "declared":  1,
+                       "passed":  1,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  18.61,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\ledger.rs",
+                       "status":  "ok",
+                       "declared":  884,
+                       "passed":  884,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  13.92,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\login.rs",
+                       "status":  "ok",
+                       "declared":  3,
+                       "passed":  3,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.54,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\matrix.rs",
+                       "status":  "ok",
+                       "declared":  9,
+                       "passed":  9,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.98,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\pairs_pixels.rs",
+                       "status":  "ok",
+                       "declared":  8,
+                       "passed":  8,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.61,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\pairs_round.rs",
+                       "status":  "ok",
+                       "declared":  18,
+                       "passed":  18,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  7.86,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\parity.rs",
+                       "status":  "ok",
+                       "declared":  2156,
+                       "passed":  2156,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  382.08,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\projection.rs",
+                       "status":  "ok",
+                       "declared":  4,
+                       "passed":  4,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.69,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\review.rs",
+                       "status":  "ok",
+                       "declared":  6,
+                       "passed":  6,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.3,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\review_misc.rs",
+                       "status":  "ok",
+                       "declared":  34,
+                       "passed":  34,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  18.33,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\scale.rs",
+                       "status":  "ok",
+                       "declared":  1,
+                       "passed":  1,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  1.44,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\static_formats.rs",
+                       "status":  "ok",
+                       "declared":  2,
+                       "passed":  2,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.53,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\storage.rs",
+                       "status":  "ok",
+                       "declared":  13,
+                       "passed":  13,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.87,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\storage_full.rs",
+                       "status":  "ok",
+                       "declared":  5,
+                       "passed":  5,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  4.32,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "tests\\storage_package.rs",
+                       "status":  "ok",
+                       "declared":  13,
+                       "passed":  13,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.55,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   },
+                   {
+                       "suite":  "Doc-tests r275_lab",
+                       "status":  "ok",
+                       "declared":  0,
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0,
+                       "failedTests":  [
+
+                                       ],
+                       "failureDetails":  [
+
+                                          ]
+                   }
+               ]
+}

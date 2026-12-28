@@ -1,0 +1,7 @@
+native/tests/b45.rs 2133
+native/tests/b45/archive.rs 4843
+native/tests/b45/monitor.rs 10223
+native/tests/b45/network.rs 13041
+native/tests/b45/panel.rs 8841
+native/tests/b45/reader.rs 5974
+native/tests/b45/storage.rs 9261

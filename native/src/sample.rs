@@ -139,6 +139,20 @@ pub fn reader() -> Result<Connection> {
 }
 
 impl Snapshot {
+    pub fn reading_key(&self) -> String {
+        let ids = self.artists.iter().filter(|a| a.2).map(|a| a.0.to_string())
+            .collect::<Vec<_>>().join(",");
+        format!("reader_anchor/{ids}")
+    }
+
+    pub fn reading_page(&self) -> Result<usize> {
+        let work: Option<u32> = reader()?.query_row(
+            "SELECT (SELECT value FROM ui_pref WHERE key=?)", [self.reading_key()],
+            |r| r.get::<_,Option<String>>(0))?.and_then(|s|s.parse().ok());
+        Ok(work.and_then(|w|self.pages.iter().position(|page|
+            page.iter().any(|id|id.work==w))).unwrap_or_default())
+    }
+
     pub fn open() -> Result<Self> {
         Self::scoped(None)
     }

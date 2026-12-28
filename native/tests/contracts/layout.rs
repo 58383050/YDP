@@ -244,6 +244,7 @@ fn malformed_and_zero_dimensions_use_the_same_placeholder_as_missing_metadata() 
 fn masonry_gaps_are_eight_pixels_on_both_axes_even_with_fractional_tracks() {
     let d = sample();
     let c = boxes(d.path(), &["viewport=1199x900"]);
+    assert_eq!(c.iter().map(|card| card.id).collect::<Vec<_>>(), (1..=40).collect::<Vec<_>>());
     for pair in c[..6].windows(2) {
         near(pair[1].x - pair[0].x - pair[0].w, 8.);
     }
@@ -288,7 +289,9 @@ fn switching_back_to_masonry_restores_every_card_rectangle() {
     let d = sized(&["200x300", "300x200", "100x100", "400x300"]);
     let initial = boxes(d.path(), &[]);
     let restored = boxes(d.path(), &["layout", "layout"]);
-    assert_eq!(initial.len(), restored.len());
+    for cards in [&initial, &restored] {
+        assert_eq!(cards.iter().map(|c| c.id).collect::<Vec<_>>(), [1, 2, 3, 4]);
+    }
     for (a, b) in initial.iter().zip(restored) {
         assert_eq!(a.id, b.id);
         near(a.x, b.x);

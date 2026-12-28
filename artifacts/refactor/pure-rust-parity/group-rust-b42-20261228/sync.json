@@ -1,0 +1,145 @@
+{
+    "label":  "b42",
+    "scopeCount":  18,
+    "copiedCount":  18,
+    "copied":  [
+                   {
+                       "path":  "native/tests/effective/artists.rs",
+                       "reason":  "hash",
+                       "beforeLength":  3373,
+                       "afterLength":  10260,
+                       "before":  "E36697506AFB7D39E9537BACFBBB4114B91A6989867D9760F598CB2815A91F3E",
+                       "after":  "74C2F86F46F8EC065D5AEE653C0F7270C42693F798DE99960A8CF87143EDCE39"
+                   },
+                   {
+                       "path":  "native/tests/effective/b42_3.rs",
+                       "reason":  "missing",
+                       "afterLength":  825,
+                       "after":  "6FBA12516F7FF89587EC360747AF32594D39357FA464A16E9007BF8D67B0440F"
+                   },
+                   {
+                       "path":  "native/tests/effective/b42_4.rs",
+                       "reason":  "missing",
+                       "afterLength":  8309,
+                       "after":  "255934F9E8383B4260A336D60EBC4BCDB5C3C8EA10DD642501F0475726A82717"
+                   },
+                   {
+                       "path":  "native/tests/effective/dashboard.rs",
+                       "reason":  "hash",
+                       "beforeLength":  3423,
+                       "afterLength":  7792,
+                       "before":  "C47EC050B16CED0D04252A2AA761B8913FD533201C834CC2D5B4F65B64001A69",
+                       "after":  "85A3D4864B0E697C39AC254E701FF101441EE3134DEE243CBF22F71CD0150183"
+                   },
+                   {
+                       "path":  "native/tests/effective/gallery.rs",
+                       "reason":  "hash",
+                       "beforeLength":  2397,
+                       "afterLength":  10500,
+                       "before":  "A20FEAC041B2E26E2A9A081655DC71AEFCD0DDCEC7D59AF1C04217C1EB80CECC",
+                       "after":  "CE5ECF94A18572137874CD5149D0DDCABC1277119F50577515A0138A2C4B3A47"
+                   },
+                   {
+                       "path":  "native/tests/effective/governance.rs",
+                       "reason":  "hash",
+                       "beforeLength":  1753,
+                       "afterLength":  5835,
+                       "before":  "9796B80754359DA9971A4360D6B66C428D5C59C11C3EC44D5F63F956D454A452",
+                       "after":  "080C8290C45B0DAAAACA3880269268F1E770DFEF21CB88070BD8E7983FB5AD4B"
+                   },
+                   {
+                       "path":  "native/tests/effective/mod.rs",
+                       "reason":  "hash",
+                       "beforeLength":  5558,
+                       "afterLength":  5646,
+                       "before":  "7B20C90A06C29BE57F1FCC5C1E73F7EAA157720855BD1D1E7BAEC378354EDC4B",
+                       "after":  "31A7DC223EE574127500342524C20D0450035312BDDEE24E8B514D4FC6F8F53A"
+                   },
+                   {
+                       "path":  "native/tests/effective/rulings.rs",
+                       "reason":  "hash",
+                       "beforeLength":  9814,
+                       "afterLength":  14679,
+                       "before":  "B03F9479487E7D3D3C91B4B4A45F4709AE414414CB0F6B48B6349767EE168F8E",
+                       "after":  "1317B89B71789EAAE68968223643D984F230D730C59FB155A8306B8C3A9DF661"
+                   },
+                   {
+                       "path":  "native/tests/ledger/reader.rs",
+                       "reason":  "missing",
+                       "afterLength":  5765,
+                       "after":  "D43C88CF0F6EFCD43D8DD01A5F70154D357A8EDB2A07AFF845952806D17F3CC9"
+                   },
+                   {
+                       "path":  "native/tests/ledger/surfaces.rs",
+                       "reason":  "missing",
+                       "afterLength":  11553,
+                       "after":  "9163A8A7D181F1F6BC4C1F1C5743D291D18F1F18BC1996F8FEC82567ADD5E546"
+                   },
+                   {
+                       "path":  "native/tests/ledger.rs",
+                       "reason":  "hash",
+                       "beforeLength":  16609,
+                       "afterLength":  17341,
+                       "before":  "10D864EABB7BD2E43F4134E34E9976E81F8C03E3DEADEC607E3663B3D5A701BC",
+                       "after":  "4ED04AF53125737145DE565632F177426BF661FC44FB35A425C2A77873CBCE14"
+                   },
+                   {
+                       "path":  "native/tests/notice_rules/b42_0.rs",
+                       "reason":  "missing",
+                       "afterLength":  11141,
+                       "after":  "4BF217068C7CFF034B39A971AF9181503335D66AF975B005D5C729093EC1E7E7"
+                   },
+                   {
+                       "path":  "native/tests/notice_rules/mod.rs",
+                       "reason":  "hash",
+                       "beforeLength":  16511,
+                       "afterLength":  17255,
+                       "before":  "0DCBF5EB916B398AA47952B57E23DF1E4AE06E647620079276B7BD3FDA43F8CF",
+                       "after":  "633D05402FA1FA979527A074897E42B2FC8385880D11CD9354CA3C08598435B0"
+                   },
+                   {
+                       "path":  "native/tests/result_rules/b42_2.rs",
+                       "reason":  "missing",
+                       "afterLength":  11356,
+                       "after":  "89BB5D6AA0BE1795C84EBB60BAE3ECF333C5AC941113756D831150FE0A13B368"
+                   },
+                   {
+                       "path":  "native/tests/result_rules/mod.rs",
+                       "reason":  "hash",
+                       "beforeLength":  14022,
+                       "afterLength":  14345,
+                       "before":  "51C30733C305C99D5F182FCC6547ED9A657136599031BAFD95C7E7AC7ABFDE7A",
+                       "after":  "E66DB711568DF1A3C1EEF51AEA1FFCE02B8B5E4DB66FC870EB23DA216B1B69EA"
+                   },
+                   {
+                       "path":  "native/tests/result_rules/paging.rs",
+                       "reason":  "hash",
+                       "beforeLength":  2186,
+                       "afterLength":  5341,
+                       "before":  "827FCD9C6FDCF8F1F11377A2AC6B365F15C42F929449D22832E962F81FB55FDD",
+                       "after":  "2C4AD62AA68F80F2F7C551CFF2677FE697F51BD0DEAE6767812D81A4AB39EA1A"
+                   },
+                   {
+                       "path":  "native/tests/task_rules/b42_1.rs",
+                       "reason":  "missing",
+                       "afterLength":  12900,
+                       "after":  "BF1780EA05C6366B5AA32BEF4A49A8F4B370F5B2CCB999AE9CBA2E103E142E6D"
+                   },
+                   {
+                       "path":  "native/tests/task_rules/mod.rs",
+                       "reason":  "hash",
+                       "beforeLength":  9149,
+                       "afterLength":  9284,
+                       "before":  "2593456CFDCD4D610D21FC4A9CBD731D2D4EA930300D658391980D0E3E44B7A5",
+                       "after":  "4AD5AF472291623DD8F20CBF0C85F05788BA01BD1FF7B193407D6E20D4094927"
+                   }
+               ],
+    "unchangedCount":  0,
+    "unchanged":  [
+
+                  ],
+    "missingSourceCount":  0,
+    "missingSources":  [
+
+                       ]
+}

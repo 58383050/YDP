@@ -1,0 +1,129 @@
+{
+    "exitCode":  101,
+    "durationMs":  120133,
+    "suiteCount":  8,
+    "suiteNameCount":  8,
+    "passed":  28,
+    "failed":  1,
+    "ignored":  0,
+    "measured":  0,
+    "filtered":  0,
+    "total":  29,
+    "namedPassLines":  28,
+    "namedFailLines":  1,
+    "namedIgnoredLines":  0,
+    "failedNames":  [
+                        "headless_navigation_paints_real_textures_and_keeps_clusters_together"
+                    ],
+    "failureDetails":  [
+                           {
+                               "name":  "headless_navigation_paints_real_textures_and_keeps_clusters_together",
+                               "location":  "tests\\desktop.rs:73:5",
+                               "error":  "assertion `left == right` failed |   left: [83, 81, 76, 105, 116, 101, 32, 102, 111, 114, 109, 97, 116, 32, 51, 0, 16, 0, 2, 2, 0, 64, 32, 32, 0, 0, 0, 2, 0, 0, 0, 167, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 46, 157, 152, 5, 0, 0, 0, 8, 15, 215, 0, 0, 0, 0, 149, 15, 251, 15,  ...[truncated, total=2146665 chars] |  right: [83, 81, 76, 105, 116, 101, 32, 102, 111, 114, 109, 97, 116, 32, 51, 0, 16, 0, 2, 2, 0, 64, 32, 32, 0, 0, 0, 2, 0, 0, 0, 167, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 46, 157, 152, 5, 0, 0, 0, 8, 15, 215, 0, 0, 0, 0, 149, 15, 251, 15,  ...[truncated, total=2146725 chars]",
+                               "keyLines":  [
+                                                "assertion `left == right` failed",
+                                                "  left: [83, 81, 76, 105, 116, 101, 32, 102, 111, 114, 109, 97, 116, 32, 51, 0, 16, 0, 2, 2, 0, 64, 32, 32, 0, 0, 0, 2, 0, 0, 0, 167, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 46, 157, 152, 5, 0, 0, 0, 8, 15, 215, 0, 0, 0, 0, 149, 15, 251, 15,  ...[truncated, total=2146665 chars]",
+                                                " right: [83, 81, 76, 105, 116, 101, 32, 102, 111, 114, 109, 97, 116, 32, 51, 0, 16, 0, 2, 2, 0, 64, 32, 32, 0, 0, 0, 2, 0, 0, 0, 167, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 224, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 46, 157, 152, 5, 0, 0, 0, 8, 15, 215, 0, 0, 0, 0, 149, 15, 251, 15,  ...[truncated, total=2146725 chars]"
+                                            ]
+                           }
+                       ],
+    "unmatchedPanicBlocks":  [
+
+                             ],
+    "suites":  [
+                   {
+                       "suite":  "unittests src\\lib.rs",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   },
+                   {
+                       "suite":  "unittests src\\bin\\native-l0.rs",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   },
+                   {
+                       "suite":  "unittests src\\main.rs",
+                       "status":  "ok",
+                       "passed":  0,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0
+                   },
+                   {
+                       "suite":  "tests\\authorization.rs",
+                       "status":  "ok",
+                       "passed":  3,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  0.4
+                   },
+                   {
+                       "suite":  "tests\\combined.rs",
+                       "status":  "ok",
+                       "passed":  4,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  3.19
+                   },
+                   {
+                       "suite":  "tests\\crawl.rs",
+                       "status":  "ok",
+                       "passed":  10,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  5.95
+                   },
+                   {
+                       "suite":  "tests\\crawl_catalog.rs",
+                       "status":  "ok",
+                       "passed":  6,
+                       "failed":  0,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  8.32
+                   },
+                   {
+                       "suite":  "tests\\desktop.rs",
+                       "status":  "FAILED",
+                       "passed":  5,
+                       "failed":  1,
+                       "ignored":  0,
+                       "measured":  0,
+                       "filtered":  0,
+                       "seconds":  2.12
+                   }
+               ],
+    "diagnostics":  {
+                        "warningCount":  0,
+                        "errorCount":  1,
+                        "panicCount":  0,
+                        "warnings":  [
+
+                                     ],
+                        "errors":  [
+                                       "error: test failed, to rerun pass `--test desktop`"
+                                   ],
+                        "panics":  [
+
+                                   ]
+                    }
+}

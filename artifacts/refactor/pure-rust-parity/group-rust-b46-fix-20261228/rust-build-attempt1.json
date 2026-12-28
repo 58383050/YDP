@@ -1,0 +1,7 @@
+{
+    "note":  "Environment invocation error before gate; PowerShell 5.1 literal u{001f} corrupted CARGO_ENCODED_RUSTFLAGS",
+    "exitCode":  101,
+    "durationMs":  13257,
+    "stderrLog":  "logs/rust-build-attempt1.stderr.log",
+    "countedAsGateResult":  false
+}

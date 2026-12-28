@@ -21,7 +21,7 @@ fn scrolled_covers_survive_both_dashboard_exits_without_reupload() {
     let dir = sample();
     let log = run(dir.path(), &[
         "headless", "viewport=1200x440", "next", "hover=500,300", "scroll=-600",
-        "hover=988,4", "idle", PAGE, DASH, JOB, DASH, PAGE, DASH, JOB, "back", PAGE,
+        "hover=988,4", "idle", PAGE, DASH, "label=抓取任务", JOB, DASH, PAGE, DASH, "label=抓取任务", JOB, "back", PAGE,
     ]);
     retained_covers(&log, 2);
 }
@@ -58,27 +58,27 @@ fn scrolled_page_keeps_textures_during_two_site_rescan() {
 
 screens! {
     seven_targets, "EA-266-05", "",
-    [PAGE,"click=900,32",LIST,"back","click=944,32",EMPTY,"back",DASH,JOB,"back","click=1032,32","click=1076,32","click=1120,32",DATA,"back","click=1164,32",STAY], "panel=None fullscreen=true";
+    [PAGE,"click=900,32",LIST,"back","click=944,32",EMPTY,"back",DASH,"label=抓取任务", JOB,"back","click=1032,32","click=1076,32","click=1120,32",DATA,"back","click=1164,32",STAY], "panel=None fullscreen=true";
     global_order_after_close, "EA-269-04", "",
-    [DASH,SCAN,"back",PAGE,"absent=抓取任务","absent=运行状态","click=900,32",LIST,"back","click=944,32",EMPTY,"back",DASH,RUN], "panel=Some(Crawl)";
+    [DASH,"label=抓取任务", SCAN,"back",PAGE,"absent=抓取任务","absent=运行状态","click=900,32",LIST,"back","click=944,32",EMPTY,"back",DASH,"label=抓取任务", RUN], "panel=Some(Crawl)";
     dark_global_targets, "EA-269-06", "",
-    ["theme","next",DASH,JOB,"back","click=1120,32",DATA,"back","click=1164,32",STAY], "page=2/4 count=40 first=41 ";
+    ["theme","next",DASH,"label=抓取任务", JOB,"back","click=1120,32",DATA,"back","click=1164,32",STAY], "page=2/4 count=40 first=41 ";
     split_from_top, "EA-270-03", "",
-    ["next",PAGE,"absent=端口监控","absent=抓取成果",DASH,SCAN,"back","click=1032,32","click=1076,32","click=1120,32",DATA,"back","click=1164,32",STAY], "theme=dark ";
+    ["next",PAGE,"absent=端口监控","absent=抓取成果",DASH,"label=抓取任务", SCAN,"back","click=1032,32","click=1076,32","click=1120,32",DATA,"back","click=1164,32",STAY], "theme=dark ";
     exit_remains_last, "EA-270-06", "",
-    ["click=900,32",LIST,"back","click=944,32",EMPTY,"back",DASH,RUN,"back","click=1164,32",STAY,PAGE], "panel=None";
+    ["click=900,32",LIST,"back","click=944,32",EMPTY,"back",DASH,"label=抓取任务", RUN,"back","click=1164,32",STAY,PAGE], "panel=None";
     settings_not_status, "EA-271-05", "",
-    ["theme",DASH,JOB,"back","click=1120,32",DATA,"absent=抓取成果","back","click=1164,32",STAY], "theme=dark ";
+    ["theme",DASH,"label=抓取任务", JOB,"back","click=1120,32",DATA,"absent=抓取成果","back","click=1164,32",STAY], "theme=dark ";
     local_switches_only, "EA-275-02", "",
-    ["hover=1,245","idle",NO_MENU,PAGE,"absent=端口监控","absent=运行状态",DASH,JOB,NO_MENU,"back",PAGE], "panel=None";
+    ["hover=1,245","idle",NO_MENU,PAGE,"absent=端口监控","absent=运行状态",DASH,"label=抓取任务", JOB,NO_MENU,"back",PAGE], "panel=None";
     no_left_rail_on_reopen, "EA-276-03", "",
-    [DASH,RUN,"back","next","hover=1,200","idle",NO_MENU,DASH,SCAN,NO_MENU,"back","absent=抓取成果"], "page=2/4 count=40 first=41 ";
+    [DASH,"label=抓取任务", RUN,"back","next","hover=1,200","idle",NO_MENU,DASH,"label=抓取任务", SCAN,NO_MENU,"back","absent=抓取成果"], "page=2/4 count=40 first=41 ";
     dashboard_returns_to_detail, "EA-277-06", "",
-    ["next","click=900,32",LIST,"back","click=944,32",EMPTY,"back",DASH,JOB,DASH,PAGE,"open","visible=Y 41","back",DASH,RUN,"back",PAGE,
+    ["next","click=900,32",LIST,"back","click=944,32",EMPTY,"back",DASH,"label=抓取任务", JOB,DASH,PAGE,"open","visible=Y 41","back",DASH,"label=抓取任务", RUN,"back",PAGE,
      // Escape restores focus to the dashboard button. Click the first cover on page two.
      "click=110,155","visible=Y 41"], "detail=41 ";
     unchanged_global_entry, "EA-289-06", "",
-    ["next","click=900,32",LIST,"back",DASH,JOB,"back","absent=抓取任务","absent=抓取成果","click=944,32",EMPTY], "panel=Some(Downloads)";
+    ["next","click=900,32",LIST,"back",DASH,"label=抓取任务", JOB,"back","absent=抓取任务","absent=抓取成果","click=944,32",EMPTY], "panel=Some(Downloads)";
     no_renamed_tabs, "EA-269-01", TASK,
     ["crawl",ATTENTION,"absent=网络监控","absent=任务进度","absent=收录成果","absent=程序状态"], "panel=Some(Crawl)";
     health_is_separate, "EA-269-03", TASK,
@@ -94,7 +94,7 @@ screens! {
     scoped_on_reentry, "EA-275-06", TASK,
     ["crawl",ATTENTION,"back","downloads",EMPTY,"back",DASH,ATTENTION,NO_BATCH,"absent=全局抓取历史"], "panel=Some(Crawl)";
     concise_state, "EA-264-01", TASK,
-    [DASH,JOB,RUN,SCAN,ATTENTION,"absent=detail_json","absent=progress_json","absent=last_error"], "panel=Some(Crawl)";
+    [DASH,"label=抓取任务", JOB,RUN,SCAN,ATTENTION,"absent=detail_json","absent=progress_json","absent=last_error"], "panel=Some(Crawl)";
 }
 
 // Repeated exits in a single session must not accumulate cover uploads or requests.
@@ -108,7 +108,7 @@ fn alternating_exits_keep_the_scrolled_gallery_and_request_history() {
         "hover=988,4", "idle", PAGE,
     ];
     for exit in [DASH, "back", DASH, "back", DASH, "back"] {
-        actions.extend([DASH, JOB, exit, PAGE, "idle"]);
+        actions.extend([DASH, "label=抓取任务", JOB, exit, PAGE, "idle"]);
     }
     let log = run(root, &actions);
     retained_covers(&log, 6);
@@ -133,7 +133,7 @@ fn rescan_returns(exits: &[&str]) {
                 "hover=988,4", "idle", PAGE,
             ];
             for &exit in exits {
-                actions.extend([DASH, JOB, exit, PAGE]);
+                actions.extend([DASH, "label=抓取任务", JOB, exit, PAGE]);
             }
             actions.extend(["--crawl", "rescan", "textures", &route, "4", "11", "12"]);
             retained_covers(&run(dir.path(), &actions), exits.len());

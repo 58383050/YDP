@@ -110,7 +110,7 @@ fn a_filtered_range_skips_the_hidden_middle_owner() {
     );
 }
 
-fn long_list() -> TempDir {
+pub(super) fn long_list() -> TempDir {
     let d = artists();
     inject(
         d.path(),

@@ -140,24 +140,27 @@ pub(super) fn unchanged(root: &Path, op: impl FnOnce()) {
     }
 }
 
-fn passive(actions: &[&str]) {
+fn passive(actions: &[&str]) -> TempDir {
     let d = seeded(
         "INSERT INTO ui_pref(key,value) VALUES('waterfall_strict','strict');
         INSERT INTO dpy_marker VALUES(1,'Y',6,100);",
     );
     let root = d.path();
     unchanged(root, || frame(root, actions, &["page=2/4 "]));
-    frame(root, &[], &["first=6 "]);
+    d
 }
 
 #[test]
 fn paging_and_scrolling_do_not_implicitly_confirm_a_marker() {
-    passive(&["viewport=1200x440", "next", "hover=500,300", "scroll=-300"]);
+    let d = passive(&["viewport=1200x440", "next", "hover=500,300", "scroll=-300"]);
+    frame(d.path(), &[], &["first=6 "]);
 }
 
 #[test]
 fn reading_multiple_details_does_not_submit_a_marker() {
-    passive(&["next", "open", "right", "visible=2 / 40", "back"]);
+    let d = passive(&["next", "open", "right", "visible=2 / 40", "back"]);
+    frame(d.path(), &[], &["page=2/4 count=40 first=46 "]);
+    frame(d.path(), &["previous"], &["page=1/4 count=40 first=6 "]);
 }
 
 #[test]

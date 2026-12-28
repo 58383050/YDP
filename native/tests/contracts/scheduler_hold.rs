@@ -31,10 +31,21 @@ fn foreground_hold_before_first_send_releases_both_sites_once() {
     let l = crate::loopback::listen().unwrap();
     let (busy, rx) = watch::channel(true);
     let request = args(&l, "start", &["11", "12"]);
+    let (ready, started) = std::sync::mpsc::sync_channel(0);
     thread::scope(|scope| {
         let busy = busy;
-        let task = scope.spawn(|| crawl::run(&writer, &request, rx));
-        thread::sleep(Duration::from_millis(80));
+        let task = scope.spawn(|| {
+            ready.send(()).unwrap();
+            crawl::run(&writer, &request, rx)
+        });
+        started.recv_timeout(Duration::from_secs(5)).unwrap();
+        silent(&l);
+        let deadline = std::time::Instant::now() + Duration::from_millis(80);
+        while std::time::Instant::now() < deadline {
+            assert!(!task.is_finished());
+            silent(&l);
+            thread::sleep(Duration::from_millis(2));
+        }
         silent(&l);
         busy.send(false).unwrap();
         let (a, s) = accept(&l);
@@ -42,7 +53,8 @@ fn foreground_hold_before_first_send_releases_both_sites_once() {
         let (b, s) = accept(&l);
         reply(s, "200 OK", "[]");
         task.join().unwrap().unwrap();
-        assert_ne!(a, b);
+        assert!([&a,&b].iter().any(|r| r.starts_with("GET /post.json?")));
+        assert!([&a,&b].iter().any(|r| r.starts_with("GET /posts.json?")));
         silent(&l);
     });
     writer.shutdown().unwrap();
@@ -118,4 +130,39 @@ fn closed_scheduler_before_first_permit_does_not_create_a_phantom_round() {
         json(d.path(), &["crawl", "monitor", "closed"])["tasks"],
         serde_json::json!([])
     );
+}
+
+#[test]
+fn closing_a_held_scheduler_aborts_before_admission_or_network() {
+    let d = library();
+    let writer = Writer::open(&d.path().join("sample.db")).unwrap();
+    let l = crate::loopback::listen().unwrap();
+    let (busy, rx) = watch::channel(true);
+    let request = args(&l, "held", &["11", "12"]);
+    drop(busy);
+    let error = crawl::run(&writer, &request, rx).unwrap_err();
+    assert_eq!(error.to_string(), "scheduler closed");
+    silent(&l);
+    writer.shutdown().unwrap();
+    assert_eq!(json(d.path(), &["crawl","monitor","held"])["tasks"], serde_json::json!([]));
+}
+
+#[test]
+fn cached_second_page_navigation_completes_both_background_sites() {
+    let d = library();
+    let root = d.path();
+    let calls = transport::observe(|_, _| (200, b"[]".to_vec()), |port| {
+        frame(root, &[
+            "next", "open", "visible=Y 41", "label=›", "visible=Y 42", "back",
+            "--crawl", "run", "background", &format!("local:{port}"), "4", "11", "12",
+        ], &["page=2/4 count=40 first=41 "]);
+    });
+    assert_eq!(calls.len(), 2);
+    let batch = json(root, &["crawl","monitor","background"]);
+    let tasks = batch["tasks"].as_array().unwrap();
+    assert_eq!(tasks.len(), 2);
+    for site in ["Y", "D"] {
+        assert!(tasks.iter().any(|t| t["site"] == site && t["artist"] == 1
+            && t["status"] == "done" && t["requests"] == 1), "{batch}");
+    }
 }

@@ -1,0 +1,35 @@
+﻿   Compiling proc-macro2 v1.0.109
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+    Checking windows-link v0.2.1
+    Checking pin-project-lite v0.2.19
+   Compiling serde_core v1.0.230
+    Checking windows-sys v0.61.2
+error: linking with `D:\program files\tools\codeg-YDP\tmp\step22-astra\zigcc.cmd` failed: exit code: 1
+  |
+  = note: "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigcc.cmd" "-fno-use-linker-plugin" "-Wl,--dynamicbase" "-Wl,--disable-auto-image-base" "-m64" "-Wl,--high-entropy-va" "D:\\tmp\\r275-astra-b46\\target\\debug\\build\\quote/22f07e35f950fe19\\out\\rustcGDJgjW\\symbols.o" "<2 object files omitted>" "-Wl,-Bstatic" "<sysroot>\\lib\\rustlib\\x86_64-pc-windows-gnu\\lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadler2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdynamic" "-lkernel32" "-lkernel32" "-lntdll" "-luserenv" "-lws2_32" "-ldbghelp" "-lsynchronization" "-lgcc_eh" "-l:libpthread.a" "-lmsvcrt" "-lmingwex" "-lmingw32" "-lgcc" "-lmsvcrt" "-lmingwex" "-luser32" "-lkernel32" "-Wl,--nxcompat" "-o" "D:\\tmp\\r275-astra-b46\\target\\debug\\build\\quote/22f07e35f950fe19\\out\\build_script_build.exe" "-Wl,--gc-sections" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: warning: auto-image-base options are unimplemented and ignored
+          error: D:\program files\tools\codeg-YDP\tmp\step22-astra\lib\rustlib\x86_64-windows-gnu\lib\libstd-0141d24a4dac2a89.rlib: file not found
+          
+System.Management.Automation.RemoteException
+error: could not compile `quote` (build script) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: linking with `D:\program files\tools\codeg-YDP\tmp\step22-astra\zigcc.cmd` failed: exit code: 1
+  |
+  = note: "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigcc.cmd" "-fno-use-linker-plugin" "-Wl,--dynamicbase" "-Wl,--disable-auto-image-base" "-m64" "-Wl,--high-entropy-va" "D:\\tmp\\r275-astra-b46\\target\\debug\\build\\proc-macro2/4a72ede0c4ec04ed\\out\\rustcMeWA5G\\symbols.o" "<2 object files omitted>" "-Wl,-Bstatic" "<sysroot>\\lib\\rustlib\\x86_64-pc-windows-gnu\\lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadler2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdynamic" "-lkernel32" "-lkernel32" "-lntdll" "-luserenv" "-lws2_32" "-ldbghelp" "-lsynchronization" "-lgcc_eh" "-l:libpthread.a" "-lmsvcrt" "-lmingwex" "-lmingw32" "-lgcc" "-lmsvcrt" "-lmingwex" "-luser32" "-lkernel32" "-Wl,--nxcompat" "-o" "D:\\tmp\\r275-astra-b46\\target\\debug\\build\\proc-macro2/4a72ede0c4ec04ed\\out\\build_script_build.exe" "-Wl,--gc-sections" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: warning: auto-image-base options are unimplemented and ignored
+          error: D:\program files\tools\codeg-YDP\tmp\step22-astra\lib\rustlib\x86_64-windows-gnu\lib\libstd-0141d24a4dac2a89.rlib: file not found
+          
+System.Management.Automation.RemoteException
+error: could not compile `proc-macro2` (build script) due to 1 previous error
+error: linking with `D:\program files\tools\codeg-YDP\tmp\step22-astra\zigcc.cmd` failed: exit code: 1
+  |
+  = note: "D:\\program files\\tools\\codeg-YDP\\tmp\\step22-astra\\zigcc.cmd" "-fno-use-linker-plugin" "-Wl,--dynamicbase" "-Wl,--disable-auto-image-base" "-m64" "-Wl,--high-entropy-va" "D:\\tmp\\r275-astra-b46\\target\\debug\\build\\serde_core/a26080c87ee1c0db\\out\\rustceOVzdP\\symbols.o" "<2 object files omitted>" "-Wl,-Bstatic" "<sysroot>\\lib\\rustlib\\x86_64-pc-windows-gnu\\lib/{libstd-*,libpanic_unwind-*,libobject-*,libmemchr-*,libaddr2line-*,libgimli-*,libcfg_if-*,libwindows_link-*,librustc_demangle-*,libstd_detect-*,libhashbrown-*,librustc_std_workspace_alloc-*,libminiz_oxide-*,libadler2-*,libunwind-*,liblibc-*,librustc_std_workspace_core-*,liballoc-*,libcore-*,libcompiler_builtins-*}.rlib" "-Wl,-Bdynamic" "-lkernel32" "-lkernel32" "-lntdll" "-luserenv" "-lws2_32" "-ldbghelp" "-lsynchronization" "-lgcc_eh" "-l:libpthread.a" "-lmsvcrt" "-lmingwex" "-lmingw32" "-lgcc" "-lmsvcrt" "-lmingwex" "-luser32" "-lkernel32" "-Wl,--nxcompat" "-o" "D:\\tmp\\r275-astra-b46\\target\\debug\\build\\serde_core/a26080c87ee1c0db\\out\\build_script_build.exe" "-Wl,--gc-sections" "-nodefaultlibs"
+  = note: some arguments are omitted. use `--verbose` to show all linker arguments
+  = note: warning: auto-image-base options are unimplemented and ignored
+          error: D:\program files\tools\codeg-YDP\tmp\step22-astra\lib\rustlib\x86_64-windows-gnu\lib\libstd-0141d24a4dac2a89.rlib: file not found
+          
+System.Management.Automation.RemoteException
+error: could not compile `serde_core` (build script) due to 1 previous error

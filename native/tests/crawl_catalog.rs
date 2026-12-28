@@ -238,7 +238,15 @@ fn seven_catalogs_resume_each_http_step_and_store_unpublished_work_keys() {
         assert_eq!(t["status"], "queued", "{t}");
     }
     let done = app.run("seven", "20", ALL);
-    for t in done["tasks"].as_array().unwrap() {
+    let finished = done["tasks"].as_array().unwrap();
+    let mut sites: Vec<_> = finished.iter()
+        .map(|t| t["site"].as_str().unwrap()).collect();
+    sites.sort_unstable();
+    assert_eq!(sites, ["DEVIANTART", "LOFTER", "NEWGROUNDS", "SKEB", "TUMBLR", "TWITTER", "WEIBO"]);
+    for t in finished {
+        let id = t["task"].as_i64().unwrap();
+        assert!(tasks.iter().any(|old| old["site"] == t["site"] && old["task"] == id));
+        assert_eq!(t["artist"], 1);
         assert_eq!(t["status"], "done", "{t}");
         assert_eq!(t["round"], "settling");
         assert_eq!(t["requests"], if t["site"] == "TWITTER" { 3 } else { 2 });

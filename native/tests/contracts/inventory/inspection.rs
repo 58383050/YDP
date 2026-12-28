@@ -28,7 +28,7 @@ fn inspect(ea: &str, site: &str, actions: &[&str]) {
     assert_eq!(log[1]["http"], 429, "{ea}");
     let summary = format!("visible={site}   failed_retryable   1 项   失败 3 次");
     let mut steps = actions.to_vec();
-    steps.extend([&summary, "visible=抓取 / 继续", "visible=完整重扫",
+    steps.extend(["label=抓取任务", &summary, "visible=抓取 / 继续", "visible=完整重扫",
         "absent=立即重试", "absent=重试全部", "absent=重试", "url="]);
     let last = gui(root, &steps);
     assert!(last.contains("panel=Some(Crawl)"), "{ea} {last}");
