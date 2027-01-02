@@ -3,6 +3,7 @@
 // 任一步失败不破坏已有正式原图与已有正式边车，也不留下无边车的半成品原图。
 import fs from 'node:fs';
 import path from 'node:path';
+import { finished } from 'node:stream/promises';
 import { badRequest } from '../errors.js';
 import { contentKeyOfBytes, contentKeyOfFile, createContentHash } from '../library/content-key.js';
 import { rotationSidecarOf } from '../library/naming.js';
@@ -135,19 +136,10 @@ export function createOriginalSink({ root, relPath, angle = 0 }) {
       });
     },
     async close() {
-      await new Promise((resolve, reject) => {
-        const onFinish = () => {
-          stream.off('error', onError);
-          resolve();
-        };
-        const onError = (err) => {
-          stream.off('finish', onFinish);
-          reject(err);
-        };
-        stream.once('finish', onFinish);
-        stream.once('error', onError);
-        stream.end();
-      });
+      // finish 时文件描述符可能仍在关闭，等 close 后再交给原图校验。
+      const closed = finished(stream, { cleanup: true });
+      stream.end();
+      await closed;
       return { fileSize: size, contentKey: hash.digest('hex') };
     },
     commit(meta) {

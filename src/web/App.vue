@@ -3,6 +3,9 @@
     <!-- B05 M3：单条顶栏（左侧页面信息＋右侧七项）；旧 AppBar 已删除，不并存。 -->
     <TopBar ref="topbar" :page="contentRoute.page" :artists="panel.artists" />
     <v-main>
+      <div v-if="checkingDatabase" role="status" class="database-check">
+        正在校验数据库，校验通过后将启动后台抓取
+      </div>
       <!-- 内容槽：按 page 切换组件（方案卷 1 §139）；布局骨架不动。
            home＝B05 瀑布流（M2 起为 home 内容；§2.4 注册的整行替换，SourceButtons 仍为
            画师侧栏行内来源按钮面）；review＝M4 审核工作台（#/review 三形态，parseHash 唯一解析）；
@@ -98,6 +101,7 @@ export default {
   // 面板记录由入口从既有本地读取面取得后经 props 下发；本组件不做网络逻辑（裁定三）。
   // route 由挂载入口（web/main.js hashchange）下发，本组件只做组件切换，不做路由判定。
   props: {
+    checkingDatabase: Boolean,
     panel: { type: Object, default: () => ({ artists: [], societies: [], counts: { total: 0 } }) },
     panelState: { type: String, default: 'ready' },
     route: { type: Object, default: () => ({ page: 'home' }) },
@@ -230,3 +234,19 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.database-check {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  pointer-events: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: rgba(28, 34, 44, .92);
+  color: white;
+  font-size: 13px;
+}
+</style>

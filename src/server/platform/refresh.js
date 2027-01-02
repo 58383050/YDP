@@ -80,11 +80,16 @@ export function createStartupRefresh({
     const auth = authorization();
     if (!auth || !auth.cookies) return { ok: false, reason: 'no_credential', retryable: false }; // 交重新授权
     const previous = governor.readResponse(CACHE_KIND, cacheKey(uid)); // 差分基＝旧缓存（读取先于写入）
-    const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: auth.accountUid, batchCount: 0 };
-    const r = await runObserved(pool, observe, task, async ({ egress, cookies }) => {
+    const accountUids = auth.detailAccountUids?.length ? auth.detailAccountUids : undefined;
+    const task = {
+      kind: 'ajax', category: 'catalog', tier: 'background', batchCount: 0,
+      ...(accountUids ? { accountUids } : { accountUid: auth.accountUid }),
+    };
+    const r = await runObserved(pool, observe, task, async ({ egress, cookies, accountUid }) => {
+      const sessionUid = accountUid ?? auth.accountUid;
       const res = await clients('P').fetchProfileAll(uid, { cookies, egress });
-      if (res.outcome === 'requires_login' && cookies === login.cookiesFor('P', auth.accountUid)) {
-        login.markSessionInvalid('P', auth.accountUid);
+      if (res.outcome === 'requires_login' && cookies === login.cookiesFor('P', sessionUid)) {
+        login.markSessionInvalid('P', sessionUid);
       }
       return res;
     });
@@ -105,7 +110,7 @@ export function createStartupRefresh({
       const pendingIds = [];
       if (toFetch.length > 0) {
         // 新发现作品经同一准入（594 (1)）；记录构建经记录获取面（页列表 JSON，无原图字节）。
-        const newRecords = await records.fetchIllustRecords('P', uid, toFetch, auth.accountUid, undefined, r.result.galleryWorks);
+        const newRecords = await records.fetchIllustRecords('P', uid, toFetch, auth.accountUid, accountUids, r.result.galleryWorks);
         const result = await backfill.runBackfill('P', async () => newRecords);
         admitted = result.total;
         for (const record of newRecords) {

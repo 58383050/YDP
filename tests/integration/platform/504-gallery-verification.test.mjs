@@ -33,6 +33,45 @@ test('504 token formats reach probe and extraction, network failures do not inva
   }
 });
 
+test('504 transient rechecks report uncertainty without erasing a valid login', async context => {
+  const { pool, load } = fixture(context);
+  const { id } = pool.save(cookie);
+  await pool.verify(id);
+  for (const outcome of ['gallery_unavailable', 'timeout']) {
+    let attempts = 0;
+    const accounts = load(async () => {
+      attempts++;
+      throw Object.assign(Error(outcome), { outcome });
+    });
+    assert.equal((await accounts.verify(id)).loginState, 'unknown');
+    assert.equal(pool.list()[0].loginState, 'valid');
+    assert.equal(await accounts.run('TWITTER', null, auth => Boolean(auth)), true);
+    assert.equal(attempts, 1);
+  }
+  const revoked = load(async () => ({ loginState: 'unknown', httpStatus: 401 }));
+  assert.equal((await revoked.verify(id)).loginState, 'lapsed');
+  assert.equal(pool.list()[0].loginState, 'lapsed');
+});
+
+test('504 concurrent catalogs share verification while cancellation stays local', async context => {
+  const check = Promise.withResolvers();
+  let attempts = 0;
+  const { pool } = fixture(context, () => {
+    attempts++;
+    return check.promise;
+  });
+  pool.save(cookie);
+  const first = new AbortController();
+  const run = signal => pool.run('TWITTER', null, () => 'ok', null, { signal });
+  const cancelled = assert.rejects(run(first.signal), { outcome: 'timeout' });
+  const others = Array.from({ length: 59 }, () => run(new AbortController().signal));
+  first.abort();
+  check.resolve('valid');
+  await cancelled;
+  assert.deepEqual(await Promise.all(others), Array(59).fill('ok'));
+  assert.equal(attempts, 1);
+});
+
 test('504 old verification cannot invalidate newly replaced credentials or dispatch after pause', async context => {
   const check = Promise.withResolvers();
   const { pool } = await fixture(context, () => check.promise);

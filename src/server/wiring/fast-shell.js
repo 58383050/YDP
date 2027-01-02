@@ -55,6 +55,7 @@ export function attachStartupDispatch({
   publishIdentity,
   createViewReader,
   loadDomainModules,
+  onEnterRecovery,
   startFullServer,
 }) {
   const staticHandle = createHandler({ routes: [], staticRoot: config.staticRoot, diagnostics: perfDiagnostics });
@@ -92,6 +93,7 @@ export function attachStartupDispatch({
     ));
     activeHandle = (req, res) => ready.then((h) => h(req, res));
     fullReady.resolve(ready);
+    onEnterRecovery?.();
     try { boot.db.close(); } catch {}
     console.error('R275 database check failed. Reload to recover.');
   };
@@ -207,6 +209,12 @@ export function attachStartupDispatch({
   });
 
   return {
+    onFrameReady() {
+      if (firstPaintDone) return;
+      firstPaintDone = true;
+      if (firstCoverDone) setImmediate(beginFullWiring);
+      else scheduleFullWiring(500);
+    },
     onListening() {
       if (desktop) {
         warmupTimer = setTimeout(startWarmup, 50);
@@ -247,7 +255,6 @@ export async function createFastShell({
     { createConnectionState },
     { createIdentityRoutes },
     { createPanelRoutes },
-    { createReveal },
   ] = await Promise.all([
     import('../identity/repository.js'),
     import('../library/repository.js'),
@@ -265,7 +272,6 @@ export async function createFastShell({
     import('../platform/connection-state.js'),
     import('../identity/routes.js'),
     import('../artist-panel/routes.js'),
-    import('../waterfall/reveal.js'),
   ]);
 
   const hooks = { onAccountAdded: null, onFetchScopeAdded: null };
@@ -320,10 +326,9 @@ export async function createFastShell({
   };
 
   const panelReader = createPanelReader(config.dbFile, signal);
-  const reveal = createReveal({ libraryRoot });
   const panelRoutes = createPanelRoutes({
-    stream, readPanel: panelReader.list, platformBaseUrl: config.platformBaseUrl,
-    folderPaths: () => reveal.folderPaths(libraryRepo.listFolders()),
+    stream, platformBaseUrl: config.platformBaseUrl,
+    readPanel: args => panelReader.list({ ...args, libraryRoot: config.libraryRoot }),
   });
   const connection = createConnectionState();
   const keepFast = (routes) => routes.filter((r) => FAST_API_KEYS.has(`${r.method} ${r.path}`));

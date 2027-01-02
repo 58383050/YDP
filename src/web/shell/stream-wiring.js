@@ -65,6 +65,7 @@ export function streamRefresh(load) {
   let current;
   let trailing;
   function start() {
+    const started = performance.now();
     const read = Promise.resolve(load());
     current = read;
     const finish = () => {
@@ -75,7 +76,12 @@ export function streamRefresh(load) {
         ticket.resolve(start());
       }
     };
-    read.then(finish, finish);
+    // 慢请求期间已有新事件时，短暂让出读通道。等待中的事件仍共用同一次补读。
+    const settle = () => {
+      if (trailing && performance.now() - started >= 500) setTimeout(finish, 100);
+      else finish();
+    };
+    read.then(settle, settle);
     return read;
   }
   return () => current ? (trailing ??= Promise.withResolvers()).promise : start();

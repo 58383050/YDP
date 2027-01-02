@@ -96,7 +96,7 @@ test('683 候选阶段准入：未发布作品经真实归属读面解析画师�
 // ② 整块拿掉归属读面 → 轮次查询仍逐个可调用（轮次不依赖归属）；
 // ③ 转发壳已拆除：瀑布流仓库不再导出 artistOf（归属只走抓取域归属读面）。
 const ROUND_READ_KEYS = [
-  'roundFacts', 'latestTaskRoundForArtist', 'countUnsettledTasksForArtist',
+  'roundFacts', 'latestTaskRoundForArtist', 'countUnsettledTasksForArtist', 'countActiveTasksForArtist',
   'countPendingWorksForArtist', 'hasUnsettledRescanForArtistRound', 'recoveryRoundsForArtist',
   'workAttemptedInRound', 'workReleasedInRound', 'artistRoundWorks',
 ];
@@ -133,6 +133,7 @@ test('683 拿掉归属读面：轮次查询输出仍逐项成立', (t) => {
   assert.deepEqual(env.crawlRepo.roundFacts(round.id), { kind: 'incremental', startedAt: env.clock() });
   assert.equal(env.crawlRepo.latestTaskRoundForArtist(artistId), null);
   assert.equal(env.crawlRepo.countUnsettledTasksForArtist(round.id, artistId), 0);
+  assert.equal(env.crawlRepo.countActiveTasksForArtist(round.id, artistId), 0);
   assert.equal(env.crawlRepo.countPendingWorksForArtist(round.id, artistId), 1);
   assert.equal(env.crawlRepo.hasUnsettledRescanForArtistRound(artistId, round.id), false);
   assert.deepEqual(env.crawlRepo.recoveryRoundsForArtist(artistId, { beforeStartedAt: env.clock() }), []);

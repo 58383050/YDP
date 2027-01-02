@@ -98,35 +98,27 @@ test('688 完成刷新不带视口锚：第 2 页触发完成 → 请求无 anch
   });
 
   const panelRead = page.waitForResponse((response) => response.url().includes('/api/artist-panel'));
+  const initialWaterfall = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/waterfall');
   await page.goto(env.baseUrl);
-  await expect(page.getByTestId('waterfall-page')).toBeVisible();
+  const firstPayload = await (await initialWaterfall).json();
+  const root = page.getByTestId('waterfall-page');
+  await expect(root).toBeVisible();
   await expect(page.locator('[data-testid^="waterfall-item-"]').first()).toBeVisible();
   await panelRead;
 
-  const idsOf = () => page.evaluate(() => [...document.querySelectorAll('[data-work-id]')].map((el) => Number(el.dataset.workId)));
-  const firstPageIds = await idsOf();
+  const firstPageIds = firstPayload.items.map((item) => Number(item.workId));
   expect(firstPageIds.length, '首屏一页应为 40 张（PAGE_SIZE）').toBe(40);
+  await expect(root).toHaveAttribute('data-wf-count', '40');
 
+  const secondPageResp = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/waterfall/page');
   await page.getByTestId('waterfall-load-more').dispatchEvent('click');
-  await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-page', '2');
-  await expect.poll(() => page.locator('[data-work-id]').count(), { message: '加载更多后应有 45 张' }).toBe(45);
+  const secondPayload = await (await secondPageResp).json();
+  await expect(root).toHaveAttribute('data-wf-page', '2');
+  await expect(root).toHaveAttribute('data-wf-count', '45');
 
-  const allIds = await idsOf();
-  const secondPageIds = allIds.filter((id) => !firstPageIds.includes(id));
+  const secondPageIds = secondPayload.items.map((item) => Number(item.workId)).filter((id) => !firstPageIds.includes(id));
   expect(secondPageIds.length, '第 2 页应新增 5 张').toBe(5);
 
-  // 视口锚落在第 2 页作品上：滚过第 1 页所有列的底边，视口顶边进入第 2 页区域，
-  // 旧实现会把这张作品写进刷新请求，服务端据此归第 2 页（才有归页差异）。
-  const anchorOnSecondPage = () =>
-    page.evaluate((pageOneIds) => {
-      window.scrollTo(0, 0);
-      let maxBottom = 0;
-      for (const el of document.querySelectorAll('[data-work-id]')) {
-        if (!pageOneIds.includes(Number(el.dataset.workId))) continue;
-        maxBottom = Math.max(maxBottom, el.getBoundingClientRect().bottom);
-      }
-      window.scrollTo(0, Math.ceil(maxBottom) + 1);
-    }, firstPageIds);
   const readViewportAnchor = () =>
     page.evaluate(() => {
       let nearest = null;
@@ -138,6 +130,22 @@ test('688 完成刷新不带视口锚：第 2 页触发完成 → 请求无 anch
       }
       return nearest && nearest.id;
     });
+  // 视口锚落在第 2 页作品上：滚到底部区域使视口顶边落在第 2 页作品上，
+  // 旧实现会把这张作品写进刷新请求，服务端据此归第 2 页（才有归页差异）。
+  const anchorOnSecondPage = async () => {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(readViewportAnchor).toEqual(expect.any(Number));
+    const targetY = await page.evaluate((p1Ids) => {
+      let maxBottom = 0;
+      for (const el of document.querySelectorAll('[data-work-id]')) {
+        if (!p1Ids.includes(Number(el.dataset.workId))) continue;
+        maxBottom = Math.max(maxBottom, el.getBoundingClientRect().bottom + window.scrollY);
+      }
+      return maxBottom > 0 ? Math.ceil(maxBottom) + 1 : window.scrollY;
+    }, firstPageIds);
+    await page.evaluate((y) => window.scrollTo(0, y), targetY);
+    await expect.poll(async () => secondPageIds.includes(await readViewportAnchor())).toBe(true);
+  };
 
   await anchorOnSecondPage();
   const viewportAnchor = await readViewportAnchor();
@@ -170,8 +178,8 @@ test('688 完成刷新不带视口锚：第 2 页触发完成 → 请求无 anch
 
   // reordered=true 同语义：通知文案变，刷新请求体与落点不变（GM-320 不参与滚动判定）。
   await page.getByTestId('waterfall-load-more').dispatchEvent('click');
-  await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-page', '2');
-  await expect.poll(() => page.locator('[data-work-id]').count()).toBe(45);
+  await expect(root).toHaveAttribute('data-wf-page', '2');
+  await expect(root).toHaveAttribute('data-wf-count', '45');
   await anchorOnSecondPage();
   expect(secondPageIds).toContain(await readViewportAnchor());
 

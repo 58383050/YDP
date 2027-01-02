@@ -32,6 +32,18 @@ function galleryUrl(source, origin, target) {
   return origin + (source === 'D' ? '/posts?' : '/post?') + query;
 }
 
+// 问题：yande.re 对小尺寸原图不生成单独 sample，会把 sample_url 直接填成与原图 file_url 相同的 /image/ 地址，
+// 原校验一律当作 preview 抛错导致整名画师目录死循环 read_failed；仅当尺寸一致且路径不是 sample/preview 时放行。
+function isUnresizedOriginalSample(row, file) {
+  if (row.file_url !== row.sample_url) return false;
+  if (row.file_url === row.preview_url || row.file_url === row.preview_file_url) return false;
+  if (/\/(?:sample|preview)\//i.test(file.pathname)) return false;
+  return Number.isFinite(row.width) && row.width > 0
+    && Number.isFinite(row.height) && row.height > 0
+    && row.sample_width === row.width
+    && row.sample_height === row.height;
+}
+
 export function createGalleryCatalog(extract, source, origin, galleryAccounts, portCredentials) {
   const pending = new Map();
   const firstParty = firstPartyOrigin(source);
@@ -107,7 +119,8 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
         const file = URL.parse(row.file_url);
         if (!id || !file || !['https:', 'http:'].includes(file.protocol)) throw new Error('invalid_gallery_row');
         if (requested && id !== requested) throw new Error('wrong_gallery_post');
-        if ([row.preview_url, row.sample_url, row.preview_file_url].includes(row.file_url)) {
+        if ([row.preview_url, row.sample_url, row.preview_file_url].includes(row.file_url)
+          && !isUnresizedOriginalSample(row, file)) {
           throw new Error('gallery_preview');
         }
         if (!isImageFileName(file.pathname)) {

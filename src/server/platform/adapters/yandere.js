@@ -59,7 +59,47 @@ function tagFactsOf(rawTags, queryTypes) {
   return { tags: [], tagTypes: {} };
 }
 
+// 列表抓取已返回 file_url/sample_url/preview_url，缓存供 cover/fetcher.js 直接复用，
+// 避免每张未缓存封面再额外发一次 post.json?tags=id:<pid> 元数据请求（失效时由 fetcher 淘汰回退）。
+const WORK_CACHE_LIMIT = 20000;
+const WORK_CACHE_TTL_MS = 30 * 60 * 1000;
+
 export function createMoebooruClient({ origin, headers, gallery, request = galleryGet }) {
+  const workCache = new Map();
+
+  function rememberWork(work) {
+    if (!work?.sourcePid || !(work.sampleUrl || work.previewUrl || work.fileUrl)) return;
+    const key = String(work.sourcePid);
+    workCache.delete(key);
+    workCache.set(key, {
+      url: work.fileUrl ?? null,
+      previewUrl: work.previewUrl ?? null,
+      sampleUrl: work.sampleUrl ?? null,
+      fileExt: work.fileExt ?? null,
+      tags: work.tags ?? null,
+      illustType: work.illustType ?? null,
+      at: Date.now(),
+    });
+    if (workCache.size > WORK_CACHE_LIMIT) {
+      workCache.delete(workCache.keys().next().value);
+    }
+  }
+
+  function cachedWork(sourcePid) {
+    const key = String(sourcePid);
+    const entry = workCache.get(key);
+    if (!entry) return null;
+    if (Date.now() - entry.at > WORK_CACHE_TTL_MS) {
+      workCache.delete(key);
+      return null;
+    }
+    return entry;
+  }
+
+  function evictCachedWork(sourcePid) {
+    workCache.delete(String(sourcePid));
+  }
+
   async function getJson(path, egress) {
     const res = await request(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
     const outcome = outcomeFromResponse(res);
@@ -161,6 +201,7 @@ export function createMoebooruClient({ origin, headers, gallery, request = galle
             postedAt: toPostedAtMs(post.created_at, 'seconds'),
           };
         });
+      for (const work of works) rememberWork(work);
       return {
         ok: true,
         outcome,
@@ -243,5 +284,7 @@ export function createMoebooruClient({ origin, headers, gallery, request = galle
       const row = Array.isArray(res.body) ? res.body[0] : res.body;
       return { ok: true, outcome: res.outcome, tag: row ? { id: String(row.id), name: row.name, count: row.count ?? null } : null };
     },
+    cachedWork,
+    evictCachedWork,
   };
 }

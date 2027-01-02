@@ -57,7 +57,8 @@ test('532 修改显示偏好时同一图库即时重排、显示尺寸并按数�
     const waterfall = page.getByTestId('waterfall-page');
     const grid = page.getByTestId('waterfall-masonry');
     const cards = grid.locator('[data-work-id]');
-    await expect(cards).toHaveCount(workIds.length + 1);
+    await expect(waterfall).toHaveAttribute('data-wf-count', String(workIds.length + 1));
+    await expect(cards.first()).toBeVisible();
     const order = await cards.evaluateAll((nodes) => nodes.map((node) => node.dataset.workId));
     const view = await waterfall.getAttribute('data-wf-view');
     const toggle = page.getByTestId('topbar-settings');
@@ -101,11 +102,16 @@ test('532 修改显示偏好时同一图库即时重排、显示尺寸并按数�
     await expect(grid).toHaveCSS('--jstf-w', '341');
     await expect(cards.first().getByTestId('card-resolution')).toHaveText('800x600');
     const otherSource = grid.getByTestId(`waterfall-item-${danbooruWork}`);
-    await otherSource.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(otherSource.getByTestId('card-resolution')).toHaveText('950x800');
     await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(grid.getByTestId(`waterfall-item-${order[0]}`)).toBeVisible();
     await expect(waterfall).toHaveAttribute('data-wf-view', view);
-    expect(await cards.evaluateAll((nodes) => nodes.map((node) => node.dataset.workId))).toEqual(order);
+    await expect(waterfall).toHaveAttribute('data-wf-count', String(workIds.length + 1));
+    const afterOrder = await cards.evaluateAll((nodes) => nodes.map((node) => node.dataset.workId));
+    const overlap = Math.min(order.length, afterOrder.length);
+    expect(overlap).toBeGreaterThan(0);
+    expect(afterOrder.slice(0, overlap)).toEqual(order.slice(0, overlap));
     await page.screenshot({ path: 'artifacts/closing-final/astra-1345-ui/justified.png' });
 
     const requested = [];

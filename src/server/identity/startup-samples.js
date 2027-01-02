@@ -1,12 +1,15 @@
 import path from 'node:path';
+import { setImmediate as yieldTurn } from 'node:timers/promises';
 import { parseFileWork } from '../library/naming.js';
 import { LOCAL_WORK_EVIDENCE } from './binding.js';
 
 export const WORKS_PER_SOURCE = 2;
 
-export async function localWorks(files, { verify, platforms, pending }) {
+export async function localWorks(files, { verify, platforms, pending, yieldBackground = yieldTurn }) {
   const sources = new Map();
+  let count = 0;
   for (const file of files) {
+    if (++count % 128 === 0) await yieldBackground();
     if (!file.present) continue;
     const work = parseFileWork(path.basename(file.rel_path));
     if (!work) continue;
@@ -64,16 +67,18 @@ function hasMultipleLeads(pending, samples) {
   });
 }
 
-export async function directArtists(identityRepo, libraryRepo, queued, verify) {
+export async function directArtists(identityRepo, libraryRepo, queued, verify, yieldBackground = yieldTurn) {
   const direct = [];
   const multiple = [];
   const backlinks = [];
   for (const id of queued) {
+    await yieldBackground();
     const pending = identityRepo.listArtistCandidates(id).filter(row => row.status === 'pending' && row.platform !== 'P');
     const platforms = new Set(pending.map(row => row.platform));
     if (!platforms.size) continue;
     const lifetime = identityRepo.getArtistLifetime(id);
-    const works = await localWorks(libraryRepo.listFiles(id), { verify, platforms, pending });
+    const files = await libraryRepo.sampleFiles(id, yieldBackground);
+    const works = await localWorks(files, { verify, platforms, pending, yieldBackground });
     if (!works.size) continue;
     const artist = { id, lifetime, works, directOnly: true };
     const samples = works.get('P')?.backlinkSamples;

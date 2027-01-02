@@ -62,7 +62,7 @@ test('T1-1 classifyPartialImage classifies PNG prefix by chunk order (IDAT vs ac
   assert.equal(await classifyPartialImage(hugeHeaderPng.subarray(0, 65536)), 'unknown');
 });
 
-test('T1-2 metadata directly accepts static .jpg without any original request and excludes animated works with zero image requests', async () => {
+test('T1-2 D metadata directly accepts static .jpg without original request and excludes animated works; Y skips motion check', async () => {
   const sample = await sampleJpeg();
   const requests = [];
   const worksById = {
@@ -74,9 +74,9 @@ test('T1-2 metadata directly accepts static .jpg without any original request an
     6: { sampleUrl: 'https://x/6-sample.jpg', fileUrl: 'https://x/6-orig.jpg', illustType: 2, tags: [] },
   };
   const generator = createCoverGenerator({
-    factsOf: (workId) => ({ workId, artistId: 1, versions: [{ source: 'Y', sourcePid: String(workId) }] }),
+    factsOf: (workId) => ({ workId, artistId: 1, versions: [{ source: 'D', sourcePid: String(workId) }] }),
     cache: { read: () => null, write() {} },
-    priority: { pick: () => 'Y' },
+    priority: { pick: () => 'D' },
     clients: () => ({
       fetchPosts: async ({ tags }) => ({ ok: true, works: [worksById[Number(tags.slice(3))]] }),
     }),
@@ -98,9 +98,28 @@ test('T1-2 metadata directly accepts static .jpg without any original request an
     assert.equal(res.retryable, false, `work ${workId} exclusion must be non-retryable`);
   }
   assert.deepEqual(requests, [], 'metadata-excluded animated works must issue zero image requests');
+
+  // Y skips motion check and delivers sample directly without probing original.
+  const yRequests = [];
+  const yGenerator = createCoverGenerator({
+    factsOf: (workId) => ({ workId, artistId: 1, versions: [{ source: 'Y', sourcePid: String(workId) }] }),
+    cache: { read: () => null, write() {} },
+    priority: { pick: () => 'Y' },
+    clients: () => ({
+      fetchPosts: async ({ tags }) => ({ ok: true, works: [worksById[Number(tags.slice(3))]] }),
+    }),
+    fetchRemote: async (url, { headers }) => {
+      yRequests.push({ url, range: headers?.range ?? null });
+      return { status: 200, headers: {}, body: sample };
+    },
+  });
+  const yResult = await yGenerator.getCover({ workId: 2 });
+  assert.equal(yResult.ok, true);
+  assert.deepEqual(yResult.bytes, sample);
+  assert.deepEqual(yRequests, [{ url: 'https://x/2-sample.jpg', range: null }]);
 });
 
-test('T1-3 PNG/APNG uses 64 KiB Range only and never falls back to full download when display exists', async (t) => {
+test('T1-3 D PNG/APNG uses 64 KiB Range only and never falls back to full download when display exists; Y skips Range probe', async (t) => {
   const sample = await sampleJpeg();
   const largeStaticPng = await sharp({
     create: { width: 256, height: 256, channels: 3, background: { r: 80, g: 160, b: 90 } },
@@ -161,9 +180,9 @@ test('T1-3 PNG/APNG uses 64 KiB Range only and never falls back to full download
 
   const client = createMoebooruClient({ origin });
   const generator = createCoverGenerator({
-    factsOf: (workId) => ({ workId, artistId: 1, versions: [{ source: 'Y', sourcePid: String(workId) }] }),
+    factsOf: (workId) => ({ workId, artistId: 1, versions: [{ source: 'D', sourcePid: String(workId) }] }),
     cache: { read: () => null, write() {} },
-    priority: { pick: () => 'Y' },
+    priority: { pick: () => 'D' },
     clients: () => client,
     fetchRemote: httpGet,
   });
@@ -181,4 +200,18 @@ test('T1-3 PNG/APNG uses 64 KiB Range only and never falls back to full download
       `case ${id} (${c.mode}) must only send 64 KiB Range probe, never full download: ${JSON.stringify(originalHits)}`,
     );
   }
+
+  // Y skips original PNG Range probe entirely when sample exists.
+  const yGenerator = createCoverGenerator({
+    factsOf: (workId) => ({ workId, artistId: 1, versions: [{ source: 'Y', sourcePid: String(workId) }] }),
+    cache: { read: () => null, write() {} },
+    priority: { pick: () => 'Y' },
+    clients: () => client,
+    fetchRemote: httpGet,
+  });
+  originalHits.length = 0;
+  const yRes = await yGenerator.getCover({ workId: 10 });
+  assert.equal(yRes.ok, true);
+  assert.deepEqual(yRes.bytes, sample);
+  assert.deepEqual(originalHits, []);
 });

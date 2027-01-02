@@ -50,7 +50,7 @@ test('§11 行 7：Y 正向协议——post/artist/tag 字段与响应一一对�
 
 const coverFrame = (width, background) => sharp({ create: { width, height: width, channels: 3, background } });
 
-async function fetchYCover(t, { original, originalExt, sample }) {
+async function fetchYCover(t, { original, originalExt, sample, source = 'Y' }) {
   const paths = [];
   const originalPath = `/original.${originalExt}`;
   const server = createServer((req, res) => {
@@ -71,19 +71,33 @@ async function fetchYCover(t, { original, originalExt, sample }) {
   const origin = `http://127.0.0.1:${await listenFree(server)}`;
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const client = createMoebooruClient({ origin });
-  const { fetchCover } = createCoverFetcher({ priority: { pick: () => 'Y' }, clients: () => client });
-  return { result: await fetchCover({ versions: [{ source: 'Y', sourcePid: '42' }] }), paths };
+  const { fetchCover } = createCoverFetcher({ priority: { pick: () => source }, clients: () => client });
+  return { result: await fetchCover({ versions: [{ source, sourcePid: '42' }] }), paths };
 }
 
-test('1098 F-01 / 695 Y 动态 WebP 原件与静态样图：排除作品', async (t) => {
+test('1098 F-01 / 695 Y 跳过动静图探测直接交付样图，无样图回退动态原件与非 Y 站仍排除动图', async (t) => {
   const frames = await Promise.all(['red', 'blue'].map((color) => coverFrame(64, color).png().toBuffer()));
   const original = await sharp(frames, { join: { animated: true } }).webp({ delay: [100, 100] }).toBuffer();
   const sample = await coverFrame(32, 'red').jpeg().toBuffer();
-  const { result, paths } = await fetchYCover(t, { original, originalExt: 'webp', sample });
-  assert.equal(result.reason, 'animatable_excluded');
-  assert.equal(result.ok, false);
-  assert.equal(result.retryable, false);
-  assert.ok(paths.includes('/original.webp'));
+
+  // Y 站有样图时跳过动静图探测，直接交付样图、不请求原图
+  const yWithSample = await fetchYCover(t, { original, originalExt: 'webp', sample, source: 'Y' });
+  assert.equal(yWithSample.result.ok, true);
+  assert.deepEqual(yWithSample.result.bytes, sample);
+  assert.equal(yWithSample.paths.includes('/original.webp'), false);
+
+  // Y 站无样图回退原件时，解码动态 WebP 仍拒绝
+  const yNoSample = await fetchYCover(t, { original, originalExt: 'webp', sample: null, source: 'Y' });
+  assert.equal(yNoSample.result.reason, 'animatable_excluded');
+  assert.equal(yNoSample.result.ok, false);
+  assert.equal(yNoSample.result.retryable, false);
+
+  // 非 Y 站（如 D）保留原件动静图探测并排除动态 WebP
+  const dWithSample = await fetchYCover(t, { original, originalExt: 'webp', sample, source: 'D' });
+  assert.equal(dWithSample.result.reason, 'animatable_excluded');
+  assert.equal(dWithSample.result.ok, false);
+  assert.equal(dWithSample.result.retryable, false);
+  assert.ok(dWithSample.paths.includes('/original.webp'));
 });
 
 test('1098 F-01 Y 样图 404：同一作品的静态原图生成封面', async (t) => {

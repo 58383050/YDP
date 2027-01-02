@@ -1,11 +1,10 @@
 import { trackForeground } from './wiring/foreground.js';
 import { once } from 'node:events';
-import { randomUUID } from 'node:crypto';
-import { backend } from './backend/index.js';
 import http from 'node:http';
 import path from 'node:path';
 import { loadConfig } from './config.js';
 import { bootstrapDatabase } from './db-bootstrap.js';
+import { closeDatabase, maintainWal } from './db-lifecycle.js';
 import { createHandler } from './http.js';
 import { createEventStream, PANEL_CHANGED, REVIEW_CHANGED, CRAWL_CHANGED, WATERFALL_CHANGED, DOWNLOAD_CHANGED, COVER_READY, IDENTITY_CHANGED, NOTIFICATIONS_CHANGED } from './artist-panel/stream.js';
 import { admitJxlDecoder } from './image/jxl-decoder.js';
@@ -13,30 +12,19 @@ import { createPerformanceDiagnostics } from './perf/diagnostics.js';
 import { createViewReader } from './wiring/view-reader.js';
 import { attachStartupDispatch } from './wiring/fast-shell.js';
 import { loadDomainModules } from './wiring/domain-modules.js';
+import { attachManagedTransport, emitControl, parseManagedPipe } from './wiring/managed-pipe.js';
 
-// 启动阶段并行拉起 DB 引导与 JXL 解码准入，就绪后立即监听首屏入口。
 const startupConfig = loadConfig();
 const desktop = process.argv.includes('--desktop');
-const startupJxl = admitJxlDecoder();
-// Import and probe alongside the launcher's asset check. No database changes before approval.
+const managedPipe = parseManagedPipe(process.argv);
+// Wait for the launcher's asset check before opening the database.
 if (process.argv.includes('--await-assets')) {
   const [assets] = await once(process, 'message');
   process.env.R275_BUILD_ACTION = assets.action;
   process.env.R275_BUILD_CLOCK = assets.clock;
 }
-const { Listener } = backend();
-const startupBoot = bootstrapDatabase({ config: startupConfig, desktop });
 
 export const listeningUrl = await start(startupConfig);
-
-async function listen(server, config) {
-  const pipe = `\\\\.\\pipe\\r275-${randomUUID()}`;
-  server.listen(pipe);
-  await once(server, 'listening');
-  const listener = new Listener(config.port, pipe);
-  server.once('close', () => listener.stop());
-  return listener;
-}
 
 function announce(config, listener) {
   const url = `http://${config.host}:${listener.port}/`;
@@ -45,22 +33,47 @@ function announce(config, listener) {
   return url;
 }
 
-async function start(config) {
-  const [boot, jxl] = await Promise.all([startupBoot, startupJxl]);
-  if (boot.mode === 'recovery' || (!jxl.available && boot.verified && !await boot.startVerification())) {
-    boot.db?.close();
-    const { createRecoveryServer } = await import('./recovery/server.js');
-    const listener = await listen(createRecoveryServer({ config, backupDir: boot.backupDir }), config);
-    console.log(`R275 恢复模式访问地址: http://${config.host}:${listener.port}/`);
-    return announce(config, listener);
+async function startRecovery(config, boot) {
+  boot.db?.close();
+  const { createRecoveryServer } = await import('./recovery/server.js');
+  const recoveryServer = createRecoveryServer({ config, backupDir: boot.backupDir });
+  const listener = await attachManagedTransport(recoveryServer, {
+    pipe: managedPipe,
+    config,
+    onParentClose: () => process.exit(0),
+  });
+  if (managedPipe) {
+    emitControl({ type: 'ready', mode: 'recovery', dbChecked: false });
+    return '';
   }
+  console.log(`R275 恢复模式访问地址: http://${config.host}:${listener.port}/`);
+  return announce(config, listener);
+}
+
+async function start(config) {
+  // SQLite 同步恢复 WAL 会阻塞事件循环，开库完成后再启动限时解码探测。
+  const boot = await bootstrapDatabase({ config, desktop });
+  if (boot.mode === 'recovery') return startRecovery(config, boot);
+  const jxl = await admitJxlDecoder();
   if (!jxl.available) {
+    if (boot.verified && !await boot.startVerification()) return startRecovery(config, boot);
     console.error(`JXL_DECODER_UNAVAILABLE command=${jxl.command} reason=${jxl.reason}`);
     process.exit(1);
   }
   const server = http.createServer();
   const perfDiagnostics = createPerformanceDiagnostics({ dataDir: config.dataDir });
   const lifetime = new AbortController();
+  let checked = !boot.verified;
+  boot.verified?.then((ok) => {
+    checked = ok;
+    if (managedPipe && ok) emitControl({ type: 'db_checked', ok: true });
+  });
+  server.on('request', (req, res) => {
+    if (!checked && !lifetime.signal.aborted && req.url === '/api/health') {
+      res.setHeader('X-R275-Database', 'checking');
+    }
+  });
+  maintainWal(config.dbFile, lifetime.signal, boot.db);
   const stream = createEventStream();
   const clock = () => Date.now();
   const publishPanel = (d) => stream.publish(PANEL_CHANGED, d);
@@ -68,16 +81,35 @@ async function start(config) {
   const startup = attachStartupDispatch({
     server, config, boot, desktop, stream, clock, perfDiagnostics, lifetime, publishPanel, publishIdentity,
     createViewReader, loadDomainModules,
+    onEnterRecovery: () => { if (managedPipe) emitControl({ type: 'mode', mode: 'recovery' }); },
     startFullServer: (args) => startServer(config, boot, {
       close() { listener.stop(); server.close(); },
-      drain() { listener.drain(); },
+      drain() {
+        listener.drain();
+        lifetime.abort();
+        closeDatabase(config.dbFile, boot.db, checked && !process.exitCode);
+      },
     }, {
       ...args, publishIdentity, yieldBackground, stream, clock, perfDiagnostics, lifetime,
     }),
   });
-  const listener = await listen(server, config);
+  const listener = await attachManagedTransport(server, {
+    pipe: managedPipe,
+    config,
+    onFrameReady: () => startup.onFrameReady(),
+    onParentClose: () => {
+      if (lifetime.signal.aborted) return;
+      listener.stop();
+      listener.drain();
+      lifetime.abort();
+      closeDatabase(config.dbFile, boot.db, false);
+      process.exit(0);
+    },
+  });
   const yieldBackground = trackForeground(listener);
-  const url = announce(config, listener);
+  const url = managedPipe
+    ? (emitControl({ type: 'ready', mode: 'normal', dbChecked: checked }), '')
+    : announce(config, listener);
   perfDiagnostics.desktop('listening');
   startup.onListening();
   return url;
@@ -85,7 +117,7 @@ async function start(config) {
 
 async function startServer(
   config,
-  { db, verified, checkpoint },
+  { db, verified },
   server,
   { core, mods, publishIdentity, yieldBackground, stream, clock, perfDiagnostics, lifetime, verification, enterRecovery, onCoverGenerator },
 ) {
@@ -287,6 +319,8 @@ async function startServer(
   const { logJournal, logQuery, logDiagnostics } = createLogWiring({
     db, clock, crawlRepo, identityRepo: repo,
   });
+  let dbVerified = !verified;
+  verified?.then(() => { dbVerified = true; });
   const backupDomain = createBackupWiring({
     yieldBackground,
     publish: (detail) => stream.publish(NOTIFICATIONS_CHANGED, detail),
@@ -295,7 +329,7 @@ async function startServer(
     pathConfig: library.pathConfig,
     logJournal,
     clock,
-    isBackendBusy: () => download.panel().running.some((item) => item.status === 'running'),
+    isBackendBusy: () => !dbVerified || download.panel().running.some((item) => item.status === 'running'),
   });
   const crawlStartup = createCrawlStartup({
     rounds: crawlRounds,
@@ -333,6 +367,9 @@ async function startServer(
     siteCapacity: sitePorts.capacity,
     accountsOf: activeAccountsOf(repo, platformClient.isActive),
     perfDiagnostics,
+    // 问题：抓取阶段同步拉取旧图封面并执行相似度配对会把 D/Y 等站点拖慢数十至数百秒；
+    // 生产组合根全面开启解耦：抓取只管元数据入库与释放，封面与相似度由独立异步链路按需/后台推进。
+    decoupleSimilarity: true,
   });
 
   const services = {
@@ -347,6 +384,7 @@ async function startServer(
     repo,
     publishPanel,
     publishCover(detail) {
+      similarityDomain.drive.invalidateCover?.(detail);
       crawlWiring.onCoverReady(detail);
       if (!detail.unavailable) stream.publish(COVER_READY, detail);
     },
@@ -441,9 +479,6 @@ async function startServer(
       restoreCircleIndex(db, societies.onTags, lifetime.signal, yieldBackground)
         .then(() => {
           if (!lifetime.signal.aborted) publishPanel({ reason: 'startup' });
-        })
-        .finally(() => {
-          if (!lifetime.signal.aborted) db.exec(`PRAGMA wal_autocheckpoint = ${checkpoint}`);
         })
         .catch(error => console.error('Startup history failed', error));
       return true;

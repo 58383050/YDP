@@ -103,7 +103,7 @@ test('239 定时轮重测全池，重新选同 IP 最快代表，七口顺序与
       scan: async names => {
         assert.deepEqual(names, all);
         round++;
-        return names.map((name, i) => ({ name, ip: ip(name), delay: round === 1 ? i : 10 - i }));
+        return names.map((name, i) => ({ name, ip: ip(name), delay: (round === 1 ? i : 10 - i) * 150 }));
       },
     }),
   });

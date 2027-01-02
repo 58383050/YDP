@@ -32,12 +32,31 @@ function tempSuffix() {
   return `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+// 问题：大量封面并发读盘会耗尽文件句柄触发 EMFILE；限制同时读盘上限为 32
+export const COVER_READ_CONCURRENCY = 32;
+
 export function createCoverCache({ dataDir }) {
   const dir = path.join(dataDir, 'cover');
   fs.mkdirSync(dir, { recursive: true });
 
   const entries = new Map();
   const reads = new Map();
+  let activeReads = 0;
+  const readWaiters = [];
+
+  function acquireReadSlot() {
+    if (activeReads < COVER_READ_CONCURRENCY) {
+      activeReads++;
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => readWaiters.push(resolve));
+  }
+
+  function releaseReadSlot() {
+    const next = readWaiters.shift();
+    if (next) next();
+    else activeReads--;
+  }
 
   function pathsOf(id) {
     return {
@@ -116,6 +135,7 @@ export function createCoverCache({ dataDir }) {
     const pending = reads.get(id) ?? { count: 0 };
     pending.count++;
     reads.set(id, pending);
+    await acquireReadSlot();
     try {
       const [metadata, bytes, stat] = await Promise.all([
         fs.promises.readFile(metaPath, 'utf8'), fs.promises.readFile(binPath), fs.promises.stat(binPath),
@@ -137,6 +157,7 @@ export function createCoverCache({ dataDir }) {
       if (reads.get(id) === pending) entries.delete(id);
       return null;
     } finally {
+      releaseReadSlot();
       if (--pending.count === 0 && reads.get(id) === pending) reads.delete(id);
     }
   }

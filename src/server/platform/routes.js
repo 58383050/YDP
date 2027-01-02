@@ -59,7 +59,8 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, g
         if (!sitePorts.sources().includes(source) || !sitePorts.list(source).includes(port)) throw notFound('account_port_not_found');
         if (method === 'GET' || method === 'PATCH') return action(port, source, body, galleryAccounts);
         if (method === 'POST') throw badRequest('port_account_platform_mismatch');
-        return sitePorts.link(source, port, portAccountUid(body, source), method === 'PUT');
+        const result = sitePorts.link(source, port, portAccountUid(body, source), method === 'PUT');
+        return sitePorts.changed().then(() => result);
       }
       const platform = sourceOf(port);
       if (!platform) throw notFound('account_port_not_found');
@@ -73,7 +74,7 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, g
       { method: 'POST', path: '/api/platform/site-ports', handler: ({ body }) => sitePorts.add(body ?? {}) },
       { method: 'DELETE', path: '/api/platform/site-ports', handler: ({ body }) => sitePorts.remove(body ?? {}) },
     ] : []),
-    ...(galleryAccounts ? galleryRoutes(galleryAccounts) : []),
+    ...(galleryAccounts ? galleryRoutes(galleryAccounts, sitePorts) : []),
     {
       method: 'GET',
       path: '/api/platform/ports',
@@ -207,13 +208,15 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, g
   ];
 }
 
-function galleryRoutes(accounts) {
+function galleryRoutes(accounts, sitePorts) {
   const base = '/api/platform/gallery-accounts';
   const route = (method, suffix, action) => ({
     method, path: base + suffix,
-    handler: ({ params, body, res }) => {
+    handler: async ({ params, body, res }) => {
       res.setHeader('Cache-Control', 'no-store');
-      return action(Number(params?.id), body ?? {});
+      const result = await action(Number(params?.id), body ?? {});
+      if (method !== 'GET') await sitePorts?.changed();
+      return result;
     },
   });
   return [

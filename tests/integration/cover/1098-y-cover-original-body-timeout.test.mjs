@@ -46,12 +46,13 @@ test('1098 Y 封面供货与 GM-067 原件准入回环', async (t) => {
 
   const cases = [
     { name: 'F-02 静态 JPEG 原件已有样图，直接交付样图且不发额外原图请求', original: jpeg, stallAt: jpeg.length - 2, expected: sample, skipOriginal: true },
-    { name: 'F-01 完整动态 WebP 原件，拒绝供货', original: animated },
+    { name: 'Y 跳过动静图探测：动态 WebP 原件已有样图，直接交付样图不探测原图', original: animated, expected: sample, skipOriginal: true },
     { name: 'F-01 样图 404，回退静态 JPEG 原件', original: jpeg, noSample: true, expected: jpeg },
-    { name: 'F-03 同一动态 WebP 在动画标记后超时，拒绝供货', original: animated, stallAt: prefixLength, animated: true },
+    { name: 'F-01 样图 404 回退动态 WebP 原件时，解码仍拒绝供货', original: animated, noSample: true },
+    { name: 'F-03 Y 有样图时不探测动态 WebP 原件，直接交付样图', original: animated, stallAt: prefixLength, animated: true, expected: sample, skipOriginal: true },
     { name: '双静态成功，优先交付样图且不发额外原图请求', original: jpeg, expected: sample, skipOriginal: true },
     { name: '静态 WebP 原件正常供货', original: webp, noSample: true, expected: webp },
-    { name: '硬约束：已有可用样图且前缀 12 字节无法判定动静时，不回退全量下载并交付样图', original: animated, stallAt: 12, expected: sample },
+    { name: '硬约束：已有可用样图且前缀 12 字节无法判定动静时，不回退全量下载并交付样图', original: animated, stallAt: 12, expected: sample, skipOriginal: true },
   ].map((entry, index) => ({
     ...entry,
     id: 41 + index,
@@ -151,7 +152,7 @@ test('1098 Y 封面供货与 GM-067 原件准入回环', async (t) => {
   });
 });
 
-test('1098 Y static display skips original for .jpg and uses bounded 64 KiB Range for .png without full fallback', async () => {
+test('1098 Y static display skips original for both .jpg and .png (skipMotionCheck)', async () => {
   const png = await frame(64, 'blue').png().toBuffer();
   const calls = [];
   const generator = createCoverGenerator({
@@ -170,15 +171,11 @@ test('1098 Y static display skips original for .jpg and uses bounded 64 KiB Rang
     fetchRemote: async (url, { headers }) => {
       if (url.endsWith('/sample')) return { status: 200, headers: {}, body: png };
       calls.push({ url, range: headers?.range ?? null });
-      if (!headers?.range) return { status: 200, headers: {}, body: png };
-      return { status: 206, headers: {}, body: png.subarray(0, url.endsWith('2.png') ? png.length : 12) };
+      return { status: 206, headers: {}, body: png.subarray(0, 12) };
     },
   });
   for (const workId of [1, 2, 3]) assert.deepEqual((await generator.getCover({ workId })).bytes, png);
-  assert.deepEqual(calls, [
-    { url: 'https://x/id:2.png', range: 'bytes=0-65535' },
-    { url: 'https://x/id:3.png', range: 'bytes=0-65535' },
-  ]);
+  assert.deepEqual(calls, []);
 });
 
 test('1098 D static display skips original for .jpg and never falls back to full download on 416 or ambiguous PNG prefix', async () => {

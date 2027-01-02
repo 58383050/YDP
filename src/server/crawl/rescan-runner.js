@@ -416,7 +416,7 @@ export function createRescanRunner({
 
         // A slot can open while the paged claim loop yields to the event loop.
         if (beforeScan !== capacityEpoch && !isImportPending() &&
-            activeEntries.values().some(job => job.deferred.size)) continue;
+            (shouldScanNow() || activeEntries.values().some(job => job.deferred.size))) continue;
         const waitForDrain = hasDeferred && slots.isDrainActive() && !isImportPending();
         if (!activeEntries.size && !waitForDrain) return;
         const changed = Promise.withResolvers();
@@ -448,7 +448,8 @@ export function createRescanRunner({
     if (!slots.isDrainActive()) attemptedInCycle.clear();
     const running = (async () => {
       try {
-        await runSweep();
+        // A submission after the last empty scan can still join this promise.
+        do { await runSweep(); } while (dirty && !isImportPending());
       } finally {
         if (sweepPromise === running) sweepPromise = null;
         if (!slots.isDrainActive()) attemptedInCycle.clear();

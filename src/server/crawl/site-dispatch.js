@@ -1,4 +1,5 @@
 import { createSiteQueue } from '../platform/site-queue.js';
+import { isLegacyProgress } from './source-progress.js';
 
 // One progress writer per task. A capacity wake can add sites while earlier
 // catalogs or covers are outstanding. Close admission before returning to settlement.
@@ -14,8 +15,9 @@ export async function runSiteGroups(groups, job, siteDone, {
     const visits = await Promise.allSettled(indices.map(async a => {
       const factKey = facts.keyOf(accounts[a]);
       const prior = progress.facts?.[factKey];
-      if (a < progress.account && !progress.facts) return markCatalogDone();
-      const start = prior?.processed ?? (a === progress.account ? progress.record : 0);
+      const legacy = isLegacyProgress(progress);
+      if (!legacy && a < progress.account && !progress.facts) return markCatalogDone();
+      const start = prior?.processed ?? (!legacy && a === progress.account ? progress.record : 0);
       let catalogDone = false;
       const finishCatalog = () => { if (!catalogDone) { catalogDone = true; markCatalogDone(); } };
       let readPromise;

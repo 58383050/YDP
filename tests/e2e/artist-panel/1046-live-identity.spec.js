@@ -45,7 +45,7 @@ test('654 真实身份事件同步其他画师，独占查看只加载一次目�
     await expect(sibling).toHaveText('B02');
     await expect(page.getByTestId('artist-select-a' + other)).not.toBeChecked();
     await expect(page.getByTestId('artist-select-a' + artistId)).toBeChecked();
-    await expect(page.locator('[data-work-id]')).toHaveCount(40);
+    await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
     expect(writes).toEqual(['/api/artists/' + artistId + '/selection']);
     expect(loads).toEqual([['/api/waterfall', String(artistId)]]);
     expect(repo.listSelection()).toEqual([artistId]);

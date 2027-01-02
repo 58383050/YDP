@@ -64,10 +64,28 @@ function seedErrorHistory(dbPath) {
   }
 }
 
+async function waitForStartupIdle(server, dbPath) {
+  // 触发完整后端装配并等待启动空库登记/扫描落停，避免 startJobs 与种子写入竞态。
+  await expect.poll(async () => (await fetch(`${server.baseUrl}/api/notifications`)).status, { timeout: 15000 }).toBe(200);
+  await expect.poll(() => server.stdout(), { timeout: 15000 }).toMatch(/library startup scan (completed|incomplete)/);
+  await expect.poll(() => {
+    const db = new DatabaseSync(dbPath);
+    try {
+      return db.prepare('SELECT COUNT(*) AS n FROM crawl_round').get().n;
+    } finally {
+      db.close();
+    }
+  }, { timeout: 15000 }).toBeGreaterThanOrEqual(1);
+  // 等待空库启动的 runTasks + rescan pump 退出事件循环，再写入故障种子。
+  await new Promise((resolve) => setTimeout(resolve, 200));
+}
+
 async function startErrorEnv() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-phase5-err-'));
   const server = await startMainServer(root);
-  const ids = seedErrorHistory(path.join(root, 'r275.db'));
+  const dbPath = path.join(root, 'r275.db');
+  await waitForStartupIdle(server, dbPath);
+  const ids = seedErrorHistory(dbPath);
   return {
     baseUrl: server.baseUrl,
     ids,

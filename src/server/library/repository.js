@@ -116,6 +116,39 @@ export function createLibraryRepository(db) {
         artistId,
       );
     },
+    // A closed statement per page keeps filesystem waits outside SQLite read snapshots.
+    *scanFiles() {
+      const ceiling = one('SELECT max(id) AS id FROM local_file').id;
+      let cursor = 0;
+      while (cursor < ceiling) {
+        const rows = all(
+          `SELECT id, artist_id, rel_path, present, content_key AS contentKey
+             FROM local_file WHERE id > ? AND id <= ? ORDER BY id LIMIT 128`,
+          cursor, ceiling,
+        );
+        if (!rows.length) break;
+        yield* rows;
+        cursor = rows.at(-1).id;
+      }
+    },
+    async sampleFiles(artistId, yieldBackground) {
+      // Use the (artist_id, rel_path) index, then restore the original sample order once.
+      const ceiling = one('SELECT max(id) AS id FROM local_file').id;
+      const files = [];
+      let after = '';
+      for (;;) {
+        const rows = all(
+          `SELECT id, rel_path, present, content_key AS contentKey FROM local_file
+            WHERE artist_id=? AND rel_path>? AND id<=?
+            ORDER BY rel_path LIMIT 128`,
+          artistId, after, ceiling,
+        );
+        files.push(...rows);
+        if (rows.length < 128) return files.sort((a, b) => a.id - b.id);
+        after = rows.at(-1).rel_path;
+        await yieldBackground();
+      }
+    },
     listAllFiles() {
       return all(
         `SELECT id, artist_id, rel_path, present, owned, content_key AS contentKey,

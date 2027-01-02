@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import childProcess, { spawnSync } from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
 import { createSitePorts } from '../../../src/server/platform/site-ports.js';
 import { requestClock } from '../../../src/server/platform/request-lanes.js';
+import { extractGallery } from '../../../src/server/platform/gallery-process.js';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 
 test('821 Bilibili actual sends resume slowly after risk and back off again on repeated 429', async context => {
@@ -80,4 +84,57 @@ test('821 Bilibili backoff delays that port only and resumes the queue at expiry
   context.mock.timers.tick(1);
   await next;
   assert.deepEqual(starts, [10000, 310000]);
+});
+
+test('821 Bilibili risk abort reports http_429 with retryAfter instead of read_failed', () => {
+  const script = `
+import runpy
+from types import SimpleNamespace
+from unittest.mock import patch
+from gallery_dl.extractor.bilibili import BilibiliExtractor
+worker = runpy.run_path('src/server/platform/gallery-worker.py')
+with patch.object(BilibiliExtractor, 'request', return_value=SimpleNamespace(text='window._riskdata_')), \\
+     patch.object(BilibiliExtractor, 'wait', side_effect=AssertionError('blocking wait')):
+    try:
+        worker['collect']({'platform':'BILIBILI','url':'https://www.bilibili.com/opus/1234567890123456789'})
+    except Exception as error:
+        worker['worker_error'](error, {'platform':'BILIBILI'})`;
+  const result = spawnSync(process.env.R275_PYTHON || 'python', ['-B', '-c', script], { encoding: 'utf8', windowsHide: true });
+  assert.equal(result.status, 0, result.stderr);
+  const frames = result.stdout.trim().split(/\r?\n/).map(line => JSON.parse(line));
+  assert.deepEqual(frames[0], { _retryAfter: '300' });
+  assert.equal(frames[1]._workerError.outcome, 'http_429');
+  assert.equal(frames[1]._workerError.code, 29);
+  assert.equal(frames[1]._workerError.status, 429);
+  assert.equal(frames[1]._workerError.retryAfter, '300');
+  assert.equal(frames[2], null);
+});
+
+test('821 extractGallery cools requestClock on _retryAfter without yielding control frame', async context => {
+  const proxy = 'http://127.0.0.1:18445';
+  const child = Object.assign(new EventEmitter(), {
+    stdin: new PassThrough(), stdout: new PassThrough(), exitCode: null,
+    kill() {
+      this.exitCode = 1;
+      this.stdout.end();
+      this.emit('close', 1);
+    },
+  });
+  child.stdin.once('data', () => {
+    child.stdout.write(JSON.stringify({ _retryAfter: '12' }) + '\n');
+    child.stdout.write(JSON.stringify({ _workerError: { code: 29, status: 429, outcome: 'http_429', retryAfter: '12', message: 'AbortExtraction' } }) + '\n');
+    child.stdout.write('null\n');
+  });
+  context.mock.method(childProcess, 'spawn', () => child);
+  syncBuiltinESMExports();
+  context.after(() => { context.mock.restoreAll(); syncBuiltinESMExports(); });
+  const yielded = [];
+  await assert.rejects(async () => {
+    for await (const row of extractGallery({ platform: 'BILIBILI', url: 'https://space.bilibili.com/1/dynamic', proxy })) {
+      yielded.push(row);
+    }
+  }, err => err.outcome === 'http_429' && err.retryAfter === '12' && err.status === 429);
+  assert.deepEqual(yielded, []);
+  const lane = requestClock({ platform: 'BILIBILI', proxy });
+  await assert.rejects(() => lane.worker().permit(), err => err.outcome === 'http_429');
 });

@@ -18,7 +18,10 @@ export function createTaskEventRepository({ one, all, run, inTransaction }) {
 
   function advance(index, limit) {
     const { latest, waiting } = index;
-    const rows = all("SELECT id, task_id, detail_json FROM crawl_task_event WHERE id > ? AND kind = 'pair' ORDER BY id LIMIT ?", index.cursor, limit);
+    const tail = one('SELECT COALESCE(MAX(id), 0) AS id FROM crawl_task_event').id;
+    if (tail === index.cursor) return 0;
+    const rows = all(`SELECT id, task_id, detail_json FROM crawl_task_event
+      WHERE id > ? AND id <= ? AND kind = 'pair' ORDER BY id LIMIT ?`, index.cursor, tail, limit);
     for (const row of rows) {
       const detail = JSON.parse(row.detail_json);
       const key = `${detail.source}:${detail.sourcePid}`;
@@ -40,8 +43,10 @@ export function createTaskEventRepository({ one, all, run, inTransaction }) {
         if (!waiting.has(workId)) waiting.set(workId, new Set());
         waiting.get(workId).add(key);
       }
-      index.cursor = row.id;
     }
+    // A full warmup page can have further receipts. Otherwise the whole
+    // event range has been consumed, including trailing non-pair events.
+    index.cursor = rows.length === limit ? rows.at(-1).id : tail;
     return rows.length;
   }
 
@@ -162,11 +167,13 @@ export function createTaskEventRepository({ one, all, run, inTransaction }) {
       return Array.from(waiting.get(workId) ?? [], key => latest.get(key));
     },
     listGatePendingGroups() {
+      // 问题：原 crawl_round CROSS JOIN 会强制扫全量轮次表（2.4 万轮），单次耗时 >120ms；
+      // 改为常规 JOIN 命中 idx_crawl_work_gate_pending 部分覆盖索引，只扫极少量待发布行。
       return all(
         `SELECT DISTINCT w.round_id AS roundId, w.artist_id AS artistId,
                 (SELECT t.id FROM crawl_task t WHERE t.round_id = w.round_id AND t.artist_id = w.artist_id ORDER BY t.id DESC LIMIT 1) AS taskId
-           FROM crawl_round r CROSS JOIN crawl_work w ON r.id = w.round_id
-          WHERE r.status != 'closed' AND w.release_state = 'gate_pending'
+           FROM crawl_work w JOIN crawl_round r ON r.id = w.round_id
+          WHERE w.release_state = 'gate_pending' AND r.status != 'closed'
           ORDER BY w.round_id, w.artist_id`,
       ).filter((row) => row.taskId != null);
     },

@@ -120,9 +120,16 @@ test('122/1007 点击轨道空白按比例定位；定位不改勾选、不重�
   });
   expect(state.top).toBeGreaterThan(state.max * 0.6);
   expect(state.top).toBeLessThanOrEqual(state.max);
-  // 不重排、不改勾选、不发写请求
-  const after = await page.getByTestId('artist-rows').evaluate((el) => [...el.children].map((row) => row.dataset.testid));
-  expect(after).toEqual(before);
+  // 不重排、不改勾选、不发写请求（虚拟滚动窗口随滚动移动；回到顶部恢复原序）
+  const atBottom = await page.getByTestId('artist-rows').evaluate((el) => [...el.children].map((row) => row.dataset.testid));
+  expect(atBottom.length).toBeGreaterThan(0);
+  await list.evaluate((el) => {
+    el.scrollTop = 0;
+    el.dispatchEvent(new Event('scroll'));
+  });
+  await expect.poll(() =>
+    page.getByTestId('artist-rows').evaluate((el) => [...el.children].map((row) => row.dataset.testid)),
+  ).toEqual(before);
   expect(writes).toEqual([]);
   expect(await page.getByTestId(`artist-select-${rowKey(anchors[0].artistId)}`).isChecked()).toBe(false);
 });

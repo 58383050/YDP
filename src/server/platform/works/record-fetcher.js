@@ -4,7 +4,7 @@
 // P 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」——下游准入
 // 能区分「取到 0 页」与「没取到」；命名随既有 work_linked_page_pending 待定语义，不中断整批。
 import { runObserved } from '../request-chain.js';
-import { danbooruByPixiv, pixivBacklinkOf } from './pixiv-backlink.js';
+import { danbooruByPixiv } from './pixiv-backlink.js';
 
 export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEgressOf, sitePorts }) {
   // observe：可选观测回调（B04 §3.3 接缝：crawl/port-observer.js#taskRecorder）；
@@ -75,7 +75,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
         return client.fetchIllustPages(id, options);
       });
       const detail = !captured && r.ok && client.fetchIllust
-        ? await runObserved(pool, observe, pixivTask('detail', r.accountUid ?? authUid, null, unique.size),
+        ? await runObserved(pool, observe, pixivTask('detail', r.accountUid ?? authUid, undefined, unique.size),
           (options) => client.fetchIllust(id, options))
         : null;
       // 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」，不中断整批；
@@ -95,7 +95,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       pending.push(result);
       await Promise.race([started.promise, result]);
     }
-    return supplement(await Promise.all(pending));
+    return Promise.all(pending);
   }
 
   function onPort(platform, request, options) {
@@ -131,23 +131,6 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     }
   }
 
-  async function supplement(records, signal) {
-    const visited = new Set();
-    for (const record of records) {
-      if (signal?.aborted) break;
-      const pid = record.source === 'P' ? record.sourcePid : pixivBacklinkOf(record)?.sourcePid;
-      if (!pid || visited.has(pid)) continue;
-      visited.add(pid);
-      const found = await findDanbooru(pid, signal);
-      if (!found.ok) {
-        if (found.outcome === 'read_failed' || found.outcome === 'http_404') continue;
-        break;
-      }
-      if (found.works.length) record.linkedPosts = found.works.map(post => postRecord('D', post));
-    }
-    return records;
-  }
-
   // 绑定完成/启动查新的整账号目录回捞：P＝profile/all 全量 id → 逐 id 页记录
   //（目录目标＝targetUid 画师账号，Cookie＝authUid 授权身份，二审 r4 D4）；
   // D/Y 使用平台专用出口，posts 原生字段直接转为记录。
@@ -169,7 +152,9 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       });
       // 137：候选 ID 列表取得即上报（候选总数是真实事实），不等逐作品详情全部返回。
       if (onCatalog) await onCatalog(r.result.illustIds);
-      return fetchIllustRecords('P', targetUid, r.result.illustIds, authUid, detailAccountUids, r.result.galleryWorks, onProgress);
+      const records = await fetchIllustRecords('P', targetUid, r.result.illustIds, authUid, detailAccountUids, r.result.galleryWorks, onProgress);
+      onCatalogFetched?.();
+      return records;
     }
     const client = clients(platform);
     if (!client) throw new Error(`no_client_for_platform:${platform}`);
@@ -184,11 +169,9 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     }, { signal });
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
     const records = res.works.map(post => postRecord(platform, post));
-    if (platform === 'Y') {
-      // Y 站目录拉取完成后即刻释放 Y 站并发槽位，保留后续 Y→D supplement 补查不阻塞其他画师拉取 Y。
-      onCatalogFetched?.();
-      return supplement(records, signal);
-    }
+    // 问题：原先仅对 Y 调用 onCatalogFetched，漏掉了 D/G/TWITTER 等其余走通用端口池的站点，
+    // 导致这些站点拉完 HTTP 目录后仍占着 admitting 槽位干等后续写库；改为拉完目录即统一释放抓取槽位。
+    onCatalogFetched?.();
     return records;
   }
 

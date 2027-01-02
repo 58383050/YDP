@@ -16,14 +16,15 @@ const TASK_STATES = Object.freeze({
 const ERROR_STATES = new Set(['failed', 'retry_failed']);
 
 export function createArtistCrawlRead(db, failureIndex = null) {
+  // 问题：相关子查询原先让 SQLite 先扫 crawl_task(artist_id) 再回表判 scope 并建临时 B-Tree 排序（单次 659ms）；
+  // 改由 rescan_execution_round CROSS JOIN crawl_task 配合 067 部分覆盖索引与 MAX(task.id) 消除回表与排序。
   const rescans = db.prepare(
     `SELECT q.artist_id, q.id AS queueId, q.status AS queueStatus, t.id, t.status, t.fail_count
        FROM rescan_queue q
        LEFT JOIN crawl_task t ON t.id = (
-         SELECT task.id FROM rescan_execution_round x
-         JOIN crawl_task task ON task.round_id = x.round_id AND task.artist_id = q.artist_id
+         SELECT MAX(task.id) FROM rescan_execution_round x
+         CROSS JOIN crawl_task task ON task.round_id = x.round_id AND task.artist_id = q.artist_id
          WHERE x.rescan_id = q.id AND task.scope = 'full_history'
-         ORDER BY task.id DESC LIMIT 1
        )
       WHERE q.status != 'done' ORDER BY q.id`,
   );
@@ -35,6 +36,8 @@ export function createArtistCrawlRead(db, failureIndex = null) {
         AND e.kind IN ('failure', 'recovery')
       ORDER BY t.id, e.id`,
   );
+  // 问题：无事件类型部分索引时，下面三处 EXISTS/NOT EXISTS 会借 idx_crawl_task_event_task_ts 穿扫百万条 p_valid_detail/pair 并逐行 json_extract（单次 633ms）；
+  // 依赖 067 的四张部分覆盖索引直接定位 source_fetched、page_facts_pending/known 与未完成同轮任务。
   const success = db.prepare(
     `SELECT t.artist_id, MAX(t.updated_at) AS lastSuccessAt
        FROM crawl_task t

@@ -3,12 +3,15 @@
 // 对外只交出两个生产消费面：read（HTTP／瀑布流视图读）与 drive（进页／结算／恢复三处驱动）。
 // runner／admission／executor 是域内构造物，无生产读取方，不外露（最高要求 4）。
 
+import path from 'node:path';
+import { enqueueWrite } from '../db.js';
 import { createSimilarityStores } from '../similarity/repository.js';
 import { createPairExecutor } from '../similarity/executor.js';
 import { createSimilarityAdmission } from '../similarity/admission.js';
 import { createSimilarityRunner } from '../similarity/runner.js';
 import { createSimilarityDrive } from '../similarity/drive.js';
-import { metricsOfPair, metricsOfBatch, comparePair } from '../similarity/comparator.js';
+import { attachFingerprintStore, detachFingerprintStore, fingerprintOf, metricsOfPair, metricsOfBatch, metricsOfFingerprintsBatch, comparePair } from '../similarity/comparator.js';
+import { createFingerprintStore } from '../similarity/fingerprint-store.js';
 import { createStrongDedupReconciler } from '../similarity/dedup-reconciler.js';
 import { createContentKeyBackfill } from '../platform/works/content-key-backfill.js';
 import { createHistoricalDedupBackfill } from '../similarity/dedup-backfill.js';
@@ -34,8 +37,25 @@ export function createSimilarityDomain({
   // 两条分支只在 runner 是否存在分叉，出口由同一处组装（最高要求 5：单一表示）。
   let runner = null;
   let admit;
+  let invalidateCover = null;
   let dedupBackfill = null;
   if (coverProvider) {
+    const dbFile = typeof db?.location === 'function' ? db.location() : null;
+    if (dbFile && dbFile !== ':memory:') {
+      try {
+        const fpStore = createFingerprintStore(path.join(path.dirname(dbFile), 'fingerprints.db'));
+        attachFingerprintStore(fpStore);
+        if (typeof db.close === 'function') {
+          const origClose = db.close.bind(db);
+          db.close = (...args) => {
+            detachFingerprintStore(fpStore);
+            return origClose(...args);
+          };
+        }
+      } catch (err) {
+        console.warn('fingerprint store unavailable, falling back to memory cache:', err?.message ?? err);
+      }
+    }
     const reconciler = createStrongDedupReconciler({
       db,
       dedupStore: stores.dedup,
@@ -56,9 +76,13 @@ export function createSimilarityDomain({
       repository: stores.ports.executor,
       metricsOfPair,
       metricsOfBatch,
+      fingerprintOf,
+      metricsOfFingerprintsBatch,
       comparePair,
       factsOf: coverProvider.factsOf,
       onMatch: (fact, covers) => reconciler.verifyPair(fact, covers, { artistId: fact.artistId }),
+      // 问题：相似度批量落库原绕过主库写队列导致与 WAL 检查点/抓取写抢锁卡主线程；统一接入 enqueueWrite 批量提交。
+      enqueueWrite: (fn) => enqueueWrite(db, fn),
     });
     const admission = createSimilarityAdmission({
       listSelection,
@@ -71,11 +95,26 @@ export function createSimilarityDomain({
       coverOf: coverProvider.coverOf,
     });
     admit = admission.similarity;
-    const roundSettledOf = ({ artistId, crawlRoundId }) =>
-      crawlRoundId == null ||
-      (crawlRepo.countUnsettledTasksForArtist(crawlRoundId, artistId) === 0 &&
+    invalidateCover = admission.invalidateCover;
+    // 问题：已被更新抓取轮取代且无 queued/running/yielding 在途任务的旧抓取轮，会因残留永不重试的 failed_retryable 或旧待发布行永远不结算，导致历史相似轮长期滞留 running；
+    // 若该画师最新任务轮已推进到 crawlRoundId 之后且该旧轮已无在途任务，视旧轮已结算收口。
+    const roundSettledOf = ({ artistId, crawlRoundId }) => {
+      if (crawlRoundId == null) return true;
+      const latestRoundId = crawlRepo.latestTaskRoundForArtist?.(artistId);
+      if (
+        latestRoundId != null &&
+        crawlRoundId < latestRoundId &&
+        typeof crawlRepo.countActiveTasksForArtist === 'function' &&
+        crawlRepo.countActiveTasksForArtist(crawlRoundId, artistId) === 0
+      ) {
+        return true;
+      }
+      return (
+        crawlRepo.countUnsettledTasksForArtist(crawlRoundId, artistId) === 0 &&
         crawlRepo.countPendingWorksForArtist(crawlRoundId, artistId) === 0 &&
-        !crawlRepo.hasUnsettledRescanForArtistRound(artistId, crawlRoundId));
+        !crawlRepo.hasUnsettledRescanForArtistRound(artistId, crawlRoundId)
+      );
+    };
     runner = createSimilarityRunner({
       // 推进一轮所需面：轮次状态与页集、页对事实读、簇写入与联合提交；不含任何别的问题。
       repository: stores.ports.runner,
@@ -108,5 +147,5 @@ export function createSimilarityDomain({
   }
   const drive = createSimilarityDrive({ runner, listSelection, isImportPending });
   if (runner) registerImportActivity?.({ busyCount: runner.busyCount, resume: drive.resume });
-  return { read, drive: { ...drive, admit, runDedupBackfill: (options) => dedupBackfill?.run(options) } };
+  return { read, drive: { ...drive, admit, invalidateCover, runDedupBackfill: (options) => dedupBackfill?.run(options) } };
 }

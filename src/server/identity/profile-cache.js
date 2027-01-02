@@ -2,15 +2,28 @@ import { createProfileTags } from './profile-tags.js';
 import { createProfileExternalLinks } from './profile-external-links.js';
 import { galleryBooruOrigin } from '../../shared/gallery-booru.js';
 import { enqueueWrite, withTransaction } from '../db.js';
+import { walBackpressureDelayMs } from '../db-lifecycle.js';
 import { setImmediate as yieldTurn, setTimeout as delay } from 'node:timers/promises';
 import { parseHomepageUrl } from '../platform/profile.js';
 import { artistRecordUrls } from '../platform/artist-record-links.js';
 import { outcomeFromResponse, parseRetryAfterMs } from '../platform/failure.js';
 import { isLineFault } from '../platform/network-health.js';
 
+// 问题：画师资料缓存 24h 刷新过频且后台批量写删无背压会顶高 WAL；延长至 7 天并在 WAL 偏高时主动让步
+export const PROFILE_FRESHNESS_MS = 7 * 24 * 60 * 60 * 1000;
+
 const normalize = name => name.normalize('NFKC').trim().toLowerCase().replace(/ +/g, '_');
-const freshnessCutoff = () => Date.now() - 86400000;
+export const freshnessCutoff = (now = Date.now()) => now - PROFILE_FRESHNESS_MS;
 const RETIRE_BATCH = 500;
+
+async function applyWalBackpressure(db, signal) {
+  if (signal?.aborted) return;
+  const dbFile = typeof db.location === 'function' ? db.location() : null;
+  const waitMs = walBackpressureDelayMs(dbFile, { paceMs: 0 });
+  if (waitMs > 0 && !signal?.aborted) {
+    await delay(waitMs, undefined, { signal, ref: false }).catch(() => {});
+  }
+}
 
 async function requestPage(request, site, path, signal, wait, failed) {
   for (let attempt = 0; !signal?.aborted; attempt++) {
@@ -44,14 +57,16 @@ async function requestPage(request, site, path, signal, wait, failed) {
   }
 }
 
-async function retireGenerations(db, site, generation, signal) {
+async function retireGenerations(db, site, generation, signal, yieldBackground) {
   for (const table of ['artist_profile_key', 'artist_profile']) {
     const remove = db.prepare(`DELETE FROM ${table} WHERE rowid IN (
       SELECT rowid FROM ${table} WHERE site=? AND generation>0 AND generation<? LIMIT ?)`);
     while (!signal?.aborted) {
+      await yieldBackground();
+      if (signal?.aborted) return;
       const removed = await enqueueWrite(db, () => remove.run(site, generation, RETIRE_BATCH));
       if (removed.changes < RETIRE_BATCH) break;
-      await yieldTurn();
+      await applyWalBackpressure(db, signal);
     }
     if (signal?.aborted) return;
   }
@@ -147,10 +162,10 @@ function openIndex(db) {
         },
       };
     },
-    async refresh(site, request, pages, signal, wait, progress) {
+    async refresh(site, request, pages, signal, wait, progress, yieldBackground = yieldTurn) {
       const previous = state.get(site);
       if (previous?.refreshed >= freshnessCutoff()) {
-        if (pages === Infinity) await retireGenerations(db, site, previous.generation, signal);
+        if (pages === Infinity) await retireGenerations(db, site, previous.generation, signal, yieldBackground);
         return 'current';
       }
       if (previous?.generation && pages !== Infinity) return 'continue';
@@ -183,6 +198,8 @@ function openIndex(db) {
         const next = done ? null : tags ? candidate.next : danbooru ? 'b' + Math.min(...rows.map(row => Number(row.id)))
           : String(Number(cursor) + 1);
         if (!done && cursor.startsWith('b') && Number(next.slice(1)) >= Number(cursor.slice(1))) return failed('stalled_cursor');
+        if (rows.length || !done) await yieldBackground();
+        if (signal?.aborted) return;
         const added = await enqueueWrite(db, () => {
           let fresh = 0;
           for (const row of rows) {
@@ -201,13 +218,13 @@ function openIndex(db) {
           return true;
         });
         if (done) {
-          if (generation) await retireGenerations(db, site, generation + 1, signal);
+          if (generation) await retireGenerations(db, site, generation + 1, signal, yieldBackground);
           return 'ready';
         }
         if (!added) return failed('no_progress');
         if (incremental && rows.length) progress();
+        await applyWalBackpressure(db, signal);
         cursor = next;
-        await yieldTurn();
       }
       return 'continue';
     },
@@ -233,7 +250,8 @@ export function createProfileCache(db) {
       if (!job) {
         if (onReady && !remaining.has(site)) return;
         remaining.delete(site);
-        const promise = index.refresh(site, request, pages, signal, wait, () => options.onProgress?.(reader)).then(result => {
+        const progress = () => options.onProgress?.(reader);
+        const promise = index.refresh(site, request, pages, signal, wait, progress, options.yieldBackground).then(result => {
           if (result === 'continue') remaining.add(site);
           return result;
         }).finally(() => running.delete(site));

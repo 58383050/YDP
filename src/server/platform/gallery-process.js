@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { requestClock } from './request-lanes.js';
+import { proxyEndpoint, requestClock } from './request-lanes.js';
 import { rankOf } from './port-arbitration.js';
 import { spawn } from 'node:child_process';
 import { galleryFrames } from './gallery-frames.js';
@@ -8,21 +8,36 @@ import { fileURLToPath } from 'node:url';
 const worker = fileURLToPath(new URL('./gallery-worker.py', import.meta.url));
 
 // @state-holder gallery-transport — Python leases by route and credentials.
-const sessions = new Set();
-const waiting = new Set();
-const capacity = 8;
-const backgroundLimit = 6;
+const pools = new Map();
+
+function workerPool({ platform, proxy, verify }) {
+  const endpoint = proxyEndpoint(proxy);
+  const id = JSON.stringify([platform, endpoint, Boolean(verify)]);
+  let pool = pools.get(id);
+  if (!pool) {
+    const backgroundLimit = verify || platform === 'DEVIANTART' ? 2 : 6;
+    const capacity = backgroundLimit + (verify ? 0 : 2);
+    pool = { id, endpoint, capacity, backgroundLimit, sessions: new Set(), waiting: new Set() };
+    pools.set(id, pool);
+  }
+  return pool;
+}
+
 const queueLimit = 64;
 process.once('exit', () => {
-  for (const { child } of sessions) child.kill();
+  for (const pool of pools.values()) {
+    for (const { child } of pool.sessions) child.kill();
+  }
 });
 const idleCapacity = 4;
 const workerMaxAge = 420000;
 const catalogIdleTimeout = 180000;
 
 export function retireGalleryProxy(proxy) {
-  for (const session of sessions) {
-    if (session.proxy === proxy) retire(session);
+  const endpoint = proxyEndpoint(proxy);
+  for (const pool of pools.values()) {
+    if (pool.endpoint !== endpoint) continue;
+    for (const session of pool.sessions) retire(session);
   }
 }
 
@@ -37,7 +52,7 @@ export async function galleryResponse(platform, url, options, observation) {
   };
 }
 
-function openWorker(python, key, proxy) {
+function openWorker(pool, python, key) {
   const child = spawn(python, ['-B', '-u', worker, '--session', String(process.pid)], {
     windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'],
   });
@@ -46,15 +61,15 @@ function openWorker(python, key, proxy) {
     child.once('close', resolve);
   });
   const session = {
-    child, key, proxy, closed,
+    pool, child, key, closed,
     retireAt: Date.now() + workerMaxAge, iterator: galleryFrames(child.stdout),
   };
-  sessions.add(session);
+  pool.sessions.add(session);
   child.stdin.on('error', () => child.kill());
   closed.then(() => {
     clearTimeout(session.expiry);
-    sessions.delete(session);
-    dispatch();
+    pool.sessions.delete(session);
+    dispatch(pool);
   });
   return session;
 }
@@ -62,12 +77,16 @@ function openWorker(python, key, proxy) {
 function lease(query, route, cancellation) {
   const python = process.env.R275_PYTHON || 'python';
   const key = createHash('sha256').update(JSON.stringify([
-    python, process.env.R275_GALLERY_CONFIG, query.platform, query.headers, query.auth,
-    Boolean(query.verify), Boolean(query.transport),
+    python, process.env.R275_GALLERY_CONFIG, query.headers, query.auth,
+    Boolean(query.transport),
   ])).digest('hex');
-  const job = { ...Promise.withResolvers(), python, key, proxy: query.proxy, route };
-  if (waiting.size >= queueLimit) {
-    const last = [...waiting].reverse().find(item => rankOf(item.route?.tier) > rankOf(route?.tier));
+  const pool = workerPool(query);
+  const { waiting } = pool;
+  const lane = query.verify ? null : query.transport ? 'http' : 'catalog';
+  const job = { ...Promise.withResolvers(), python, key, route, lane };
+  const backlog = [...waiting].filter(item => item.lane === lane);
+  if (backlog.length >= queueLimit) {
+    const last = backlog.findLast(item => rankOf(item.route?.tier) > rankOf(route?.tier));
     if (!last) throw Object.assign(Error('gallery_busy'), { outcome: 'gallery_unavailable' });
     waiting.delete(last);
     last.reject(Object.assign(Error('gallery_busy'), { outcome: 'gallery_unavailable' }));
@@ -76,16 +95,27 @@ function lease(query, route, cancellation) {
     if (waiting.delete(job)) job.reject(Object.assign(Error('gallery_incomplete'), { outcome: 'gallery_unavailable' }));
   };
   waiting.add(job);
-  dispatch();
+  dispatch(pool);
   return job.promise;
 }
 
-function dispatch() {
+function dispatch(pool) {
+  const { sessions, waiting, capacity } = pool;
   while (waiting.size) {
-    const active = [...sessions].filter(item => !item.expiry && !item.closing);
-    const job = [...waiting].sort((a, b) => rankOf(a.route?.tier) - rankOf(b.route?.tier))[0];
-    const background = rankOf(job.route?.tier) > rankOf('preview');
-    if (background && active.filter(item => item.background).length >= backgroundLimit) return;
+    let backgroundCount = 0;
+    for (const session of sessions) {
+      if (!session.expiry && !session.closing && session.background) backgroundCount++;
+    }
+    let job;
+    let best = Infinity;
+    for (const candidate of waiting) {
+      const rank = rankOf(candidate.route?.tier);
+      if (rank >= best) continue;
+      if (rank > rankOf('preview') && backgroundCount >= pool.backgroundLimit) continue;
+      best = rank;
+      job = candidate;
+    }
+    if (!job) return;
     const idle = [...sessions].filter(item => item.expiry);
     let session = idle.find(item => item.key === job.key && item.retireAt > Date.now()
       && item.child.exitCode === null && item.child.signalCode == null && !item.child.killed);
@@ -97,19 +127,19 @@ function dispatch() {
     if (session) {
       clearTimeout(session.expiry);
       session.expiry = null;
-      session.proxy = job.proxy;
       for (const handle of [session.child, session.child.stdin, session.child.stdout]) handle.ref();
     } else {
       try {
-        session = openWorker(job.python, job.key, job.proxy);
+        session = openWorker(pool, job.python, job.key);
       } catch (error) {
         job.reject(error);
         continue;
       }
     }
-    session.background = background;
+    session.background = best > rankOf('preview');
     job.resolve(session);
   }
+  if (!sessions.size) pools.delete(pool.id);
 }
 
 function retire(session) {
@@ -137,7 +167,7 @@ export async function* extractGallery(query, route) {
   let completed = false;
   let expired = false;
   const cancellation = {};
-  const timeoutMs = query.verify ? 15000 : query.transport ? (query.timeoutMs ?? catalogIdleTimeout) : catalogIdleTimeout;
+  const timeoutMs = query.transport ? (query.timeoutMs ?? catalogIdleTimeout) : catalogIdleTimeout;
   let timer;
   const onTimeout = () => {
     expired = true;
@@ -147,10 +177,10 @@ export async function* extractGallery(query, route) {
   };
   if (signal?.aborted) throw Object.assign(Error('gallery_incomplete'), { outcome: 'timeout' });
   signal?.addEventListener('abort', onTimeout, { once: true });
-  const resetTimer = () => {
+  const resetTimer = (duration = timeoutMs) => {
     if (expired) return;
     clearTimeout(timer);
-    timer = setTimeout(onTimeout, timeoutMs);
+    timer = setTimeout(onTimeout, duration);
   };
   resetTimer();
   try {
@@ -161,6 +191,8 @@ export async function* extractGallery(query, route) {
     }
     session = await lease(query, route, cancellation);
     if (expired) throw Object.assign(Error('gallery_incomplete'), { outcome: 'gallery_unavailable' });
+    // Queueing is bounded separately from the worker's first response.
+    if (!query.transport) resetTimer(query.verify ? 15000 : catalogIdleTimeout);
     const { child, closed, iterator } = session;
     const input = JSON.stringify(query) + '\n';
     child.stdin.write(input);
@@ -189,7 +221,12 @@ export async function* extractGallery(query, route) {
         finishRequest({ status: row._requestStatus, headers: { retryAfter: row.retryAfter } });
         route?.onProgress?.();
         if (row._requestStatus === 429) clock.cool(row.retryAfter);
+      } else if (Object.hasOwn(row, '_retryAfter')) {
+        // 消费 Bilibili 等控制帧中的退避时长并冷却 requestClock，不能把它当成作品行 yield 给上游。
+        clock.cool(row._retryAfter);
       } else if (row?._workerError) {
+        // worker 返回 http_429（含非 429 HTTP 状态的风控限流）时同步冷却本端口时钟，防止继续高频重试。
+        if (row._workerError.outcome === 'http_429') clock.cool(row._workerError.retryAfter);
         throw Object.assign(new Error(row._workerError.message || 'gallery_worker_error'), {
           outcome: row._workerError.outcome, workerCode: row._workerError.code,
           retryAfter: row._workerError.retryAfter, status: row._workerError.status,
@@ -217,7 +254,8 @@ export async function* extractGallery(query, route) {
 }
 
 async function releaseWorker(session, reusable) {
-  const { child, closed } = session;
+  const { child, closed, pool } = session;
+  const { sessions } = pool;
   const remaining = session.retireAt - Date.now();
   const alive = child.exitCode === null && child.signalCode == null && !child.killed;
   if (reusable && remaining > 0 && !session.retired && sessions.has(session) && alive) {
@@ -228,7 +266,7 @@ async function releaseWorker(session, reusable) {
     sessions.add(session);
     session.expiry = setTimeout(retire, Math.min(60000, remaining), session).unref();
     for (const handle of [child, child.stdin, child.stdout]) handle.unref();
-    dispatch();
+    dispatch(pool);
   } else {
     session.closing = true;
     if (alive) child.kill();

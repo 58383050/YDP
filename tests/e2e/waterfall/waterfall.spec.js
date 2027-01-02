@@ -250,9 +250,9 @@ test('B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gains
     expect(g.width).toBeGreaterThan(0);
     expect(Math.abs(g.error)).toBeLessThan(1);
   }
-  // 跨度随比例变化（竖图高于横图）；不以此代替上面的数值比例断言
-  const spans = await items.evaluateAll((els) => els.map((el) => Number(el.style.gridRowEnd.replace('span ', ''))));
-  expect(Math.max(...spans)).toBeGreaterThan(Math.min(...spans));
+  // 高度随比例变化（竖图高于横图）；不以此代替上面的数值比例断言
+  const heights = geom.map((g) => g.height);
+  expect(Math.max(...heights)).toBeGreaterThan(Math.min(...heights));
   // 紧凑卡片：4px 圆角（L66 .posts-image-card / .post-image-v）
   const card = items.first().getByTestId('waterfall-card');
   await expect(card).toHaveCSS('border-radius', '4px');

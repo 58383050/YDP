@@ -18,13 +18,20 @@ export function storedCircleRows(db) {
     WHERE instr(m.tags_json, '"circle"') > 0`).all();
 }
 
+// 问题：indexStoredCircles 原先对每行单独开启 withTransaction，全量重建时产生数万次零碎 BEGIN/COMMIT；
+// 按 128 行分块合入同一事务，显著减少 WAL 提交与锁开销同时控制单批事务耗时。
+const CIRCLE_INDEX_BATCH_SIZE = 128;
+
 export function indexStoredCircles(db, onTags, rows = storedCircleRows(db)) {
   const metadata = createMetadata(db);
-  for (const row of rows) {
+  for (let offset = 0; offset < rows.length; offset += CIRCLE_INDEX_BATCH_SIZE) {
+    const chunk = rows.slice(offset, offset + CIRCLE_INDEX_BATCH_SIZE);
     withTransaction(db, () => {
-      const { tags, types, source } = metadata.tagFactsOf(row.work_id, { withSource: true });
-      if (source !== row.source) return;
-      onTags({ ...row, tags, tagTypes: types });
+      for (const row of chunk) {
+        const { tags, types, source } = metadata.tagFactsOf(row.work_id, { withSource: true });
+        if (source !== row.source) continue;
+        onTags({ ...row, tags, tagTypes: types });
+      }
     });
   }
 }
@@ -47,7 +54,6 @@ export function createVisitAdmission(db, { now, onTags } = {}) {
     admitSourceRecord(record, options) {
       return withTransaction(db, () => {
         const result = visit(record, options);
-        for (const post of record.linkedPosts ?? []) visit(post, options);
         if (record.source !== 'P') {
           const current = versions.versionRows(result.workId).findLast(row =>
             row.source === record.source && row.sourcePid === record.sourcePid);

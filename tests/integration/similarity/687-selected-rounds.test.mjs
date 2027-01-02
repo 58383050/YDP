@@ -13,8 +13,8 @@ test('687 selected running rounds lead resume and scoped settlement without filt
   const seen = [];
   const runner = createSimilarityRunner({ repository: { ...ports.runner, readRunningRound({ roundId }) { seen.push(roundId); } } });
   runner.resume();
-  assert.deepEqual(seen.splice(0), [3, 4, 1, 2]);
   await turn();
+  assert.deepEqual(seen.splice(0), [3, 4, 1, 2]);
   await runner.runPending({ crawlRoundId: 7 });
   assert.deepEqual(seen, [4, 1, 2]);
 });

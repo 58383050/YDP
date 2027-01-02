@@ -4,6 +4,8 @@ import { createAccountRepository } from './repository.js';
 import { encryptCredential, decryptCredential } from './credential-cipher.js';
 import { galleryFormats, galleryCredential } from './gallery-credential.js';
 import { extractGallery } from '../gallery-process.js';
+import { rankOf } from '../port-arbitration.js';
+import { proxyUrlOf } from '../proxy-egress.js';
 import { defaultsToDirect } from '../../../shared/site-egress.js';
 
 async function checkSession(query, route) {
@@ -19,8 +21,24 @@ function probeFailure({ httpStatus: status, reason, retryAfter } = {}) {
   else if (status >= 500) outcome = [502, 503, 504].includes(status) ? 'connection' : 'http_' + status;
   else if (/timeout/i.test(reason)) outcome = 'timeout';
   else if (!status && ['connection', 'ConnectionError', 'ProxyError', 'SSLError', 'HttpError'].includes(reason)) outcome = 'connection';
-  else if (reason === 'gallery_unavailable') outcome = reason;
+  else if (reason === 'gallery_unavailable' || reason === 'gallery_busy') outcome = 'gallery_unavailable';
   return Object.assign(Error(outcome), { outcome, status, retryAfter });
+}
+
+function probeRoute(job) {
+  return {
+    port: job.port, recorder: job.recorder, signal: job.controller.signal,
+    get tier() {
+      let best;
+      for (const { route } of job.callers) {
+        if (rankOf(route?.tier) < rankOf(best)) best = route.tier;
+      }
+      return best;
+    },
+    onProgress() {
+      for (const { route } of job.callers) route?.onProgress?.();
+    },
+  };
 }
 
 function twitterUserId(auth) {
@@ -33,6 +51,8 @@ function twitterUserId(auth) {
 
 export function createGalleryAccounts(db, key, probe = checkSession) {
   const repo = createAccountRepository(db);
+  // @state-holder gallery-account-probes — only in-flight checks for this repository.
+  const pending = new Set();
   const select = `SELECT a.id, a.platform, a.account_uid AS accountUid, a.status,
     CASE WHEN g.login_state='valid' AND g.checked_at < unixepoch('now','-30 minutes')
          THEN 'unknown' ELSE g.login_state END AS loginState
@@ -125,9 +145,47 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
 
   async function verify(id, proxy, route) {
     const { platform } = read(id);
+    if (proxy === undefined && !route) {
+      const bound = db.prepare(`SELECT port FROM site_port WHERE gallery_account_id=? AND enabled=1
+        ORDER BY port LIMIT 1`).get(id);
+      if (bound) {
+        route = bound;
+        proxy = bound.port === 0 ? null : proxyUrlOf({ kind: 'port', port: bound.port });
+      }
+    }
     if (proxy === undefined) proxy = defaultsToDirect(platform) ? null
       : process.env.HTTPS_PROXY || process.env.HTTP_PROXY || 'http://127.0.0.1:7897';
     const sealed = repo.loadCredential(id);
+    const { port, recorder, signal } = route ?? {};
+    const cancelled = { loginState: 'unknown', reason: 'timeout' };
+    if (signal?.aborted) return cancelled;
+    let job = pending.values().find(item => item.id === id && item.iv === sealed.iv &&
+      item.proxy === proxy && item.port === port);
+    const caller = { route };
+    if (!job) {
+      job = { id, iv: sealed.iv, proxy, port, recorder, controller: new AbortController(), callers: new Set([caller]) };
+      pending.add(job);
+      job.promise = checkCredential(id, platform, sealed, proxy, probeRoute(job))
+        .finally(() => pending.delete(job));
+    } else {
+      job.callers.add(caller);
+    }
+    if (!signal) return job.promise;
+    const aborted = Promise.withResolvers();
+    const cancel = () => {
+      job.callers.delete(caller);
+      if (!job.callers.size && pending.delete(job)) job.controller.abort();
+      aborted.resolve(cancelled);
+    };
+    signal.addEventListener('abort', cancel, { once: true });
+    try {
+      return await Promise.race([job.promise, aborted.promise]);
+    } finally {
+      signal.removeEventListener('abort', cancel);
+    }
+  }
+
+  async function checkCredential(id, platform, sealed, proxy, route) {
     let loginState;
     let detail = null;
     try {
@@ -141,15 +199,22 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
       }
     } catch (error) {
       loginState = 'unknown';
-      detail = { httpStatus: error?.status, retryAfter: error?.retryAfter, reason: error?.outcome ?? error?.code ?? 'probe_error' };
+      detail = { httpStatus: error?.status ?? error?.httpStatus, retryAfter: error?.retryAfter,
+        reason: error?.outcome ?? error?.code ?? 'probe_error' };
     }
+    if (route.signal.aborted) return { loginState: 'unknown', reason: 'timeout' };
     if (detail?.httpStatus === 401) loginState = 'lapsed';
     if (loginState === 'unknown' && (detail?.reason || detail?.httpStatus)) {
       const statusPart = detail.httpStatus ? ` status=${detail.httpStatus}` : '';
       console.warn(`gallery account verify unknown platform=${platform} id=${id} reason=${detail.reason ?? 'unknown'}${statusPart}`);
     }
+    // An inconclusive probe cannot revoke, revive or extend a previous verdict.
+    if (loginState === 'unknown') {
+      if (repo.loadCredential(id)?.iv !== sealed.iv) throw conflict('gallery_account_changed');
+      return { ...detail, loginState };
+    }
     if (!record(id, sealed.iv, loginState)) throw conflict('gallery_account_changed');
-    return loginState === 'unknown' && detail ? { ...detail, loginState } : { loginState };
+    return { loginState };
   }
 
   async function run(platform, proxy, collect, accountUid = null, route) {
@@ -170,13 +235,32 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
         }
         if (result.loginState !== 'valid') continue;
       }
-      const ready = db.prepare(`${select} WHERE a.id=? AND a.status='active' AND g.login_state='valid'`).get(id);
-      if (!ready) continue;
+      const ready = db.prepare(`${select} WHERE a.id=? AND a.status='active'`).get(id);
+      if (ready?.loginState !== 'valid') continue;
       const sealed = repo.loadCredential(id);
+      const auth = JSON.parse(decryptCredential(key, sealed));
       try {
-        return await collect(JSON.parse(decryptCredential(key, sealed)));
+        return await collect(auth);
       } catch (error) {
         if (error.outcome !== 'auth_invalid') throw error;
+        if (platform === 'BLUESKY') {
+          // 修复 Bluesky 1 小时 JWT 失效或偶发 401 时直接被标成 lapsed 锁死端口的问题：
+          // Bluesky 保存的是账号+App Password，遇到 auth_invalid 先自动用已存凭据重新登录验证并重试一次，
+          // 只有重登失败或重试仍报 auth_invalid 才标 lapsed；临时网络/超时(unknown)保留原状态不误判失效。
+          const relogin = await verify(id, proxy, route);
+          if (relogin.loginState === 'valid') {
+            try {
+              return await collect(auth);
+            } catch (retryError) {
+              if (retryError.outcome !== 'auth_invalid') throw retryError;
+              record(id, sealed.iv, 'lapsed');
+            }
+          } else if (relogin.loginState === 'unknown') {
+            failure = probeFailure(relogin);
+            if (failure.outcome !== 'read_failed') throw failure;
+          }
+          continue;
+        }
         record(id, sealed.iv, 'lapsed');
       }
     }

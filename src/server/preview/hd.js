@@ -134,7 +134,9 @@ export function createHdFetcher({
       headers: imageRequestHeaders({ platform: row.source, clients }),
       egress,
     });
-    const outcome = outcomeFromResponse(fetched);
+    // 问题：Bluesky 等站点原图接口会 307 跳转到对象存储/CDN 域名，默认 verifyEndpoint=true 会误判 wrong_endpoint 导致高清预览 100% 失败；
+    // 图片取件关闭端点一致校验，非图片/登录页跳转仍由后续 integrityOf 完整解码拦截。
+    const outcome = outcomeFromResponse(fetched, { verifyEndpoint: false });
     if (outcome !== 'ok') {
       const retryAfter = fetched.headers?.retryAfter;
       return { ok: false, outcome, ...(retryAfter ? { retryAfter } : {}) };

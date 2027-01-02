@@ -116,6 +116,9 @@ const pending = new WeakMap();
 // Share the same foreground yield budget until the event loop runs again.
 const slices = new WeakMap();
 const batchLimit = 64;
+// 问题：原 4ms 写时间片在 64 条批量准入事务下每次仅跑 1 个任务即耗尽挂起，导致高并发抓取时
+// enqueueWrite 排队积压（postCatalog 排空慢、D 端口被顶满停派）；放宽至 16ms 兼顾批量写排空与单帧响应。
+export const WRITE_SLICE_BUDGET_MS = 16;
 
 async function writeSlice(db) {
   const current = slices.get(db);
@@ -123,7 +126,7 @@ async function writeSlice(db) {
     if (current.left && performance.now() < current.until) return current;
     await current.end;
   }
-  const slice = { left: batchLimit, until: performance.now() + 4 };
+  const slice = { left: batchLimit, until: performance.now() + WRITE_SLICE_BUDGET_MS };
   slice.end = yieldTurn().then(() => slices.delete(db));
   slices.set(db, slice);
   return slice;

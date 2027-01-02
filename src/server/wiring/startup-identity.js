@@ -87,8 +87,8 @@ export function discoverPendingArtists({
   }
 
   const yandeLinks = new Map();
-  async function pixivAccountUid() {
-    return (await pixivAuthorization())?.accountUid;
+  async function pixivAuth() {
+    return await pixivAuthorization();
   }
   async function findYande(pid, isCurrent) {
     const known = yandeLinks.get(pid);
@@ -118,7 +118,9 @@ export function discoverPendingArtists({
 
   async function lookup({ source, id }, batchCount, isCurrent, authors) {
     if (pausedSources.has(source)) return UNAVAILABLE;
-    const accountUid = source === 'P' ? await pixivAccountUid() : undefined;
+    const auth = source === 'P' ? await pixivAuth() : undefined;
+    const accountUid = auth?.accountUid;
+    const accountUids = auth?.detailAccountUids?.length ? auth.detailAccountUids : undefined;
     if (!isCurrent()) return CANCELLED;
     if (source === 'P' && accountUid === undefined) {
       return UNAVAILABLE;
@@ -133,7 +135,10 @@ export function discoverPendingArtists({
         let result;
         let outcome;
         if (source === 'P') {
-          const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid, batchCount };
+          const task = {
+            kind: 'ajax', category: 'catalog', tier: 'background', batchCount,
+            ...(accountUids ? { accountUids } : { accountUid }),
+          };
           const response = await runObserved(pool, portObserver, task, ({ egress, cookies }) => {
             if (!isCurrent()) return CANCELLED;
             return request({ egress, cookies });
@@ -182,10 +187,14 @@ export function discoverPendingArtists({
   // Pixiv work lookups; only an exact UID match counts as present.
   async function verifyPixivAccount(uid, isCurrent) {
     if (pausedSources.has('P')) return { ok: false, retry: true };
-    const accountUid = await pixivAccountUid();
-    if (accountUid === undefined) return { ok: false, retry: true };
+    const auth = await pixivAuth();
+    if (auth?.accountUid === undefined) return { ok: false, retry: true };
     if (!isCurrent()) return { ok: false, retry: false };
-    const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid, batchCount: 1 };
+    const accountUids = auth.detailAccountUids?.length ? auth.detailAccountUids : undefined;
+    const task = {
+      kind: 'ajax', category: 'catalog', tier: 'background', batchCount: 1,
+      ...(accountUids ? { accountUids } : { accountUid: auth.accountUid }),
+    };
     const { result, outcome } = await runObserved(pool, portObserver, task, ({ egress, cookies }) => {
       if (!isCurrent()) return CANCELLED;
       return clientFor('P').fetchUser(uid, { egress, cookies });

@@ -517,6 +517,7 @@ export async function decodeFileProbe(filePath) {
   }
   const image = sharp({ sequentialRead: true, animated: true });
   const source = fs.createReadStream(filePath);
+  const closed = new Promise(resolve => source.once('close', resolve));
   const readFailed = new Promise((_, reject) => source.once('error', reject));
   source.pipe(image);
   try {
@@ -527,5 +528,7 @@ export async function decodeFileProbe(filePath) {
   } finally {
     source.destroy();
     image.destroy?.();
+    // 调用方可在探测结束后立即改名或移除临时文件。
+    await closed;
   }
 }

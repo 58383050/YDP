@@ -11,7 +11,10 @@ import { sourcePidOf } from './display-source.js';
 
 export function createRecovery({ released, crawlRepo }) {
   function recoveryOf(workId) {
-    const row = released.listReleased().find((entry) => entry.workId === workId);
+    // 问题：原先无参 released.listReleased().find(...) 全库扫 17 万+行只为查 1 件作品；改为索引单行查询 releasedOf。
+    const row = typeof released.releasedOf === 'function'
+      ? released.releasedOf(workId)
+      : released.listReleased().find((entry) => entry.workId === workId);
     if (!row) return false;
     // 轮次事实只取抓取域公开投影（roundFacts），不读对方存储列名。
     const releasedRound = crawlRepo.roundFacts(row.roundId);

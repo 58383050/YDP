@@ -16,20 +16,23 @@ function takeNext(queue) {
   return job;
 }
 
-export function createRequestClock(interval, slowRecovery = false) {
+export function createRequestClock(interval, slowRecovery = false, sharedCooldown = null) {
   const waiting = new Map();
   const preparing = new Map();
   let next = 0;
-  let cooldown = 0;
+  let localCooldown = 0;
   let recoveringUntil = 0;
   let spacing = interval;
   let timer;
 
+  const cooldownUntil = () => Math.max(localCooldown, sharedCooldown?.until ?? 0);
+
   function grant() {
     clearTimeout(timer);
     const now = Date.now();
-    if (cooldown > now) {
-      const retryAfter = String(Math.ceil((cooldown - now) / 1000));
+    const activeCooldown = cooldownUntil();
+    if (activeCooldown > now) {
+      const retryAfter = String(Math.ceil((activeCooldown - now) / 1000));
       for (const job of [...waiting.values(), ...preparing.values()]) {
         job.reject(Object.assign(Error('gallery_incomplete'), { outcome: 'http_429', retryAfter }));
       }
@@ -53,11 +56,13 @@ export function createRequestClock(interval, slowRecovery = false) {
     if (waiting.size || preparing.size) timer = setTimeout(grant, interval);
   }
 
+  sharedCooldown?.listeners.add(grant);
+
   function worker(route) {
     const key = Symbol();
     function prepare() {
-      if (!waiting.size && !preparing.size && cooldown <= Date.now()) return;
-      if (route?.tier === 'detail' && cooldown <= Date.now()) return;
+      if (!waiting.size && !preparing.size && cooldownUntil() <= Date.now()) return;
+      if (route?.tier === 'detail' && cooldownUntil() <= Date.now()) return;
       const job = Promise.withResolvers();
       preparing.set(key, { ...job, route });
       grant();
@@ -83,12 +88,18 @@ export function createRequestClock(interval, slowRecovery = false) {
 
   function cool(raw) {
     const now = Date.now();
-    if (slowRecovery && now >= cooldown) {
+    const activeCooldown = cooldownUntil();
+    if (slowRecovery && now >= activeCooldown) {
       spacing = now < recoveringUntil ? Math.min(interval * 8, spacing * 2) : interval * 2;
     }
-    cooldown = Math.max(cooldown, now + retryDelayFor429(raw, now));
-    if (slowRecovery) recoveringUntil = cooldown + 120000;
-    grant();
+    localCooldown = Math.max(activeCooldown, now + retryDelayFor429(raw, now));
+    if (slowRecovery) recoveringUntil = localCooldown + 120000;
+    if (sharedCooldown) {
+      sharedCooldown.until = Math.max(sharedCooldown.until, localCooldown);
+      for (const notify of sharedCooldown.listeners) notify();
+    } else {
+      grant();
+    }
   }
   return { worker, cool };
 }

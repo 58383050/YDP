@@ -122,7 +122,9 @@ export function createCoverFetcher({
     if (capped) {
       return { ok: true, body: Buffer.concat(observed).subarray(0, PREFIX_BYTES), partial: true };
     }
-    const outcome = outcomeFromResponse(fetched);
+    // 问题：Bluesky 等站点原图接口会 307 跳转到对象存储/CDN 域名，默认 verifyEndpoint=true 会误判 wrong_endpoint 导致整站封面 100% 失败并跳过相似度；
+    // 图片取件关闭端点一致校验，非图片/登录页跳转仍由后续 decodeImage 解码拦截。
+    const outcome = outcomeFromResponse(fetched, { verifyEndpoint: false });
     if (options.headers?.range && fetched.status === 416) return { ok: false, rangeRejected: true, outcome };
     if (outcome === 'ok') return { ok: true, body: fetched.body, partial: fetched.status === 206 };
     if ((fetched.status === 200 || fetched.status === 206) && outcome === 'timeout' && observed.length) {
@@ -178,8 +180,9 @@ export function createCoverFetcher({
   // 同一作品的两路显示资源：缩略图取 preview，样本图取 sample；
   // 优先消费抓取接口元数据判动静（普通 .jpg 零原图请求，明显动图零图片请求）；
   // PNG/未知格式在已有显示图时仅发 64 KiB Range 前缀探测，绝不回退全量下载原图。
-  async function supplyRemoteCover({ url, previewUrl, sampleUrl, fileExt, tags, illustType }, transfer, variant) {
-    const metaMotion = classifyImageMetadata({ url, fileExt, tags, illustType });
+  // Y 站由用户明确放弃动静图判断（skipMotionCheck），避免大量 PNG 作品每次都多发一次原图 Range 探测拖慢封面吞吐。
+  async function supplyRemoteCover({ url, previewUrl, sampleUrl, fileExt, tags, illustType }, transfer, variant, { skipMotionCheck = false } = {}) {
+    const metaMotion = skipMotionCheck ? 'static' : classifyImageMetadata({ url, fileExt, tags, illustType });
     if (metaMotion === 'animated') return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
     const displayUrl = variant === 'thumb' ? (previewUrl ?? sampleUrl) : sampleUrl;
     const display = displayUrl != null && displayUrl !== url
@@ -264,9 +267,15 @@ export function createCoverFetcher({
       };
       if (!pSession) onWaiter?.(tier => { poolTier = tier; });
       const tierOf = () => poolTier;
-      const resolved = pSession
-        ? await withPool(poolTier, pSession, resolve, onWaiter, gatePort, true)
-        : await runSite(row.source, resolve, 'detail', undefined, { phase: 'metadata', variant, tierOf });
+      // 优先复用列表抓取缓存下来的图片 URL，省掉每张图一次 detail 元数据请求；若缓存地址失效则清缓存回退查一次 detail。
+      const client = clients(row.source);
+      const cachedMeta = !pSession ? client?.cachedWork?.(row.sourcePid) : null;
+      const usedCache = Boolean(cachedMeta?.url || cachedMeta?.sampleUrl || cachedMeta?.previewUrl);
+      const resolved = usedCache
+        ? { ok: true, ...cachedMeta, accountUid: null }
+        : pSession
+          ? await withPool(poolTier, pSession, resolve, onWaiter, gatePort, true)
+          : await runSite(row.source, resolve, 'detail', undefined, { phase: 'metadata', variant, tierOf });
       const transfer = (url, phase, prefixOnly) => {
         const baseHeaders = imageRequestHeaders({ platform: row.source, clients });
         const send = egress => transferImage(url, {
@@ -280,7 +289,13 @@ export function createCoverFetcher({
           ? withPool(poolTier, resolved, send, onWaiter, gatePort, false)
           : runSite(row.source, send, 'cover', undefined, { phase, variant, tierOf });
       };
-      const attempt = resolved.ok ? await supplyRemoteCover(resolved, transfer, variant) : resolved;
+      const coverOptions = { skipMotionCheck: row.source === 'Y' };
+      let attempt = resolved.ok ? await supplyRemoteCover(resolved, transfer, variant, coverOptions) : resolved;
+      if (usedCache && !attempt.ok && attempt.outcome !== 'http_429' && attempt.reason !== ANIMATABLE_EXCLUDED) {
+        client?.evictCachedWork?.(row.sourcePid);
+        const fresh = await runSite(row.source, resolve, 'detail', undefined, { phase: 'metadata', variant, tierOf });
+        attempt = fresh.ok ? await supplyRemoteCover(fresh, transfer, variant, coverOptions) : fresh;
+      }
       retryAfterMs = Math.max(retryAfterMs, attempt.retryAfterMs ?? 0);
       if (attempt.retryPort != null) retryPort = attempt.retryPort;
       if (attempt.ok) return attempt;

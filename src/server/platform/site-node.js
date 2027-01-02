@@ -70,11 +70,12 @@ export function createSiteLauncher({ origin, echoUrl, samples = new Map(), coold
       if (before && after && before !== after) throw Error('selection_changed');
       const ip = res?.ok && res.status === 200 && !res.wrongEndpoint ? parseExitIp(res.body) : null;
       if (!ip) {
-        if (before && isRetry) nodeExitStore?.invalidate(before);
-        throw Error('no_unique_exit');
+        if (before) nodeExitStore?.invalidate(before);
+        await assignUniqueOnListener();
+      } else {
+        if (after) nodeExitStore?.save(after, ip);
+        if (!ready(ip, after)) await assignUniqueOnListener();
       }
-      if (after) nodeExitStore?.save(after, ip);
-      if (!ready(ip, after)) await assignUniqueOnListener();
       if (signal.aborted) return;
       await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }));
       return;

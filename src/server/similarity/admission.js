@@ -5,8 +5,27 @@ import { setImmediate as yieldTurn } from 'node:timers/promises';
 import { createSiteQueue } from '../platform/site-queue.js';
 import { iterateNecessaryPairs } from './pairing.js';
 
+// 问题：warmAdmitted 无限制同时预热全画师封面会触发 EMFILE 和内存尖峰；改为 8 并发池逐批预热
+export const WARM_ADMITTED_CONCURRENCY = 8;
+
 export function createSimilarityAdmission({ executor, admittedPagesOf, scanAdmittedPages = admittedPagesOf, artistOf, coverOf, listSelection }) {
   const scheduleRead = createSiteQueue(1, listSelection);
+  // @state-holder admission-fingerprint-cache — bounded (workId#pageKey -> 2KB fp) cache shared across admissions, invalidated on cover publish.
+  // 问题：入库实时比对原先每新进一张图都重读同画师全部旧图封面并重算 SHA-256；按作品页键复用 2KB 指纹并在封面更新时失效。
+  const fingerprintCache = new Map();
+  function invalidateCover(detail) {
+    const workId = detail?.workId;
+    if (workId == null) return;
+    if (detail?.pageKey != null) {
+      fingerprintCache.delete(`${workId}#${detail.pageKey}`);
+      fingerprintCache.delete(`${workId}#`);
+      return;
+    }
+    const prefix = `${workId}#`;
+    for (const key of fingerprintCache.keys()) {
+      if (key.startsWith(prefix)) fingerprintCache.delete(key);
+    }
+  }
   // 必要对逐对交统一 EXEC；任一对未落账（含在途失败）即为未完成——如实返回 false，
   // 不吞错、不记恒真计数（最高要求 4：判定必须可能为假）。
   async function runNecessaryPairs(pairs, context) {
@@ -29,8 +48,22 @@ export function createSimilarityAdmission({ executor, admittedPagesOf, scanAdmit
   }
   return {
     warmAdmitted(artistId, pages = admittedPagesOf(artistId)) {
-      if (pages == null) return;
-      for (const page of pages) coverOf(page);
+      if (pages == null) return Promise.resolve();
+      const list = Array.isArray(pages) ? pages : [...pages];
+      if (list.length === 0) return Promise.resolve();
+      let cursor = 0;
+      const workerCount = Math.min(WARM_ADMITTED_CONCURRENCY, list.length);
+      const workers = Array.from({ length: workerCount }, async () => {
+        while (cursor < list.length) {
+          const page = list[cursor++];
+          try {
+            await coverOf(page);
+          } catch {
+            /* 后台预热不抛出未捕获拒绝 */
+          }
+        }
+      });
+      return Promise.all(workers).then(() => undefined);
     },
     async similarity(ref) {
       const artistId = artistOf(ref.workId);
@@ -44,7 +77,10 @@ export function createSimilarityAdmission({ executor, admittedPagesOf, scanAdmit
       const requiredPages = pages.filter((page) => page.workId === ref.workId);
       if (requiredPages.length === 0) return { ok: false };
       const pairs = iterateNecessaryPairs({ requiredPages, peerPages: pages });
-      return runNecessaryPairs(pairs, { artistId, roundId: null, origin: 'admission', continueOnPeerUnavailable: ref.workId });
+      return runNecessaryPairs(pairs, {
+        artistId, roundId: null, origin: 'admission', continueOnPeerUnavailable: ref.workId, fingerprintCache,
+      });
     },
+    invalidateCover,
   };
 }

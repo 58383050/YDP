@@ -36,12 +36,48 @@ function accountLink(account, platformBaseUrl, originOf) {
   return booruArtistUrl(account.platform, account.account_uid);
 }
 
-export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, newSiteOf, otherSourceKeys, originOf, folders, artistIdsForWork, platformBaseUrl = null } = {}) {
+export function listArtistPanel(repo, options) {
+  return captureArtistPanel(repo, options)();
+}
+
+// 同一快照取齐事实，释放读事务后再组装画师行和匹配拼音。
+export function captureArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, newSiteOf, otherSourceKeys, originOf, folders, artistIdsForWork, platformBaseUrl = null } = {}) {
   const needle = q.trim();
   // 健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障
   // （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。
   const faultState = health === null ? null : health.getFaultState();
   const archiveConfirmedSubjects = new Set(repo.listEvents('archive_confirmed').map((event) => event.subject));
+  const enabledOtherSources = otherSourceKeys?.().filter((key) => !isMainSource(key));
+  const records = health?.readRecords();
+  const selected = new Set(repo.listSelection());
+  const nameReads = repo.readArtistNames();
+  const nameOrder = nameReads.nameSourceOrder();
+  const classified = repo.classifiedSources?.();
+  const accounts = repo.listAllAccounts();
+  const artists = repo.listArtists();
+  const origins = new Map();
+  for (const platform of new Set(accounts.map(account => account.platform))) {
+    if (!isMainSource(platform) && !firstPartyOrigin(platform) && !galleryBooruOrigin(platform)) {
+      origins.set(platform, originOf?.(platform));
+    }
+  }
+  const id = parseIdentifyId(needle);
+  const workSearch = id?.kind === 'work' && !id.bare;
+  const hits = workSearch ? artistIdsForWork(id)
+    : needle ? new Set(repo.searchArtists(needle).map(hit => hit.id)) : null;
+  const groups = societies ? societies.listForPanel() : [];
+  return () => projectPanel({
+    faultState, archiveConfirmedSubjects, enabledOtherSources, records, selected, nameReads,
+    nameOrder, classified, accounts, artists, origins, needle, workSearch, hits, groups,
+    folders, platformBaseUrl, crawlOf, newSiteOf,
+  });
+}
+
+function projectPanel({
+  faultState, archiveConfirmedSubjects, enabledOtherSources, records, selected, nameReads,
+  nameOrder, classified, accounts: allAccounts, artists: allArtists, origins, needle, workSearch,
+  hits, groups, folders, platformBaseUrl, crawlOf, newSiteOf,
+}) {
   const resolvedByAccount = new Map();
   const openFaultsByAccount = new Map();
   if (faultState !== null) {
@@ -66,14 +102,8 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
       openFaultsByAccount.set(f.accountId, list);
     }
   }
-  const enabledOtherSources = otherSourceKeys?.().filter((key) => !isMainSource(key));
-  const records = health?.readRecords();
-  const selected = new Set(repo.listSelection());
-  const nameReads = repo.readArtistNames();
-  const nameOrder = nameReads.nameSourceOrder();
-  const classified = repo.classifiedSources?.();
-  const accountsByArtist = native.group(repo.listAllAccounts(), new Map());
-  const artistsWithBindings = repo.listArtists().map(artist => ({
+  const accountsByArtist = native.group(allAccounts, new Map());
+  const artistsWithBindings = allArtists.map(artist => ({
     artist, bindings: accountsByArtist.get(artist.id) ?? [],
   }));
   const sites = bindingSources([...(enabledOtherSources ?? []),
@@ -81,11 +111,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
   const byPlatform = new Map(sites.map(site => [site.platform, site]));
   const sortedOthers = enabledOtherSources && sites.filter(site => enabledOtherSources.includes(site.platform));
   const badges = new Map(sites.map(site => [site.platform.toLowerCase(), site.badge]));
-  const origins = new Map();
-  function platformOrigin(platform) {
-    if (!origins.has(platform)) origins.set(platform, originOf?.(platform));
-    return origins.get(platform);
-  }
+  const platformOrigin = platform => origins.get(platform);
   const rows = artistsWithBindings.map(({ artist, bindings }) => {
     const names = hoverNames(nameReads, artist.id, bindings);
     const choice = folderChoice(nameReads.currentSourceNames(artist.id), {
@@ -102,7 +128,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
       status: account.status,
       homepageUrl: accountLink(account, platformBaseUrl, platformOrigin),
     }));
-    if (health !== null) {
+    if (records) {
       accounts = accounts.map((account) => {
         const rec = records(account.id);
         return {
@@ -142,12 +168,9 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
   // R17：匹配语义只有一份（names.js → repository.searchArtists 的单条 SQL）；
   // 侧栏只消费命中 id 集合，不再自行按名称字段过滤。
   let artists = rows;
-  const id = parseIdentifyId(needle);
-  if (id?.kind === 'work' && !id.bare) {
-    const hits = artistIdsForWork(id);
+  if (workSearch) {
     artists = rows.filter((row) => hits.has(row.artistId));
   } else if (needle) {
-    const hits = new Set(repo.searchArtists(needle).map(hit => hit.id));
     // 354/355 列表面：拼音派生只对真实中文显示名称（row.name）生效；有效别名/平台名
     // 已在 searchArtists 的普通文本包含里命中，不再派生拼音（授权边界，不扩大语义）。
     // 派生表示不落库、不改身份数据。多词 AND 不引入画师列表（361 仅成果页）。
@@ -163,6 +186,6 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
     counts: { total: rows.length },
     // 474 plan(1) 混排读面（M4）：confirmed 且有证据的社团条目与个人画师同 payload 返回；
     // societies 读面经组合根注入（identity/societies.js#listForPanel，本文件不 import identity/societies）。
-    societies: societies ? societies.listForPanel() : [],
+    societies: groups,
   };
 }

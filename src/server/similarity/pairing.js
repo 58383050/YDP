@@ -90,26 +90,50 @@ function factOf(fact) {
 function* pendingBatches(cards, completed, skipped, size, matrix) {
   const requiredPages = cards.filter(card => card.qualifiedNew === 1);
   if (!requiredPages.length) return;
-  // Only membership is needed here. Index the smaller page ordinal first, then
-  // allocate a 32-bit word only where at least one historical pair exists.
-  const ids = new Map(cards.map((page, i) => [clusterKey(page), i]));
-  const rows = new Map();
-  function membership(pair, add) {
-    const a = ids.get(clusterKey(pair));
-    const b = ids.get(clusterKey({ workId: pair.peerWorkId, pageKey: pair.peerPageKey }));
-    if (a === undefined || b === undefined) return false;
-    const left = Math.min(a, b);
-    const right = Math.max(a, b);
-    const word = right >>> 5;
-    const mask = 1 << (right & 31);
-    let row = rows.get(left);
-    if (!add) return Boolean(row?.get(word) & mask);
-    if (!row) rows.set(left, row = new Map());
-    row.set(word, row.get(word) | mask);
+  // 问题：原嵌套 Map 会把全量旧图×旧图历史对全量装入堆（大画师单轮 ~50MB），多轮并发触发 V8 Major GC 长时间停顿；
+  // 改为仅按 requiredPages×peerPages 建扁平 Uint32Array 位图，直接跳过与本轮新页无关的旧图历史对。
+  const peerIds = new Map();
+  for (const page of cards) {
+    const key = clusterKey(page);
+    if (!peerIds.has(key)) peerIds.set(key, peerIds.size);
+  }
+  const reqIds = new Map();
+  for (const page of requiredPages) {
+    const key = clusterKey(page);
+    if (!reqIds.has(key)) reqIds.set(key, reqIds.size);
+  }
+  const stride = Math.ceil(peerIds.size / 32);
+  const bits = new Uint32Array(reqIds.size * stride);
+  function addMembership(pair) {
+    const keyA = clusterKey(pair);
+    const keyB = clusterKey({ workId: pair.peerWorkId, pageKey: pair.peerPageKey });
+    const reqA = reqIds.get(keyA);
+    const reqB = reqIds.get(keyB);
+    if (reqA === undefined && reqB === undefined) return;
+    const peerA = peerIds.get(keyA);
+    const peerB = peerIds.get(keyB);
+    if (peerA === undefined || peerB === undefined) return;
+    if (reqA !== undefined) bits[reqA * stride + (peerB >>> 5)] |= 1 << (peerB & 31);
+    if (reqB !== undefined) bits[reqB * stride + (peerA >>> 5)] |= 1 << (peerA & 31);
+  }
+  function hasMembership(pair) {
+    const keyA = clusterKey(pair);
+    const keyB = clusterKey({ workId: pair.peerWorkId, pageKey: pair.peerPageKey });
+    const reqA = reqIds.get(keyA);
+    if (reqA !== undefined) {
+      const peerB = peerIds.get(keyB);
+      return peerB !== undefined && (bits[reqA * stride + (peerB >>> 5)] & (1 << (peerB & 31))) !== 0;
+    }
+    const reqB = reqIds.get(keyB);
+    if (reqB !== undefined) {
+      const peerA = peerIds.get(keyA);
+      return peerA !== undefined && (bits[reqB * stride + (peerA >>> 5)] & (1 << (peerA & 31))) !== 0;
+    }
+    return false;
   }
   let checked = 0;
   for (const fact of completed) {
-    membership(fact, true);
+    addMembership(fact);
     if (++checked % size === 0) yield [];
   }
   let batch = [];
@@ -119,7 +143,7 @@ function* pendingBatches(cards, completed, skipped, size, matrix) {
       batch = [];
       continue;
     }
-    if (!membership(pair, false) && !skipped?.has(canonicalPairKey(pair))) batch.push(pair);
+    if (!hasMembership(pair) && !skipped?.has(canonicalPairKey(pair))) batch.push(pair);
     if (++checked % size === 0) {
       yield batch;
       batch = [];

@@ -144,23 +144,28 @@ export async function refreshPendingProfiles(options) {
     await scan;
     if (failure) throw failure;
   }
-  await identityRepo.profiles(profileRequest, Infinity, null, { signal, currentOnly: true, wait, onSite, onProgress });
+  await identityRepo.profiles(profileRequest, Infinity, null, {
+    signal, currentOnly: true, wait, onSite, onProgress, yieldBackground: options.yieldBackground,
+  });
   await scan;
   if (failure) throw failure;
   await Promise.all(verifications.values());
 }
 
 async function reconcilePending(index, options, verify) {
-  const { identityRepo, libraryRepo, signal } = options;
+  const { identityRepo, libraryRepo, signal, yieldBackground = yieldTurn } = options;
+  await yieldBackground();
   if (signal?.aborted) return;
   const match = matcher(index, options);
   for (const id of identityRepo.pendingArtistIds()) {
-    await yieldTurn();
+    await yieldBackground();
     if (signal?.aborted) return;
     const pending = identityRepo.listArtistCandidates(id).filter(row => row.status === 'pending');
     if (!pending.length) continue;
     const lifetime = identityRepo.getArtistLifetime(id);
-    const works = await localWorks(libraryRepo.listFiles(id), { pending });
+    const files = await libraryRepo.sampleFiles(id, yieldBackground);
+    const works = await localWorks(files, { pending, yieldBackground });
+    if (signal?.aborted) return;
     match({ id, works, lifetime });
     const pixiv = pending.filter(row => row.platform === 'P');
     if (pixiv.length !== 1 || identityRepo.listAccounts(id).some(row => row.platform === 'P')) continue;

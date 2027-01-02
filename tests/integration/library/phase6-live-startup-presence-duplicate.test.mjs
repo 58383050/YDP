@@ -8,7 +8,7 @@ import { createLibraryServices } from '../../../src/server/library/routes.js';
 // 第6阶段真实异常补证：启动扫描带 onIndexed 时，routes.js 先做一次
 // presence.verifyPresence，随后返回结果时又做一次。真实图库约 190710 个封面/原图，
 // 这不是简单的重复请求，而是同一启动轮对同一批本地文件做两次全量存在性核查。
-// 测试用虚拟 150 文件图库，逐次记录 stat 和 listAllFiles，不读取生产文件。
+// 通过虚拟图库记录每个文件的实际访问，覆盖跨页核查。
 const FILE_COUNT = 150;
 
 function dirent(name, directory) {
@@ -29,11 +29,12 @@ function virtualLibrary({ onIndexed }) {
   const names = Array.from({ length: FILE_COUNT }, (_, index) => `${101 + index} p0 ${folder}.jpg`);
   const filePaths = new Set(names.map(name => path.join(root, folder, name)));
   let fileStats = 0;
-  let listCalls = 0;
+  const checked = new Set();
 
   const promises = {
     async stat(target) {
       if (filePaths.has(target)) {
+        checked.add(target);
         fileStats += 1;
         return { isFile: () => true, isDirectory: () => false };
       }
@@ -87,16 +88,11 @@ function virtualLibrary({ onIndexed }) {
       stamp: null,
     });
   }
-  const originalList = services.repo.listAllFiles.bind(services.repo);
-  services.repo.listAllFiles = () => {
-    listCalls += 1;
-    return originalList();
-  };
   return {
     db,
     services,
     onIndexed,
-    counters: () => ({ fileStats, listCalls }),
+    counters: () => ({ fileStats, distinct: checked.size }),
   };
 }
 
@@ -109,11 +105,7 @@ test('phase6 live 启动带待核样本时不得对同一图库做两次全量�
 
   assert.ok(result && !result.scan.frozen, '启动扫描必须在非冻结状态下完成');
   assert.equal(result.presence.checked, FILE_COUNT, '最终核查仍应覆盖全部在盘文件');
-  assert.ok(
-    counts.listCalls <= 1,
-    `一次启动核查不得重复列全量 local_file；实际 listAllFiles=${counts.listCalls}，`
-      + `stat=${counts.fileStats}`,
-  );
+  assert.equal(counts.distinct, FILE_COUNT);
   assert.ok(
     counts.fileStats <= FILE_COUNT * 2 + 4,
     `扫描后只应再核查一次全部文件；实际 stat=${counts.fileStats}，`
@@ -128,6 +120,6 @@ test('phase6 live 无待核样本的启动扫描只核查一次（绿态对照�
   const counts = fixture.counters();
   assert.ok(result && !result.scan.frozen);
   assert.equal(result.presence.checked, FILE_COUNT);
-  assert.equal(counts.listCalls, 1, '无 onIndexed 路径不得重复列全量');
+  assert.equal(counts.distinct, FILE_COUNT);
   assert.ok(counts.fileStats <= FILE_COUNT * 2 + 4, '无 onIndexed 路径只允许一次最终核查');
 });

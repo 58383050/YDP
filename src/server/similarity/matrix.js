@@ -183,14 +183,22 @@ export function createMatrix(db) {
 // One migration slice runs in the schema transaction. Remaining slices reuse
 // the foreground-aware single writer. A crash commits either both sides and
 // the cursor, or none of them. Rows above the saved ceiling are never swept.
-export function migrateMatrix(db) {
+// 问题：migrateMatrix 单次硬上限 128 行导致预算充足时仍频繁重复 flush（SHA-256 + ON CONFLICT）；提至 512 行仍由 budgetMs 控时。
+const MIGRATE_SLICE_LIMIT = 512;
+
+export function migrateMatrix(db, budgetMs = Infinity) {
+  const deadline = performance.now() + budgetMs;
   const state = db.prepare('SELECT cursor,ceiling FROM similarity_conversion').get();
   if (!state) return false;
   const rows = db.prepare(`SELECT rowid,* FROM similarity_pair
-    WHERE rowid>? AND rowid<=? ORDER BY rowid LIMIT 128`).all(state.cursor, state.ceiling);
+    WHERE rowid>? AND rowid<=? ORDER BY rowid LIMIT ${MIGRATE_SLICE_LIMIT}`).all(state.cursor, state.ceiling);
   const writer = createMatrix(db).batch();
   const remove = db.prepare('DELETE FROM similarity_pair WHERE rowid=?');
+  let cursor = state.cursor;
   for (const r of rows) {
+    // Always consume at least one row. Sparse rows advance the cursor too.
+    if (cursor !== state.cursor && performance.now() >= deadline) break;
+    cursor = r.rowid;
     if (!isDense(r.pair_state, r.pair_result, r.reason)) continue;
     const pair = normalizePair({ workId:r.work_id, pageKey:r.page_key,
       peerWorkId:r.peer_work_id, peerPageKey:r.peer_page_key });
@@ -198,8 +206,8 @@ export function migrateMatrix(db) {
     remove.run(r.rowid);
   }
   writer.flush();
-  const more = rows.length === 128 && rows.at(-1).rowid < state.ceiling;
-  if (more) db.prepare('UPDATE similarity_conversion SET cursor=?').run(rows.at(-1).rowid);
+  const more = cursor < state.ceiling && (rows.length === MIGRATE_SLICE_LIMIT || cursor < rows.at(-1)?.rowid);
+  if (more) db.prepare('UPDATE similarity_conversion SET cursor=?').run(cursor);
   else db.exec('DELETE FROM similarity_conversion');
   return more;
 }

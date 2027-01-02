@@ -16,6 +16,11 @@ const DEFAULT_FAULT_FAILOVER_THRESHOLD = 2;
 const DEFAULT_FAULT_ROUTE_COOLDOWN_MS = 15_000;
 const TRANSPORT_FAULT_OUTCOMES = new Set(['network_error', 'connection', 'timeout']);
 
+// 问题：部分站点 429 以异常抛出或端口账号失效时未及时踢出调度，导致持续空转与漏冷却；统一按 429 冷却并在 usable 中过滤失效账号
+function limited(result) {
+  return result?.outcome === 'http_429' || result?.status === 429;
+}
+
 function isTransportFault(result) {
   if (!result || result.ok === true) return false;
   if (['ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'EPIPE', 'UND_ERR_SOCKET', 'UND_ERR_CONNECT_TIMEOUT']
@@ -67,8 +72,12 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     return ['P', 'D', 'Y'].includes(source) && list(source).includes(port) ? source : undefined;
   }
   function usable(source) {
-    return list(source).filter(port => (defaults(source).includes(port) || lanes.get(port)?.ip) &&
-      (source !== 'D' || credentials(port)?.cookies));
+    return list(source).filter(port => {
+      if (!defaults(source).includes(port) && !lanes.get(port)?.ip) return false;
+      if (ACCOUNT_EXCLUSIVE_SOURCES.has(source)) return source !== 'D' || credentials(port)?.cookies;
+      const account = binding.get(source, port);
+      return !account || (account.status === 'active' && account.login_state !== 'lapsed');
+    });
   }
   function queued(source, port) {
     if (!usable(source).includes(port)) return 0;
@@ -91,10 +100,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     let next = Infinity;
     const now = Date.now();
     const grants = [];
-    const candidates = usable(source).filter(port => {
-      const account = binding.get(source, port);
-      return !account || (account.status === 'active' && account.login_state !== 'lapsed');
-    });
+    const candidates = usable(source);
     const tiers = Map.groupBy(pending, job => rankOf(job.options.tier));
     for (const job of [...tiers.keys()].sort((left, right) => left - right).flatMap(rank => tiers.get(rank))) {
       const ports = job.options.onlyPort == null ? candidates : candidates.filter(port => port === job.options.onlyPort);
@@ -129,11 +135,11 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     }
     if (next !== Infinity) queue.timer = setTimeout(signal, Math.min(next - now, 2147483647), source);
     // 先完成整批授槽，防止同步抛错释放槽位时重入并重复执行下一项。
-    for (const { job, port } of grants) job.resolve(execute(job, port, now));
+    for (const { job, port } of grants) job.resolve(execute(job, port));
   }
   async function changed(port) {
     signal();
-    if (accountSource(port) === 'P' && usable('P').includes(port)) await qualify(port);
+    if (port != null && accountSource(port) === 'P' && usable('P').includes(port)) await qualify(port);
     wake();
   }
   function owner(source, ip, exceptPort) {
@@ -289,7 +295,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       enqueue();
     });
   }
-  async function execute({ source, request, catalogLimit, options }, port, now) {
+  async function execute({ source, request, catalogLimit, options }, port) {
     const state = routeState(source, port);
     try {
       const accountUid = savedUid(source, port);
@@ -297,20 +303,21 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       if (options?.signal) route.signal = options.signal;
       const lane = lanes.get(port);
       const exitKey = lane?.ip ?? null;
-      const current = () => lane === lanes.get(port) && exitKey === (lane?.ip ?? null);
+      const current = () => lane === lanes.get(port) && exitKey === (lane?.ip ?? null) &&
+        (lane ? lane.sources.has(source) : list(source).includes(port));
       let result;
       let thrown;
       try {
         result = await request(accountUid ? { ...route, accountUid } : route);
       } catch (error) {
-        if (!isTransportFault(error)) throw error;
+        if (!isTransportFault(error) && !limited(error)) throw error;
         thrown = result = error;
       }
       if (!current() || options.signal?.aborted) {
         if (thrown) throw thrown;
         return result;
       }
-      if (result?.outcome === 'http_429' || result?.status === 429) {
+      if (limited(result)) {
         state.consecutiveFaults = 0;
         const at = Date.now();
         const delay = retryDelayFor429(result.retryAfter ?? result.headers?.retryAfter, at);
@@ -326,6 +333,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
         } catch (error) {
           console.error('site-ports onRateLimited failed', error?.message ?? error);
         }
+        if (thrown) throw thrown;
         return { ...result, retryAfterMs };
       }
       if (port > 0 && isTransportFault(result)) {
@@ -338,7 +346,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
         }
         Promise.resolve()
           .then(async () => {
-            const recovered = recoverListener && await recoverListener(port);
+            const recovered = recoverListener && await recoverListener(port, lane?.abort.signal);
             if (!current()) return;
             if (recovered) {
               state.consecutiveFaults = 0;

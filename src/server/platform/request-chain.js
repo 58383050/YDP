@@ -1,8 +1,8 @@
 // 同一请求链共用记录器。由 httpGet 在适配器精简结果前逐次记录原始响应。
 export function runObserved(pool, observe, task, request) {
   const recorder = observe?.taskRecorder(task);
-  return pool.run(task, (egress, _port, cookies) =>
-    request({ egress: recorder ? { ...egress, recorder } : egress, cookies }));
+  return pool.run(task, (egress, _port, cookies, _recorder, accountUid) =>
+    request({ egress: recorder ? { ...egress, recorder } : egress, cookies, accountUid }));
 }
 
 // 请求链执行器（seq 92 (4)(5) 换口纪律的唯一实现）：分配→传输→分类→仅出口侧线路故障
@@ -30,7 +30,7 @@ export function createRequestChain({
       if (task.accountUids) task = { ...task, accountUid: grantResult.accountUid };
       let res;
       try {
-        res = await fn({ kind: 'port', port: grantResult.port }, grantResult.port, grantResult.cookies, grantResult.recorder);
+        res = await fn({ kind: 'port', port: grantResult.port }, grantResult.port, grantResult.cookies, grantResult.recorder, grantResult.accountUid);
         if (res?.outcome === 'requires_login' && sameCredential(grantResult.port, grantResult.cookies)) {
           disqualify(grantResult.port);
         }

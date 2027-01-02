@@ -17,8 +17,8 @@ const WATERFALL_ANCHOR = 'waterfall_anchor'; // seq 651：位置锚点（上次�
 export const WATERFALL_HOTKEYS = 'waterfall_hotkeys'; // seq 85：键位（按键值合法性校验）
 export const HD_PREVIEW_CACHE_MAX_BYTES = 'hd_preview_cache_max_bytes'; // seq 69：高清临时预览缓存上限（字节）
 const DEFAULT_HD_PREVIEW_CACHE_MAX_BYTES = 128 * 1024 * 1024;
-export const MANAGED_BACKUP_KEEP_DAILY = 'managed_backup_keep_daily'; // seq 53：每日自动备份保留份数（1–365，默认 7）
-const DEFAULT_MANAGED_BACKUP_KEEP_DAILY = 7;
+export const MANAGED_BACKUP_KEEP_DAILY = 'managed_backup_keep_daily'; // seq 53：每日自动备份保留份数（1–365，默认 1）
+const DEFAULT_MANAGED_BACKUP_KEEP_DAILY = 1;
 export const IMPORT_SELECT_ONLY_NEW_ARTIST = 'import_select_only_new_artist';
 
 function integerPref(defaultValue, { min, max }) {

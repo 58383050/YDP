@@ -6,8 +6,11 @@ import { displaySourceOf, postedAtOf as postedAtOfRow } from './display-source.j
 
 export function createPostedAt({ released, priority }) {
   // 作品展示来源日期（唯一实现＝display-source:postedAtOf；本文件不另判有效性）。
+  // 问题：原先无参 released.listReleased().find(...) 全库扫 17 万+行只为查 1 件作品；改为索引单行查询 releasedOf。
   function postedAtOfWork(workId) {
-    const row = released.listReleased().find((entry) => entry.workId === workId);
+    const row = typeof released.releasedOf === 'function'
+      ? released.releasedOf(workId)
+      : released.listReleased().find((entry) => entry.workId === workId);
     if (!row) return null;
     const sources = released.sourcesOf(workId);
     return postedAtOfRow(sources, displaySourceOf(sources, priority.pick));

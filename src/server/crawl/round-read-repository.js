@@ -35,6 +35,15 @@ export function createRoundReadRepository({ one, all }) {
         roundId, artistId,
       )?.n ?? 0;
     },
+    // 问题：旧抓取轮（如被 excludeRescans 排除的旧全量重扫）残留永不重试的 failed_retryable 任务时，会永久卡死历史相似轮结算；
+    // 新增仅统计在途三态（queued/running/yielding）的读面，供判断已被更新抓取轮取代的旧轮是否已无活跃抓取。
+    countActiveTasksForArtist(roundId, artistId) {
+      return one(
+        `SELECT COUNT(*) AS n FROM crawl_task
+          WHERE round_id = ? AND artist_id = ? AND status IN ('queued', 'running', 'yielding')`,
+        roundId, artistId,
+      )?.n ?? 0;
+    },
     // 同一轮别的画师可能仍有待发布作品：本画师相似轮能否完成只认本画师的待发布行。
     countPendingWorksForArtist(roundId, artistId) {
       return one(

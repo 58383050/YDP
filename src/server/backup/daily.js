@@ -6,10 +6,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { dayKeyOf } from './format.js';
 import { listBackups } from './list.js';
 import { backupSteps, createBackup } from './create.js';
-import { pruneBackups } from './retention.js';
+import { pruneBackups, pruneStalePartials } from './retention.js';
+import { WAL_TRUNCATE_THRESHOLD_BYTES } from '../db-lifecycle.js';
 
 const DEFAULT_INTERVAL_MS = 15 * 60 * 1000;
 const DEFAULT_RETRY_DELAYS = [60_000, 300_000, 900_000];
+// 问题：大库跑每日备份时长期持有读事务会卡住 WAL 回收，导致 WAL 暴涨；高水位时延迟或中止并重试
+const DEFAULT_ABORT_WAL_BYTES = 512 * 1024 * 1024;
 
 export function createDailyBackup({
   db,
@@ -25,6 +28,8 @@ export function createDailyBackup({
   intervalFn = (fn, ms) => setInterval(fn, ms),
   checkIntervalMs = DEFAULT_INTERVAL_MS,
   retryDelaysMs = DEFAULT_RETRY_DELAYS,
+  maxWalBytes = WAL_TRUNCATE_THRESHOLD_BYTES,
+  abortWalBytes = DEFAULT_ABORT_WAL_BYTES,
 }) {
   // @state-holder 日备定时器、分批检查及续调句柄、退避计数及 dataDir/daily-backup-state.json（发布日期预留、最近成功日与数据 hash）
   let timer = null;
@@ -107,7 +112,13 @@ export function createDailyBackup({
     if (retryTimer && typeof retryTimer.unref === 'function') retryTimer.unref();
   }
 
+  function walSizeOf(location) {
+    if (!location || location === ':memory:') return 0;
+    return fsOps.statSync(`${location}-wal`, { throwIfNoEntry: false })?.size ?? 0;
+  }
+
   function pruneIfExcess(backupDir, dailyKeep) {
+    pruneStalePartials({ backupDir, now, fsOps });
     const listed = listBackups({ backupDir, fsOps });
     const dailies = listed.items.filter((i) => i.kind === 'daily');
     if (dailies.length > dailyKeep) {
@@ -169,16 +180,45 @@ export function createDailyBackup({
       }
 
       const location = db.location();
+      if (location && walSizeOf(location) > maxWalBytes) {
+        scheduleRetry(today);
+        return;
+      }
       const reader = location ? new DatabaseSync(location, { readOnly: true }) : db;
       let result;
+      let walAborted = false;
       try {
         const options = {
           db: reader, backupDir, kind: 'daily', now: ts, fsOps, previousHash: lastSuccessDataHash,
           publish: (part, file) => publishDaily({ part, file, today, lastSuccessDay, lastSuccessDataHash }),
         };
-        result = location ? yield* backupSteps(options) : createBackup(options);
+        if (location) {
+          const steps = backupSteps(options);
+          try {
+            for (;;) {
+              const step = steps.next();
+              if (step.done) {
+                result = step.value;
+                break;
+              }
+              yield;
+              if (walSizeOf(location) > abortWalBytes) {
+                walAborted = true;
+                break;
+              }
+            }
+          } finally {
+            steps.return();
+          }
+        } else {
+          result = createBackup(options);
+        }
       } finally {
         if (location) reader.close();
+      }
+      if (walAborted) {
+        scheduleRetry(today);
+        return;
       }
       if (!result) {
         clearRetry();

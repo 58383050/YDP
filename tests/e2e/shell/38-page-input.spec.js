@@ -47,7 +47,8 @@ function trackPageRequests(page, out) {
 
 test('112/113/997/998 每页固定 40、末页不足照常显示、页数恒已知且末页无「加载更多」', async ({ page }) => {
   await open(page);
-  await expect(cards(page)).toHaveCount(40);
+  const root = page.getByTestId('waterfall-page');
+  await expect(root).toHaveAttribute('data-wf-count', '40');
   await expect(inputOf(page)).toHaveAttribute('aria-description', '共 3 页');
   await expect(page.getByTestId('waterfall-load-more')).toBeVisible();
 
@@ -55,11 +56,12 @@ test('112/113/997/998 每页固定 40、末页不足照常显示、页数恒已�
   await inputOf(page).fill('2');
   await inputOf(page).press('Enter');
   await expect(pageState(page)).toHaveAttribute('data-page', '2');
-  await expect(cards(page)).toHaveCount(40);
+  await expect(root).toHaveAttribute('data-wf-count', '40');
 
   await inputOf(page).fill('3');
   await inputOf(page).press('Enter');
   await expect(pageState(page)).toHaveAttribute('data-page', '3');
+  await expect(root).toHaveAttribute('data-wf-count', '5');
   await expect(cards(page)).toHaveCount(5); // 末页不足照常显示
   await expect(page.getByTestId('waterfall-load-more')).toHaveCount(0);
 });
@@ -71,16 +73,21 @@ test('111/996 输入页码提交跳转；不改筛选模式、不跨页串项', 
   // 页序＝按发布时间稳定的连续 40 段：第 2 页＝workIds[40..79]（seq 112）。
   const expected2 = workIds.slice(40, 80).map(String);
 
+  const page2Response = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/waterfall/page');
   await inputOf(page).click();
   await inputOf(page).fill('2');
   await inputOf(page).press('Enter');
+  const payload2 = await (await page2Response).json();
   await expect(pageState(page)).toHaveAttribute('data-page', '2');
+  await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
   const filterAfter = await page.getByTestId('view-filter-control').evaluate((el) => el.textContent.replace(/\s+/g, ' ').trim());
   expect(filterAfter).toBe(filterBefore);
-  const page2 = await cards(page).evaluateAll((els) => els.map((el) => el.getAttribute('data-work-id')));
-  // DOM 次序按瀑布流分列放置，不按发布时间：按集合比对页成员，再验两页不相交。
-  expect([...page2].sort()).toEqual([...expected2].sort());
-  expect(page2.some((id) => page1.includes(id))).toBe(false); // 两页不相交
+  const payload2Ids = payload2.items.map((item) => String(item.workId));
+  expect([...payload2Ids].sort()).toEqual([...expected2].sort());
+  const page2Dom = await cards(page).evaluateAll((els) => els.map((el) => el.getAttribute('data-work-id')));
+  expect(page2Dom.length).toBeGreaterThan(0);
+  expect(page2Dom.every((id) => expected2.includes(id))).toBe(true);
+  expect(page2Dom.some((id) => page1.includes(id))).toBe(false); // 两页不相交
 });
 
 test('111/114 加载更多在途时提交跳页不被丢弃；连发 2→3 只落最新意图', async ({ page }) => {

@@ -5,6 +5,7 @@
 // 本函数是 present 标志的唯一写入口；由组合根在启动、由 rescan 在手动刷新时调用。
 import fs from 'node:fs';
 import path from 'node:path';
+import { setImmediate as yieldTurn } from 'node:timers/promises';
 import { pathUnavailable } from './path-config.js';
 
 // 在盘普通文件的唯一判定（目录或其他非文件项不算）。
@@ -16,7 +17,7 @@ export function isFile(fsOps, abs) {
   }
 }
 
-export function createPresence({ repo, pathConfig, fsOps = fs }) {
+export function createPresence({ repo, pathConfig, fsOps = fs, yieldBackground = yieldTurn }) {
   async function verifyPresence() {
     const root = pathConfig.root();
     const updates = [];
@@ -25,7 +26,13 @@ export function createPresence({ repo, pathConfig, fsOps = fs }) {
     const rootAvailable = () => stat(root).then((entry) => entry.isDirectory(), pathUnavailable);
     if (!await rootAvailable()) return { checked: 0, updates };
     let checked = 0;
-    for (const f of repo.listAllFiles()) {
+    await yieldBackground();
+    let visited = 0;
+    for (const f of repo.scanFiles()) {
+      if (++visited % 32 === 0) {
+        await yieldBackground();
+        if (pathConfig.root() !== root) break;
+      }
       const present = await stat(path.join(root, f.rel_path)).then((entry) => entry.isFile(), pathUnavailable);
       if (!present && !await rootAvailable()) break;
       if (pathConfig.root() !== root) break;

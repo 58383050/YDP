@@ -3,7 +3,8 @@ import { createAccountHealthRepository } from '../account-health/repository.js';
 import { createLibraryRepository } from '../library/repository.js';
 import { createSocietyServices } from '../identity/societies.js';
 import { createPlatformClientFactory } from './platform-clients.js';
-import { listArtistPanel } from '../artist-panel/query.js';
+import { createReveal } from '../waterfall/reveal.js';
+import { captureArtistPanel } from '../artist-panel/query.js';
 import { openReader } from '../db.js';
 import { workerData } from 'node:worker_threads';
 import { createIdentityRepository } from '../identity/repository.js';
@@ -15,12 +16,13 @@ import { serveReads } from './read-snapshot.js';
 const db = openReader(workerData.dbFile);
 const identity = createIdentityRepository(db);
 const failureIndex = createOpenFailureIndex(db);
+const library = createLibraryRepository(db);
 const panel = {
   health: createAccountHealthRepository(db),
   societies: createSocietyServices(identity),
   otherSourceKeys: createPriorityResolver(db).availableSources,
   originOf: createPlatformClientFactory(db).originOf,
-  artistIdsForWork: createLibraryRepository(db).artistIdsForWork,
+  artistIdsForWork: library.artistIdsForWork,
 };
 
 function listKey(kind) {
@@ -41,7 +43,7 @@ const fpStmts = {
   meta: db.prepare(`SELECT
     (SELECT COUNT(*) FROM account_fault) AS c1,
     (SELECT COALESCE(MAX(id), 0) FROM fault_event) AS c2,
-    (SELECT COUNT(*) FROM account_check) AS c3,
+    (SELECT GROUP_CONCAT(account_id || ':' || kind || ':' || state || ':' || version || ':' || plan) FROM account_check) AS c3,
     (SELECT COUNT(*) FROM identity_event) AS c4,
     (SELECT COUNT(*) FROM society) AS c5,
     (SELECT COUNT(*) FROM artist_new_site_ack) AS c6,
@@ -69,24 +71,36 @@ function panelFingerprint() {
 }
 
 function read(kind) {
-  if (kind === 'failures') return failureIndex.failureCards();
+  if (kind === 'failures') {
+    const cards = failureIndex.failureCards();
+    return () => cards;
+  }
   const version = failureIndex.dataVersion();
-  const key = listKey(kind);
-  if (cachedList && cachedList.version === version && cachedList.key === key) return cachedList.result;
+  const loadFolders = !kind.q && kind.libraryRoot != null;
+  const key = JSON.stringify([kind.libraryRoot, listKey(kind)]);
+  if (cachedList && cachedList.version === version && cachedList.key === key) return () => cachedList.result;
+  const folders = loadFolders ? createReveal({
+    libraryRoot: () => library.getConfig()?.libraryRoot ?? kind.libraryRoot,
+  }).folderPaths(library.listFolders()) : kind.folders;
   const canReuseByFp = !kind.q;
-  const fp = canReuseByFp ? panelFingerprint() : null;
+  const fp = canReuseByFp ? panelFingerprint() + (loadFolders ? JSON.stringify([...folders]) : '') : null;
   if (canReuseByFp && cachedList && cachedList.key === key && cachedList.fp === fp) {
     cachedList.version = version;
-    return cachedList.result;
+    return () => cachedList.result;
   }
-  const result = listArtistPanel(identity, {
+  const project = captureArtistPanel(identity, {
     ...panel,
     ...kind,
+    folders,
     crawlOf: createArtistCrawlRead(db, failureIndex),
     newSiteOf: createArtistNewSiteRead(db),
   });
-  cachedList = { version, fp, key, result };
-  return result;
+  return () => {
+    const result = project();
+    if (loadFolders) result.folders = folders;
+    cachedList = { version, fp, key, result };
+    return result;
+  };
 }
 
-serveReads(() => ({ db, read }));
+serveReads(() => ({ db, read }), project => project());

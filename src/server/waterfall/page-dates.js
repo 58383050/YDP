@@ -10,7 +10,8 @@ export function createPageDates({ released, pageIdentity }) {
   const { listReleased, sourcesOf } = released;
 
   function pagesOf({ artistId, source }) {
-    return listReleased()
+    // 问题：原先调无参 listReleased() 拉全库再按 artistId 过滤；改为直接传 artistId 命中 idx_crawl_work_artist_release。
+    return listReleased(artistId)
       .filter((row) => row.artistId === artistId)
       .flatMap((row) => {
         const sources = sourcesOf(row.workId);

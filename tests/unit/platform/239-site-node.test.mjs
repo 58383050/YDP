@@ -128,3 +128,79 @@ test('generic ensureListener red case rejects with no_unique_exit when all candi
   }), { message: 'no_unique_exit' });
 });
 
+test('generic ensureListener path auto-switches node when current node probe fails', async () => {
+  const names = ['dead-node', 'healthy-node'];
+  let now = 'dead-node';
+  const invalidated = [];
+  const controller = {
+    groups: async () => new Map([[9004, { type: 'Selector', all: names, now }]]),
+    select: async (port, name) => { assert.equal(port, 9004); now = name; },
+  };
+  const stop = new AbortController();
+  const launch = createSiteLauncher({
+    origin: () => 'https://danbooru.donmai.us',
+    echoUrl: 'https://echo.example',
+    ensureListener: async () => true,
+    runtimeOf: async () => ({ controller }),
+    readNode: async () => now,
+    nodeExitStore: {
+      asNameCache: () => ({ read: () => null, save: () => {} }),
+      get: () => null,
+      save: () => {},
+      invalidate: ref => invalidated.push(ref),
+    },
+    scan: async all => all
+      .filter(name => name === 'healthy-node')
+      .map(name => ({ name, delay: 120, ip: '5.6.7.8' })),
+    probe: async url => (now === 'dead-node'
+      ? { ok: false, errorKind: 'timeout' }
+      : { ok: true, status: 200, headers: {}, body: url.includes('echo') ? '5.6.7.8' : 'ok' }),
+  });
+  let selectedIp = null;
+  let selectedNode = null;
+  await launch({
+    source: 'D',
+    port: 9004,
+    signal: stop.signal,
+    reserved: () => [],
+    occupied: () => false,
+    ready(ip, node) {
+      selectedIp = ip;
+      selectedNode = node;
+      stop.abort();
+      return true;
+    },
+  });
+  assert.equal(now, 'healthy-node');
+  assert.equal(selectedNode, 'healthy-node');
+  assert.equal(selectedIp, '5.6.7.8');
+  assert.deepEqual(invalidated, ['dead-node']);
+});
+
+test('generic ensureListener red case rejects with no_unique_exit when current and all candidates fail probe', async () => {
+  const names = ['dead-a', 'dead-b'];
+  let now = 'dead-a';
+  const controller = {
+    groups: async () => new Map([[8500, { type: 'Selector', all: names, now }]]),
+    select: async (port, name) => { now = name; },
+  };
+  const stop = new AbortController();
+  const launch = createSiteLauncher({
+    origin: () => 'https://rule34.xxx',
+    echoUrl: 'https://echo.example',
+    ensureListener: async () => true,
+    runtimeOf: async () => ({ controller }),
+    readNode: async () => now,
+    scan: async () => [],
+    probe: async () => ({ ok: false, errorKind: 'timeout' }),
+  });
+  await assert.rejects(() => launch({
+    source: 'R34',
+    port: 8500,
+    signal: stop.signal,
+    reserved: () => [],
+    occupied: () => false,
+    ready: () => true,
+  }), { message: 'no_unique_exit' });
+});
+

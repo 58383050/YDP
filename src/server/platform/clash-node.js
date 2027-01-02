@@ -173,9 +173,12 @@ export async function retryClashRead(read) {
 export function createClashNodeReader(options) {
   return async function readNode(port) {
     try {
-      const runtime = await retryClashRead(() => clashRuntime(options));
-      if (!runtime) return null;
-      return await runtime.controller.readNode(port);
+      // A listener reload can interrupt the controller GET after the
+      // configuration was read. Re-resolve the listener for the retry.
+      return await retryClashRead(async () => {
+        const runtime = await clashRuntime(options);
+        return runtime ? runtime.controller.readNode(port) : null;
+      });
     } catch (error) {
       console.warn('Clash node read failed', port, error.code ?? error.name);
       return null;

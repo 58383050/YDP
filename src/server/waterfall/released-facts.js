@@ -13,6 +13,54 @@ export function createReleasedFacts({ db, gates, pLinkStateOf = () => null }) {
     return { workId: row.work_id, artistId: row.artist_id, source: row.source };
   }
 
+  // 问题：原先 released-facts 只有 listReleased()，单作品预览/定位/日期/补回与按画师范围读取被迫全库拉取 17 万+行再 .find()，
+  // 单次同步阻塞事件循环达 18 秒；补充基于 idx_crawl_work_owner 的单作品 releasedOf 与批量 listReleasedByWorkIds 索引查询。
+  const firstReleasedStmt = db.prepare(
+    `SELECT round_id, work_id, artist_id, source, initial_site, released_at
+     FROM crawl_work
+     WHERE work_id = ? AND release_state IN ('released', 'partial_released')
+     ORDER BY round_id, id
+     LIMIT 1`,
+  );
+
+  function releasedRowOf(raw) {
+    return {
+      ...crawlRowOf(raw),
+      roundId: raw.round_id,
+      initialSite: raw.initial_site === 1 ? 1 : 0,
+      firstReleasedAt: raw.released_at ?? null,
+    };
+  }
+
+  function releasedOf(workId) {
+    if (workId == null) return null;
+    const raw = firstReleasedStmt.get(workId);
+    return raw ? releasedRowOf(raw) : null;
+  }
+
+  function listReleasedByWorkIds(workIds) {
+    const ids = [...new Set(workIds)].filter((id) => id != null);
+    if (ids.length === 0) return [];
+    const byWork = new Map();
+    for (let offset = 0; offset < ids.length; offset += 500) {
+      const chunk = ids.slice(offset, offset + 500);
+      const marks = chunk.map(() => '?').join(', ');
+      const rows = db.prepare(
+        `SELECT id, round_id, work_id, artist_id, source, initial_site, released_at
+         FROM crawl_work
+         WHERE work_id IN (${marks}) AND release_state IN ('released', 'partial_released')
+         ORDER BY round_id, id`,
+      ).all(...chunk);
+      for (const raw of rows) {
+        if (byWork.has(raw.work_id)) continue;
+        byWork.set(raw.work_id, { row: releasedRowOf(raw), rowId: raw.id });
+      }
+    }
+    return [...byWork.values()]
+      .sort((a, b) => a.row.roundId - b.row.roundId || a.rowId - b.rowId)
+      .map((entry) => entry.row);
+  }
+
   // 已合法发布集合（跨轮去重；只读，不复制「已发布」标志——§4）。
   // gates.releaseSet 出料＝crawl_work 存储行（下划线列），先去重键前投影成 camelCase，
   // 否则 row.workId 恒为 undefined、跨轮去重退化为「只留第一条」（消费方读的是 camel 键）。
@@ -23,12 +71,7 @@ export function createReleasedFacts({ db, gates, pLinkStateOf = () => null }) {
     for (const raw of gates.releaseSet(null, artistId)) {
       if (seen.has(raw.work_id)) continue;
       seen.add(raw.work_id);
-      rows.push({
-        ...crawlRowOf(raw),
-        roundId: raw.round_id,
-        initialSite: raw.initial_site === 1 ? 1 : 0,
-        firstReleasedAt: raw.released_at ?? null,
-      });
+      rows.push(releasedRowOf(raw));
     }
     return rows;
   }
@@ -53,5 +96,5 @@ export function createReleasedFacts({ db, gates, pLinkStateOf = () => null }) {
     }));
   }
 
-  return { crawlRowOf, listReleased, sourcesOf };
+  return { crawlRowOf, listReleased, releasedOf, listReleasedByWorkIds, sourcesOf };
 }

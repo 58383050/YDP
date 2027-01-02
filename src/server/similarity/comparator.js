@@ -4,6 +4,7 @@
 // 无用户阈值入口：阈值是本文件固定字面常量（CONSTANTS 与常量 JSON 逐键相等）。
 
 import { createRequire } from 'node:module';
+import { availableParallelism } from 'node:os';
 import { cacheImageComputation } from '../image/content-cache.js';
 import { computeFingerprint } from '../image/raster.js';
 
@@ -57,7 +58,62 @@ const F = CONSTANTS.fingerprint;
 const comparePixels = createRequire(import.meta.url)('./native/pair.node');
 
 // @state-holder cover-fingerprints — bounded content-addressed promises shared by concurrent comparisons.
-const fingerprint = cacheImageComputation(computeFingerprint);
+// 问题：封面指纹仅放内存重启后需全量重算且每次只算 2 张；接入持久化 fingerprints.db 并放开多核并发
+let persistentStore = null;
+const fingerprint = cacheImageComputation(computeFingerprint, {
+  get: (key) => persistentStore?.get(key) ?? null,
+  put: (key, value) => persistentStore?.put(key, value),
+});
+
+export function attachFingerprintStore(store) {
+  const previous = persistentStore;
+  persistentStore = store ?? null;
+  if (previous && previous !== persistentStore) {
+    try { previous.close?.(); } catch { /* ignore */ }
+  }
+}
+
+export function detachFingerprintStore(store) {
+  if (!store || persistentStore === store) {
+    const target = persistentStore;
+    persistentStore = null;
+    try { target?.close?.(); } catch { /* ignore */ }
+  } else {
+    try { store.close?.(); } catch { /* ignore */ }
+  }
+}
+
+// 问题：大画师多新页比对原先每批 128 对都重读封面图并重算 SHA-256；暴露指纹提取与纯指纹批量比对，供单轮内复用 2KB 指纹跳过重复读盘。
+export function fingerprintOf(cover) {
+  return fingerprint(cover);
+}
+
+export function metricsOfFingerprintsBatch(fpPairs) {
+  if (!fpPairs.length) return [];
+  const out = new Array(fpPairs.length);
+  for (let base = 0; base < fpPairs.length; base += 32) {
+    const end = Math.min(fpPairs.length, base + 32);
+    const slots = new Map();
+    for (let i = base; i < end; i++) {
+      const [a, b] = fpPairs[i];
+      if (!slots.has(a)) slots.set(a, slots.size);
+      if (!slots.has(b)) slots.set(b, slots.size);
+    }
+    const fps = [...slots.keys()];
+    for (let i = 0; i < fps.length; i++) table.set(fps[i].data, i * width);
+    const count = end - base;
+    for (let i = 0; i < count; i++) {
+      indices[2 * i] = slots.get(fpPairs[base + i][0]);
+      indices[2 * i + 1] = slots.get(fpPairs[base + i][1]);
+    }
+    comparePixels(table.subarray(0, fps.length * width), indices.subarray(0, count * 2),
+      output.subarray(0, count * 4));
+    for (let i = 0; i < count; i++) {
+      out[base + i] = measured(fps[indices[2 * i]], fps[indices[2 * i + 1]], output, 4 * i);
+    }
+  }
+  return out;
+}
 
 export async function metricsOfPair(coverA, coverB) {
   const fpA = await fingerprint(coverA);
@@ -71,6 +127,8 @@ const table = Buffer.alloc(64 * width);
 const indices = new Uint16Array(64);
 const output = new Uint32Array(32 * 4);
 
+export const FINGERPRINT_CONCURRENCY = Math.min(8, Math.max(2, availableParallelism()));
+
 export async function metricsOfBatch(pairs) {
   if (pairs.length > 32) throw new RangeError('pair_batch_limit');
   if (!pairs.length) return [];
@@ -80,8 +138,8 @@ export async function metricsOfBatch(pairs) {
   }
   const images = [...slots.keys()];
   const ready = [];
-  for (let i = 0; i < images.length; i += 2) {
-    ready.push(...await Promise.all(images.slice(i, i + 2).map(fingerprint)));
+  for (let i = 0; i < images.length; i += FINGERPRINT_CONCURRENCY) {
+    ready.push(...await Promise.all(images.slice(i, i + FINGERPRINT_CONCURRENCY).map(fingerprint)));
   }
   for (let i = 0; i < ready.length; i++) table.set(ready[i].data, i * width);
   for (let i = 0; i < pairs.length; i++) {

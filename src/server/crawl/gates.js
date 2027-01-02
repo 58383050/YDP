@@ -7,7 +7,7 @@
 // settling → 相似度回执满足必要检索要求后 applySimilarity 翻转 released/partial_released。
 // 未过门槛（相似度失败）的行停留在 gate_pending 继续自动重试（637），不入流、不人工排除（635）。
 // 136：已成功配对的既有作品本轮只记 checked（真实检查事实），不进候选/待发布/发布集合。
-export function createGates({ repository, clock, onArtistProgress, onNewSiteReleased, verifyNewSiteWorks = null }) {
+export function createGates({ repository, clock, onArtistProgress, onNewSiteReleased, verifyNewSiteWorks = null, decoupleSimilarity = false }) {
   return {
     // 636(2)：扫描/检索期间仅保存候选——不提前成卡。同轮同源同作品唯一（repository 去重）。
     submitCandidate({ roundId, source, workId, artistId, initialSite = false }) {
@@ -51,10 +51,17 @@ export function createGates({ repository, clock, onArtistProgress, onNewSiteRele
         newByArtist.set(row.artist_id, group);
         for (const member of group) workIds.add(member.work_id);
       }
+      // 问题：开启 decoupleSimilarity 后，抓取与相似度检索完全解耦：普通作品与已抓完的新站作品无需等待 pair 回执即可直接释放入流，
+      // 新站仍保留抓取完整性校验（listIncompleteNewSiteSources + candidate 检查），避免半成品新站提前释放。
       const okOrder = new Map();
-      for (const receipt of repository.listLatestPairReceipts(workIds)) {
-        const key = keyOf(receipt.source, receipt.workId);
-        if (receipt.similarityOk && !okOrder.has(key)) okOrder.set(key, okOrder.size);
+      if (decoupleSimilarity) {
+        let idx = 0;
+        for (const key of pending.keys()) okOrder.set(key, idx++);
+      } else {
+        for (const receipt of repository.listLatestPairReceipts(workIds)) {
+          const key = keyOf(receipt.source, receipt.workId);
+          if (receipt.similarityOk && !okOrder.has(key)) okOrder.set(key, okOrder.size);
+        }
       }
       // #83/#84/#85 硬约束：新站点(initial_site=1)必须等该画师该站点完全抓完(无429/未完页/first_full_done=0/candidate)
       // 且全部新站作品均通过与该画师已有全部图的相似度检索后，才统一原子释放/计入新站图。
@@ -88,7 +95,7 @@ export function createGates({ repository, clock, onArtistProgress, onNewSiteRele
           for (const row of artistPendingNew) {
             const groupKey = `${row.artist_id}:${row.source}`;
             if (!releasableNewGroups.has(groupKey) || blockedNewSite.has(groupKey)) continue;
-            if (row.release_state !== 'gate_pending' || !okOrder.has(keyOf(row.source, row.work_id))) {
+            if (row.release_state !== 'gate_pending' || (!decoupleSimilarity && !okOrder.has(keyOf(row.source, row.work_id)))) {
               blockedNewSite.add(groupKey);
               byArtistSource.delete(groupKey);
               continue;
@@ -97,7 +104,7 @@ export function createGates({ repository, clock, onArtistProgress, onNewSiteRele
             byArtistSource.get(groupKey).push(row);
           }
         }
-        if (typeof verifyNewSiteWorks === 'function') {
+        if (!decoupleSimilarity && typeof verifyNewSiteWorks === 'function') {
           for (const [groupKey, groupWorks] of byArtistSource) {
             if (blockedNewSite.has(groupKey)) continue;
             const incomplete = verifyNewSiteWorks({

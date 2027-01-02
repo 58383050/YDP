@@ -1,4 +1,6 @@
+import { setTimeout as delay } from 'node:timers/promises';
 import { enqueueWrite } from '../db.js';
+import { walBackpressureDelayMs } from '../db-lifecycle.js';
 import { migrateMatrix } from '../similarity/matrix.js';
 import { auxiliaryEgressOf } from '../platform/egress-ports.js';
 // 启动编排（从 main.js 按功能边界拆出）：图库启动校验、下载/备份/缓存维护启动、
@@ -8,6 +10,7 @@ import { createStartupArtistRenameWiring } from './startup-artist-rename.js';
 import { directArtists } from '../identity/startup-samples.js';
 import { discoverPendingArtists, profileRequester } from './startup-identity.js';
 import { refreshPendingProfiles } from '../identity/profile-discovery.js';
+import { discoverBooruByFirstPartyWorks } from '../identity/booru-work-discovery.js';
 
 export function startStartupJobs({
   splitLocal,
@@ -49,8 +52,15 @@ export function startStartupJobs({
   };
   track('startup.similarity_matrix', async () => {
     if (!db.prepare('SELECT 1 FROM similarity_conversion').get()) return;
-    while (!signal?.aborted && await enqueueWrite(db, () => migrateMatrix(db))) {
+    const dbFile = db.location();
+    // 问题：原 4ms 预算叠加 WAL 健康时固定 25ms 休眠，事件循环略忙时迁移吞吐跌至 25 条/秒；
+    // 放宽单片预算至 12ms 且 WAL 低于阈值时仅让出事件循环不额外休眠，超阈值仍 500ms 退避。
+    while (!signal?.aborted && await enqueueWrite(db, () => migrateMatrix(db, 12))) {
       await yieldBackground();
+      const waitMs = walBackpressureDelayMs(dbFile, { paceMs: 0 });
+      if (waitMs > 0 && !signal?.aborted) {
+        await delay(waitMs, undefined, { signal, ref: false }).catch(() => {});
+      }
     }
   }).catch(error => console.error('Similarity conversion paused', error));
   const discover = (indexed, artistId) => track('startup.discover_pending', () => discoverPendingArtists({
@@ -74,14 +84,21 @@ export function startStartupJobs({
         .catch((err) => console.error('startup local catalog detach failed', err));
     }
     if (records) track('startup.profile_refresh', () => refreshPendingProfiles({
-      identityRepo, libraryRepo: library.repo, publish: publishIdentity, signal,
+      identityRepo, libraryRepo: library.repo, publish: publishIdentity, signal, yieldBackground,
       profileRequest: profileRequester(platformClient, fetchGet),
       revisit: artistId => discover(undefined, artistId),
     })).catch(err => console.error('startup profile refresh failed', err));
+    // 问题：G/R34 无独立画师主页表，原有按名取单条帖子的建表逻辑漏绑大量画师；
+    // 启动后异步运行一手作品 2 图强证据发现（先按名全页查 source+MD5，未中再走全量 MD5 反查）。
+    if (records) track('startup.booru_work_discovery', () => discoverBooruByFirstPartyWorks({
+      db, identityRepo, clientFor: platformClient, publish: publishIdentity, signal, yieldBackground,
+    })).catch(err => console.error('startup booru work discovery failed', err));
+    await yieldBackground();
+    if (signal?.aborted) return false;
     const queued = identityRepo.pendingArtistIds();
     const onIndexed = async verify => {
       console.log('library startup scan verifying pending samples', queued.size);
-      const direct = await directArtists(identityRepo, library.repo, queued, verify);
+      const direct = await directArtists(identityRepo, library.repo, queued, verify, yieldBackground);
       discover({ direct, ready: libraryReady });
     };
     const refreshed = await track('startup.library_verify', () => library.verifyAtStartup(queued.size ? onIndexed : undefined));

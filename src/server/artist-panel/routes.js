@@ -28,19 +28,20 @@ export function createPanelRoutes({ repo, health, stream, societies, readPanel, 
       path: '/api/artist-panel',
       handler: async ({ query }) => {
         const q = (query.get('q') ?? '').trim();
-        const folders = q ? null : folderPaths?.();
-        const panel = readPanel ? await readPanel({ q, folders, platformBaseUrl }) : listArtistPanel(repo, {
+        const localFolders = q ? null : folderPaths?.();
+        const result = readPanel ? await readPanel({ q, folders: localFolders, platformBaseUrl }) : listArtistPanel(repo, {
           q,
           health,
           crawlOf: readCrawl?.(),
           newSiteOf: readNewSite?.(),
           otherSourceKeys,
           originOf,
-          folders,
+          folders: localFolders,
           artistIdsForWork,
           platformBaseUrl,
           societies, // 474 plan(1) 混排读面（M4）：confirmed 社团条目随 payload 返回
         });
+        const { folders = localFolders, ...panel } = result;
         if (q) return panel;
         const [ranks, times] = await Promise.all([
           nameOrder([...panel.artists, ...panel.societies]),

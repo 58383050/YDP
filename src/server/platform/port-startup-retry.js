@@ -71,16 +71,16 @@ export function createPortStartupRetry({
     if (signal?.aborted || expectedRound !== round || pending.size === 0) return;
     const activeCandidates = new Set(candidates());
     const exitTargets = [];
-    const qualifyTargets = [];
+    const ready = [];
     for (const [port, state] of [...pending.entries()]) {
       if (!activeCandidates.has(port) || !hasCredentials(port)) {
         pending.delete(port);
         continue;
       }
       if (state.needsExit) exitTargets.push(port);
-      else qualifyTargets.push(port);
+      else ready.push(port);
     }
-    if (exitTargets.length === 0 && qualifyTargets.length === 0) return;
+    if (exitTargets.length === 0 && ready.length === 0) return;
 
     const nextPending = new Map();
     if (exitTargets.length > 0) {
@@ -95,13 +95,15 @@ export function createPortStartupRetry({
         const row = byPort?.get(port);
         const registered = byPort ? Boolean(row?.registered) : !exitFaults.has(port);
         if (registered) {
-          qualifyTargets.push(port);
+          ready.push(port);
         } else if (exitFaults.has(port)) {
           nextPending.set(port, { needsExit: true });
         }
       }
     }
 
+    // Manual qualification can complete while other ports are probing exits.
+    const qualifyTargets = ready.filter(port => pending.has(port) && hasCredentials(port));
     if (qualifyTargets.length > 0) {
       const { outcomes } = await qualifyBatch(qualifyTargets);
       if (signal?.aborted || expectedRound !== round) return;
@@ -117,8 +119,10 @@ export function createPortStartupRetry({
     }
 
     if (signal?.aborted || expectedRound !== round) return;
-    pending.clear();
-    for (const [port, state] of nextPending) pending.set(port, state);
+    for (const port of pending.keys()) {
+      if (nextPending.has(port)) pending.set(port, nextPending.get(port));
+      else pending.delete(port);
+    }
     arm(expectedRound, attemptIndex + 1);
   }
 

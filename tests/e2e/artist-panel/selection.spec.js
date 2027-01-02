@@ -148,7 +148,7 @@ test('654 solo loads one scoped view without a second refresh', async ({ page })
   });
   await page.getByTestId(`artist-name-a${ownerId}`).click();
   await expect(box(page, ownerId)).toBeChecked();
-  await expect(page.locator('[data-work-id]')).toHaveCount(40);
+  await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
   expect(calls).toEqual(['/api/waterfall']);
 });
 
@@ -159,7 +159,7 @@ test('1046 target opens the artist without saving selection', async ({ page }) =
     if (url.pathname.endsWith('/selection') || url.pathname === '/api/waterfall') calls.push(url.searchParams.get('artistId'));
   });
   await page.goto(`${env.baseUrl}/#/artist/${ownerId}`);
-  await expect(page.locator('[data-work-id]')).toHaveCount(40);
+  await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
   expect(calls).toEqual([String(ownerId)]);
 });
 
@@ -172,7 +172,7 @@ test('654 / R-22 单点画师名保存失败时保留单独查看并提示', asy
 
   await page.getByTestId(`artist-name-a${ownerId}`).click();
   await expect(page.getByTestId('panel-search-message')).toHaveText('勾选未保存');
-  await expect(page.locator('[data-work-id]')).toHaveCount(40);
+  await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
   await expect(box(page, ownerId)).not.toBeChecked();
   expect(await selectedIds(page)).toEqual([]);
 });

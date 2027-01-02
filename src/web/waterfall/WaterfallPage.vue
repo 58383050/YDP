@@ -7,6 +7,7 @@
     :data-wf-version="wf.version"
     :data-wf-view="wf.viewId ?? ''"
     :data-wf-page="wf.page"
+    :data-wf-count="items.length"
     :data-wf-pending="pendingPage === null ? '0' : '1'"
   >
     <div v-if="state === 'error'" class="waterfall-page__state" data-testid="waterfall-error">

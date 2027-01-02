@@ -38,13 +38,13 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   }
 
   function pixivAuthorization() {
-    return selectAuthorization();
-  }
-
-  function crawlAuthorization() {
     const detailAccountUids = [];
     const auth = selectAuthorization(detailAccountUids);
     return auth && { ...auth, detailAccountUids };
+  }
+
+  function crawlAuthorization() {
+    return pixivAuthorization();
   }
 
   // R09-PORT-01 六项资格逐口实际核验：核验动作在 port-qualification.js——探测＝login 既有权威
@@ -89,7 +89,9 @@ export function createAuthorization({ db, login, journal, records, backfill, por
         const auth = pixivAuthorization();
         if (!auth) throw new Error('no_credential');
         if (!ports.hasQualifiedPort(auth.accountUid)) await qualifyPixivPorts();
-        return records.fetchAccountRecords('P', accountUid, auth.accountUid);
+        return records.fetchAccountRecords('P', accountUid, auth.accountUid, {
+          detailAccountUids: auth.detailAccountUids,
+        });
       }
       return records.fetchAccountRecords(platform, accountUid, undefined, { catalogTag });
     })();

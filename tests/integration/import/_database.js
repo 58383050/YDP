@@ -14,11 +14,14 @@ async function getTemplateDbFile() {
       const ctx = await startServer(null, { dir, prefix: 'r275-import-tpl-' });
       const tpl = path.join(dir, 'template.db');
       try {
-        const db = ctx.openDb();
-        // Remove startup open crawl_round so tests start with a clean empty managed database.
-        db.exec('DELETE FROM crawl_round; DELETE FROM library_config; PRAGMA wal_checkpoint(TRUNCATE)');
-        db.close();
         await ctx.stop();
+        // Only clean the template after startup can no longer register a round.
+        const db = new DatabaseSync(ctx.dbFile);
+        try {
+          db.exec('DELETE FROM crawl_round; DELETE FROM library_config; PRAGMA wal_checkpoint(TRUNCATE)');
+        } finally {
+          db.close();
+        }
         fs.copyFileSync(ctx.dbFile, tpl);
       } catch (err) {
         await ctx.cleanup();

@@ -24,7 +24,7 @@ function makeDailyFiles(srcFile, backupDir, count, baseTs = 1_700_000_000_000) {
   return files;
 }
 
-test('53 managed_backup_keep_daily 默认 7，1..365 可配，非法值 400 不落库，调低上限触发清理现有超额日备', async (t) => {
+test('53 managed_backup_keep_daily 默认 1，1..365 可配，非法值 400 不落库，调低上限触发清理现有超额日备', async (t) => {
   const srv = await startServer(t, { prefix: 'r275-bkp-53-' });
   const backupDir = (await srv.request('GET', '/api/library/status')).body.status.backupDir;
   fs.mkdirSync(backupDir, { recursive: true });
@@ -41,7 +41,7 @@ test('53 managed_backup_keep_daily 默认 7，1..365 可配，非法值 400 不�
 
   const initial = await srv.request('GET', `/api/ui-prefs/${KEY}`);
   assert.equal(initial.status, 200);
-  assert.equal(initial.body.value, '7');
+  assert.equal(initial.body.value, '1');
 
   const putOk = await srv.request('PUT', `/api/ui-prefs/${KEY}`, { value: 2 });
   assert.equal(putOk.status, 200, putOk.text);

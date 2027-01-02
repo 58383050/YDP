@@ -7,6 +7,7 @@ import { deriveBackupDir } from './library/backup-dir.js';
 import { BACKUP_META_TABLE } from './backup/format.js';
 import { applyPendingRestore } from './backup/restore.js';
 import { snapshotBeforeMigration } from './backup/pre-migration.js';
+import { consumeCleanExit } from './db-lifecycle.js';
 
 function peekConfiguredBackupDir(dbFile, fallbackDir, fsOps) {
   if (!fsOps.existsSync(dbFile)) return fallbackDir;
@@ -58,12 +59,17 @@ if (workerData?.quickCheckFile) {
       parentPort.postMessage('snapshot');
       if (!isQuickCheckOk(reader)) process.exitCode = 1;
     });
+    if (!process.exitCode) {
+      reader.exec('PRAGMA query_only = OFF');
+      try { reader.exec('PRAGMA wal_checkpoint(PASSIVE)'); }
+      catch (error) { console.error('Startup checkpoint failed', error); }
+    }
   } finally {
     reader.close();
   }
 }
 
-function createSnapshotVerification(dbFile) {
+function createSnapshotVerification(dbFile, onVerified) {
   let started = false;
   let resolveVerified;
   const verified = new Promise(resolve => { resolveVerified = resolve; });
@@ -72,13 +78,20 @@ function createSnapshotVerification(dbFile) {
     started = true;
     const worker = new Worker(new URL(import.meta.url), { workerData: { quickCheckFile: dbFile } });
     worker.on('error', error => console.error('Database check failed', error));
-    worker.once('exit', code => resolveVerified(code === 0));
+    worker.once('exit', code => {
+      const ok = code === 0;
+      if (ok && onVerified) {
+        try { onVerified(); } catch { /* db may already be closed on shutdown */ }
+      }
+      resolveVerified(ok);
+    });
     return verified;
   }
   return { verified, start };
 }
 
 export async function bootstrapDatabase({ config, now = Date.now, fsOps = fs, runMigrate = migrate, desktop = false }) {
+  const clean = consumeCleanExit(config.dbFile);
   const fallbackDir = deriveBackupDir(config.libraryRoot);
   const backupDir = peekConfiguredBackupDir(config.dbFile, fallbackDir, fsOps);
 
@@ -100,8 +113,16 @@ export async function bootstrapDatabase({ config, now = Date.now, fsOps = fs, ru
     try {
       probe = openDatabase(config.dbFile);
       if (desktop && !restoreFailed && runMigrate === migrate && getUserVersion(probe) === latestSchemaVersion()) {
-        const verification = createSnapshotVerification(config.dbFile);
         const checkpoint = probe.prepare('PRAGMA wal_autocheckpoint').get().wal_autocheckpoint;
+        if (clean) {
+          console.log('R275 database: clean restart');
+          const verified = Promise.resolve(true);
+          return { mode: 'normal', db: probe, backupDir, verified, startVerification: () => verified, checkpoint };
+        }
+        console.log('R275 database: 正在校验数据库');
+        const verification = createSnapshotVerification(config.dbFile, () => {
+          probe.exec(`PRAGMA wal_autocheckpoint = ${checkpoint}`);
+        });
         probe.exec('PRAGMA wal_autocheckpoint = 0');
         return {
           mode: 'normal', db: probe, backupDir, verified: verification.verified,

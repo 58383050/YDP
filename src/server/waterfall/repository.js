@@ -14,12 +14,25 @@ import { pageIndexOf } from '../platform/page-key.js';
 import { createPostPages } from './post-pages.js';
 import { downloadStateOf } from '../library/download-state.js';
 import { latestVersionRows } from '../platform/works/versions.js';
+import { createScopedReleasedCollector } from './scoped-released.js';
 
 export function createWaterfallRepository({ db, released, libraryRepo, priority, pageIdentity, artistOfAdmittedWork, rotAngleOf = () => 0, attributionOfCard = () => null, cooperation = () => (_tags, _artist, facts) => facts, societyWorksOfArtist = () => [], societyPidsOf = () => [], siteWorksOf }) {
   const { versionRowsOf, pageKeysOf } = pageIdentity;
   const metadataRepo = createMetadata(db, { priority });
   const pagesForProjection = createPostPages(db);
-  const { listReleased, sourcesOf } = released;
+  const { listReleased, releasedOf, listReleasedByWorkIds, sourcesOf } = released;
+  const findReleased = (workId) => (
+    typeof releasedOf === 'function'
+      ? releasedOf(workId)
+      : listReleased().find((row) => row.workId === workId) ?? null
+  );
+
+  const collectScopedReleasedRows = createScopedReleasedCollector({
+    db,
+    listReleased,
+    listReleasedByWorkIds,
+    societyWorksOfArtist,
+  });
 
   // 卡片本地文件的唯一选择点（K4/R1；一审 r13 根因 R1）：
   // 一次回答「这张卡当前的本地文件是哪一份」，有键与无键走同一条判定：
@@ -133,9 +146,10 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   // 空串与 null 同指单页卡（请求边界传空值不得被当成另一页，方案观察 O-15），归一在入口一处完成。
   // versions 行键名即 failure.js#samePage 的入参契约（page_key／content_key 直取，消费方不二次映射）。
   function previewFacts(workId, pageKey = null, { admitted = false, checkOnly = false } = {}) {
+    // 问题：原先无参 listReleased().find(...) 全库扫 17 万+行只为查 1 件作品；改为索引单行查询 findReleased(workId)。
     const releasedArtist = admitted
       ? artistOfAdmittedWork(workId)
-      : listReleased().find((row) => row.workId === workId)?.artistId;
+      : findReleased(workId)?.artistId;
     if (releasedArtist == null) return null;
     const key = pageKey == null || pageKey === '' ? null : String(pageKey);
     const versionRows = versionRowsOf(workId);
@@ -165,7 +179,8 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   // 成功；同键共享时与预览打开同一份字节，路径归属仍由 selection.relPath 承担（不借他卡路径）。
   function revealTarget(workId, pageKey = null) {
     const key = pageKey == null || pageKey === '' ? null : String(pageKey);
-    const row = listReleased().find((r) => r.workId === workId);
+    // 问题：原先无参 listReleased().find(...) 全库扫 17 万+行只为定位 1 件作品；改为索引单行查询 findReleased(workId)。
+    const row = findReleased(workId);
     if (!row) return null;
     const sources = sourcesOf(workId);
     const files = libraryRepo.listFiles(ownershipOf(row, sources).artistId);
@@ -183,13 +198,20 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   //   ③ 主作者未定时不改旧行为（作品仍归发布行画师），不凭空指定主作者。
   // 归属事实全由注入的 attributionOfCard 按作品身份（多条来源行取权威归属行）提供，
   // 本文件不判可信性、不读归属表。
-  function artistInventory(workIds) {
+  // 问题：原先 artistInventory 无论调用方只需哪位画师都调无参 listReleased() 全量扫描 17 万+已发布作品并逐条解析标签与归属，
+  // 导致相似度轮与瀑布流单次查询卡死主线程 18 秒以上；按 workIds 或 artistIds 范围收窄后仅投影目标画师及关联合作候选。
+  function artistInventory(workIds, artistIds) {
     const project = cooperation();
     // One deferred read snapshot avoids reopening WAL for every source, tag and credit.
     const byArtist = new Map(), byPid = new Map();
     db.exec('SAVEPOINT waterfall_inventory');
     try {
-      native.inventory(listReleased(), workIds, (released, position) => {
+      const candidates = workIds != null && typeof listReleasedByWorkIds === 'function'
+        ? listReleasedByWorkIds(workIds)
+        : (artistIds != null && artistIds.length > 0
+          ? collectScopedReleasedRows(artistIds)
+          : listReleased());
+      native.inventory(candidates, workIds, (released, position) => {
         const sources = sourcesOf(released.workId);
         return { row: ownershipOf(released, sources, project), sources, position };
       }, byArtist, byPid);
@@ -218,17 +240,18 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   // 479 独立社团作品视图与画师视图同属「某范围下已发布作品的卡片选档」（683 共灭）：
   // 同一导出按范围对象分派——数字＝画师范围，{ societyId }＝社团范围；
   // 移走本地选档时两种范围一起失效，范围可信性仍只由归属事实提供。
-  function cardsOf(scope, { association = false, workIds, snapshot = load => load() } = {}) {
+  function cardsOf(scope, { association = false, workIds, artistIds, snapshot = load => load() } = {}) {
     const postPage = pagesForProjection();
     if (scope?.workId != null) {
-      const releasedRow = listReleased().find(row => row.workId === scope.workId);
+      // 问题：原先单作品 cardsOf({ workId }) 调无参 listReleased().find(...) 全库扫 17 万+行；改为索引单行查询 findReleased。
+      const releasedRow = findReleased(scope.workId);
       if (!releasedRow) return [];
       const sources = sourcesOf(scope.workId);
       const row = ownershipOf(releasedRow, sources);
       return cardOf(row, libraryRepo.listFiles(row.artistId), { sources, postPage });
     }
     if (scope != null && typeof scope === 'object') return societyCards(scope.societyId, postPage);
-    return viewCards(scope, association, postPage, snapshot(() => artistInventory(workIds)));
+    return viewCards(scope, association, postPage, snapshot(() => artistInventory(workIds, artistIds ?? [scope])));
   }
 
   // 479 社团范围：该社团名下可信作品（与参与画师视图同一作品身份、同一可信谓词），

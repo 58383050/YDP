@@ -9,7 +9,8 @@ test('532 F03 切到六列后原滚动锚点仍与视口相交', async ({ page }
     await page.goto(env.baseUrl);
     const grid = page.getByTestId('waterfall-masonry');
     const cards = grid.locator('[data-work-id]');
-    await expect(cards).toHaveCount(40);
+    await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
+    await expect(cards.first()).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 1600));
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(1600);
     const settings = page.getByTestId('topbar-settings');

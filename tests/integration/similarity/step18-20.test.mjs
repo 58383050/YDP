@@ -156,6 +156,10 @@ test('064 upgrade preserves historical facts and failed row ownership', t => {
   const db = openDatabase(join(lib.dir, 'old.sqlite'));
   try {
     db.exec(`PRAGMA user_version=64;
+      CREATE TABLE crawl_work(id INTEGER PRIMARY KEY, round_id INTEGER, artist_id INTEGER, release_state TEXT);
+      CREATE TABLE crawl_task(id INTEGER PRIMARY KEY, round_id INTEGER, artist_id INTEGER, scope TEXT, status TEXT);
+      CREATE TABLE crawl_task_event(id INTEGER PRIMARY KEY, task_id INTEGER, kind TEXT, detail_json TEXT);
+      CREATE TABLE work_meta(work_id INTEGER PRIMARY KEY, tags_json TEXT);
       CREATE TABLE similarity_pair(artist_id,round_id,work_id,page_key,peer_work_id,peer_page_key,
         pair_result,pair_state,pair_origin,reason,created_at);
       INSERT INTO similarity_pair VALUES(7,11,1,NULL,3,NULL,'no_match','completed','admission',NULL,99),

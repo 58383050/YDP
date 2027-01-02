@@ -69,9 +69,10 @@ export function createRescanRepository({ db, one, all, run }) {
     },
     findPendingRescanTask(rescanId) {
       return one(
-        `SELECT t.* FROM rescan_execution_round rer
-         JOIN crawl_task t ON t.round_id = rer.round_id
-         WHERE rer.rescan_id = ? AND t.status IN ('queued', 'failed_retryable')
+        `SELECT t.* FROM rescan_queue q
+         CROSS JOIN rescan_execution_round rer ON rer.rescan_id = q.id
+         CROSS JOIN crawl_task t ON t.artist_id = q.artist_id AND t.round_id = rer.round_id
+         WHERE q.id = ? AND t.status IN ('queued', 'failed_retryable')
          ORDER BY t.id DESC LIMIT 1`,
         rescanId,
       ) ?? null;
@@ -141,7 +142,7 @@ export function createRescanRepository({ db, one, all, run }) {
            WHERE q.status = 'running' AND q.updated_at <= ?
              AND NOT EXISTS (
                SELECT 1 FROM rescan_execution_round rer
-               JOIN crawl_task t ON t.round_id = rer.round_id
+               JOIN crawl_task t ON t.artist_id = q.artist_id AND t.round_id = rer.round_id
                WHERE rer.rescan_id = q.id AND t.status = 'running' AND t.updated_at > ?
              )
            ORDER BY q.id`,

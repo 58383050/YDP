@@ -3,7 +3,7 @@ export function createCoverConnection() {
   let generator;
   async function coverOf(page) {
     if (!generator) return { coverState: 'pending' };
-    const result = await generator.getCover({ ...page, tier: 'background' });
+    const result = await generator.getCover({ ...page, tier: page?.tier ?? 'background' });
     if (result.ok) return { coverState: 'available', cover: result.bytes };
     return { coverState: result.retryable === false || result.exhausted ? 'unavailable' : 'pending' };
   }

@@ -138,7 +138,16 @@ test('126(5) 改名/标无效/恢复/删除：全部经真实 PATCH/DELETE 生�
   await useDesktop(page);
   await page.goto(env.baseUrl);
   await openPanel(page, env);
-  await page.getByTestId(`manage-${rowKey(seeds.named.artistId)}`).click();
+  // 虚拟列表按名称排序时目标行可能在视口外，先滚到该行再点击管理。
+  const manageBtn = page.getByTestId(`manage-${rowKey(seeds.named.artistId)}`);
+  const list = page.getByTestId('panel-list');
+  for (let i = 0; i < 12 && (await manageBtn.count()) === 0; i += 1) {
+    await list.evaluate((el) => {
+      el.scrollTop += Math.max(200, Math.floor(el.clientHeight * 0.6));
+      el.dispatchEvent(new Event('scroll'));
+    });
+  }
+  await manageBtn.click();
   const accounts = page.getByTestId('source-manager-account');
   await expect(accounts).toHaveCount(1);
   // 改名

@@ -26,6 +26,7 @@ export function createCrawlEngineWiring({
   publishCrawl,
   publishWaterfall,
   perfDiagnostics = null,
+  decoupleSimilarity = false,
 }) {
   let panelNewSiteTimer = null;
   let pendingNewSite = null;
@@ -62,12 +63,17 @@ export function createCrawlEngineWiring({
       onArtistProgress,
       onNewSiteReleased: notifyNewSiteReleased,
       verifyNewSiteWorks,
+      decoupleSimilarity,
     }),
     verifyNewSiteWorks,
+    // 问题：将解耦开关透传给 engine 与 gates，使抓取阶段只落元数据与候选，不再被封面下载与相似度检索阻塞。
+    decoupleSimilarity,
     onArtistProgress,
     admission: {
       admitSourceRecord: (record, options) => crawlRepo.enqueueWrite(() =>
         admission.admitSourceRecord(record, options)),
+      // 问题：解耦批量落库路径已在外部包了单次 crawlRepo.enqueueWrite，提供同步直调入口避免嵌套 enqueueWrite 死锁。
+      admitSourceRecordSync: (record, options) => admission.admitSourceRecord(record, options),
     },
     fetchRecords: accountRecordsOf,
     authorization: () => authorizationOf(),
@@ -76,7 +82,8 @@ export function createCrawlEngineWiring({
     accountsOf,
     pairs: {
       cover: async ({ workId, pageKey }) => {
-        const fact = await coverProvider?.coverOf({ workId, pageKey });
+        // 问题：D/Y 等低优先站点关联到 P 链接时，封面与 P 详情原排在 background 队尾被 Pixiv 全量抓取堵死；改走 cover 档插在普通后台抓取前。
+        const fact = await coverProvider?.coverOf({ workId, pageKey, tier: 'cover', deferWhenBusy: true });
         return { ok: fact?.coverState === 'available', pending: fact?.coverState === 'pending' };
       },
       similarity: (ref) => coverProvider?.isConnected() ? similarity?.(ref) : null,

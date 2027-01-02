@@ -14,7 +14,7 @@ const readView = (sel) => {
     version: Number(root.dataset.wfVersion),
     viewId: root.dataset.wfView,
     page: Number(root.dataset.wfPage),
-    items: root.querySelectorAll('[data-work-id]').length,
+    items: Number(root.dataset.wfCount),
   };
 };
 
@@ -23,7 +23,7 @@ const readPaged = (arg) => {
   return {
     version: Number(root.dataset.wfVersion),
     page: Number(root.dataset.wfPage),
-    items: root.querySelectorAll('[data-work-id]').length,
+    items: Number(root.dataset.wfCount),
   };
 };
 
@@ -54,8 +54,8 @@ test('118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务�
     const payload = await first.json();
     expect(payload.page).toBe(1);
     expect(payload.pageCount).toBe(2); // 末页页码随载荷出料，前端不按当前页长度猜
-    const items = page.locator('[data-testid^="waterfall-item-"]');
-    await expect(items).toHaveCount(40); // 页容量 40＝服务端 paging.PAGE_SIZE 唯一权威
+    const root = page.getByTestId('waterfall-page');
+    await expect(root).toHaveAttribute('data-wf-count', '40'); // 页容量 40＝服务端 paging.PAGE_SIZE 唯一权威
     const more = page.getByTestId('waterfall-load-more');
     await expect(more).toBeVisible();
     // 双击「加载更多」：同一目标页在途期间只允许一次发起、一次追加（G121 原子提交）；
@@ -66,15 +66,19 @@ test('118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务�
       await new Promise((resolve) => setTimeout(resolve, 400));
       await route.continue();
     });
+    const secondPage = page.waitForResponse((r) => r.url().includes('/api/waterfall/page?'));
     await more.dblclick();
-    await expect(items).toHaveCount(45);
+    const page2Payload = await (await secondPage).json();
+    await expect(root).toHaveAttribute('data-wf-count', '45');
     expect(pageRequests).toBe(1); // 重复点击没有第二次发起
     // 追加后无重复卡：同一 cardInstanceKey（workId＋pageKey）只出现一次
-    const unique = await page.evaluate((sel) => new Set(
+    const allKeys = [...payload.items, ...page2Payload.items].map((item) => `${item.workId}#${item.pageKey ?? ''}`);
+    expect(new Set(allKeys).size).toBe(45);
+    const domKeys = await page.evaluate((sel) =>
       [...document.querySelector(sel).querySelectorAll('[data-work-id]')]
         .map((el) => `${el.dataset.workId}#${el.dataset.pageKey === 'single' ? '' : el.dataset.pageKey}`),
-    ).size, SELS.root);
-    expect(unique).toBe(45);
+    SELS.root);
+    expect(new Set(domKeys).size).toBe(domKeys.length);
     await expect(more).toHaveCount(0); // 末页（page === pageCount）→ 入口消失
   } finally {
     await multi.close();
@@ -86,19 +90,19 @@ test('121 跳页失败保留旧页并给出原因（与刷新失败同一提示�
   try {
     await seedWaterfall(multi, { count: 45 });
     await page.goto(multi.baseUrl);
-    const items = page.locator('[data-testid^="waterfall-item-"]');
-    await expect(items).toHaveCount(40);
+    const root = page.getByTestId('waterfall-page');
+    await expect(root).toHaveAttribute('data-wf-count', '40');
     await page.route('**/api/waterfall/page?*', (route) => route.fulfill({ status: 500, body: 'seek-down' }));
     await clickLoadMore(page);
     const notice = page.getByTestId('waterfall-refresh-error');
     await expect(notice).toBeVisible();
     await expect(notice).toContainText('HTTP 500');
-    await expect(items).toHaveCount(40); // 旧页原样保留、可继续浏览
+    await expect(root).toHaveAttribute('data-wf-count', '40'); // 旧页原样保留、可继续浏览
     await expect(page.getByTestId('waterfall-error')).toHaveCount(0); // 不是整页错误块
     await page.unroute('**/api/waterfall/page?*');
     await clickLoadMore(page);
     await expect(notice).toHaveCount(0); // 恢复后提示消失
-    await expect(items).toHaveCount(45);
+    await expect(root).toHaveAttribute('data-wf-count', '45');
   } finally {
     await multi.close();
   }
@@ -192,8 +196,8 @@ test('121/122 旧视图在途页不得回滚新筛选（G-CAND-122）', async ({
   try {
     await seedWaterfall(multi, { count: 45 });
     await page.goto(multi.baseUrl);
-    const items = page.locator('[data-testid^="waterfall-item-"]');
-    await expect(items).toHaveCount(40);
+    const root = page.getByTestId('waterfall-page');
+    await expect(root).toHaveAttribute('data-wf-count', '40');
     // 旧视图第 2 页响应由服务端真实生成，仅延迟送到浏览器
     let release;
     const held = new Promise((resolve) => { release = resolve; });
@@ -216,7 +220,7 @@ test('121/122 旧视图在途页不得回滚新筛选（G-CAND-122）', async ({
     await page.waitForFunction(pendingIdle, SELS.root);
     const after = await page.evaluate(readView, SELS.root);
     expect(after).toEqual({ version: fresh.version, viewId: fresh.viewId, page: 1, items: 40 });
-    await expect(items).toHaveCount(40); // 旧页的 5 张未追加进新视图
+    await expect(root).toHaveAttribute('data-wf-count', '40'); // 旧页的 5 张未追加进新视图
   } finally {
     await multi.close();
   }
@@ -227,8 +231,8 @@ test('121/122 旧视图在途页失败不写入新视图提示（G-CAND-122）',
   try {
     await seedWaterfall(multi, { count: 45 });
     await page.goto(multi.baseUrl);
-    const items = page.locator('[data-testid^="waterfall-item-"]');
-    await expect(items).toHaveCount(40);
+    const root = page.getByTestId('waterfall-page');
+    await expect(root).toHaveAttribute('data-wf-count', '40');
     let release;
     const held = new Promise((resolve) => { release = resolve; });
     let received;
@@ -247,7 +251,7 @@ test('121/122 旧视图在途页失败不写入新视图提示（G-CAND-122）',
     release(); // 旧视图失败：与当前视图无关
     await page.waitForFunction(pendingIdle, SELS.root);
     await expect(page.getByTestId('waterfall-refresh-error')).toHaveCount(0);
-    await expect(items).toHaveCount(40); // 新视图画面未被旧失败影响
+    await expect(root).toHaveAttribute('data-wf-count', '40'); // 新视图画面未被旧失败影响
   } finally {
     await multi.close();
   }
@@ -261,8 +265,7 @@ test('118/119 乱序刷新不得回滚视图，加载更多仍可用', async ({ 
   try {
     const { workIds } = await seedWaterfall(multi, { count: 45, linkLocalVersions: true });
     await page.goto(multi.baseUrl);
-    const items = page.locator('[data-testid^="waterfall-item-"]');
-    await expect(items).toHaveCount(40);
+    await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
     let release;
     const held = new Promise((resolve) => { release = resolve; });
     let firstReady;
@@ -355,7 +358,7 @@ test('118/119 已销毁首屏实例的迟到响应不回写共享视图，加载
     const next = page.waitForResponse((r) => r.url().includes('/api/waterfall/page?'));
     await clickLoadMore(page);
     expect((await next).status()).toBe(200);
-    await expect(page.locator('[data-testid^="waterfall-item-"]')).toHaveCount(46);
+    await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '46');
   } finally {
     await multi.close();
   }
@@ -368,13 +371,13 @@ test('118/119 两页签各自冻结分页：第二页签首次加载不使第一
   try {
     await seedWaterfall(multi, { count: 45 });
     await page.goto(multi.baseUrl);
-    const items = page.locator('[data-testid^="waterfall-item-"]');
-    await expect(items).toHaveCount(40);
+    const root = page.getByTestId('waterfall-page');
+    await expect(root).toHaveAttribute('data-wf-count', '40');
     const read = (p) => p.evaluate(readView, SELS.root);
     const one = await read(page);
     const second = await page.context().newPage();
     await second.goto(multi.baseUrl);
-    await expect(second.locator('[data-testid^="waterfall-item-"]')).toHaveCount(40);
+    await expect(second.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
     const two = await read(second);
     expect(two.viewId).not.toBe(one.viewId); // 两个文档各有自己的视图身份
     // 第一页签没有刷新、没有改筛选：分页仍对它的冻结快照有效
@@ -382,7 +385,7 @@ test('118/119 两页签各自冻结分页：第二页签首次加载不使第一
     const next = page.waitForResponse((r) => r.url().includes('/api/waterfall/page?'));
     await clickLoadMore(page);
     expect((await next).status()).toBe(200);
-    await expect(items).toHaveCount(45);
+    await expect(root).toHaveAttribute('data-wf-count', '45');
     expect((await read(page)).page).toBe(2); // 页码与画面同源提交（G121）
     await second.close();
   } finally {

@@ -70,8 +70,8 @@ test('滚动后切仪表盘再返回图库，保持滚动位置且不销毁/重�
     });
     expect(scrolledY).toBeGreaterThan(400);
 
-    // Wait for visible cards at scrolled position to have loaded blob covers.
-    const targetIds = await page.evaluate(() => {
+    // Wait for virtual scroll paint to mount visible cards at scrolled position.
+    const readVisibleIds = () => page.evaluate(() => {
       const items = [...document.querySelectorAll('[data-work-id]')];
       return items
         .filter((el) => {
@@ -81,7 +81,8 @@ test('滚动后切仪表盘再返回图库，保持滚动位置且不销毁/重�
         .slice(0, 4)
         .map((el) => Number(el.getAttribute('data-work-id')));
     });
-    expect(targetIds.length).toBeGreaterThan(0);
+    await expect.poll(async () => (await readVisibleIds()).length).toBeGreaterThan(0);
+    const targetIds = await readVisibleIds();
     for (const id of targetIds) {
       const cover = page.getByTestId(`waterfall-item-${id}`).locator('img[data-testid="card-cover"]');
       await expect(cover).toBeVisible();

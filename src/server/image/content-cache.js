@@ -39,18 +39,34 @@ function digestOf(bytes) {
   return digest;
 }
 
-export function cacheImageComputation(compute) {
+export function cacheImageComputation(compute, persistence = null) {
   const entries = new Map();
   return async bytes => {
     const key = await digestOf(bytes);
     const cached = entries.get(key);
-    if (cached) entries.delete(key);
-    const result = cached ?? compute(bytes).catch(error => {
-      if (entries.get(key) === result) entries.delete(key);
-      throw error;
-    });
+    if (cached) {
+      entries.delete(key);
+      entries.set(key, cached);
+      return cached;
+    }
+    let persisted = null;
+    if (persistence) {
+      try { persisted = persistence.get(key) ?? null; } catch { persisted = null; }
+    }
+    const result = persisted != null
+      ? Promise.resolve(persisted)
+      : compute(bytes).then(value => {
+        if (persistence) {
+          try { persistence.put(key, value); } catch { /* ignore transient cache write failure */ }
+        }
+        return value;
+      }, error => {
+        if (entries.get(key) === result) entries.delete(key);
+        throw error;
+      });
     entries.set(key, result);
-    if (entries.size > 4096) entries.delete(entries.keys().next().value);
+    // 问题：4096 上限小于大画师页数（如 4340 页），顺序扫一遍会 100% 颠簸回盘查库；提高到 16384（仅 ~34MB）。
+    if (entries.size > 16384) entries.delete(entries.keys().next().value);
     return result;
   };
 }

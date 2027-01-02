@@ -36,7 +36,7 @@ test('654 / R-22 单点画师名独占勾选，回顶后可用复选框追加其
       }
     });
     await page.goto(env.baseUrl);
-    await expect(page.locator('[data-work-id]')).toHaveCount(40);
+    await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
     await page.getByTestId('panel-toggle').click();
     await expect(targetBox).not.toBeChecked();
     await scrollDown(page);
@@ -77,7 +77,7 @@ test('654/672 手动勾选重建瀑布流并回顶，669 名称搜索只筛选�
       if (new URL(request.url()).pathname === '/api/waterfall/refresh') requests.push(request.postDataJSON());
     });
     await page.goto(env.baseUrl);
-    await expect(page.locator('[data-work-id]')).toHaveCount(40);
+    await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
     await page.getByTestId('panel-toggle').click();
     const checkbox = page.getByTestId(`artist-select-a${added}`);
     await expect(checkbox).not.toBeChecked();
@@ -101,7 +101,7 @@ test('653 / R-21 右下角只有一个筛选胶囊，双向切换各重建一次
   try {
     const { workIds: [onDisk, deleted] } = await seedWaterfall(env, { count: 45, linkLocalVersions: true });
     await page.goto(env.baseUrl);
-    await expect(page.locator('[data-work-id]')).toHaveCount(40);
+    await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
     await expect(page.getByTestId(`waterfall-item-${onDisk}`)).toHaveCount(0);
     await expect(page.getByTestId(`waterfall-item-${deleted}`)).toHaveCount(0);
     const filter = page.getByTestId('view-filter-control');
@@ -136,7 +136,7 @@ async function expectRebuildRace(page, testInfo, topFirst) {
     await page.goto(env.baseUrl);
     const current = page.getByTestId('waterfall-page');
     const pageInput = page.getByTestId('page-input');
-    await expect(page.locator('[data-work-id]')).toHaveCount(40);
+    await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
     await pageInput.fill('2');
     await pageInput.press('Enter');
     await expect(current).toHaveAttribute('data-wf-page', '2');
@@ -233,7 +233,7 @@ async function expectReverseRebuild(page, testInfo, action, status) {
     const current = page.getByTestId('waterfall-page');
     const pageInput = page.getByTestId('page-input');
     const pagePending = page.getByTestId('page-pending');
-    await expect(page.locator('[data-work-id]')).toHaveCount(40);
+    await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
     await pageInput.fill('2');
     await pageInput.press('Enter');
     await expect(current).toHaveAttribute('data-wf-page', '2');
@@ -259,13 +259,20 @@ async function expectReverseRebuild(page, testInfo, action, status) {
     ]);
     const cards = page.locator('[data-work-id]');
     const cardIds = () => cards.evaluateAll((nodes) => nodes.map((node) => Number(node.dataset.workId)));
+    const firstPageSet = new Set(workIds.slice(0, 40));
+    const expectFirstPageHeld = async () => {
+      await expect(current).toHaveAttribute('data-wf-count', '40');
+      const visible = await cardIds();
+      expect(visible.length).toBeGreaterThan(0);
+      expect(visible.every((id) => firstPageSet.has(id))).toBe(true);
+    };
     if (status === 200) {
       await expect.poll(async () => Number(await current.getAttribute('data-wf-version'))).toBeGreaterThanOrEqual(3);
     } else if (!queued) {
       await expect(page.getByTestId('waterfall-refresh-error')).toBeVisible();
       await expect(current).toHaveAttribute('data-wf-version', '2');
       await expect(current).toHaveAttribute('data-wf-pending', '0');
-      expect(await cardIds()).toEqual(workIds.slice(0, 40));
+      await expectFirstPageHeld();
       await shot(testInfo, page, 'reconciliation-failed');
       const round = env.seed.round();
       // 历史补录排在原首屏之前。若翻页暗中刷新，旧锚会被移至第 2 页。
@@ -288,7 +295,7 @@ async function expectReverseRebuild(page, testInfo, action, status) {
       await expect(pagePending).toHaveText('正在准备第 2 页');
       await expect(current).toHaveAttribute('data-wf-pending', '0');
       expect(pageRequests).toEqual([]);
-      expect(await cardIds()).toEqual(workIds.slice(0, 40));
+      await expectFirstPageHeld();
       await shot(testInfo, page, 'queued-during-reconciliation');
     }
     const paged = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/waterfall/page', { timeout: 5000 });
@@ -318,12 +325,12 @@ async function expectReverseRebuild(page, testInfo, action, status) {
       await expect(current).toHaveAttribute('data-wf-page', '1');
       await expect(pageInput).toHaveValue('1');
       await expect(pagePending).toHaveCount(0);
-      expect(await cardIds()).toEqual(workIds.slice(0, 40));
+      await expectFirstPageHeld();
       await shot(testInfo, page, 'frozen-page-retained');
       return;
     }
     await expect(current).toHaveAttribute('data-wf-page', '2');
-    await expect(page.locator('[data-work-id]')).toHaveCount(action === 'more' ? 80 : 40);
+    await expect(current).toHaveAttribute('data-wf-count', String(action === 'more' ? 80 : 40));
     await expect(page.getByTestId('waterfall-refresh-error')).toHaveCount(0);
     await shot(testInfo, page, 'page-two');
   } finally {

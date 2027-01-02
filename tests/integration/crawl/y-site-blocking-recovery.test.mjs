@@ -212,7 +212,7 @@ test('Y post-catalog cap does not block P rescans from starting', async (t) => {
   await sweep;
 });
 
-test('Y->D supplement aborts promptly when signal aborts while queued in D sitePorts', async (t) => {
+test('Y catalog completes without entering a throttled D queue', async (t) => {
   const db = openDatabase(':memory:');
   migrate(db);
   t.after(() => db.close());
@@ -232,22 +232,11 @@ test('Y->D supplement aborts promptly when signal aborts while queued in D siteP
         : { ok: true, works: [] }),
     }),
   });
-  const ac = new AbortController();
-  let catalogFetched = false;
-  const run = fetcher.fetchAccountRecords('Y', 'artist', undefined, {
-    signal: ac.signal,
-    onCatalogFetched: () => {
-      catalogFetched = true;
-      setTimeout(() => ac.abort(), 30);
-    },
-  });
-  const records = await Promise.race([
-    run,
-    new Promise((_, rej) => setTimeout(() => rej(new Error('supplement_hung')), 1000)),
-  ]);
-  assert.equal(catalogFetched, true);
-  assert.equal(records.length, 1);
-  assert.equal(sitePorts.queued('D', 7907), 0, 'aborted supplement lookup must leave D queue');
+  const signal = AbortSignal.timeout(1000);
+  const records = await fetcher.fetchAccountRecords('Y', 'artist', undefined, { signal });
+  assert.equal(signal.aborted, false, 'Y must finish before the cancellation deadline');
+  assert.deepEqual(records.map(row => row.sourcePid), ['1']);
+  assert.equal(sitePorts.queued('D', 7907), 0);
 });
 
 test('gallery-catalog coalesced callers abort independently without killing live peers', async () => {

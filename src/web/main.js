@@ -50,9 +50,12 @@ errorReport.install(window, Vue);
 async function bootstrap() {
   const initialRoute = parseHash(location.hash);
   const prefetchHome = initialRoute.page === 'home' && !initialRoute.artistId;
-  const healthPromise = fetch('/api/health', localReadOptions())
-    .then((res) => (res.ok ? res.json() : null))
+  const readHealth = () => fetch('/api/health', localReadOptions())
+    .then(async res => res.ok ? {
+      ...await res.json(), checking: res.headers.get('X-R275-Database') === 'checking',
+    } : null)
     .catch(() => null);
+  const healthPromise = readHealth();
   const anchorPromise = prefetchHome
     ? fetch('/api/ui-prefs/waterfall_anchor').then((r) => (r.ok ? r.json() : { value: null })).catch(() => ({ value: null }))
     : null;
@@ -122,9 +125,11 @@ async function bootstrap() {
     }));
   }
 
+  let healthTimer;
   new Vue({
     vuetify: createVuetify(theme),
     data: {
+      checkingDatabase: Boolean(health?.checking),
       panel: { artists: [], societies: [], counts: { total: 0 } },
       panelState: 'loading', // loading | ready | error（失败不伪装成空库）
       route: initialRoute,
@@ -133,6 +138,16 @@ async function bootstrap() {
       return { applySoloSelection: this.applySoloSelection, initialWaterfall };
     },
     created() {
+      if (this.checkingDatabase) {
+        const check = async () => {
+          const result = await readHealth();
+          if (!this.checkingDatabase) return;
+          if (result?.status === 'db_corrupt') return location.reload();
+          if (result && !result.checking) this.checkingDatabase = false;
+          else healthTimer = setTimeout(check, 3000);
+        };
+        healthTimer = setTimeout(check, 3000);
+      }
       this.refresh(); // 成功分支内 syncSelection 建基线；失败不改动已加载记录
       window.addEventListener('hashchange', this.onHash);
       // SSE 唯一持有者＝panel-stream（不在此存实例）：这里只交依赖，事件名在 stream-wiring。
@@ -150,6 +165,8 @@ async function bootstrap() {
       );
     },
     beforeDestroy() {
+      this.checkingDatabase = false;
+      clearTimeout(healthTimer);
       window.removeEventListener('hashchange', this.onHash);
       closeStream();
       selectionSubscribers = null;
@@ -194,6 +211,7 @@ async function bootstrap() {
         props: {
           panel: this.panel,
           panelState: this.panelState,
+          checkingDatabase: this.checkingDatabase,
           route: this.route,
           refresh: this.refresh,
           subscribeSimilarity: similarityEvents.subscribe,

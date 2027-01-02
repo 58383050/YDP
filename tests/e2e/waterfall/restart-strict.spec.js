@@ -19,7 +19,7 @@ test('648/653 真实重启后恢复上次筛选模式并用于首屏取数', asy
     browser = await chromium.launch({ channel: 'chrome', headless: true });
     const first = await browser.newPage();
     await first.goto(env.baseUrl);
-    await expect(first.locator('[data-testid^="waterfall-item-"]')).toHaveCount(40);
+    await expect(first.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
     const refreshed = first.waitForResponse((r) => r.url().endsWith('/api/waterfall/refresh'));
     await first.getByTestId('filter-mode').click(); // 真实控件：偏好落库 + 视图重建
     await refreshed;
@@ -43,7 +43,7 @@ test('648/653 真实重启后恢复上次筛选模式并用于首屏取数', asy
     // ① 首屏请求带着已保存的模式；② 控件选中态＝该值（不新增 data-value）；③ 首屏照常出料
     expect(new URL(response.url()).searchParams.get('strict')).toBe('strict');
     await expect(next.getByTestId('filter-mode')).toHaveAccessibleName('仅看未下载');
-    await expect(next.locator('[data-testid^="waterfall-item-"]')).toHaveCount(40);
+    await expect(next.getByTestId('waterfall-page')).toHaveAttribute('data-wf-count', '40');
     const reread = await (await next.request.get(`${server.baseUrl}/api/ui-prefs/waterfall_strict`)).json();
     expect(reread.value).toBe('strict'); // 恢复是读取，不改写持久值
   } finally {

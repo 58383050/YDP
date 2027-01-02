@@ -50,7 +50,10 @@ async function seedWorld(t, app) {
   });
 
   const reg = await app.request('POST', '/api/sources/instances', { source: 'Z', origin: mock.baseUrl });
-  assert.equal(reg.body.passed, true);
+  const registration = JSON.stringify({ status: reg.status, ...reg.body });
+  assert.equal(reg.status, 200, registration);
+  assert.equal(reg.body.passed, true, registration);
+  assert.equal(reg.body.adapter?.state, 'active', registration);
 
   const db = app.openDb();
   const now = Date.now();

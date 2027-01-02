@@ -176,9 +176,13 @@ def raise_on_rate_limit(response, **kwargs):
         raise exception.HttpError(response=response)
 
 
+# 修复 Bilibili 专栏风控（HTTP 200 正文限流）原先抛普通 AbortExtraction 被归类成 read_failed 且不触发端口冷却的问题：
+# 显式附带 retry_after，让 worker_error 映射为 http_429 并由调度侧按退避时长冷却端口。
 def defer_article(seconds):
     print(json.dumps({'_retryAfter': str(seconds)}), flush=True)
-    raise exception.AbortExtraction('Bilibili article rate limit')
+    error = exception.AbortExtraction('Bilibili article rate limit')
+    error.retry_after = str(seconds)
+    raise error
 
 
 def typed_moebooru(engine):
@@ -303,6 +307,10 @@ def worker_error(error, query):
     elif isinstance(error, exception.HttpError) and error.status == 429:
         code, outcome = 29, 'http_429'
         retry_after = error.response.headers.get('retry-after')
+    # 与 defer_article 配合：把带 retry_after 的 AbortExtraction 归类为 http_429 而非 read_failed。
+    elif isinstance(error, exception.AbortExtraction) and getattr(error, 'retry_after', None) is not None:
+        code, outcome = 29, 'http_429'
+        retry_after = str(error.retry_after)
     elif isinstance(error, exception.HttpError) and error.status in (401, 403, 404):
         code, outcome = 1, f'http_{error.status}'
     elif re.search(r'\b429\b', message):
@@ -314,7 +322,7 @@ def worker_error(error, query):
     else:
         code, outcome = 1, 'read_failed'
     print(json.dumps({'_workerError': {
-        'code': code, 'status': getattr(error, 'status', None), 'outcome': outcome, 'retryAfter': retry_after, 'message': type(error).__name__,
+        'code': code, 'status': getattr(error, 'status', 429 if outcome == 'http_429' else None), 'outcome': outcome, 'retryAfter': retry_after, 'message': type(error).__name__,
     }}), flush=True)
     print('null', flush=True)
 
@@ -340,10 +348,35 @@ def watch_parent(pid):
     threading.Thread(target=monitor, daemon=True).start()
 
 
+# 复用常驻 worker 内的 transport Session 以保持 TCP/TLS keep-alive，避免每次单图/封面请求都重新经历 1.5–2.5s 冷握手；
+# 每次调用前重置为初始 cookies 副本，防止跨请求串号或响应 Set-Cookie 污染后续请求。
+_transport_engines = {}
+
+
+def transport_engine_key(query):
+    auth = query.get('auth')
+    return (
+        query['platform'],
+        query.get('proxy'),
+        json.dumps(auth, sort_keys=True) if auth else None,
+    )
+
+
+def get_transport_engine(query):
+    key = transport_engine_key(query)
+    cached = _transport_engines.get(key)
+    if cached is None:
+        engine = transport_engine(query)
+        cached = (engine, engine.session.cookies.copy())
+        _transport_engines[key] = cached
+    engine, base_cookies = cached
+    engine.session.cookies = base_cookies.copy()
+    return engine
+
+
 def run_session_query(query):
     if query.get('transport'):
-        engine = transport_engine(query)
-        engine.session.cookies = engine.session.cookies.copy()
+        engine = get_transport_engine(query)
         write_transport(request_data(query, engine))
     else:
         collect(query)

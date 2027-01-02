@@ -60,12 +60,14 @@ test('221 different unnumbered images remain distinct and equal bytes converge',
   assert.deepEqual(cards(db, ids[0]).map(card => card.sources.map(row => row.sourcePid).sort()), [['11','21'], ['12']]);
 });
 
-test('221 a failed D supplement cannot discard a successful Y catalog', async () => {
+test('221 Y catalog requests only Y', async () => {
+  const calls = [];
   const clients = source => ({ async fetchPosts() {
-    if (source === 'D') throw new Error('connection');
+    calls.push(source);
     return { ok: true, works: records.slice(0, 2) };
   } });
   const result = await createRecordFetcher({ clients }).fetchAccountRecords('Y', 'artist');
+  assert.deepEqual(calls, ['Y']);
   assert.deepEqual(result.map(record => record.sourcePid), ['11','12']);
 });
 
@@ -79,18 +81,27 @@ test('221 stronger page evidence on a revisit resolves earlier hash matches with
   assert.deepEqual(createPageIdentity({ db }).versionRowsOf(workId).map(row => row.pageKey), ['p1','p1']);
 });
 
-test('221 P catalog finds D with its own egress and rejects unverified links', async context => {
+test('221 P catalog completes independently and identity lookup filters D backlinks', async context => {
   const db = database(context);
+  const events = [];
   const clients = site => site === 'P' ? {
+    fetchProfileAll: async () => ({ ok: true, illustIds: ['61'] }),
     origin: 'https://www.pixiv.net', fetchIllustPages: async () => ({ ok: true, pages: [{ width: 3, height: 4 }] }),
   } : { async fetchPosts(options) {
-    assert.equal(options.egress.port, 7907);
+    events.push([options.tags, options.egress.port]);
     return { ok: true, works: [records[3], { sourcePid: '90', originUrl: 'https://www.pixiv.net/i/61' }] };
   } };
   const pool = { async run(task, run) { return { ok: true, result: await run({}) }; } };
   const fetcher = createRecordFetcher({ clients, pool, auxiliaryEgressOf: site => site === 'D' ? { port: 7907 } : null });
-  await createBackfill(db).runBackfill('P', site => fetcher.fetchIllustRecords(site, '81', ['61'], '17'));
-  assert.deepEqual(db.prepare('SELECT source_pid FROM work_source ORDER BY id').all().map(row => row.source_pid), ['61','22']);
+  await createBackfill(db).runBackfill('P', site => fetcher.fetchAccountRecords(site, '81', '17', {
+    onProgress: () => events.push('detail'),
+    onCatalogFetched: () => events.push('done'),
+  }));
+  assert.deepEqual(events, ['detail', 'done']);
+  assert.deepEqual(db.prepare('SELECT source_pid FROM work_source').all().map(row => row.source_pid), ['61']);
+  const found = await fetcher.findDanbooru('61');
+  assert.deepEqual(events, ['detail', 'done', ['pixiv:61', 7907]]);
+  assert.deepEqual(found.works.map(row => row.sourcePid), ['22']);
 });
 for (const order of [[0,1,2,3,4], [2,3,4,1,0], [4,3,2,1,0]]) {
   test(`221 one work with two independent pages in order ${order}`, context => {
@@ -118,18 +129,19 @@ test('221 pending P pages and later versions retain the source page', context =>
   assert.deepEqual(db.prepare(`SELECT page_key FROM work_version WHERE source='Y'`).all().map(row => row.page_key), ['p1', 'p1']);
 });
 
-test('221 enrich once per PID without counting D hits as Y catalog entries', async context => {
+test('221 independent Y and D catalogs converge by Pixiv backlink', async context => {
   const db = database(context);
   const calls = [];
   const clients = site => ({ async fetchPosts({ tags }) {
     calls.push([site, tags]);
-    return { ok: true, works: site === 'Y' ? records.slice(0, 2) : [
-      ...records.slice(2, 4), { sourcePid: '99', originUrl: artwork(610) },
-    ] };
+    return { ok: true, works: site === 'Y' ? records.slice(0, 2) : records.slice(2, 4) };
   } });
   const fetcher = createRecordFetcher({ clients });
   const result = await createBackfill(db).runBackfill('Y', site => fetcher.fetchAccountRecords(site, 'artist'));
-  assert.deepEqual(calls, [['Y', 'artist'], ['D', 'pixiv:61']]);
+  assert.deepEqual(calls, [['Y', 'artist']]);
+  const d = await createBackfill(db).runBackfill('D', site => fetcher.fetchAccountRecords(site, 'artist'));
+  assert.equal(d.total, 2);
+  assert.deepEqual(calls, [['Y', 'artist'], ['D', 'artist']]);
   assert.equal(result.total, 2);
   assert.deepEqual(db.prepare('SELECT source_pid FROM work_source ORDER BY source_pid').all().map(row => row.source_pid), ['11','12','21','22']);
   assert.equal(db.prepare('SELECT count(*) AS count FROM work').get().count, 1);

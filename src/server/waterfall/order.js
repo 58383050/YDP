@@ -30,10 +30,11 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
     // 本次同步排序共用一次已发布作品投影，下一次求值重新读取。
     let inventory;
     snapshot ??= load => inventory ??= load();
+    // 问题：将本次排序涉及的全部 artistIds 透传给 cardsOf，使共享 snapshot 一次性仅按目标画师范围建投影，不再全库扫 17 万+行。
     const source = societyId == null
       ? [
-        ...artistIds.flatMap(artistId => repository.cardsOf(artistId, { snapshot })),
-        ...artistIds.flatMap(artistId => repository.cardsOf(artistId, { association: true, snapshot })),
+        ...artistIds.flatMap(artistId => repository.cardsOf(artistId, { snapshot, artistIds })),
+        ...artistIds.flatMap(artistId => repository.cardsOf(artistId, { association: true, snapshot, artistIds })),
       ]
       : repository.cardsOf({ societyId });
     const imageOrder = priority.orderFor('image');

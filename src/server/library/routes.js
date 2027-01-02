@@ -33,7 +33,7 @@ export function createLibraryServices({ yieldBackground, db, identityRepo, confi
     fsOps,
     attributeVersion: versions.versionIdOfContent,
   });
-  const presence = createPresence({ repo, pathConfig, fsOps });
+  const presence = createPresence({ repo, pathConfig, fsOps, yieldBackground });
   // Rescans requested during startup run in order and each observes the current root.
   let scanQueue = Promise.resolve();
   function enqueueScan({ onIndexed, startup = false } = {}) {

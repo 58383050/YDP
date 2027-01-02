@@ -13,6 +13,12 @@ export function progressFactKey(platform, accountUid) {
   return `${platform}:${accountUid}`;
 }
 
+// 兼容旧版进度形状：旧记录的 account 是数据库账号 ID 而非数组下标且无 facts，
+// 不得拿它参与新代码的下标跳过逻辑，否则会在有 deferred 站点时死循环退回队列。
+export function isLegacyProgress(progress) {
+  return Boolean(progress && !progress.facts && ('legacy' in progress || typeof progress.site === 'string'));
+}
+
 // engine 侧事实构造：进度事实的形状与转移集中在此，engine 只编排写入时机。
 // 135：本轮冻结检索边界＝本轮首次取数看到的最新作品 ID；同轮续跑（中断恢复/插队）沿用
 // 已冻结值，不得被新一轮响应的首条改写。P 无检索边界概念（候选由 profile/all 一次给出），

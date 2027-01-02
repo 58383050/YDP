@@ -20,6 +20,8 @@ test('1098 local selection displays a verified on-disk cover with no errors befo
       },
     });
     const { baseUrl, request } = server;
+    // 等待启动期图库核验完成，避免 startup.library_verify 并发重扫把下面手动置为 owned=0 的本地文件覆写回 owned=1。
+    await expect.poll(() => server.stdout, { timeout: 15000 }).toContain('library startup scan completed');
     expect((await request('POST', '/api/library/rescan')).status).toBe(200);
     const db = server.openDb();
     const artistId = db.prepare(`SELECT artist_id FROM artist_folder WHERE rel_path = 'sample'`).get().artist_id;

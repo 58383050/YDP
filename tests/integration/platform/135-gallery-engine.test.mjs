@@ -108,6 +108,25 @@ test('135 reject a wrong post, preview masquerading as original, and non-image-o
   }
 });
 
+test('135 allow yande.re unresized original whose sample_url equals file_url with matching dimensions', async context => {
+  const { clients } = fixture(context, async function* () {
+    yield {
+      id: 288159,
+      width: 1000,
+      height: 1250,
+      sample_width: 1000,
+      sample_height: 1250,
+      file_url: 'https://files.yande.re/image/91eeb0/yande.re%20288159.jpg',
+      sample_url: 'https://files.yande.re/image/91eeb0/yande.re%20288159.jpg',
+      preview_url: 'https://assets.yande.re/data/preview/91/ee/91eeb0.jpg',
+    };
+  });
+  const result = await clients('Y').fetchPosts({ tags: 'miyazaki_byou', fullCatalog: true });
+  assert.equal(result.ok, true);
+  assert.equal(result.works.length, 1);
+  assert.equal(result.works[0].sourcePid, '288159');
+});
+
 test('135 single Pixiv page uses gallery facts without detail traffic', async context => {
   const { db, fetchAccountRecords } = fixture(context, async function* () {
     yield { id: 81, count: 1, num: 0, user: { id: 11 }, width: 4200, height: 5200,

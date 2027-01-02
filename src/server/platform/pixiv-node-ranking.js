@@ -1,12 +1,51 @@
 import { LIMITS } from './limits.js';
 
+export const MIN_DELAY_IMPROVEMENT_MS = 100;
+
 export function pixivNodeTier(name) {
   if (/gcp|google cloud/i.test(name) && /东京|東京|tokyo/i.test(name)) return 0;
   return /首尔|首爾|seoul|서울/i.test(name) ? 1 : 2;
 }
 
+// 全站统一的节点切线防抖唯一权威实现：同梯队仅当候选节点延迟比当前节点快超过 100ms 才切线，
+// 避免测速微弱波动触发无意义的连接池回收与端口抖动；跨更高梯队或当前节点不可用/冷却时允许切线。
+export function shouldKeepCurrentNode(
+  current,
+  candidate,
+  { minImprovementMs = MIN_DELAY_IMPROVEMENT_MS, tierOf = pixivNodeTier } = {},
+) {
+  if (!current || !candidate || current.name === candidate.name) return false;
+  if (tierOf(candidate.name) !== tierOf(current.name)) return false;
+  return current.delay - candidate.delay <= minImprovementMs;
+}
+
 function compareNodes(left, right) {
   return pixivNodeTier(left.name) - pixivNodeTier(right.name) || left.delay - right.delay;
+}
+
+// Prefer a free exit in rank order. Move an earlier choice only if a later
+// selector would otherwise have no exit. No controller writes during matching.
+function chooseExit(port, remaining, groups, ranked) {
+  const owners = new Map();
+  const choices = new Map();
+  const allowed = new Map(remaining.map(target => [target, new Set(groups.get(target).all)]));
+  function place(target, seen) {
+    for (const move of [false, true]) {
+      for (const node of ranked) {
+        if (!allowed.get(target).has(node.name) || seen.has(node.ip)) continue;
+        const owner = owners.get(node.ip);
+        if (move !== (owner !== undefined)) continue;
+        seen.add(node.ip);
+        if (move && !place(owner, seen)) continue;
+        owners.set(node.ip, target);
+        choices.set(target, node);
+        return true;
+      }
+    }
+    return false;
+  }
+  for (const target of remaining) place(target, new Set());
+  return choices.get(port);
 }
 
 export async function preferPixivNodes({
@@ -26,16 +65,25 @@ export async function preferPixivNodes({
   const assigned = new Set();
   const unique = new Set(ranked.map(sample => sample.ip)).size;
   console.info('节点优选', { candidates: names.length, measured: samples.length, unique });
-  await beforeAssign?.();
   for (const port of ports) {
     const previous = initial.get(port).now;
     while (ranked.length && isCurrent(port)) {
       const group = (await controller.groups().catch(() => null))?.get(port);
       if (!isCurrent(port) || group?.type !== 'Selector' || group.now !== previous) break;
-      const index = ranked.findIndex(({ name, ip }) =>
-        !assigned.has(ip) && !occupied?.(ip) && !cooling({ name, ip }) && group.all.includes(name));
-      if (index < 0) break;
-      const [{ name, ip }] = ranked.splice(index, 1);
+      const eligible = node => !assigned.has(node.ip) && !occupied?.(node.ip) && !cooling(node);
+      let choice = occupied
+        ? ranked.find(node => eligible(node) && group.all.includes(node.name))
+        : chooseExit(port, ports.slice(ports.indexOf(port)).filter(isCurrent),
+          new Map(initial).set(port, group), ranked.filter(eligible));
+      if (!choice) break;
+      if (choice.name !== previous) {
+        const current = ranked.find(node => node.name === previous && eligible(node) && group.all.includes(node.name));
+        if (shouldKeepCurrentNode(current, choice)) {
+          choice = current;
+        }
+      }
+      const { name, ip } = choice;
+      ranked.splice(ranked.indexOf(choice), 1);
       async function rollback() {
         if (previous === name) return;
         const latest = (await controller.groups()).get(port);
@@ -45,7 +93,10 @@ export async function preferPixivNodes({
       }
       const item = { name, ip, changed: name !== previous, rollback };
       try {
-        if (item.changed) await controller.select(port, name);
+        if (item.changed) {
+          await beforeAssign?.(port);
+          await controller.select(port, name);
+        }
         if (isCurrent(port) && (!verify || await verify(port, item))) {
           plan.set(port, item);
           assigned.add(ip);

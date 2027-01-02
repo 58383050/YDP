@@ -3,7 +3,7 @@ import { runSiteGroups } from './site-dispatch.js';
 import { createTaskDrain, pendingGroups } from './task-drain.js';
 import { stage } from './scheduler.js';
 import { createPublishing } from './publishing.js';
-import { processedFact, exhaustedFact } from './source-progress.js';
+import { processedFact, exhaustedFact, isLegacyProgress } from './source-progress.js';
 import { createFetchFacts } from './fetch-facts.js';
 import { taskWrites } from './task-writes.js';
 import { abortArtist } from './abort-artist.js';
@@ -44,6 +44,7 @@ export function createEngine({
   retryBaseBackoffMs = DEFAULT_RETRY_BASE_MS,
   retryMaxBackoffMs = DEFAULT_RETRY_MAX_MS,
   maxAutoRetries = DEFAULT_MAX_AUTO_RETRIES,
+  decoupleSimilarity = false,
 }) {
   // 261-09/261-10（SR-B02）：失败类型＝真实失败阶段，由「代码位置/阶段」在 stage() 包裹处
   // 显式标注，不按 reason 字符串猜（grep 证据见 artifacts/B04/m6-fix-r3.md）。可达生产写入方：
@@ -78,11 +79,14 @@ export function createEngine({
 
   const waitingForPort = new Set();
   const { processRecord, processPair, onCoverReady, wasRecentlyPaired, clearRecentlyPaired } = createRecordPairs({
-    repository, gates, admission, pairs, clock, publishing,
+    repository, gates, admission, pairs, clock, publishing, decoupleSimilarity,
   });
-  const recoverGatePending = createGateRecovery({
-    prioritizeArtists: scheduler.prioritizeArtists, repository, processPair, publishing, isImportPending, wasRecentlyPaired, verifyNewSiteWorks,
-  });
+  // 问题：解耦模式下 gate_pending 的释放不再依赖抓取侧补跑 processPair，恢复阶段跳过封面/相似度调用，防止后台重扫把抓取端口重新拖慢。
+  const recoverGatePending = decoupleSimilarity
+    ? async () => {}
+    : createGateRecovery({
+      prioritizeArtists: scheduler.prioritizeArtists, repository, processPair, publishing, isImportPending, wasRecentlyPaired, verifyNewSiteWorks,
+    });
 
   function markFirstFullIfComplete(account, fact) {
     if (account.first_full_done === 0 && fact?.exhausted && !fact.incomplete && fact.outcome === 'ok') {
@@ -96,7 +100,8 @@ export function createEngine({
   async function executeTask(task, rescanId, accounts = accountsOf(task.artist_id), siteDone, assignedGroups, job, siteStarted, isStale = () => false, signal) {
     const stale = () => isStale?.() === true || signal?.aborted === true;
     const round = repository.getRound(task.round_id);
-    const progress = task.progress_json ? JSON.parse(task.progress_json) : { account: 0, record: 0 };
+    const rawProgress = task.progress_json ? JSON.parse(task.progress_json) : { account: 0, record: 0 };
+    const progress = isLegacyProgress(rawProgress) ? { account: 0, record: 0 } : rawProgress;
     // 135—142/203：逐账号取数事实随进度同一条记录持久化（progress_json 是唯一载体）。
     // 事实只描述「本轮真实发生了什么」：取到多少条、处理到哪、是否走完、取数结果与观测时刻；
     // 不据此推算任何统计数（计数口径仍只在 counters.js）。
@@ -260,6 +265,26 @@ export function createEngine({
               processed: r + 1, cursor: record.sourcePid,
             });
             await (hasNext ? persistBoundary(true) : persist());
+          },
+          // 问题：解耦批量落库原先每 64 条写完后还要再排一次 persist() 进 enqueueWrite，写队列加倍；
+          // 改为在同一事务内同步更新 crawl_task 进度游标与 rescan 心跳，批间仅做一次事件循环让出。
+          onBatchProgress(r, record, now) {
+            state.account = a;
+            state.record = r + 1;
+            state.facts[factKey] = processedFact(state.facts[factKey], {
+              processed: r + 1, cursor: record.sourcePid,
+            });
+            if (stale()) return;
+            repository.updateTask(task.id, { progressJson: JSON.stringify(state), updatedAt: now });
+            if (rescanId != null) repository.touchRescan(rescanId, now);
+          },
+          async onBatchYield() {
+            job?.boundaries?.set(factKey, platform);
+            try {
+              await new Promise(setImmediate);
+            } finally {
+              job?.boundaries?.delete(factKey);
+            }
           },
         });
         if (!completed) return;

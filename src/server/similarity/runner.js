@@ -28,6 +28,10 @@ export function createSimilarityRunner({
   // 而 runRound 自身也在落账——不加标记就会在等待期间被重入、同一轮反复完成（GM-301/320）。
   // 同一时刻只有一条链在跑某一轮；其余调用直接跳过，由在跑的链推进到终态。
   const inFlight = new Set();
+  // 问题：resume 原先无上限并发启动全部 running 轮（单画师 13 轮并发扫 1250 万行历史对导致内存暴涨和 500ms 卡顿）；
+  // 按画师串行互斥并限制 resume 跨画师并发上限为 2。
+  const MAX_RESUME_CONCURRENCY = 2;
+  const artistTail = new Map();
 
   function notify(detail) {
     publish(detail);
@@ -93,17 +97,20 @@ export function createSimilarityRunner({
   }
 
   async function ensurePairs(state, skipped) {
+    // 问题：单轮内每个新页都要和全部旧页两两比对，原先每批丢弃封面缓存导致反复读盘；在单轮生命周期内复用 2KB 指纹表，批大小扩到 256 减少写事务次数。
+    const fingerprintCache = new Map();
     let batchCount = 0;
     for await (const batch of pendingBatchesOf(state, skipped)) {
       if (batchCount++ > 0) await yieldTurn();
       if (!repository.readRunningRound({ roundId: state.roundId, statusOnly: true })) return false;
-      for (let offset = 0; offset < batch.length; offset += 32) {
-        const pairs = batch.slice(offset, offset + 32);
+      for (let offset = 0; offset < batch.length; offset += 256) {
+        const pairs = batch.slice(offset, offset + 256);
         let result;
         try {
           result = await ensureBatch(pairs, {
             artistId: state.artistId, roundId: state.roundId, origin: 'new',
             continueOnCoverFailure: true,
+            fingerprintCache,
           });
         } catch {
           return false;
@@ -165,11 +172,22 @@ export function createSimilarityRunner({
 
   async function runRoundOnce(round) {
     if (isImportPending() || inFlight.has(round.id)) return;
+    const artistId = round.artistId ?? repository.readRunningRound({ roundId: round.id, statusOnly: true })?.artistId;
+    if (artistId == null) return;
     inFlight.add(round.id);
+    const prev = artistTail.get(artistId) ?? Promise.resolve();
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    const tail = prev.then(() => gate);
+    artistTail.set(artistId, tail);
     try {
+      await prev;
+      if (isImportPending()) return;
       await runRound(round);
     } finally {
       inFlight.delete(round.id);
+      release();
+      if (artistTail.get(artistId) === tail) artistTail.delete(artistId);
     }
   }
 
@@ -177,6 +195,23 @@ export function createSimilarityRunner({
     // 入口行只是身份；推进一律先做持久层事务内条件读（status='running' ＋ 当前页集）。
     const start = repository.readRunningRound({ roundId: round.id });
     if (!start) return;
+    // 问题：同一画师跨多轮抓取会堆积多条旧 running 相似轮（如单画师堆积 13 轮），每次推进都逐轮重扫千万级历史页对并重复聚类；
+    // 当同画师已存在更新的 running 相似轮（且其关联抓取轮更新）时，旧轮已被新轮完整覆盖，直接沿用现有簇投影收口并通知前端清理，不再重复扫描与物化。
+    if (start.relatedRoundId != null && typeof repository.listRunningRounds === 'function') {
+      const supersededByNewer = repository.listRunningRounds({ artistId: start.artistId })
+        .some((other) => other.id > start.roundId && other.relatedRoundId != null && other.relatedRoundId > start.relatedRoundId);
+      if (supersededByNewer) {
+        const done = repository.completeRound({
+          roundId: round.id,
+          build: () => clustersOfProjection(start.artistId),
+          decide: () => false,
+        });
+        if (done) {
+          notify({ kind: 'similarity-complete', artistId: start.artistId, roundId: round.id, reordered: false });
+        }
+        return;
+      }
+    }
     const skipped = new Set();
     if (!await ensurePairs(start, skipped)) return;
     const state = repository.readRunningRound({ roundId: round.id });
@@ -239,8 +274,16 @@ export function createSimilarityRunner({
     startForSelection,
     resume() {
       // 恢复只看持久层的 running 轮：不重开页面、不依赖当前勾选（GM-304）。
-      for (const round of repository.listRunningRounds()) {
-        runRoundOnce({ id: round.id }).catch(() => {});
+      const queue = repository.listRunningRounds();
+      let cursor = 0;
+      const workers = Math.min(MAX_RESUME_CONCURRENCY, queue.length);
+      for (let i = 0; i < workers; i += 1) {
+        (async () => {
+          while (cursor < queue.length) {
+            const round = queue[cursor++];
+            await runRoundOnce(round).catch(() => {});
+          }
+        })();
       }
     },
     runPending,
